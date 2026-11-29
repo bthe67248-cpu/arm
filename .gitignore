@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+out/mesh_cache.pkl
+venv/
+.venv/
+node_modules/

@@ -1,0 +1,98 @@
+<section class="chap" id="unoq" data-group="Hardware software" data-short="The Arduino UNO Q">
+  <div class="chap-head"><span class="num">10</span><span class="time">optional at first; a weekend when you move off the PC</span></div>
+  <h2>The Arduino UNO Q: where each piece of code runs</h2>
+  <p>The UNO Q is two computers on one board: a Qualcomm processor running Debian Linux (the "MPU"), and an STM32U585 microcontroller (the "MCU") running Arduino sketches. They talk through Arduino's <b>Bridge</b>, a remote-procedure-call link: one side registers a function by name, the other calls it.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Linux side (MPU)</h4><ul><li>Runs Python, Docker, ROS 2 nodes, USB devices (the FE-URT-1, cameras).</li><li>Not real-time: a background task can delay your loop by tens of milliseconds now and then.</li><li>Good for: the servo bridge node, camera nodes, networking.</li></ul></div>
+    <div class="card"><h4>Microcontroller side (MCU)</h4><ul><li>Runs your Arduino sketch on top of the Zephyr real-time OS (an STM32U585, Cortex-M33), with precise timing.</li><li>Much less memory than the Linux side (2 MB flash, 786 KB RAM), and no desktop OS to get in the way.</li><li>Good for: a fixed-rate servo loop, a watchdog, an e-stop input, reading switches and sensors.</li></ul></div>
+  </div>
+
+  <h3>The plan: start on the PC, move later</h3>
+  <ol class="steps">
+    <li><b>Phase 1 (now):</b> everything on the PC. The FE-URT-1 plugs into the PC; WSL runs ROS 2. Fastest to debug.</li>
+    <li><b>Phase 2:</b> move the servo bridge and camera nodes to the UNO Q's Linux side. The FE-URT-1 and cameras plug into a USB-C hub on the UNO Q. The PC keeps MoveIt, RViz and training, and talks ROS 2 over the network.</li>
+    <li><b>Phase 3 (the firmware project):</b> move the servo loop into the STM32. Linux sends joint targets through Bridge; the MCU runs the bus at an exact 100 Hz and enforces limits and a watchdog even if Linux hangs.</li>
+  </ol>
+  <div class="callout warn"><p><b>Power and USB.</b> The UNO Q has one USB-C port for power and data. To plug in the FE-URT-1 and cameras while powering the board, use a USB-C hub with power delivery (PD) pass-through. The servos' 6 V supply stays separate from the board's power; join only the grounds.</p></div>
+
+  <h3>Phase 2: ROS 2 on the UNO Q in Docker</h3>
+  <p>ROS 2 Jazzy's packages are built for Ubuntu 24.04; the UNO Q runs Debian. A container gives you Ubuntu with ROS inside it:</p>
+  <pre data-lang="bash"><code># on the UNO Q (over SSH or its terminal)
+docker run -it --rm --network host --privileged -v /dev:/dev \
+  -v ~/arm_ws:/arm_ws ros:jazzy-ros-base
+# inside the container:
+apt update && apt install -y python3-serial ros-jazzy-sensor-msgs
+cd /arm_ws && colcon build && source install/setup.bash
+ros2 run arm_driver servo_bridge --ros-args -p port:=/dev/ttyUSB0</code></pre>
+  <ul>
+    <li><code>--network host</code> lets ROS 2 discovery reach the PC; <code>--privileged -v /dev:/dev</code> gives access to the serial ports.</li>
+    <li>Set the same <code>ROS_DOMAIN_ID</code> on both machines.</li>
+    <li>If discovery over Wi-Fi is unreliable (multicast often is), try a wired connection, or the Zenoh middleware (<code>rmw_zenoh</code>), which uses a small router instead of multicast. <span class="tag unv">unverified</span> on the UNO Q.</li>
+    <li><span class="tag unv">unverified</span> I couldn't test Docker on a UNO Q. Arduino's App Lab runs apps in containers, so Docker should be there, but check <code>docker --version</code> first.</li>
+  </ul>
+
+  <h3>Phase 3: a servo loop on the STM32 <span class="tag fw">firmware</span></h3>
+  <p>This is the most résumé-relevant part of the project if you're aiming at embedded roles: a protocol driver, a hard real-time loop, a watchdog, and an inter-processor interface, on a modern Cortex-M33.</p>
+  <ol class="steps">
+    <li><b>Bus wiring:</b> a microcontroller UART has separate transmit and receive pins; the servo bus has one data wire. Join them with a half-duplex circuit (a tri-state buffer such as a 74HC126 switched by a direction pin is the robust way), or use the STM32's single-wire half-duplex UART mode if the Arduino core exposes it. Check the bus's logic level against the MCU's 3.3 V pins first. <span class="tag unv">unverified</span> for the HD1910M; measure the idle data line with a meter.</li>
+    <li><b>Port the driver:</b> the packet format and checksum from section 03, in C++: <code>buildPacket()</code>, <code>syncWrite()</code>, <code>syncRead()</code> with a timeout and header hunt.</li>
+    <li><b>Fixed-rate loop:</b> every 10 ms, sync-write the latest targets and sync-read positions. Measure the loop's timing jitter with a spare pin and a logic analyzer or scope; put the number in your README.</li>
+    <li><b>Bridge interface:</b> expose <code>set_targets</code> and <code>get_positions</code> to Linux.</li>
+    <li><b>Safety in firmware:</b> clamp every target to joint limits; if no new target arrives for 200 ms, hold the current position; read an e-stop switch on a GPIO and cut torque.</li>
+  </ol>
+  <details>
+    <summary>Sketch outline (the packet-building part was compiled as plain C and produces exactly the bytes the Python driver does; the Arduino parts are not compiled)</summary>
+    <pre data-lang="cpp"><code>// servo_loop.ino - outline for the UNO Q's MCU. Check Arduino's UNO Q docs for the
+// exact Bridge API and which hardware serial port reaches the header pins.
+#include &lt;Arduino_RouterBridge.h&gt;
+
+const uint8_t IDS[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+volatile uint16_t target[8];          // ticks, written by Bridge calls
+uint32_t lastCommandMs = 0;
+
+uint8_t checksum(const uint8_t *body, size_t n) {
+  uint16_t sum = 0;
+  for (size_t i = 0; i &lt; n; i++) sum += body[i];
+  return ~sum &amp; 0xFF;
+}
+
+void syncWriteGoals() {
+  uint8_t pkt[5 + 2 + 8 * 3 + 1];                          // 32 bytes
+  size_t n = 0;
+  pkt[n++] = 0xFF; pkt[n++] = 0xFF; pkt[n++] = 0xFE;       // header, broadcast ID
+  pkt[n++] = 2 + 8 * 3 + 2;                                // LEN = params + 2
+  pkt[n++] = 0x83; pkt[n++] = 42; pkt[n++] = 2;            // SYNC WRITE, goal position, 2 bytes each
+  for (int i = 0; i &lt; 8; i++) {
+    pkt[n++] = IDS[i]; pkt[n++] = target[i] &amp; 0xFF; pkt[n++] = target[i] &gt;&gt; 8;
+  }
+  pkt[n] = checksum(pkt + 2, n - 2); n++;
+  // set the bus direction to transmit, write pkt, wait for it to finish, back to receive
+}
+
+void setTargets(/* 8 values from Linux */) { /* clamp to limits, copy into target[], lastCommandMs = millis(); */ }
+
+void setup() {
+  Bridge.begin();
+  Bridge.provide("set_targets", setTargets);
+  // open the servo UART at 1,000,000 baud; read present positions; target = present; torque on
+}
+
+void loop() {
+  static uint32_t next = millis();
+  if ((int32_t)(millis() - next) &lt; 0) return;
+  next += 10;                                              // 100 Hz
+  if (millis() - lastCommandMs &gt; 200) { /* watchdog: hold, don't chase stale targets */ }
+  syncWriteGoals();
+  // syncRead positions, publish them for get_positions
+}</code></pre>
+    <p>The LEN arithmetic: parameters are the address (1) + data length (1) + 8 × (ID + 2 bytes) = 26, so LEN = 28. Check it against the packet builder lab in section 03 with the same IDs and values.</p>
+  </details>
+  <div class="callout warn"><p><span class="tag unv">unverified</span> The Bridge library name and calls above follow Arduino's UNO Q announcement material; the API is new and changing. Treat the sketch as a structure to fill in from Arduino's current UNO Q documentation and examples.</p></div>
+
+  <div class="quiz" data-answer="0">
+    <p class="q">Why move the servo loop from Linux to the microcontroller at all?</p>
+    <div class="opts"><button>Exact, jitter-free timing, and safety logic (limits, watchdog, e-stop) that keeps working even if Linux stalls.</button><button>The microcontroller is faster at everything.</button><button>ROS 2 can't run on Linux.</button><button>The bus only works from a microcontroller.</button></div>
+    <p class="explain">That split, real-time control on an MCU and everything else on Linux, is how most commercial robots are built.</p>
+  </div>
+</section>

@@ -1,0 +1,1039 @@
+{
+ "limits_Nm_per_servo": {
+  "rated_6V": 0.294,
+  "rated_7V4": 0.363,
+  "half_measured_stall_6V": 0.37
+ },
+ "pair_trim_counts": 2,
+ "pair_trim_extra_Nm_on_loaded_servo": 0.0123,
+ "infill_50": {
+  "straight_level_per_servo_Nm": [
+   {
+    "payload_g": 0,
+    "shoulder": 0.28,
+    "elbow": 0.128,
+    "wrist": 0.077,
+    "shoulder_pct_rated6V": 95
+   },
+   {
+    "payload_g": 25,
+    "shoulder": 0.321,
+    "elbow": 0.156,
+    "wrist": 0.108,
+    "shoulder_pct_rated6V": 109
+   },
+   {
+    "payload_g": 50,
+    "shoulder": 0.362,
+    "elbow": 0.183,
+    "wrist": 0.138,
+    "shoulder_pct_rated6V": 123
+   },
+   {
+    "payload_g": 100,
+    "shoulder": 0.444,
+    "elbow": 0.239,
+    "wrist": 0.2,
+    "shoulder_pct_rated6V": 151
+   }
+  ],
+  "straight_level_max_payload_g": {
+   "rated_6V": 9,
+   "rated_7V4": 51,
+   "half_stall_6V": 55
+  },
+  "whole_range_worst_50g": {
+   "shoulder": {
+    "Nm": 0.362,
+    "q2_q3_q4_deg": [
+     0,
+     0,
+     0
+    ]
+   },
+   "elbow": {
+    "Nm": 0.183,
+    "q2_q3_q4_deg": [
+     5,
+     -4,
+     0
+    ]
+   },
+   "wrist": {
+    "Nm": 0.139,
+    "q2_q3_q4_deg": [
+     65,
+     -32,
+     -30
+    ]
+   }
+  },
+  "table_picking": [
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 80,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     95,
+     -122,
+     -63
+    ],
+    "arm_only_shoulder_Nm": 0.064,
+    "max_payload_g_rated6V": 502,
+    "max_payload_g_rated6V_trim2": 474,
+    "max_payload_g_rated7V4": 661,
+    "max_payload_g_rated7V4_trim2": 632,
+    "max_payload_g_half_stall6V": 677
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 100,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     84,
+     -112,
+     -63
+    ],
+    "arm_only_shoulder_Nm": 0.091,
+    "max_payload_g_rated6V": 413,
+    "max_payload_g_rated6V_trim2": 388,
+    "max_payload_g_rated7V4": 554,
+    "max_payload_g_rated7V4_trim2": 529,
+    "max_payload_g_half_stall6V": 568
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 120,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     74,
+     -100,
+     -65
+    ],
+    "arm_only_shoulder_Nm": 0.118,
+    "max_payload_g_rated6V": 299,
+    "max_payload_g_rated6V_trim2": 278,
+    "max_payload_g_rated7V4": 416,
+    "max_payload_g_rated7V4_trim2": 395,
+    "max_payload_g_half_stall6V": 428
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 140,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     65,
+     -86,
+     -69
+    ],
+    "arm_only_shoulder_Nm": 0.144,
+    "max_payload_g_rated6V": 218,
+    "max_payload_g_rated6V_trim2": 200,
+    "max_payload_g_rated7V4": 319,
+    "max_payload_g_rated7V4_trim2": 301,
+    "max_payload_g_half_stall6V": 329
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 160,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     55,
+     -70,
+     -75
+    ],
+    "arm_only_shoulder_Nm": 0.17,
+    "max_payload_g_rated6V": 158,
+    "max_payload_g_rated6V_trim2": 142,
+    "max_payload_g_rated7V4": 246,
+    "max_payload_g_rated7V4_trim2": 230,
+    "max_payload_g_half_stall6V": 255
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 180,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     43,
+     -49,
+     -84
+    ],
+    "arm_only_shoulder_Nm": 0.196,
+    "max_payload_g_rated6V": 111,
+    "max_payload_g_rated6V_trim2": 97,
+    "max_payload_g_rated7V4": 189,
+    "max_payload_g_rated7V4_trim2": 175,
+    "max_payload_g_half_stall6V": 197
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 200,
+    "steepest_pitch_deg": 85,
+    "q_deg": [
+     0,
+     36,
+     -37,
+     -84
+    ],
+    "arm_only_shoulder_Nm": 0.212,
+    "max_payload_g_rated6V": 84,
+    "max_payload_g_rated6V_trim2": 71,
+    "max_payload_g_rated7V4": 154,
+    "max_payload_g_rated7V4_trim2": 142,
+    "max_payload_g_half_stall6V": 161
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 220,
+    "steepest_pitch_deg": 80,
+    "q_deg": [
+     0,
+     25,
+     -17,
+     -88
+    ],
+    "arm_only_shoulder_Nm": 0.228,
+    "max_payload_g_rated6V": 61,
+    "max_payload_g_rated6V_trim2": 50,
+    "max_payload_g_rated7V4": 125,
+    "max_payload_g_rated7V4_trim2": 113,
+    "max_payload_g_half_stall6V": 131
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 240,
+    "steepest_pitch_deg": 70,
+    "q_deg": [
+     0,
+     28,
+     -25,
+     -73
+    ],
+    "arm_only_shoulder_Nm": 0.233,
+    "max_payload_g_rated6V": 52,
+    "max_payload_g_rated6V_trim2": 41,
+    "max_payload_g_rated7V4": 110,
+    "max_payload_g_rated7V4_trim2": 100,
+    "max_payload_g_half_stall6V": 116
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 260,
+    "steepest_pitch_deg": 60,
+    "q_deg": [
+     0,
+     27,
+     -30,
+     -58
+    ],
+    "arm_only_shoulder_Nm": 0.24,
+    "max_payload_g_rated6V": 43,
+    "max_payload_g_rated6V_trim2": 33,
+    "max_payload_g_rated7V4": 97,
+    "max_payload_g_rated7V4_trim2": 87,
+    "max_payload_g_half_stall6V": 102
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 280,
+    "steepest_pitch_deg": 50,
+    "q_deg": [
+     0,
+     24,
+     -31,
+     -44
+    ],
+    "arm_only_shoulder_Nm": 0.249,
+    "max_payload_g_rated6V": 33,
+    "max_payload_g_rated6V_trim2": 24,
+    "max_payload_g_rated7V4": 83,
+    "max_payload_g_rated7V4_trim2": 74,
+    "max_payload_g_half_stall6V": 88
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 300,
+    "steepest_pitch_deg": 40,
+    "q_deg": [
+     0,
+     17,
+     -25,
+     -32
+    ],
+    "arm_only_shoulder_Nm": 0.261,
+    "max_payload_g_rated6V": 23,
+    "max_payload_g_rated6V_trim2": 14,
+    "max_payload_g_rated7V4": 70,
+    "max_payload_g_rated7V4_trim2": 61,
+    "max_payload_g_half_stall6V": 74
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 320,
+    "steepest_pitch_deg": 25,
+    "q_deg": [
+     0,
+     7,
+     -20,
+     -12
+    ],
+    "arm_only_shoulder_Nm": 0.271,
+    "max_payload_g_rated6V": 15,
+    "max_payload_g_rated6V_trim2": 7,
+    "max_payload_g_rated7V4": 59,
+    "max_payload_g_rated7V4_trim2": 51,
+    "max_payload_g_half_stall6V": 63
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 340,
+    "steepest_pitch_deg": null
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 80,
+    "steepest_pitch_deg": null
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 100,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     90,
+     -96,
+     -83
+    ],
+    "arm_only_shoulder_Nm": 0.086,
+    "max_payload_g_rated6V": 423,
+    "max_payload_g_rated6V_trim2": 398,
+    "max_payload_g_rated7V4": 564,
+    "max_payload_g_rated7V4_trim2": 539,
+    "max_payload_g_half_stall6V": 578
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 120,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     79,
+     -85,
+     -85
+    ],
+    "arm_only_shoulder_Nm": 0.114,
+    "max_payload_g_rated6V": 306,
+    "max_payload_g_rated6V_trim2": 285,
+    "max_payload_g_rated7V4": 424,
+    "max_payload_g_rated7V4_trim2": 403,
+    "max_payload_g_half_stall6V": 435
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 140,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     69,
+     -71,
+     -88
+    ],
+    "arm_only_shoulder_Nm": 0.141,
+    "max_payload_g_rated6V": 223,
+    "max_payload_g_rated6V_trim2": 205,
+    "max_payload_g_rated7V4": 323,
+    "max_payload_g_rated7V4_trim2": 305,
+    "max_payload_g_half_stall6V": 333
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 160,
+    "steepest_pitch_deg": 85,
+    "q_deg": [
+     0,
+     63,
+     -64,
+     -85
+    ],
+    "arm_only_shoulder_Nm": 0.157,
+    "max_payload_g_rated6V": 175,
+    "max_payload_g_rated6V_trim2": 159,
+    "max_payload_g_rated7V4": 263,
+    "max_payload_g_rated7V4_trim2": 247,
+    "max_payload_g_half_stall6V": 272
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 180,
+    "steepest_pitch_deg": 80,
+    "q_deg": [
+     0,
+     58,
+     -56,
+     -82
+    ],
+    "arm_only_shoulder_Nm": 0.173,
+    "max_payload_g_rated6V": 137,
+    "max_payload_g_rated6V_trim2": 123,
+    "max_payload_g_rated7V4": 215,
+    "max_payload_g_rated7V4_trim2": 201,
+    "max_payload_g_half_stall6V": 223
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 200,
+    "steepest_pitch_deg": 75,
+    "q_deg": [
+     0,
+     52,
+     -47,
+     -79
+    ],
+    "arm_only_shoulder_Nm": 0.189,
+    "max_payload_g_rated6V": 107,
+    "max_payload_g_rated6V_trim2": 94,
+    "max_payload_g_rated7V4": 177,
+    "max_payload_g_rated7V4_trim2": 165,
+    "max_payload_g_half_stall6V": 184
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 220,
+    "steepest_pitch_deg": 70,
+    "q_deg": [
+     0,
+     45,
+     -37,
+     -78
+    ],
+    "arm_only_shoulder_Nm": 0.206,
+    "max_payload_g_rated6V": 82,
+    "max_payload_g_rated6V_trim2": 70,
+    "max_payload_g_rated7V4": 145,
+    "max_payload_g_rated7V4_trim2": 134,
+    "max_payload_g_half_stall6V": 152
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 240,
+    "steepest_pitch_deg": 65,
+    "q_deg": [
+     0,
+     35,
+     -22,
+     -79
+    ],
+    "arm_only_shoulder_Nm": 0.224,
+    "max_payload_g_rated6V": 60,
+    "max_payload_g_rated6V_trim2": 49,
+    "max_payload_g_rated7V4": 118,
+    "max_payload_g_rated7V4_trim2": 108,
+    "max_payload_g_half_stall6V": 124
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 260,
+    "steepest_pitch_deg": 55,
+    "q_deg": [
+     0,
+     36,
+     -30,
+     -61
+    ],
+    "arm_only_shoulder_Nm": 0.23,
+    "max_payload_g_rated6V": 50,
+    "max_payload_g_rated6V_trim2": 40,
+    "max_payload_g_rated7V4": 104,
+    "max_payload_g_rated7V4_trim2": 94,
+    "max_payload_g_half_stall6V": 109
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 280,
+    "steepest_pitch_deg": 45,
+    "q_deg": [
+     0,
+     34,
+     -33,
+     -46
+    ],
+    "arm_only_shoulder_Nm": 0.24,
+    "max_payload_g_rated6V": 39,
+    "max_payload_g_rated6V_trim2": 30,
+    "max_payload_g_rated7V4": 89,
+    "max_payload_g_rated7V4_trim2": 80,
+    "max_payload_g_half_stall6V": 94
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 300,
+    "steepest_pitch_deg": 35,
+    "q_deg": [
+     0,
+     27,
+     -30,
+     -32
+    ],
+    "arm_only_shoulder_Nm": 0.253,
+    "max_payload_g_rated6V": 28,
+    "max_payload_g_rated6V_trim2": 19,
+    "max_payload_g_rated7V4": 74,
+    "max_payload_g_rated7V4_trim2": 66,
+    "max_payload_g_half_stall6V": 79
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 320,
+    "steepest_pitch_deg": 25,
+    "q_deg": [
+     0,
+     14,
+     -14,
+     -25
+    ],
+    "arm_only_shoulder_Nm": 0.27,
+    "max_payload_g_rated6V": 15,
+    "max_payload_g_rated6V_trim2": 8,
+    "max_payload_g_rated7V4": 59,
+    "max_payload_g_rated7V4_trim2": 52,
+    "max_payload_g_half_stall6V": 64
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 340,
+    "steepest_pitch_deg": null
+   }
+  ],
+  "reach_holding_50g_mm": {
+   "max_payload_g_rated6V_z25": 240,
+   "max_payload_g_rated6V_z60": 260,
+   "max_payload_g_rated6V_trim2_z25": 220,
+   "max_payload_g_rated6V_trim2_z60": 220,
+   "max_payload_g_rated7V4_z25": 320,
+   "max_payload_g_rated7V4_z60": 320,
+   "max_payload_g_rated7V4_trim2_z25": 320,
+   "max_payload_g_rated7V4_trim2_z60": 320
+  }
+ },
+ "infill_30": {
+  "straight_level_per_servo_Nm": [
+   {
+    "payload_g": 0,
+    "shoulder": 0.273,
+    "elbow": 0.125,
+    "wrist": 0.075,
+    "shoulder_pct_rated6V": 93
+   },
+   {
+    "payload_g": 25,
+    "shoulder": 0.314,
+    "elbow": 0.153,
+    "wrist": 0.106,
+    "shoulder_pct_rated6V": 107
+   },
+   {
+    "payload_g": 50,
+    "shoulder": 0.355,
+    "elbow": 0.181,
+    "wrist": 0.137,
+    "shoulder_pct_rated6V": 121
+   },
+   {
+    "payload_g": 100,
+    "shoulder": 0.437,
+    "elbow": 0.236,
+    "wrist": 0.198,
+    "shoulder_pct_rated6V": 149
+   }
+  ],
+  "straight_level_max_payload_g": {
+   "rated_6V": 13,
+   "rated_7V4": 55,
+   "half_stall_6V": 59
+  },
+  "whole_range_worst_50g": {
+   "shoulder": {
+    "Nm": 0.355,
+    "q2_q3_q4_deg": [
+     0,
+     0,
+     0
+    ]
+   },
+   "elbow": {
+    "Nm": 0.181,
+    "q2_q3_q4_deg": [
+     25,
+     -24,
+     0
+    ]
+   },
+   "wrist": {
+    "Nm": 0.137,
+    "q2_q3_q4_deg": [
+     45,
+     -72,
+     30
+    ]
+   }
+  },
+  "table_picking": [
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 80,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     95,
+     -122,
+     -63
+    ],
+    "arm_only_shoulder_Nm": 0.062,
+    "max_payload_g_rated6V": 506,
+    "max_payload_g_rated6V_trim2": 478,
+    "max_payload_g_rated7V4": 665,
+    "max_payload_g_rated7V4_trim2": 636,
+    "max_payload_g_half_stall6V": 681
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 100,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     84,
+     -112,
+     -63
+    ],
+    "arm_only_shoulder_Nm": 0.089,
+    "max_payload_g_rated6V": 418,
+    "max_payload_g_rated6V_trim2": 393,
+    "max_payload_g_rated7V4": 558,
+    "max_payload_g_rated7V4_trim2": 533,
+    "max_payload_g_half_stall6V": 573
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 120,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     74,
+     -100,
+     -65
+    ],
+    "arm_only_shoulder_Nm": 0.115,
+    "max_payload_g_rated6V": 304,
+    "max_payload_g_rated6V_trim2": 283,
+    "max_payload_g_rated7V4": 421,
+    "max_payload_g_rated7V4_trim2": 400,
+    "max_payload_g_half_stall6V": 433
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 140,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     65,
+     -86,
+     -69
+    ],
+    "arm_only_shoulder_Nm": 0.141,
+    "max_payload_g_rated6V": 223,
+    "max_payload_g_rated6V_trim2": 206,
+    "max_payload_g_rated7V4": 324,
+    "max_payload_g_rated7V4_trim2": 306,
+    "max_payload_g_half_stall6V": 334
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 160,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     55,
+     -70,
+     -75
+    ],
+    "arm_only_shoulder_Nm": 0.166,
+    "max_payload_g_rated6V": 163,
+    "max_payload_g_rated6V_trim2": 148,
+    "max_payload_g_rated7V4": 251,
+    "max_payload_g_rated7V4_trim2": 236,
+    "max_payload_g_half_stall6V": 260
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 180,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     43,
+     -49,
+     -84
+    ],
+    "arm_only_shoulder_Nm": 0.191,
+    "max_payload_g_rated6V": 116,
+    "max_payload_g_rated6V_trim2": 102,
+    "max_payload_g_rated7V4": 194,
+    "max_payload_g_rated7V4_trim2": 181,
+    "max_payload_g_half_stall6V": 202
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 200,
+    "steepest_pitch_deg": 85,
+    "q_deg": [
+     0,
+     36,
+     -37,
+     -84
+    ],
+    "arm_only_shoulder_Nm": 0.207,
+    "max_payload_g_rated6V": 89,
+    "max_payload_g_rated6V_trim2": 77,
+    "max_payload_g_rated7V4": 159,
+    "max_payload_g_rated7V4_trim2": 147,
+    "max_payload_g_half_stall6V": 167
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 220,
+    "steepest_pitch_deg": 80,
+    "q_deg": [
+     0,
+     25,
+     -17,
+     -88
+    ],
+    "arm_only_shoulder_Nm": 0.223,
+    "max_payload_g_rated6V": 66,
+    "max_payload_g_rated6V_trim2": 55,
+    "max_payload_g_rated7V4": 130,
+    "max_payload_g_rated7V4_trim2": 119,
+    "max_payload_g_half_stall6V": 137
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 240,
+    "steepest_pitch_deg": 70,
+    "q_deg": [
+     0,
+     28,
+     -25,
+     -73
+    ],
+    "arm_only_shoulder_Nm": 0.227,
+    "max_payload_g_rated6V": 57,
+    "max_payload_g_rated6V_trim2": 46,
+    "max_payload_g_rated7V4": 115,
+    "max_payload_g_rated7V4_trim2": 105,
+    "max_payload_g_half_stall6V": 121
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 260,
+    "steepest_pitch_deg": 60,
+    "q_deg": [
+     0,
+     27,
+     -30,
+     -58
+    ],
+    "arm_only_shoulder_Nm": 0.234,
+    "max_payload_g_rated6V": 47,
+    "max_payload_g_rated6V_trim2": 38,
+    "max_payload_g_rated7V4": 101,
+    "max_payload_g_rated7V4_trim2": 92,
+    "max_payload_g_half_stall6V": 107
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 280,
+    "steepest_pitch_deg": 50,
+    "q_deg": [
+     0,
+     24,
+     -31,
+     -44
+    ],
+    "arm_only_shoulder_Nm": 0.243,
+    "max_payload_g_rated6V": 37,
+    "max_payload_g_rated6V_trim2": 28,
+    "max_payload_g_rated7V4": 88,
+    "max_payload_g_rated7V4_trim2": 79,
+    "max_payload_g_half_stall6V": 93
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 300,
+    "steepest_pitch_deg": 40,
+    "q_deg": [
+     0,
+     17,
+     -25,
+     -32
+    ],
+    "arm_only_shoulder_Nm": 0.254,
+    "max_payload_g_rated6V": 27,
+    "max_payload_g_rated6V_trim2": 19,
+    "max_payload_g_rated7V4": 74,
+    "max_payload_g_rated7V4_trim2": 66,
+    "max_payload_g_half_stall6V": 79
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 320,
+    "steepest_pitch_deg": 25,
+    "q_deg": [
+     0,
+     7,
+     -20,
+     -12
+    ],
+    "arm_only_shoulder_Nm": 0.264,
+    "max_payload_g_rated6V": 19,
+    "max_payload_g_rated6V_trim2": 11,
+    "max_payload_g_rated7V4": 63,
+    "max_payload_g_rated7V4_trim2": 55,
+    "max_payload_g_half_stall6V": 67
+   },
+   {
+    "tcp_height_mm": 25,
+    "reach_mm": 340,
+    "steepest_pitch_deg": null
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 80,
+    "steepest_pitch_deg": null
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 100,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     90,
+     -96,
+     -83
+    ],
+    "arm_only_shoulder_Nm": 0.084,
+    "max_payload_g_rated6V": 428,
+    "max_payload_g_rated6V_trim2": 403,
+    "max_payload_g_rated7V4": 568,
+    "max_payload_g_rated7V4_trim2": 543,
+    "max_payload_g_half_stall6V": 583
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 120,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     79,
+     -85,
+     -85
+    ],
+    "arm_only_shoulder_Nm": 0.111,
+    "max_payload_g_rated6V": 311,
+    "max_payload_g_rated6V_trim2": 290,
+    "max_payload_g_rated7V4": 428,
+    "max_payload_g_rated7V4_trim2": 407,
+    "max_payload_g_half_stall6V": 440
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 140,
+    "steepest_pitch_deg": 90,
+    "q_deg": [
+     0,
+     69,
+     -71,
+     -88
+    ],
+    "arm_only_shoulder_Nm": 0.138,
+    "max_payload_g_rated6V": 228,
+    "max_payload_g_rated6V_trim2": 210,
+    "max_payload_g_rated7V4": 328,
+    "max_payload_g_rated7V4_trim2": 310,
+    "max_payload_g_half_stall6V": 338
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 160,
+    "steepest_pitch_deg": 85,
+    "q_deg": [
+     0,
+     63,
+     -64,
+     -85
+    ],
+    "arm_only_shoulder_Nm": 0.153,
+    "max_payload_g_rated6V": 180,
+    "max_payload_g_rated6V_trim2": 164,
+    "max_payload_g_rated7V4": 268,
+    "max_payload_g_rated7V4_trim2": 252,
+    "max_payload_g_half_stall6V": 276
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 180,
+    "steepest_pitch_deg": 80,
+    "q_deg": [
+     0,
+     58,
+     -56,
+     -82
+    ],
+    "arm_only_shoulder_Nm": 0.169,
+    "max_payload_g_rated6V": 142,
+    "max_payload_g_rated6V_trim2": 128,
+    "max_payload_g_rated7V4": 220,
+    "max_payload_g_rated7V4_trim2": 206,
+    "max_payload_g_half_stall6V": 228
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 200,
+    "steepest_pitch_deg": 75,
+    "q_deg": [
+     0,
+     52,
+     -47,
+     -79
+    ],
+    "arm_only_shoulder_Nm": 0.185,
+    "max_payload_g_rated6V": 112,
+    "max_payload_g_rated6V_trim2": 99,
+    "max_payload_g_rated7V4": 182,
+    "max_payload_g_rated7V4_trim2": 169,
+    "max_payload_g_half_stall6V": 189
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 220,
+    "steepest_pitch_deg": 70,
+    "q_deg": [
+     0,
+     45,
+     -37,
+     -78
+    ],
+    "arm_only_shoulder_Nm": 0.201,
+    "max_payload_g_rated6V": 86,
+    "max_payload_g_rated6V_trim2": 75,
+    "max_payload_g_rated7V4": 150,
+    "max_payload_g_rated7V4_trim2": 139,
+    "max_payload_g_half_stall6V": 157
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 240,
+    "steepest_pitch_deg": 65,
+    "q_deg": [
+     0,
+     35,
+     -22,
+     -79
+    ],
+    "arm_only_shoulder_Nm": 0.218,
+    "max_payload_g_rated6V": 64,
+    "max_payload_g_rated6V_trim2": 54,
+    "max_payload_g_rated7V4": 123,
+    "max_payload_g_rated7V4_trim2": 113,
+    "max_payload_g_half_stall6V": 129
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 260,
+    "steepest_pitch_deg": 55,
+    "q_deg": [
+     0,
+     36,
+     -30,
+     -61
+    ],
+    "arm_only_shoulder_Nm": 0.225,
+    "max_payload_g_rated6V": 54,
+    "max_payload_g_rated6V_trim2": 45,
+    "max_payload_g_rated7V4": 108,
+    "max_payload_g_rated7V4_trim2": 99,
+    "max_payload_g_half_stall6V": 114
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 280,
+    "steepest_pitch_deg": 45,
+    "q_deg": [
+     0,
+     34,
+     -33,
+     -46
+    ],
+    "arm_only_shoulder_Nm": 0.234,
+    "max_payload_g_rated6V": 43,
+    "max_payload_g_rated6V_trim2": 34,
+    "max_payload_g_rated7V4": 94,
+    "max_payload_g_rated7V4_trim2": 85,
+    "max_payload_g_half_stall6V": 99
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 300,
+    "steepest_pitch_deg": 35,
+    "q_deg": [
+     0,
+     27,
+     -30,
+     -32
+    ],
+    "arm_only_shoulder_Nm": 0.247,
+    "max_payload_g_rated6V": 32,
+    "max_payload_g_rated6V_trim2": 23,
+    "max_payload_g_rated7V4": 79,
+    "max_payload_g_rated7V4_trim2": 70,
+    "max_payload_g_half_stall6V": 83
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 320,
+    "steepest_pitch_deg": 25,
+    "q_deg": [
+     0,
+     14,
+     -14,
+     -25
+    ],
+    "arm_only_shoulder_Nm": 0.263,
+    "max_payload_g_rated6V": 20,
+    "max_payload_g_rated6V_trim2": 12,
+    "max_payload_g_rated7V4": 64,
+    "max_payload_g_rated7V4_trim2": 56,
+    "max_payload_g_half_stall6V": 68
+   },
+   {
+    "tcp_height_mm": 60,
+    "reach_mm": 340,
+    "steepest_pitch_deg": null
+   }
+  ],
+  "reach_holding_50g_mm": {
+   "max_payload_g_rated6V_z25": 240,
+   "max_payload_g_rated6V_z60": 260,
+   "max_payload_g_rated6V_trim2_z25": 220,
+   "max_payload_g_rated6V_trim2_z60": 240,
+   "max_payload_g_rated7V4_z25": 320,
+   "max_payload_g_rated7V4_z60": 320,
+   "max_payload_g_rated7V4_trim2_z25": 320,
+   "max_payload_g_rated7V4_trim2_z60": 320
+  }
+ }
+}

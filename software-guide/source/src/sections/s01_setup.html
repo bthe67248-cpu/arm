@@ -1,0 +1,124 @@
+<section class="chap" id="setup" data-group="Foundations" data-short="Set up your computers">
+  <div class="chap-head"><span class="num">01</span><span class="time">1-2 h</span></div>
+  <h2>Set up your computers</h2>
+  <p>ROS 2 lives on Linux. Your PC runs Windows, so you'll run Ubuntu inside Windows with <b>WSL2</b> (Windows Subsystem for Linux). It's a real Linux kernel in a lightweight VM, and with WSLg it can even open GUI windows like RViz.</p>
+
+  <h3>Which ROS 2 version?</h3>
+  <table>
+    <tr><th>Distro</th><th>Released</th><th>Support ends</th><th>Ubuntu</th><th>Verdict for you</th></tr>
+    <tr><td><b>Jazzy Jalisco</b> (LTS)</td><td>May 2024</td><td>May 2029</td><td>24.04</td><td><b>Use this.</b> Every package you need (MoveIt 2, ros2_control, Gazebo Harmonic) has ready-made binaries.</td></tr>
+    <tr><td>Kilted Kaiju</td><td>May 2025</td><td>end of 2026</td><td>24.04</td><td>About to expire. Skip.</td></tr>
+    <tr><td>Lyrical Luth (LTS)</td><td>May 2026</td><td>May 2031</td><td>26.04</td><td>Newest, but it wants Ubuntu 26.04 and some packages are still catching up. Fine for your next project.</td></tr>
+  </table>
+  <p class="small">ROS 2 releases are named alphabetically, every May. "LTS" (long-term support) releases come out every two years and get 5 years of fixes.</p>
+
+  <h3>Step 1: WSL2 with Ubuntu 24.04</h3>
+  <p>In <b>PowerShell as administrator</b>:</p>
+  <pre data-lang="powershell"><code>wsl --install -d Ubuntu-24.04</code></pre>
+  <p>Reboot if asked, then open "Ubuntu 24.04" from the Start menu and create a Linux user name and password.</p>
+
+  <h4>Turn on mirrored networking</h4>
+  <p>By default WSL2 sits behind a private network (NAT), which blocks the multicast traffic ROS 2 uses to find other computers like the UNO Q. Mirrored mode puts WSL on your real network. Create or edit <code>%UserProfile%\.wslconfig</code> (Windows 11 22H2 or newer):</p>
+  <pre data-lang="ini"><code>[wsl2]
+networkingMode=mirrored</code></pre>
+  <p>Then run <code>wsl --shutdown</code> in PowerShell and reopen Ubuntu. If ROS 2 on the PC and the UNO Q still can't see each other, see <a href="#debug">Debugging</a> (Windows firewall and DDS discovery).</p>
+
+  <h3>Step 2: Install ROS 2 Jazzy (inside Ubuntu)</h3>
+  <p>These are the official steps from the ROS 2 docs (they switched to an <code>ros2-apt-source</code> package in 2025):</p>
+  <pre data-lang="bash"><code>locale  # should show UTF-8
+sudo apt update && sudo apt install locales
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+export LANG=en_US.UTF-8
+
+sudo apt install software-properties-common
+sudo add-apt-repository universe
+sudo apt update && sudo apt install curl -y
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+
+sudo apt update && sudo apt install ros-dev-tools
+sudo apt upgrade
+sudo apt install ros-jazzy-desktop</code></pre>
+  <p>Then the packages this project uses:</p>
+  <pre data-lang="bash"><code>sudo apt install ros-jazzy-ros2-control ros-jazzy-ros2-controllers \
+  ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui \
+  ros-jazzy-moveit ros-jazzy-ros-gz ros-jazzy-gz-ros2-control \
+  ros-jazzy-camera-calibration ros-jazzy-joint-state-topic-hardware-interface \
+  python3-serial python3-opencv
+echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
+source ~/.bashrc</code></pre>
+  <div class="callout"><p>The package <code>ros-jazzy-joint-state-topic-hardware-interface</code> comes from the ros-controls <code>topic_based_hardware_interfaces</code> repo, which is released for Jazzy. If <code>apt</code> can't find it, run <code>sudo apt update</code> first, then <code>apt search topic-hardware</code>.</p></div>
+  <p>Test it:</p>
+  <pre data-lang="bash"><code># terminal 1
+ros2 run demo_nodes_cpp talker
+# terminal 2
+ros2 run demo_nodes_py listener</code></pre>
+  <p>If the listener prints "I heard: Hello World", ROS 2 works. Also try <code>ros2 run turtlesim turtlesim_node</code>: a window should open (that's WSLg).</p>
+
+  <h3>Step 3: Give WSL your USB devices</h3>
+  <p>WSL can't see USB devices until you share them with <b>usbipd-win</b>. In PowerShell (run the install and <code>usbipd bind</code> in an administrator window; <code>list</code> and <code>attach</code> work in a normal one):</p>
+  <pre data-lang="powershell"><code>winget install --interactive --exact dorssel.usbipd-win
+usbipd list                          # find the FE-URT-1, note its BUSID like 2-3
+usbipd bind --busid 2-3              # once; survives reboots
+usbipd attach --wsl --busid 2-3      # every time you plug it in or reboot</code></pre>
+  <p>Inside Ubuntu, the adapter appears as <code>/dev/ttyUSB0</code> or <code>/dev/ttyACM0</code> (check with <code>ls /dev/tty*</code> before and after). Give yourself permission once:</p>
+  <pre data-lang="bash"><code>sudo usermod -aG dialout $USER   # then close and reopen the terminal</code></pre>
+  <div class="callout"><p><b>Windows-only path:</b> the Python servo code also runs directly on Windows. The port is then <code>COM5</code> (or similar, see Device Manager). This is handy for quick bench tests and for MATLAB. ROS 2 work happens in WSL.</p></div>
+
+  <h3>Step 4: The UNO Q</h3>
+  <p>The UNO Q's Linux side runs Debian with Docker (Arduino App Lab apps run in containers). ROS 2 Jazzy binaries target Ubuntu, so the clean way to run ROS 2 on the UNO Q is an official ROS container:</p>
+  <pre data-lang="bash"><code># on the UNO Q (ssh in or use its terminal)
+docker pull ros:jazzy-ros-base
+docker run -it --rm --network host --privileged \
+  -v /dev:/dev -v ~/arm_ws:/arm_ws ros:jazzy-ros-base bash
+# inside the container:
+apt update && apt install -y python3-serial
+ros2 topic list</code></pre>
+  <p><code>--network host</code> lets ROS 2 discovery reach your PC; <code>--privileged -v /dev:/dev</code> lets the container open the USB serial devices.</p>
+  <div class="callout unv"><p><span class="tag unv">unverified</span> I couldn't test ROS 2 on a UNO Q. The 2 GB RAM version should handle the driver and camera nodes; keep MoveIt, RViz and training on the PC. Arduino's docs say "Debian" without a version; secondary sources say Debian 13.</p></div>
+
+  <h3>Step 5: Your workspace</h3>
+  <p>A ROS 2 <b>workspace</b> is a folder with a <code>src/</code> directory of packages. <b>colcon</b> builds them.</p>
+  <pre data-lang="bash"><code>mkdir -p ~/arm_ws/src && cd ~/arm_ws/src
+ros2 pkg create --build-type ament_cmake arm_description
+ros2 pkg create --build-type ament_python arm_driver --dependencies rclpy sensor_msgs control_msgs trajectory_msgs
+cd ~/arm_ws
+colcon build --symlink-install
+source install/setup.bash        # every new terminal, after the /opt/ros one</code></pre>
+  <p>Your files will go here:</p>
+  <pre data-lang="text"><code>arm_ws/src/
+├── arm_description/          (ament_cmake)
+│   ├── urdf/arm.urdf.xacro
+│   ├── config/controllers.yaml
+│   ├── launch/bringup.launch.py
+│   └── CMakeLists.txt        ← install(DIRECTORY urdf config launch DESTINATION share/${PROJECT_NAME})
+└── arm_driver/               (ament_python)
+    ├── arm_driver/
+    │   ├── feetech_bus.py  joint_map.py  arm_kinematics.py
+    │   ├── servo_bridge.py move_to_point.py
+    └── setup.py              ← entry_points: 'servo_bridge = arm_driver.servo_bridge:main', ...</code></pre>
+  <details><summary>Show the two edits that make files and nodes findable</summary>
+    <p>In <code>arm_description/CMakeLists.txt</code>, before <code>ament_package()</code>:</p>
+    <pre data-lang="cmake"><code>install(DIRECTORY urdf config launch DESTINATION share/${PROJECT_NAME})</code></pre>
+    <p>In <code>arm_driver/setup.py</code>, inside <code>setup(...)</code>:</p>
+    <pre data-lang="python"><code>entry_points={
+    'console_scripts': [
+        'servo_bridge = arm_driver.servo_bridge:main',
+        'move_to_point = arm_driver.move_to_point:main',
+    ],
+},</code></pre>
+    <p>Rebuild with <code>colcon build --symlink-install</code> after changing either file. With <code>--symlink-install</code>, edits to Python files take effect without rebuilding.</p>
+  </details>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">Why set WSL2 to mirrored networking for this project?</p>
+    <div class="opts">
+      <button>It makes Python faster.</button>
+      <button>RViz needs it to open windows.</button>
+      <button>ROS 2 finds other machines (like the UNO Q) with multicast, which the default NAT network doesn't pass through.</button>
+    </div>
+    <p class="explain">DDS discovery uses multicast by default. In NAT mode WSL is behind a private network, so the UNO Q's announcements never reach it. RViz windows work either way through WSLg.</p>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+<!-- arm_mjcf.xml - the example arm for MuJoCo, with servo-like position actuators.
+     kp/kv/forcerange come from the HD1910M bench fit at stored gains 32/40 and 6 V
+     (duck notes); paired joints get twice the force and stiffness. -->
+<mujoco model="servo_arm">
+  <compiler angle="radian"/>
+  <option timestep="0.002"/>
+  <default>
+    <joint armature="0.0018" damping="0.05" frictionloss="0.02"/>
+    <geom type="capsule" size="0.015" rgba="0.8 0.6 0.2 1"/>
+    <default class="single">
+      <position kp="8.0" kv="0.13" forcerange="-1.18 1.18"/>
+    </default>
+    <default class="paired">
+      <position kp="16.0" kv="0.26" forcerange="-2.36 2.36"/>
+    </default>
+  </default>
+  <worldbody>
+    <light pos="0 0 1"/>
+    <geom type="plane" size="0.5 0.5 0.01" rgba="0.9 0.9 0.9 1"/>
+    <geom name="base" type="cylinder" size="0.06 0.02" pos="0 0 0.02"/>
+    <body name="turret" pos="0 0 0.04">
+      <joint name="base_yaw" axis="0 0 1" range="-2.6 2.6"/>
+      <geom type="box" size="0.025 0.025 0.03" pos="0 0 0.03" mass="0.08"/>
+      <body name="upper_arm" pos="0 0 0.06">
+        <joint name="shoulder" axis="0 -1 0" range="-0.2 2.9"/>
+        <geom fromto="0 0 0 0.15 0 0" mass="0.09"/>
+        <body name="forearm" pos="0.15 0 0">
+          <joint name="elbow" axis="0 -1 0" range="-2.6 2.6"/>
+          <geom fromto="0 0 0 0.15 0 0" mass="0.07"/>
+          <body name="wrist" pos="0.15 0 0">
+            <joint name="wrist_pitch" axis="0 -1 0" range="-2.0 2.0"/>
+            <geom fromto="0 0 0 0.03 0 0" mass="0.03"/>
+            <body name="hand" pos="0.03 0 0">
+              <joint name="wrist_roll" axis="1 0 0" range="-2.6 2.6"/>
+              <geom fromto="0 0 0 0.07 0 0" mass="0.05"/>
+              <site name="tip" pos="0.07 0 0" size="0.005"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <site name="target" pos="0.2 0 0.05" size="0.01" rgba="1 0 0 1"/>
+  </worldbody>
+  <actuator>
+    <position class="single" name="base_yaw" joint="base_yaw" ctrlrange="-2.6 2.6"/>
+    <position class="paired" name="shoulder" joint="shoulder" ctrlrange="-0.2 2.9"/>
+    <position class="paired" name="elbow" joint="elbow" ctrlrange="-2.6 2.6"/>
+    <position class="single" name="wrist_pitch" joint="wrist_pitch" ctrlrange="-2.0 2.0"/>
+    <position class="single" name="wrist_roll" joint="wrist_roll" ctrlrange="-2.6 2.6"/>
+  </actuator>
+</mujoco>

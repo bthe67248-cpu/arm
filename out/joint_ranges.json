@@ -1,0 +1,360 @@
+{
+ "upper from pose [0, 0, 0, 0, 0, 0] toward 200": {
+  "last_free_deg": 190,
+  "first_hit_deg": 192,
+  "hits": [
+   [
+    "gripper_cover",
+    "table",
+    -8.0
+   ]
+  ]
+ },
+ "upper from pose [0, 0, 0, 0, 0, 0] toward -90": {
+  "last_free_deg": -8,
+  "first_hit_deg": -10,
+  "hits": [
+   [
+    "servo_gripper",
+    "table",
+    -2.0
+   ]
+  ]
+ },
+ "upper from pose [0, 0, -90, 0, 0, 0] toward 200": {
+  "last_free_deg": null,
+  "first_hit_deg": 0,
+  "hits": [
+   [
+    "wrist_cradle",
+    "table",
+    -28.0
+   ],
+   [
+    "wrist_bracket",
+    "table",
+    -45.5
+   ],
+   [
+    "gripper_frame",
+    "table",
+    -103.5
+   ],
+   [
+    "gripper_cover",
+    "table",
+    -111.0
+   ]
+  ]
+ },
+ "upper from pose [0, 0, -90, 0, 0, 0] toward -90": {
+  "last_free_deg": null,
+  "first_hit_deg": 0,
+  "hits": [
+   [
+    "wrist_cradle",
+    "table",
+    -28.0
+   ],
+   [
+    "wrist_bracket",
+    "table",
+    -45.5
+   ],
+   [
+    "gripper_frame",
+    "table",
+    -103.5
+   ],
+   [
+    "gripper_cover",
+    "table",
+    -111.0
+   ]
+  ]
+ },
+ "fore from pose [0, 90, 0, 0, 0, 0] toward 180": {
+  "last_free_deg": 130,
+  "first_hit_deg": 132,
+  "hits": [
+   [
+    "forearm_plate_L",
+    "upper_arm_plate_L",
+    2.4
+   ],
+   [
+    "forearm_plate_R",
+    "upper_arm_plate_R",
+    2.4
+   ],
+   [
+    "gripper_cover",
+    "base_block",
+    257.3
+   ]
+  ]
+ },
+ "fore from pose [0, 90, 0, 0, 0, 0] toward -180": {
+  "last_free_deg": -130,
+  "first_hit_deg": -132,
+  "hits": [
+   [
+    "forearm_plate_L",
+    "upper_arm_plate_L",
+    2.4
+   ],
+   [
+    "forearm_plate_R",
+    "upper_arm_plate_R",
+    2.4
+   ]
+  ]
+ },
+ "wrist from pose [0, 90, -90, 0, 0, 0] toward 180": {
+  "last_free_deg": 110,
+  "first_hit_deg": 112,
+  "hits": [
+   [
+    "wrist_bracket",
+    "wrist_cradle",
+    3.9
+   ]
+  ]
+ },
+ "wrist from pose [0, 90, -90, 0, 0, 0] toward -180": {
+  "last_free_deg": -90,
+  "first_hit_deg": -92,
+  "hits": [
+   [
+    "wrist_bracket",
+    "wrist_cradle",
+    2.0
+   ]
+  ]
+ },
+ "roll from pose [0, 90, -90, 0, 0, 0] toward 180": {
+  "last_free_deg": 180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "roll from pose [0, 90, -90, 0, 0, 0] toward -180": {
+  "last_free_deg": -180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "jaw from pose [0, 90, -90, 0, 0, 0] toward 60": {
+  "last_free_deg": 60,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "jaw from pose [0, 90, -90, 0, 0, 0] toward -10": {
+  "last_free_deg": -10,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "upper from pose [30, 0, -60, 0, 0, 0] toward 200": {
+  "last_free_deg": null,
+  "first_hit_deg": 0,
+  "hits": [
+   [
+    "wrist_cradle",
+    "table",
+    -14.6
+   ],
+   [
+    "wrist_bracket",
+    "table",
+    -41.3
+   ],
+   [
+    "gripper_frame",
+    "table",
+    -92.1
+   ],
+   [
+    "gripper_cover",
+    "table",
+    -80.0
+   ]
+  ]
+ },
+ "upper from pose [-30, 0, -60, 0, 0, 0] toward 200": {
+  "last_free_deg": null,
+  "first_hit_deg": 0,
+  "hits": [
+   [
+    "wrist_cradle",
+    "table",
+    -14.6
+   ],
+   [
+    "wrist_bracket",
+    "table",
+    -41.3
+   ],
+   [
+    "gripper_frame",
+    "table",
+    -92.1
+   ],
+   [
+    "gripper_cover",
+    "table",
+    -80.0
+   ]
+  ]
+ },
+ "yaw from pose [0, 90, -90, 0, 0, 0] toward 180": {
+  "last_free_deg": 180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "yaw from pose [0, 90, -90, 0, 0, 0] toward -180": {
+  "last_free_deg": -130,
+  "first_hit_deg": -135,
+  "hits": [
+   [
+    "wrist_bracket",
+    "tube_mast",
+    755.3
+   ]
+  ]
+ },
+ "yaw from pose [0, 120, -30, 0, 0, 0] toward 180": {
+  "last_free_deg": 180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "yaw from pose [0, 120, -30, 0, 0, 0] toward -180": {
+  "last_free_deg": -180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "yaw from pose [0, 45, -45, -45, 0, 0] toward 180": {
+  "last_free_deg": 180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "yaw from pose [0, 20, -20, 0, 0, 0] toward 180": {
+  "last_free_deg": 180,
+  "first_hit_deg": null,
+  "hits": []
+ },
+ "finger_L vs finger_R overlap mm3 by jaw angle": {
+  "-3": 389.19,
+  "-1": 80.66,
+  "0": 0.0,
+  "1": 0.0,
+  "4": 0.0,
+  "7": 0.0,
+  "10": 0.0,
+  "13": 0.0,
+  "16": 0.0,
+  "19": 0.0,
+  "22": 0.0,
+  "25": 0.0,
+  "28": 0.0,
+  "31": 0.0,
+  "34": 0.0,
+  "37": 0.0,
+  "40": 0.0
+ },
+ "closest table pick (r mm, pitch) per yaw, z 20 mm": {
+  "-115": [
+   150,
+   90
+  ],
+  "-105": [
+   140,
+   90
+  ],
+  "-95": [
+   140,
+   90
+  ],
+  "-85": [
+   140,
+   90
+  ],
+  "-75": [
+   140,
+   90
+  ],
+  "-65": [
+   120,
+   90
+  ],
+  "-55": [
+   90,
+   90
+  ],
+  "-45": [
+   80,
+   90
+  ],
+  "-35": [
+   80,
+   90
+  ],
+  "-25": [
+   80,
+   90
+  ],
+  "-15": [
+   80,
+   90
+  ],
+  "-5": [
+   80,
+   90
+  ],
+  "5": [
+   80,
+   90
+  ],
+  "15": [
+   80,
+   90
+  ],
+  "25": [
+   80,
+   90
+  ],
+  "35": [
+   80,
+   90
+  ],
+  "45": [
+   80,
+   90
+  ],
+  "55": [
+   90,
+   90
+  ],
+  "65": [
+   120,
+   90
+  ],
+  "75": [
+   140,
+   90
+  ],
+  "85": [
+   140,
+   90
+  ],
+  "95": [
+   140,
+   90
+  ],
+  "105": [
+   140,
+   90
+  ],
+  "115": [
+   150,
+   90
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+<section class="chap" id="safety" data-group="Doing it right" data-short="Safety">
+  <div class="chap-head"><span class="num">11</span><span class="time">read before the first real move</span></div>
+  <h2>Safety: for you, the arm, and the people nearby</h2>
+  <p>A small arm can still pinch fingers, swing into a face, strip its gears, or overheat a servo. Most accidents come from software doing something you didn't expect at startup or when data goes bad. The fixes are cheap if they're there from day one.</p>
+
+  <h3>Before every session</h3>
+  <ul class="checklist" data-key="safety_session">
+    <li>Bench supply set to 6.0 V with a current limit you chose, not the maximum.</li>
+    <li>A way to cut servo power within reach: the supply's output button, or a switch in the servo power line. Software stops are not enough.</li>
+    <li>Arm clear of faces, cables, laptop screens and anything fragile within its full reach (about 40 cm here) plus a margin.</li>
+    <li>Safety glasses on when testing new code near your face, especially with a gripper or a camera mount near the tip.</li>
+    <li>Torque limit (register 48) set low for new code; raise it only once the motion is right.</li>
+  </ul>
+
+  <h3>Built into the code</h3>
+  <ul class="checklist" data-key="safety_code">
+    <li><b>Angle limits in EEPROM</b> (registers 9 and 11) on every servo, so even a bad command can't drive a joint into the frame.</li>
+    <li><b>Joint limits in the URDF</b> matching those, so planners never ask for the impossible.</li>
+    <li><b>Torque on without a jump:</b> goal = present position, then torque on (<code>hold_here()</code>).</li>
+    <li><b>Start order:</b> servo bridge first, check <code>/servo/joint_states</code>, then controllers.</li>
+    <li><b>Rate limits:</b> clamp how far a target may move per control cycle, in the tracker, teleop and any learned policy.</li>
+    <li><b>Watchdog:</b> if commands stop arriving (a crashed node, a lost network), hold position rather than chase a stale target.</li>
+    <li><b>Health monitoring:</b> log voltage, temperature and current; stop above about 70 °C or when current stays high while still.</li>
+    <li><b>Paired servos checked:</b> idle current similar on both halves after every calibration.</li>
+    <li><b>Exit cleanly:</b> catch Ctrl+C and decide on purpose: hold (safe if the power stays on) or go limp (the arm falls; support it first).</li>
+  </ul>
+
+  <div class="callout danger"><p><b>Going limp is not "safe" for an arm.</b> With torque off, gravity drops the shoulder and elbow. Cutting power in an emergency is right when something is being crushed; for a planned stop, move to a rest pose first, then switch torque off.</p></div>
+
+  <h3>Learned policies need a fence</h3>
+  <p>A neural network will occasionally output nonsense, especially on inputs it never saw. Never send its output to the servos directly. Wrap it: clamp to joint limits, limit speed, refuse targets outside the workspace box above the table, and run the first trials at reduced speed with your hand on the power.</p>
+
+  <div class="callout"><p><span class="tag ind">industry</span> Industrial robot safety follows standards such as ISO 10218-1 and -2 (industrial robots and robot cells; the 2025 edition takes in the rules for collaborative robots that work near people, which used to be in ISO/TS 15066), and every machine gets a written <b>risk assessment</b>: list the hazards, how likely and how bad each is, and the measure that reduces it. Emergency stops are hard-wired, not software. Collaborative arms limit speed, force and power when a person is near. A one-page risk assessment for your arm, in your README, signals maturity to any hiring manager.</p></div>
+</section>

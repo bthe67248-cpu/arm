@@ -1,0 +1,62 @@
+<section class="chap" id="sources" data-group="Reference" data-short="What was tested, what wasn't">
+  <div class="chap-head"><span class="num">15</span><span class="time">reference</span></div>
+  <h2>What was tested, what wasn't, and where to read more</h2>
+
+  <h3>Tested in my workspace</h3>
+  <ul>
+    <li><b>Servo driver</b> (<code>feetech_bus.py</code>): packets checked byte for byte against known examples; ping, read, write, sync read and sync write run against a simulated servo bus that parses real packets.</li>
+    <li><b>Joint map and paired servos:</b> angle ↔ ticks, signs, clamping, the disagreement warning.</li>
+    <li><b>Kinematics:</b> 5,000+ random IK → FK round trips; the DH table matches the geometric FK; the elbow-up branch is consistent; DLS converges.</li>
+    <li><b>URDF:</b> expanded with xacro; its tool0 position matches <code>arm_kinematics.fk</code>; MuJoCo loads it.</li>
+    <li><b>Servo bridge:</b> run with stand-in ROS classes and the simulated bus: commands become servo moves, states come back in radians, NaN commands are ignored.</li>
+    <li><b>Vision:</b> camera calibration on synthetic checkerboard views; homography; hand-eye calibration recovers a known camera pose; A010 frame parser (both length conventions); Vision AI JSON reader.</li>
+    <li><b>Tracking and teach/replay</b> against the simulated bus, including the threaded tracker holding a steady 50 Hz while detections arrive slowly.</li>
+    <li><b>MuJoCo:</b> the MJCF tip matches FK; the demo's sag numbers; the RL environment passes Gymnasium's checker; PPO training and its measured results (section 09).</li>
+    <li><b>Firmware sketch:</b> the packet-building code compiled as C and matched the Python driver's bytes.</li>
+    <li><b>The page's labs:</b> IK and packet math cross-checked against the Python code; every button and slider clicked in a scripted browser with no errors.</li>
+    <li><b>Second review:</b> two separate reviewers checked the whole guide for technical mistakes; their fixes are in.</li>
+  </ul>
+
+  <h3>Not run here (checked against official documentation only)</h3>
+  <ul>
+    <li><b>Anything that needs ROS 2 itself:</b> launch files, controllers, ros2_control, MoveIt, Gazebo, the ROS commands. I couldn't install ROS 2 in my workspace.</li>
+    <li><b>MATLAB and Simulink</b> scripts and steps.</li>
+    <li><b>LeRobot</b> commands, and PyTorch on the RX 9070.</li>
+    <li><b>Anything on the real hardware:</b> HD1910M servos, FE-URT-1, UNO Q, Vision AI V2, A010.</li>
+  </ul>
+
+  <h3>Unverified facts, in one list</h3>
+  <ul class="checklist" data-key="unverified">
+    <li>HD1910M stall and rated torque (the labs use about 1.18 N·m stall and 0.29 N·m rated per servo as placeholders) and stall current.</li>
+    <li>HD1910M operating mode register (33) reading 4, and its error-byte bit meanings.</li>
+    <li>Which USB-serial chip the FE-URT-1 uses (affects read latency settings).</li>
+    <li>The servo bus logic level, before wiring it to the UNO Q's 3.3 V pins.</li>
+    <li>The exact ros2_control hardware plugin <code>on_init</code> signature for your Jazzy version.</li>
+    <li>Docker availability and ROS 2 performance on the UNO Q; the Bridge API names.</li>
+    <li>Whether A010 values are axial or radial distance; parts of its frame header.</li>
+    <li>The Vision AI V2 model training workflow and the <code>AT+ID?</code> reply.</li>
+    <li>Whether LeRobot's Feetech code accepts the HD1910M; LeRobot command names for your installed version.</li>
+    <li>PyTorch/ROCm and LeRobot on the RX 9070 (RDNA4).</li>
+    <li>The MJCF servo parameters for your servos and voltage (refit by system identification).</li>
+  </ul>
+
+  <h3>Where to read more</h3>
+  <table>
+    <tr><th>Topic</th><th>Source (search these names)</th></tr>
+    <tr><td>ROS 2</td><td>docs.ros.org, Jazzy: Installation (Ubuntu deb packages), Tutorials (Beginner: CLI tools, Client libraries)</td></tr>
+    <tr><td>ros2_control</td><td>control.ros.org, Jazzy: Getting started, Writing a hardware component; the ros2_control_demos repository (jazzy branch)</td></tr>
+    <tr><td>Topic hardware interface</td><td>github.com/ros-controls/topic_based_hardware_interfaces</td></tr>
+    <tr><td>MoveIt 2</td><td>moveit.picknik.ai: Getting started, MoveIt Setup Assistant, Kinematics configuration</td></tr>
+    <tr><td>Gazebo</td><td>gazebosim.org (Harmonic) and the gz_ros2_control documentation</td></tr>
+    <tr><td>MuJoCo</td><td>mujoco.readthedocs.io: Overview, XML reference (position actuators), Python bindings</td></tr>
+    <tr><td>Kinematics textbooks</td><td>Lynch and Park, <i>Modern Robotics</i> (free PDF and Coursera course); Craig, <i>Introduction to Robotics</i>; Siciliano et al., <i>Robotics: Modelling, Planning and Control</i></td></tr>
+    <tr><td>MATLAB</td><td>MathWorks: MATLAB/Simulink/Simscape/Control Design Onramps; Robotics System Toolbox (importrobot, inverseKinematics); Simscape Multibody (smimport); ROS Toolbox</td></tr>
+    <tr><td>OpenCV</td><td>docs.opencv.org: Camera calibration tutorial, calibrateHandEye, ArUco detection</td></tr>
+    <tr><td>LeRobot</td><td>huggingface.co/docs/lerobot: Installation, Imitation learning on real robots, Bring your own hardware</td></tr>
+    <tr><td>RL</td><td>Stable-Baselines3 docs (PPO); Gymnasium docs (custom environments); OpenAI "Spinning Up" for the concepts</td></tr>
+    <tr><td>AMD GPUs</td><td>rocm.docs.amd.com: compatibility matrix, PyTorch installation (Linux, WSL)</td></tr>
+    <tr><td>Grove Vision AI V2</td><td>Seeed Studio wiki: Grove Vision AI V2, SSCMA AT command protocol, SenseCraft AI</td></tr>
+    <tr><td>MaixSense A010</td><td>Sipeed wiki: MaixSense A010</td></tr>
+    <tr><td>Arduino UNO Q</td><td>docs.arduino.cc: UNO Q user manual, App Lab, Bridge</td></tr>
+  </table>
+</section>

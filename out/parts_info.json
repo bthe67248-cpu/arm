@@ -1,0 +1,338 @@
+{
+ "base_block": {
+  "link": "base",
+  "qty": 1,
+  "print": "flat on its bottom face, 100% infill (or 50% gyroid with the rubber feet, see NOTES)",
+  "bbox_mm": [
+   165.0,
+   200.0,
+   46.0
+  ],
+  "solid_cc": 1426.59,
+  "est_mass_g_30pct": 1768.9,
+  "est_mass_g_50pct": 1768.9,
+  "solid_fraction": 0.08
+ },
+ "tower_upper": {
+  "link": "base",
+  "qty": 1,
+  "print": "flange down",
+  "bbox_mm": [
+   52.0,
+   39.0,
+   20.0
+  ],
+  "solid_cc": 13.36,
+  "est_mass_g_30pct": 11.3,
+  "est_mass_g_50pct": 12.8,
+  "solid_fraction": 0.54
+ },
+ "horn_coupler": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "disc down, dogs up",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   7.0
+  ],
+  "solid_cc": 0.79,
+  "est_mass_g_30pct": 1.0,
+  "est_mass_g_50pct": 1.0,
+  "solid_fraction": 1.0
+ },
+ "yaw_shaft": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "standing, wide end down, 100% infill or 6 walls",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   31.0
+  ],
+  "solid_cc": 2.65,
+  "est_mass_g_30pct": 3.3,
+  "est_mass_g_50pct": 3.3,
+  "solid_fraction": 0.83
+ },
+ "bearing_spacer": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "standing",
+  "bbox_mm": [
+   11.5,
+   11.5,
+   4.0
+  ],
+  "solid_cc": 0.2,
+  "est_mass_g_30pct": 0.3,
+  "est_mass_g_50pct": 0.3,
+  "solid_fraction": 1.0
+ },
+ "top_washer": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "flat",
+  "bbox_mm": [
+   11.5,
+   11.5,
+   1.0
+  ],
+  "solid_cc": 0.05,
+  "est_mass_g_30pct": 0.1,
+  "est_mass_g_50pct": 0.1,
+  "solid_fraction": 1.0
+ },
+ "turntable": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "plate down",
+  "bbox_mm": [
+   43.0,
+   58.0,
+   31.5
+  ],
+  "solid_cc": 20.4,
+  "est_mass_g_30pct": 17.9,
+  "est_mass_g_50pct": 20.0,
+  "solid_fraction": 0.58
+ },
+ "upper_arm_plate_L": {
+  "link": "upper",
+  "qty": 1,
+  "print": "flat on its inner face",
+  "bbox_mm": [
+   102.8,
+   24.0,
+   4.0
+  ],
+  "solid_cc": 7.58,
+  "est_mass_g_30pct": 7.1,
+  "est_mass_g_50pct": 7.8,
+  "solid_fraction": 0.66
+ },
+ "upper_arm_plate_R": {
+  "link": "upper",
+  "qty": 1,
+  "print": "flat on its inner face",
+  "bbox_mm": [
+   102.8,
+   24.0,
+   4.0
+  ],
+  "solid_cc": 7.58,
+  "est_mass_g_30pct": 7.1,
+  "est_mass_g_50pct": 7.8,
+  "solid_fraction": 0.66
+ },
+ "upper_arm_spacer": {
+  "link": "upper",
+  "qty": 1,
+  "print": "as modelled",
+  "bbox_mm": [
+   10.0,
+   59.0,
+   18.0
+  ],
+  "solid_cc": 5.94,
+  "est_mass_g_30pct": 6.2,
+  "est_mass_g_50pct": 6.5,
+  "solid_fraction": 0.78
+ },
+ "elbow_cradle": {
+  "link": "upper",
+  "qty": 1,
+  "print": "floor down",
+  "bbox_mm": [
+   46.5,
+   59.0,
+   24.0
+  ],
+  "solid_cc": 17.04,
+  "est_mass_g_30pct": 16.1,
+  "est_mass_g_50pct": 17.5,
+  "solid_fraction": 0.66
+ },
+ "forearm_plate_L": {
+  "link": "fore",
+  "qty": 1,
+  "print": "flat on its inner face",
+  "bbox_mm": [
+   92.8,
+   24.0,
+   4.0
+  ],
+  "solid_cc": 6.84,
+  "est_mass_g_30pct": 6.5,
+  "est_mass_g_50pct": 7.1,
+  "solid_fraction": 0.66
+ },
+ "forearm_plate_R": {
+  "link": "fore",
+  "qty": 1,
+  "print": "flat on its inner face",
+  "bbox_mm": [
+   92.8,
+   24.0,
+   4.0
+  ],
+  "solid_cc": 6.84,
+  "est_mass_g_30pct": 6.5,
+  "est_mass_g_50pct": 7.1,
+  "solid_fraction": 0.66
+ },
+ "forearm_spacer": {
+  "link": "fore",
+  "qty": 1,
+  "print": "as modelled",
+  "bbox_mm": [
+   10.0,
+   59.0,
+   18.0
+  ],
+  "solid_cc": 5.94,
+  "est_mass_g_30pct": 6.2,
+  "est_mass_g_50pct": 6.5,
+  "solid_fraction": 0.78
+ },
+ "wrist_cradle": {
+  "link": "fore",
+  "qty": 1,
+  "print": "floor down",
+  "bbox_mm": [
+   49.5,
+   59.0,
+   24.0
+  ],
+  "solid_cc": 15.25,
+  "est_mass_g_30pct": 14.0,
+  "est_mass_g_50pct": 15.4,
+  "solid_fraction": 0.63
+ },
+ "wrist_bracket": {
+  "link": "wrist",
+  "qty": 1,
+  "print": "standing on the bottom edges of its plates and cross plate",
+  "bbox_mm": [
+   44.0,
+   37.3,
+   39.0
+  ],
+  "solid_cc": 11.45,
+  "est_mass_g_30pct": 12.9,
+  "est_mass_g_50pct": 13.3,
+  "solid_fraction": 0.87
+ },
+ "gripper_frame": {
+  "link": "roll",
+  "qty": 1,
+  "print": "on its back plate, floor and side wall standing up",
+  "bbox_mm": [
+   46.0,
+   52.0,
+   44.0
+  ],
+  "solid_cc": 16.4,
+  "est_mass_g_30pct": 17.0,
+  "est_mass_g_50pct": 17.9,
+  "solid_fraction": 0.76
+ },
+ "gripper_cover": {
+  "link": "roll",
+  "qty": 1,
+  "print": "cover plate down, tray walls up",
+  "bbox_mm": [
+   46.6,
+   52.0,
+   36.3
+  ],
+  "solid_cc": 11.5,
+  "est_mass_g_30pct": 13.0,
+  "est_mass_g_50pct": 13.3,
+  "solid_fraction": 0.87
+ },
+ "finger_bushing": {
+  "link": "roll",
+  "qty": 1,
+  "print": "standing",
+  "bbox_mm": [
+   7.0,
+   7.0,
+   5.3
+  ],
+  "solid_cc": 0.16,
+  "est_mass_g_30pct": 0.2,
+  "est_mass_g_50pct": 0.2,
+  "solid_fraction": 1.0
+ },
+ "finger_L": {
+  "link": "jaw",
+  "qty": 1,
+  "print": "flat, gear side down, pad standing up",
+  "bbox_mm": [
+   75.8,
+   27.0,
+   18.0
+  ],
+  "solid_cc": 5.81,
+  "est_mass_g_30pct": 5.8,
+  "est_mass_g_50pct": 6.2,
+  "solid_fraction": 0.72
+ },
+ "finger_R": {
+  "link": "jaw2",
+  "qty": 1,
+  "print": "flat, gear side down, pad standing up",
+  "bbox_mm": [
+   75.7,
+   26.6,
+   18.0
+  ],
+  "solid_cc": 5.92,
+  "est_mass_g_30pct": 5.6,
+  "est_mass_g_50pct": 6.1,
+  "solid_fraction": 0.67
+ },
+ "mast_corner": {
+  "link": "base",
+  "qty": 1,
+  "print": "upside down (mast socket opening up)",
+  "bbox_mm": [
+   66.5,
+   30.5,
+   64.5
+  ],
+  "solid_cc": 54.73,
+  "est_mass_g_30pct": 41.4,
+  "est_mass_g_50pct": 48.9,
+  "solid_fraction": 0.44
+ },
+ "a010_holder": {
+  "link": "base",
+  "qty": 1,
+  "print": "on its end, boom tunnel vertical; supports under the cradle and inside the A010 pocket (pull them out through the open +y end)",
+  "bbox_mm": [
+   48.8,
+   98.9,
+   65.6
+  ],
+  "solid_cc": 43.8,
+  "est_mass_g_30pct": 36.3,
+  "est_mass_g_50pct": 41.4,
+  "solid_fraction": 0.53
+ },
+ "fit_coupon": {
+  "link": "none",
+  "qty": 1,
+  "print": "flat",
+  "bbox_mm": [
+   128.0,
+   78.3,
+   12.0
+  ],
+  "solid_cc": 17.01,
+  "est_mass_g_30pct": 17.1,
+  "est_mass_g_50pct": 18.2,
+  "solid_fraction": 0.73
+ }
+}

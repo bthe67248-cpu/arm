@@ -1,0 +1,123 @@
+<section class="chap" id="matlab" data-group="Math" data-short="MATLAB and Simulink">
+  <div class="chap-head"><span class="num">07</span><span class="time">a weekend; do the free Onramp courses first</span></div>
+  <h2>MATLAB and Simulink: model the arm, design its control</h2>
+  <p>MATLAB is where many engineering teams prototype math, and Simulink is where they model and simulate dynamic systems as block diagrams. For your arm they give you three things: kinematics checks against your Python code, a physics model (Simscape Multibody) to design and tune control, and a bridge to your ROS 2 system. Cal Poly Pomona has a campus-wide license, so you can install it on your Windows PC.</p>
+
+  <h3>Setup</h3>
+  <ol class="steps">
+    <li>Sign in to MathWorks with your campus email and install MATLAB through the campus license.</li>
+    <li>Add these products in the installer: <b>Simulink</b>, <b>Robotics System Toolbox</b>, <b>Simscape</b>, <b>Simscape Multibody</b>, <b>Control System Toolbox</b>, <b>ROS Toolbox</b>. Optional: Simulink Control Design (automatic tuning), Optimization Toolbox.</li>
+    <li>Check what you have: type <code>ver</code> in the Command Window.</li>
+    <li>Do the free online courses on MathWorks' site, about 2 hours each: <b>MATLAB Onramp</b>, <b>Simulink Onramp</b>, then <b>Simscape Onramp</b> and <b>Control Design Onramp with Simulink</b>. They're the fastest way in, and the certificates are worth listing on a résumé.</li>
+  </ol>
+  <div class="callout"><p>Your URDF is a xacro file; MATLAB needs plain URDF. In WSL: <code>xacro arm.urdf.xacro hw:=mock &gt; arm.urdf</code>, then copy <code>arm.urdf</code> to a Windows folder (WSL can see Windows drives under <code>/mnt/c/</code>).</p></div>
+
+  <h3>1. Kinematics with Robotics System Toolbox</h3>
+  <p>Import the URDF as a <code>rigidBodyTree</code>, then FK is <code>getTransform</code> and IK is an <code>inverseKinematics</code> object. Compare the numbers with <code>arm_kinematics.py</code>; they should agree to a fraction of a millimetre.</p>
+  <details open>
+    <summary>arm_kinematics_demo.m</summary>
+    {{code:matlab/arm_kinematics_demo.m|matlab}}
+  </details>
+  <div class="grid2">
+    <div class="card"><h4>The weights vector</h4><p><code>[wx wy wz  px py pz]</code>: the first three weight orientation error, the last three position error. <code>[0 0 0 1 1 1]</code> means "get the position right, I don't care about orientation", which is what a 5-joint arm often needs (section 04).</p></div>
+    <div class="card"><h4>Building target poses</h4><p><code>trvec2tform([x y z])</code> makes a pure translation; <code>axang2tform([ax ay az angle])</code> a pure rotation. Multiply them, translation first. Rotating the tool's x axis down to −z is +90° about y.</p></div>
+  </div>
+  <p>Other toolbox functions worth knowing: <code>analyticalInverseKinematics</code> (tries to generate a closed-form solver for your tree), <code>generalizedInverseKinematics</code> (IK with extra constraints like joint limits or "stay above the table"), <code>trapveltraj</code> and <code>quinticpolytraj</code> (smooth joint trajectories), and <code>checkCollision</code>.</p>
+  <div class="callout warn"><p><span class="tag unv">not run here</span> I don't have MATLAB in my workspace. The scripts follow the MathWorks documentation; check <code>showdetails(robot)</code> first, because the joint order in the configuration vector follows the URDF, and a wrong order is the usual first error.</p></div>
+
+  <h3>2. A physics model: Simscape Multibody</h3>
+  <p>Simscape Multibody builds a 3D, physically simulated model of the arm from the same URDF:</p>
+  <pre data-lang="matlab"><code>smimport('arm.urdf');      % creates a Simulink model with a block per link and joint</code></pre>
+  <p>Open the generated model and press Run: the arm falls under gravity, because nothing drives the joints yet. Now give each joint a servo:</p>
+  <ol class="steps">
+    <li>Double-click a <b>Revolute Joint</b> block. Under <i>Actuation</i>, set Torque to <b>Provided by Input</b> and Motion to <b>Automatically Computed</b>. Under <i>Sensing</i>, tick <b>Position</b> and <b>Velocity</b>. The block grows a torque input and angle/speed outputs.</li>
+    <li>Build a <b>servo subsystem</b> once, and copy it to every joint:
+      <pre data-lang="text"><code>target angle ─►(+)─► PD controller ─► Saturation (±stall torque) ─► torque input of the joint
+                ▲(−)                                                         │
+                └────────────── measured angle ◄─────────────────────────────┘</code></pre>
+      Use Simulink's PID Controller block set to PD. Add a Transport Delay block in the feedback path when you want to model a loop that runs through the bus or a camera. Use Simulink-PS Converter and PS-Simulink Converter blocks where Simulink signals meet Simscape physical signals.</li>
+    <li>For a paired joint, double the saturation limit (two servos) and the inertia the motors add.</li>
+    <li>Feed the targets from your IK: the <b>Inverse Kinematics</b> block (Robotics System Toolbox library). Set the rigidBodyTree and end effector in its parameters, feed it Pose, Weights and InitialGuess signals, and it outputs joint angles. Or play back a trajectory from a MATLAB variable with a From Workspace block.</li>
+    <li>Log the joint angles and torques (right-click a signal → Log Selected Signals), run, and look in the Simulation Data Inspector.</li>
+  </ol>
+  <p>What this model tells you that FK/IK can't: how much torque each joint needs during a fast move (not just holding still), whether a payload makes the shoulder saturate, how much the arm overshoots, and how gains and delay change all of that. It's the same experiment as the MuJoCo demo in section 06, in the tool many aerospace and automotive teams use.</p>
+
+  <h3>3. Control design: why the servo behaves the way it does</h3>
+  <p>One joint, simplified, is an inertia J with friction b, pushed by a torque τ:</p>
+  <pre data-lang="text"><code>J·θ'' + b·θ' = τ − gravity torque           transfer function (no gravity):  P(s) = 1 / (J s² + b s)
+PD control:    τ = Kp·(θ_target − θ) − Kd·θ'
+closed loop ≈  natural frequency ωn = √(Kp/J),   damping ratio ζ = (Kd + b) / (2√(Kp·J))</code></pre>
+  <ul>
+    <li><b>Kp</b> is stiffness: bigger means faster and smaller gravity sag, but more overshoot.</li>
+    <li><b>Kd</b> is damping: it removes overshoot. ζ ≈ 0.7 is the classic sweet spot.</li>
+    <li><b>Ki</b> (integral) removes steady error such as gravity sag, slowly, and can cause slow oscillation and windup.</li>
+    <li><b>Delay</b> eats phase margin. A loop that's fine at 0 ms rings at 20 ms and oscillates at 30 ms. That's why the servo runs its own fast loop internally and you send it goals, and why camera-based tracking (section 08) must be gentle.</li>
+    <li><b>Saturation:</b> once the torque hits the servo's limit, the loop is no longer linear and tuning rules stop applying.</li>
+  </ul>
+  <details>
+    <summary>servo_loop_design.m (Control System Toolbox)</summary>
+    {{code:matlab/servo_loop_design.m|matlab}}
+  </details>
+
+  <div class="lab" id="pidlab">
+    <h4>Lab: one joint under PD control</h4>
+    <p>A 1-DOF joint, simulated in your browser. Grey is the command, blue the angle, orange the motor torque (scaled to ± the torque limit). Try the presets, then tune by hand.</p>
+    <div class="row">
+      <button data-pidpreset='{"kp":3.4,"kd":0.11,"ki":0,"delay":0,"grav":0,"step":10,"tmax":1.18}'>Well damped</button>
+      <button data-pidpreset='{"kp":20,"kd":0.05,"ki":0,"delay":0,"grav":0,"step":10,"tmax":1.18}'>Too much P, too little D</button>
+      <button data-pidpreset='{"kp":3.4,"kd":0.11,"ki":0,"delay":30,"grav":0,"step":10,"tmax":1.18}'>Same gains, 30 ms delay</button>
+      <button data-pidpreset='{"kp":0.8,"kd":0.05,"ki":0,"delay":30,"grav":0,"step":10,"tmax":1.18}'>Delay, gentler gains</button>
+      <button data-pidpreset='{"kp":3.4,"kd":0.11,"ki":0,"delay":0,"grav":0.4,"step":10,"tmax":1.18}'>Gravity sag</button>
+      <button data-pidpreset='{"kp":3.4,"kd":0.11,"ki":40,"delay":0,"grav":0.4,"step":10,"tmax":1.18}'>Integral removes sag</button>
+      <button data-pidpreset='{"kp":3.4,"kd":0.11,"ki":0,"delay":0,"grav":0,"step":90,"tmax":0.5}'>Big step, torque limit</button>
+    </div>
+    <canvas id="pid_canvas" style="margin-top:10px"></canvas>
+    <div class="ctrls">
+      <label>J inertia (kg·m²) <input id="pid_J" type="range" min="0.0005" max="0.02" step="0.0001" value="0.0038"><span class="v"></span></label>
+      <label>b friction (N·m·s/rad) <input id="pid_b" type="range" min="0" max="0.3" step="0.005" value="0.05"><span class="v"></span></label>
+      <label>Kp (N·m/rad) <input id="pid_kp" type="range" min="0" max="30" step="0.1" value="3.4"><span class="v"></span></label>
+      <label>Kd (N·m·s/rad) <input id="pid_kd" type="range" min="0" max="1" step="0.005" value="0.11"><span class="v"></span></label>
+      <label>Ki (N·m/(rad·s)) <input id="pid_ki" type="range" min="0" max="80" step="1" value="0"><span class="v"></span></label>
+      <label>Feedback delay (ms) <input id="pid_delay" type="range" min="0" max="50" step="1" value="0"><span class="v"></span></label>
+      <label>Torque limit (N·m) <input id="pid_tmax" type="range" min="0.1" max="3" step="0.02" value="1.18"><span class="v"></span></label>
+      <label>Step size (°) <input id="pid_step" type="range" min="1" max="90" step="1" value="10"><span class="v"></span></label>
+      <label>Gravity torque m·g·r (N·m) <input id="pid_grav" type="range" min="0" max="1.5" step="0.01" value="0"><span class="v"></span></label>
+    </div>
+    <pre class="readout" id="pid_out"></pre>
+    <p class="small">The servo's internal gains are registers 21-23. Change them only after you've modeled why, written the old values down, and tested at a low torque limit.</p>
+  </div>
+
+  <h3>4. Validate the model against the real arm</h3>
+  <ol class="steps">
+    <li>Log a real move: command a step on one joint and record present position from the bus with timestamps (for example, a loop over <code>bus.read_position()</code> writing a CSV), or record <code>/joint_states</code> with <code>ros2 bag record</code>.</li>
+    <li>Bring it into MATLAB: <code>T = readtable('elbow_step.csv');</code></li>
+    <li>Run the Simulink model with the same command and plot both on one axis.</li>
+    <li>Adjust J, b and the gains until they match. That's roadmap milestone M11, and it's exactly what controls engineers do in industry.</li>
+  </ol>
+
+  <h3>5. Talk to ROS 2 from MATLAB</h3>
+  <p>ROS Toolbox lets MATLAB (and Simulink) join your ROS 2 network as a node: subscribe to <code>/joint_states</code>, publish targets, call services.</p>
+  <details open>
+    <summary>ros2_listen.m</summary>
+    {{code:matlab/ros2_listen.m|matlab}}
+  </details>
+  <ul>
+    <li>MATLAB on Windows and ROS 2 in WSL find each other when WSL uses mirrored networking (section 01) and both use the same <code>ROS_DOMAIN_ID</code>. In MATLAB: <code>setenv("ROS_DOMAIN_ID", "7")</code> before creating the node.</li>
+    <li>Windows Firewall may block discovery the first time; allow MATLAB through when it asks.</li>
+    <li>Simulink has ROS 2 Subscribe and Publish blocks, so a Simulink controller can drive the real arm. With Simulink Coder it can generate a standalone ROS 2 node in C++.</li>
+    <li><span class="tag unv">unverified</span> MATLAB's ROS 2 support works with certain message packages out of the box; custom messages need <code>ros2genmsg</code>. Standard ones like JointState are built in.</li>
+  </ul>
+
+  <div class="callout"><p><span class="tag ind">industry</span> Model-based design (Simulink models, then generated code) is standard in automotive, aerospace and medical devices; many embedded and controls job posts list MATLAB/Simulink by name. Robotics software teams lean more on Python, C++ and ROS, so being fluent in both is a real advantage. A project where your Simulink model matches logged hardware data is a strong interview story.</p></div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You double Kp to reduce gravity sag. What else happens, with Kd unchanged?</p>
+    <div class="opts"><button>Nothing else.</button><button>The loop becomes slower and more damped.</button><button>It gets faster but less damped: more overshoot, and more sensitivity to delay.</button><button>The steady error grows.</button></div>
+    <p class="explain">ωn grows with √Kp while ζ shrinks as 1/√Kp. Raise Kd too to keep ζ near 0.7. Try it in the lab.</p>
+  </div>
+  <div class="quiz" data-answer="0">
+    <p class="q">In inverseKinematics, you pass weights <code>[0 0 0 1 1 1]</code>. What did you ask for?</p>
+    <div class="opts"><button>Match the position only, ignore orientation.</button><button>Match the orientation only.</button><button>Use joints 4-6 only.</button><button>Nothing: weights must sum to 1.</button></div>
+    <p class="explain">The first three weights are orientation, the last three position.</p>
+  </div>
+</section>

@@ -1,0 +1,94 @@
+<section class="chap" id="sim" data-group="ROS 2 on the arm" data-short="Simulation">
+  <div class="chap-head"><span class="num">06</span><span class="time">2-4 h</span></div>
+  <h2>Simulation: break things for free</h2>
+  <p>A simulator gives your arm physics: gravity, inertia, contact, motor limits. Use it to test code before the real arm can be damaged, to train learning policies millions of times faster than real time, and to check designs (will the shoulder hold a 200 g payload?).</p>
+
+  <h3>Which simulator?</h3>
+  <table>
+    <tr><th>Simulator</th><th>Best for</th><th>Notes for you</th></tr>
+    <tr><td><b>Gazebo</b> (Harmonic, paired with Jazzy)</td><td>Testing the full ROS 2 stack: same launch, same controllers, same MoveIt</td><td>Plugs into ros2_control with <code>gz_ros2_control</code>. Heavier, slower to set up.</td></tr>
+    <tr><td><b>MuJoCo</b></td><td>Fast, accurate physics; reinforcement learning; quick experiments in Python</td><td>Runs on any CPU, no GPU needed. This guide's RL environment uses it. Free and open source.</td></tr>
+    <tr><td><b>Isaac Sim / Isaac Lab</b></td><td>Photorealistic cameras, thousands of parallel robots on a GPU</td><td>Needs an NVIDIA GPU, so not your RX 9070. Possible on a rented cloud GPU.</td></tr>
+    <tr><td><b>PyBullet</b></td><td>Simple, lots of old tutorials</td><td>Mostly superseded by MuJoCo for new work.</td></tr>
+    <tr><td><b>Simscape Multibody</b></td><td>Control design and dynamics in MATLAB/Simulink</td><td>Section 07.</td></tr>
+  </table>
+
+  <h3>Gazebo with ros2_control</h3>
+  <p>Your URDF already has a <code>hw:=gz</code> branch: it loads the <code>gz_ros2_control</code> plugin, which runs the controller manager inside Gazebo with your <code>controllers.yaml</code>. Everything above the hardware layer stays the same.</p>
+  <pre data-lang="bash"><code>sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control</code></pre>
+  <details>
+    <summary>sim.launch.py: Gazebo + spawn the arm + controllers (put it in arm_description/launch)</summary>
+    <pre data-lang="python"><code># sim.launch.py - the arm in Gazebo Harmonic (not run here: written from the Jazzy docs)
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.substitutions import Command, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    pkg = FindPackageShare("arm_description")
+    xacro_file = PathJoinSubstitution([pkg, "urdf", "arm.urdf.xacro"])
+    robot_description = ParameterValue(Command(["xacro ", xacro_file, " hw:=gz"]), value_type=str)
+    gz = IncludeLaunchDescription(
+        PathJoinSubstitution([FindPackageShare("ros_gz_sim"), "launch", "gz_sim.launch.py"]),
+        launch_arguments={"gz_args": "-r empty.sdf"}.items())
+    return LaunchDescription([
+        gz,
+        Node(package="robot_state_publisher", executable="robot_state_publisher",
+             parameters=[{"robot_description": robot_description, "use_sim_time": True}]),
+        Node(package="ros_gz_sim", executable="create",
+             arguments=["-topic", "robot_description", "-name", "servo_arm"]),
+        Node(package="ros_gz_bridge", executable="parameter_bridge",       # sim clock -> ROS
+             arguments=["/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock"]),
+        Node(package="controller_manager", executable="spawner",
+             arguments=["joint_state_broadcaster", "arm_controller", "gripper_controller"]),
+    ])</code></pre>
+  </details>
+  <ul>
+    <li>Every node in a simulation should use <code>use_sim_time: true</code>, so time comes from Gazebo's clock and not the wall clock.</li>
+    <li>Every moving link needs an <code>&lt;inertial&gt;</code> block, or Gazebo ignores or explodes it.</li>
+    <li>The arm may sag or wobble under gravity with position control in Gazebo; that's the simulated controller's stiffness, and a preview of the real arm.</li>
+    <li><span class="tag unv">not run here</span> Written from the Jazzy and gz_ros2_control docs; I couldn't run Gazebo in my workspace.</li>
+  </ul>
+
+  <h3>MuJoCo: the fast lane</h3>
+  <p>MuJoCo describes robots in its own XML format, MJCF, which is more compact than URDF and has servo-like actuators built in. It can also load a URDF directly (this guide's tests load <code>arm.urdf</code> into it). Install it with pip on Windows or Linux:</p>
+  <pre data-lang="bash"><code>pip install mujoco numpy
+python -m mujoco.viewer --mjcf=arm_mjcf.xml      # opens an interactive 3D view</code></pre>
+  <details>
+    <summary>arm_mjcf.xml: the same arm, with position actuators that behave like your servos</summary>
+    {{code:arm_mjcf.xml|xml}}
+  </details>
+  <p>How it models a servo. A MuJoCo <code>position</code> actuator produces a torque <code>kp·(target − angle) − kv·speed</code>, clipped to <code>forcerange</code>. That's a PD controller, just like the loop inside the servo. <code>armature</code> adds the motor's spinning inertia as felt through the gearbox, and <code>damping</code> and <code>frictionloss</code> add the gearbox's losses. The paired joints get double force and stiffness.</p>
+  <details open>
+    <summary>mujoco_demo.py: send IK targets to the simulated arm</summary>
+    {{code:mujoco_demo.py|python}}
+  </details>
+  <pre data-lang="text"><code>target (0.2, 0.05, 0.05): tip error 5.5 mm, joint lag (deg) [-0.05  1.06  0.51 -0.01]
+target (0.15, -0.1, 0.12): tip error 4.2 mm, joint lag (deg) [ 0.06  0.83  0.59 -0.01]
+target (0.22, 0.0, 0.15): tip error 5.8 mm, joint lag (deg) [-0.03  1.1   0.6  -0.02]
+target (0.35, 0.0, 0.05): out of reach, skipped</code></pre>
+  <div class="callout warn">
+    <p><b>Read that output carefully: it's a real effect.</b> The kinematics are exact, but the tip still misses by about 5 mm. A position-controlled servo is a spring: it needs an angle error to produce the torque that holds the arm up against gravity. The shoulder, which carries the most weight, lags by about 1°, and 1° at 30 cm is 5 mm. Your real arm will do the same. Fixes, from easiest: accept it; aim a little high (gravity compensation: add the predicted sag to the command); close the loop with the camera (section 08); or raise the servo's P gain, which costs stability (section 07).</p>
+  </div>
+
+  <h3>Make the simulation match the real arm</h3>
+  <p>A simulator is only useful if it behaves like your hardware. Matching them is called <b>system identification</b>:</p>
+  <ol class="steps">
+    <li>On the real arm, command a step on one joint (say +20° on the elbow) and log present position from the bus at the fastest rate you can.</li>
+    <li>Do the same in MuJoCo.</li>
+    <li>Plot both. Adjust <code>kp</code>, <code>kv</code>, <code>armature</code>, <code>damping</code> and link masses until the curves overlap: rise time, overshoot, final sag.</li>
+    <li>Repeat for a couple of poses and payloads. Write down the numbers and the date.</li>
+  </ol>
+  <p>The MJCF's numbers came from a bench fit described in your servo notes. <span class="tag unv">unverified</span> for your exact servos and supply voltage; refit them on your arm. The same fitted model is what you'd use in Simscape (section 07) and for RL (section 09).</p>
+
+  <div class="callout"><p><span class="tag ind">industry</span> Teams run their software stack against a simulator in continuous integration (CI), so every code change is tested before it touches a robot. "I validated my controller in simulation, then matched the sim to logged hardware data" is a strong line in an interview.</p></div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Your IK is exact, but the simulated gripper ends 5 mm below the target, more when the arm reaches far out. What's the most likely cause?</p>
+    <div class="opts"><button>A bug in the IK formula.</button><button>Gravity sag: position servos need an angle error to produce holding torque.</button><button>The simulator's timestep is too small.</button><button>The target is out of reach.</button></div>
+    <p class="explain">Far out means longer lever arms, more torque, more error. Check by turning gravity off in the MJCF (<code>&lt;option gravity="0 0 0"/&gt;</code>): the error vanishes.</p>
+  </div>
+</section>

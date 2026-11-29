@@ -1,0 +1,207 @@
+<section class="chap" id="kinematics" data-group="Math" data-short="Forward and inverse kinematics">
+  <div class="chap-head"><span class="num">04</span><span class="time">4-6 h; the math pays off for the rest of the project</span></div>
+  <h2>Kinematics: from joint angles to gripper position and back</h2>
+  <p><b>Forward kinematics (FK)</b> answers: if the joints are at these angles, where is the gripper? It always has exactly one answer and it's easy. <b>Inverse kinematics (IK)</b> answers the question you actually care about: to put the gripper here, what angles do I need? It can have zero, one, or several answers. This section builds both for your arm, by hand, and then lets you play with them.</p>
+
+  <h3>1. Coordinate frames</h3>
+  <p>A <b>frame</b> is an origin plus three axes. Every link of the arm gets its own frame, and so do the table, the camera, and the object you're picking. Robotics is mostly bookkeeping between frames.</p>
+  <div class="grid2">
+    <div class="card"><h4>The ROS convention (REP 103)</h4>
+      <ul><li><b>x</b> forward, <b>y</b> left, <b>z</b> up.</li><li>Right-handed: point your right hand's fingers along x, curl them toward y, and your thumb points along z.</li><li>Distances in metres, angles in radians. Always. Most "the arm went the wrong way" bugs are a degrees/radians or cm/m mix-up.</li></ul></div>
+    <div class="card"><h4>Which way is positive?</h4>
+      <ul><li>Point your right thumb along a joint's axis; your fingers curl in the positive direction.</li><li>Base yaw turns about +z, so positive turns the arm to its left, seen from above.</li><li>The pitch joints here turn about −y, so positive pitch lifts a link. (About +y, positive would push it down. Picking −y makes "up is positive" true.)</li></ul></div>
+  </div>
+
+  <h3>2. Rotations and transforms</h3>
+  <p>A rotation by angle θ in a plane is a 2×2 matrix. Multiply a point by it and the point turns by θ around the origin:</p>
+  <pre data-lang="text"><code>R(θ) = | cos θ  -sin θ |        R(90°) · (1, 0) = (0, 1)
+       | sin θ   cos θ |</code></pre>
+  <p>In 3D, a rotation about z keeps z and turns x and y. Rotations about x and y follow by cycling the axes (x→y→z→x), but watch the sign: R<sub>y</sub> = [[c, 0, s], [0, 1, 0], [−s, 0, c]], with the minus sign bottom-left. A full orientation is a 3×3 rotation matrix whose columns are the new frame's axes, written in the old frame.</p>
+  <p>A <b>homogeneous transform</b> packs a rotation R and a translation p into one 4×4 matrix, so "rotate then move" is one multiplication, and chains of frames are products:</p>
+  <pre data-lang="text"><code>T = | R  p |      point_in_A = T_A_B · point_in_B      (points get a 1 appended: [x y z 1])
+    | 0  1 |
+T_base_tool = T_base_link1 · T_link1_link2 · … · T_linkN_tool</code></pre>
+  <div class="callout">
+    <p><b>Read the names right to left.</b> <code>T_A_B</code> takes coordinates in frame B and gives them in frame A. Then the inner names cancel when you chain: <code>T_A_B · T_B_C = T_A_C</code>. Name every transform in your code this way and most frame bugs vanish. Inverting swaps the names: <code>inv(T_A_B) = T_B_A</code>, which is <code>[Rᵀ, −Rᵀp; 0, 1]</code>, cheaper than a general inverse.</p>
+  </div>
+  <details>
+    <summary>Worked example: where is a point on the camera, in base coordinates?</summary>
+    <p>The camera sits 0.30 m forward and 0.50 m up from the base, looking straight down. Looking down means: camera z (its viewing direction) = base −z, camera x = base −y, camera y = base −x. So the rotation's columns are those three vectors:</p>
+    <pre data-lang="python"><code>import numpy as np
+R = np.array([[ 0, -1,  0],
+              [-1,  0,  0],
+              [ 0,  0, -1]])            # columns: camera x, y, z in base coordinates
+T_base_cam = np.eye(4); T_base_cam[:3, :3] = R; T_base_cam[:3, 3] = [0.30, 0.0, 0.50]
+p_cam = np.array([0.02, 0.01, 0.45, 1])   # a point 45 cm in front of the lens
+print(T_base_cam @ p_cam)                # [0.29, -0.02, 0.05, 1]: 5 cm above the table</code></pre>
+    <p>Check it with your hands. The point is 2 cm along camera x, which is base −y, so it's 2 cm to the right. It's 1 cm along camera y, which is base −x, so it's 1 cm back toward the robot. And 45 cm down from a camera 50 cm up is 5 cm above the table.</p>
+  </details>
+  <div class="quiz" data-answer="2">
+    <p class="q">You have <code>T_base_cam</code> and <code>T_cam_obj</code> (the detector's output). Which product gives the object in base coordinates?</p>
+    <div class="opts"><button>T_cam_obj · T_base_cam</button><button>inv(T_base_cam) · T_cam_obj</button><button>T_base_cam · T_cam_obj</button></div>
+    <p class="explain">Inner names cancel: base_<b>cam</b> · <b>cam</b>_obj = base_obj.</p>
+  </div>
+
+  <h3>3. What your arm can and can't do: degrees of freedom</h3>
+  <p>A free object in space has 6 degrees of freedom: 3 for position (x, y, z) and 3 for orientation (roll, pitch, yaw). Your arm has 5 joints before the gripper: base yaw, shoulder, elbow, wrist pitch, wrist roll. So it can set 5 of those 6 numbers. Concretely:</p>
+  <ul>
+    <li>It can put the gripper tip at any reachable <b>x, y, z</b>.</li>
+    <li>It can choose the gripper's <b>pitch</b> (pointing down, level, anything between) and its <b>roll</b> (twist about its own axis).</li>
+    <li>It <b>can't</b> choose the gripper's yaw independently. All the pitch joints lie in one vertical plane, and the base yaw must point that plane at the target. So the gripper always points along the line from the base to the target, seen from above.</li>
+  </ul>
+  <div class="callout warn">
+    <p><b>This matters in MoveIt and MATLAB.</b> If you ask for a full 6D pose that this arm physically can't reach, a general IK solver will fail or return a poor compromise. Ask for position plus pitch (this section's analytic solver), position only (the numeric solver below), or a pose whose yaw matches <code>atan2(y, x)</code>. Sections 05 and 07 show the settings.</p>
+  </div>
+
+  <h3>4. Forward kinematics for this arm</h3>
+  <p>Because the pitch joints share a plane, split the problem in two: the base yaw <code>q1</code> turns the plane, and inside the plane it's a flat 3-link arm. Call <code>r</code> the horizontal distance from the base axis, and <code>z</code> the height.</p>
+  <pre data-lang="text"><code>φ = q2 + q3 + q4                                   gripper pitch (0 = level, -90° = pointing down)
+r = L1 cos(q2) + L2 cos(q2+q3) + L3 cos(φ)
+z = D1 + L1 sin(q2) + L2 sin(q2+q3) + L3 sin(φ)
+x = r cos(q1)        y = r sin(q1)                  q5 (roll) spins the gripper, the tip doesn't move</code></pre>
+  <p>Each link adds its length times the cosine (for r) or sine (for z) of its <b>total</b> angle from horizontal, because each joint's angle is measured relative to the link before it. With everything at 0, r = L1 + L2 + L3 = 0.40 m and z = D1 = 0.10 m: arm straight out, level.</p>
+
+  <details>
+    <summary>The same arm as a Denavit-Hartenberg (DH) table</summary>
+    <p>DH is a standard recipe that describes any serial arm with 4 numbers per joint. Textbooks, MATLAB examples and interviewers use it; URDF doesn't (URDF gives each joint an origin and an axis directly). Standard DH, one row per joint:</p>
+    <table>
+      <tr><th>Joint</th><th>θ (rotate about z)</th><th>d (slide along z)</th><th>a (slide along new x)</th><th>α (twist about new x)</th></tr>
+      <tr><td>1 base yaw</td><td>q1</td><td>D1</td><td>0</td><td>90°</td></tr>
+      <tr><td>2 shoulder</td><td>q2</td><td>0</td><td>L1</td><td>0</td></tr>
+      <tr><td>3 elbow</td><td>q3</td><td>0</td><td>L2</td><td>0</td></tr>
+      <tr><td>4 wrist pitch</td><td>q4</td><td>0</td><td>L3</td><td>0</td></tr>
+    </table>
+    <p>Each row becomes the 4×4 matrix <code>Rz(θ)·Tz(d)·Tx(a)·Rx(α)</code>; multiply the rows in order to get the tip pose. Wrist roll is then one more rotation about the gripper's own x axis. This guide's tests check that the DH product gives the same tip as the formulas above for thousands of random angles. Two cautions: there's a "modified DH" convention (Craig's textbook) with a different row order, so check which one a source uses; and the 90° twist on row 1 is what turns "pitch about z of frame 1" into "pitch in the vertical plane".</p>
+  </details>
+
+  <h3>5. Inverse kinematics, analytically</h3>
+  <p>Given a target <code>(x, y, z)</code> and the pitch <code>φ</code> you want the gripper at, solve in four steps. Follow along with the numbers for target (20, 5, 5) cm, gripper pointing straight down (φ = −90°).</p>
+  <ol class="steps">
+    <li><b>Base yaw:</b> point the arm's plane at the target.
+      <pre data-lang="text"><code>q1 = atan2(y, x) = atan2(0.05, 0.20) = 14.04°        r = √(x²+y²) = 0.2062 m</code></pre></li>
+    <li><b>Step back to the wrist.</b> The gripper's last link (L3) has a known direction φ, so the wrist pitch axis must be L3 behind the tip along that direction:
+      <pre data-lang="text"><code>rw = r − L3 cos φ = 0.2062 − 0.10·cos(−90°) = 0.2062
+zw = z − D1 − L3 sin φ = 0.05 − 0.10 − 0.10·(−1) = 0.05     (measured from the shoulder)</code></pre></li>
+    <li><b>Two-link arm.</b> Now it's a triangle: shoulder, elbow, wrist, with sides L1, L2 and the distance to the wrist. The law of cosines gives the elbow:
+      <pre data-lang="text"><code>cos q3 = (rw² + zw² − L1² − L2²) / (2·L1·L2) = (0.0450 − 0.0450) / 0.045 = 0.000
+if |cos q3| > 1: the wrist point is out of reach, there's no solution
+sin q3 = −√(1 − cos² q3)     (minus = elbow up; plus = elbow down)
+q3 = atan2(sin q3, cos q3) = −90.0°
+q2 = atan2(zw, rw) − atan2(L2 sin q3, L1 + L2 cos q3) = 13.63° − (−45.0°) = 58.63°</code></pre></li>
+    <li><b>Wrist pitch</b> makes up whatever's left of φ:
+      <pre data-lang="text"><code>q4 = φ − q2 − q3 = −90 − 58.63 + 90 = −58.63°</code></pre></li>
+  </ol>
+  <p>Answer: <b>[14.04°, 58.63°, −90.00°, −58.63°]</b>. Feed those into the FK formulas and you get (0.200, 0.050, 0.050) back. Always check IK with FK; it's the cheapest test in robotics.</p>
+  <div class="grid2">
+    <div class="card"><h4>Why <code>atan2</code>, never <code>atan</code></h4><p><code>atan(y/x)</code> can't tell (1, 1) from (−1, −1) and divides by zero at x = 0. <code>atan2(y, x)</code> uses both signs and returns the full −180° to 180°.</p></div>
+    <div class="card"><h4>Two answers: elbow up and elbow down</h4><p>The triangle can fold either way, so most reachable points have two solutions. Elbow up keeps the forearm clear of the table and is usually the one you want. Your planner should stay on one branch; jumping between them mid-move swings the whole arm.</p></div>
+  </div>
+
+  <h3>6. Inverse kinematics, numerically</h3>
+  <p>Analytic IK only exists for arms with friendly geometry. The general method works for any arm: start from a guess, see how far the tip is from the target, nudge the joints in the direction that shrinks the error, repeat. The tool that says which direction is the <b>Jacobian</b>.</p>
+  <pre data-lang="text"><code>J = ∂(tip position) / ∂(joint angles)       a 3×4 matrix here: column i = how the tip moves per radian of joint i
+tip velocity = J · joint velocities
+
+Damped least squares (DLS), one step:
+  e  = target − fk(q)
+  Δq = Jᵀ (J Jᵀ + λ² I)⁻¹ e
+  q  = q + Δq                                  repeat until |e| is tiny</code></pre>
+  <p>With λ = 0 this is the pseudo-inverse step, which takes the smallest joint move that fixes the error, and it blows up near singularities. The damping λ trades a little accuracy for staying calm there. Typical λ: 0.01-0.05 for metre-scale arms. This method is also called Levenberg-Marquardt.</p>
+  <div class="grid2">
+    <div class="card"><h4>Good</h4><ul><li>Works for any arm, any number of joints.</li><li>Handles "position only", or weighted position and orientation.</li><li>Starting from the current pose gives a solution close to it, so motion is smooth.</li></ul></div>
+    <div class="card"><h4>Watch out</h4><ul><li>Finds one solution near the guess, not all of them.</li><li>Can stall at a local minimum or a joint limit.</li><li>Iterative, so slower than a formula. Still microseconds to milliseconds.</li></ul></div>
+  </div>
+
+  <h3>7. Singularities</h3>
+  <p>A <b>singularity</b> is a pose where the arm loses the ability to move the tip in some direction. Mathematically the Jacobian loses rank. Practically, near one, a small tip move demands huge joint speeds. Your arm has two:</p>
+  <ul>
+    <li><b>Arm fully stretched</b>: the upper arm and forearm in line (q3 = 0). With the gripper's pitch held fixed, as in the analytic IK, that alone is singular. For position-only moves (DLS and the lab's manipulability number) the gripper must be in line too (q3 = q4 = 0). The tip can't move further out, only around. The elbow becomes very sensitive just short of full reach.</li>
+    <li><b>Gripper tip right above the base axis</b> (target x = y = 0): <code>atan2(0, 0)</code> is undefined; any base angle works, and passing near it whips the base around.</li>
+  </ul>
+  <p>The <b>manipulability</b> <code>√det(J Jᵀ)</code> measures how far you are from one: 0 at a singularity, larger is better. Plan workspaces and camera targets where it's comfortably above zero.</p>
+
+  <h3>8. Static forces: how hard each joint works</h3>
+  <p>The Jacobian also links forces: a force F at the tip needs joint torques <code>τ = Jᵀ F</code>. For gravity it's simpler to sum moments: each mass times g times its horizontal distance from the joint. The worst case is the arm stretched out horizontally, where every lever arm is longest. The lab below adds up example link masses plus your payload and compares with the servos' torque (two servos double it on the paired joints).</p>
+  <div class="callout warn"><p><span class="tag unv">unverified</span> The lab's servo numbers (0.29 N·m rated, 1.18 N·m stall each, about 3 and 12 kg·cm) and link masses are placeholders. Put your HD1910M datasheet values and your real part masses in <code>app.js</code> or, better, measure: log present current while holding poses.</p></div>
+
+  <div class="lab" id="iklab">
+    <h4>Lab: IK / FK playground</h4>
+    <p>Drag the target in the side or top view. The arm solves IK live. Switch to FK mode to drive the joints yourself. Step through DLS to watch the numeric solver converge. The readout gives the servo ticks you'd send.</p>
+    <div class="row">
+      <button data-ikmode="ik" class="on">IK mode</button>
+      <button data-ikmode="fk">FK mode</button>
+      <button id="ik_elbow">Elbow: up</button>
+      <button id="ik_dls">Solve with DLS (animated)</button>
+      <button id="ik_reset">Reset</button>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <canvas id="ik_side" aria-label="Side view of the arm"></canvas>
+      <canvas id="ik_top" aria-label="Top view of the arm"></canvas>
+      <canvas id="ik_3d" aria-label="3D view of the arm"></canvas>
+    </div>
+    <div id="ik_ikctrls" class="ctrls">
+      <label>Target x (forward) <input id="ik_x" type="range" min="-35" max="35" step="0.5" value="20"><span class="v"></span></label>
+      <label>Target y (left) <input id="ik_y" type="range" min="-35" max="35" step="0.5" value="5"><span class="v"></span></label>
+      <label>Target z (up) <input id="ik_z" type="range" min="-5" max="50" step="0.5" value="5"><span class="v"></span></label>
+      <label>Gripper pitch φ <input id="ik_phi" type="range" min="-180" max="90" step="1" value="-90"><span class="v"></span></label>
+    </div>
+    <div id="ik_fkctrls" class="ctrls hidden">
+      <label>q1 base yaw <input id="fk_q0" type="range" min="-150" max="150" step="1" value="0"><span class="v"></span></label>
+      <label>q2 shoulder <input id="fk_q1" type="range" min="-12" max="166" step="1" value="69"><span class="v"></span></label>
+      <label>q3 elbow <input id="fk_q2" type="range" min="-150" max="150" step="1" value="-103"><span class="v"></span></label>
+      <label>q4 wrist pitch <input id="fk_q3" type="range" min="-115" max="115" step="1" value="-52"><span class="v"></span></label>
+      <label>q5 wrist roll <input id="fk_q4" type="range" min="-150" max="150" step="1" value="0"><span class="v"></span></label>
+    </div>
+    <details>
+      <summary>Arm dimensions, payload, damping</summary>
+      <div class="ctrls">
+        <label>D1 shoulder height <input id="ik_d1" type="range" min="4" max="25" step="0.5" value="10"><span class="v"></span></label>
+        <label>L1 upper arm <input id="ik_l1" type="range" min="6" max="30" step="0.5" value="15"><span class="v"></span></label>
+        <label>L2 forearm <input id="ik_l2" type="range" min="6" max="30" step="0.5" value="15"><span class="v"></span></label>
+        <label>L3 wrist to tip <input id="ik_l3" type="range" min="3" max="20" step="0.5" value="10"><span class="v"></span></label>
+        <label>Payload <input id="ik_payload" type="range" min="0" max="500" step="10" value="50"><span class="v"></span></label>
+        <label>DLS damping λ <input id="ik_lam" type="range" min="0.001" max="0.2" step="0.001" value="0.02"><span class="v"></span></label>
+      </div>
+    </details>
+    <pre class="readout" id="ik_out"></pre>
+    <p class="small">Things to try: drag the target past the dashed circle (out of reach). Flip the elbow. Set φ to 0 and reach far out: watch the shoulder torque climb. Put the target almost straight above the base and watch manipulability drop. Set λ to 0.001 near full stretch and run DLS: it overshoots; at 0.1 it's slow but steady.</p>
+  </div>
+
+  <h3>9. The code</h3>
+  <p>This is the module the ROS 2 nodes, the tracker and the RL environment all import. It's short on purpose. Change the four constants at the top when your real arm's numbers exist.</p>
+  <details open>
+    <summary>arm_kinematics.py (tested: 5,000+ random IK→FK round trips, DH = geometric FK, DLS converges)</summary>
+    {{code:arm_kinematics.py|python}}
+  </details>
+  <pre data-lang="bash"><code>pip install numpy
+python arm_kinematics.py
+# joint angles (deg): [ 14.   58.6 -90.  -58.6]
+# check with FK: [0.2  0.05 0.05]
+# numeric IK error (m): (a value below 1e-05)</code></pre>
+
+  <h3>10. Turning IK into motion</h3>
+  <p>IK gives you a goal, not a path. Sending one far-away goal straight to the servos makes every joint go at its own speed, so the tip swings in an arc and the joints arrive at different times. Instead:</p>
+  <ul>
+    <li><b>Joint-space interpolation:</b> blend each joint from start to goal over the same duration, with a smooth profile so speed starts and ends at zero. This guide uses minimum-jerk: <code>s(t) = 10t³ − 15t⁴ + 6t⁵</code> for t from 0 to 1. Simple, and every joint arrives together.</li>
+    <li><b>Cartesian (straight-line) moves:</b> interpolate the tip position in small steps and solve IK at each one. Use it when the path matters, like lowering straight down onto an object. It can hit singularities on the way, so check each step.</li>
+    <li><b>Planners</b> (MoveIt, section 05) add collision checking and timing on top of these.</li>
+  </ul>
+
+  <div class="callout"><p><span class="tag ind">industry</span> In MoveIt, IK comes from a plugin: KDL (the default, numeric), TRAC-IK and pick_ik (numeric, more robust), or IKFast (generates an analytic solver for your arm). Industrial arm vendors ship analytic IK for their own arms. Knowing both the closed-form derivation and DLS, and when each applies, is a standard interview topic (section 13).</p></div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">The law-of-cosines step gives cos q3 = 1.07. What does that mean?</p>
+    <div class="opts"><button>Use the elbow-down solution instead.</button><button>The wrist point is farther than L1 + L2: the target is out of reach.</button><button>Switch from degrees to radians.</button><button>The DH table is wrong.</button></div>
+    <p class="explain">The cosine of a real angle can't exceed 1. The triangle's third side is longer than the other two together. Clamp, choose a nearer target, or reject it.</p>
+  </div>
+  <div class="quiz" data-answer="0">
+    <p class="q">Why does the damped least-squares step add λ²I?</p>
+    <div class="opts"><button>So J Jᵀ stays invertible and steps stay small near singularities.</button><button>To make the solver find all solutions.</button><button>To convert degrees to radians.</button><button>To include gravity.</button></div>
+    <p class="explain">Near a singularity J Jᵀ is almost not invertible and the plain pseudo-inverse step explodes. Damping bounds it.</p>
+  </div>
+  <div class="quiz" data-answer="2">
+    <p class="q">Your 5-joint arm should grab a block lying 45° off the line from the base, gripper pointing down, jaws aligned with the block. Which joint handles the 45°?</p>
+    <div class="opts"><button>Base yaw</button><button>Wrist pitch</button><button>Wrist roll</button><button>It can't be done</button></div>
+    <p class="explain">With the gripper pointing straight down, wrist roll spins the jaws about the vertical, so it can match the block's angle. Base yaw is already used to point at the block's position.</p>
+  </div>
+</section>

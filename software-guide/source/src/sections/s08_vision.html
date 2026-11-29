@@ -1,0 +1,153 @@
+<section class="chap" id="vision" data-group="Perception" data-short="Cameras, depth, tracking">
+  <div class="chap-head"><span class="num">08</span><span class="time">a weekend for calibration, another for tracking</span></div>
+  <h2>Cameras, depth and tracking</h2>
+  <p>The camera tells you where things are in <i>pixels</i>. The arm needs metres in its own base frame. This section is about that conversion, done well enough to pick things up, plus keeping the arm on a moving target without jerking.</p>
+
+  <h3>1. How a camera sees: the pinhole model</h3>
+  <p>A point at (X, Y, Z) in the camera's frame (Z is straight out of the lens) lands on pixel (u, v):</p>
+  <pre data-lang="text"><code>u = fx · X/Z + cx        fx, fy: focal length in pixels      K = | fx  0  cx |
+v = fy · Y/Z + cy        cx, cy: the image centre in pixels      |  0 fy  cy |
+                                                                  |  0  0   1 |</code></pre>
+  <p>K is the <b>intrinsic matrix</b>: properties of the camera itself, found by calibration. Real lenses also bend straight lines (radial and tangential <b>distortion</b>), described by 5 more numbers. The catch: going backwards, one pixel gives a <i>ray</i>, not a point. You need one more fact to know where along the ray the object is: a depth reading, or the knowledge that the object sits on the table.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Grove Vision AI V2 + OV5647</h4><ul><li>Runs a detection model on its own chip and sends results, not video: a list of boxes <code>[x, y, w, h, score, class]</code> (x, y is the box centre) as JSON over USB serial.</li><li>About 4-8 results per second at a 240×240 model input, which shapes how you track (below).</li><li>It can also send a JPEG with each result, for calibration and debugging.</li></ul></div>
+    <div class="card"><h4>MaixSense A010 (time of flight)</h4><ul><li>A 100×100 depth image: each pixel is a distance, measured by timing reflected infrared light.</li><li>Field of view about 70° × 60°.</li><li>Overhead, it tells you how tall an object is (table distance minus object distance), which tells the gripper how low to go.</li></ul></div>
+  </div>
+
+  <h3>2. Pixel to table: one homography</h3>
+  <p>For a camera looking at the table, every object you pick sits on the same plane. A 3×3 matrix called a <b>homography</b> maps image pixels to table coordinates directly, distortion of perspective included. It's the simplest calibration that works, and you calibrate it with the arm itself:</p>
+  <ol class="steps">
+    <li>Mount the camera rigidly (the mechanical design work covers where). Any bump after calibration means calibrating again.</li>
+    <li>Put a small bright marker on the gripper tip. Move the tip to 5 or more spots spread over the work area, touching the table.</li>
+    <li>At each spot, write down the pixel where the camera sees the tip, and the tip's (x, y) from your FK.</li>
+    <li>Fit the homography with <code>cv2.findHomography</code>. RANSAC throws out a bad point.</li>
+  </ol>
+  <details open>
+    <summary>pixel_to_table.py</summary>
+    {{code:pixel_to_table.py|python}}
+  </details>
+  <p>Use the pixel coordinates the detector reports (its 240×240 input space, for example), both when calibrating and when tracking, so they always match.</p>
+  <div class="callout warn">
+    <p><b>Tall objects and parallax.</b> The homography is exact only for points on the table. The top of a 5 cm block seen from an angle maps to a table point slightly too far from the camera. If the camera's lens is at height <code>Hc</code> above the table, directly above table point <code>C</code>, and the object's top is at height <code>h</code>, correct the table point <code>P</code> like this:</p>
+    <pre data-lang="text"><code>P_true = C + (Hc − h)/Hc · (P − C)          e.g. Hc = 50 cm, h = 5 cm: move 10% of the way toward C</code></pre>
+    <p>The A010 gives you <code>h</code>.</p>
+  </div>
+
+  <h3>3. Full camera calibration (intrinsics)</h3>
+  <p>When you need real 3D (a camera that isn't looking straight down, combining camera and depth, or measuring object sizes), calibrate the intrinsics with a printed checkerboard: 15-30 photos at different angles and distances, then OpenCV finds K and the distortion.</p>
+  <details>
+    <summary>calibrate_camera.py (tested on synthetic checkerboard views: it recovered the focal length to within 0.3%)</summary>
+    {{code:calibrate_camera.py|python}}
+  </details>
+  <ul>
+    <li><code>PATTERN</code> counts <b>inner</b> corners: a board with 9 × 7 squares has 8 × 6 inner corners. Getting this wrong is the most common failure.</li>
+    <li>Print it flat, measure a square with calipers, and put that size in <code>SQUARE_M</code>.</li>
+    <li>An RMS reprojection error under about 0.5 pixel is good.</li>
+    <li>For a ROS USB camera there's a GUI that does the same: <code>ros2 run camera_calibration cameracalibrator --size 8x6 --square 0.020 image:=/image_raw</code>.</li>
+  </ul>
+
+  <h3>4. Hand-eye calibration: where is the camera?</h3>
+  <p>To turn a 3D point the camera sees into the arm's base frame, you need <code>T_base_cam</code>, the camera's pose in the base frame. Measuring it with a ruler gets you within a centimetre or two. <b>Hand-eye calibration</b> gets you to millimetres:</p>
+  <ol class="steps">
+    <li>Stick an ArUco marker (a printed square code) on the gripper.</li>
+    <li>Move the arm to 10-20 poses that vary in position <i>and</i> rotation (tilt and roll the wrist; pure translations don't constrain the solution).</li>
+    <li>At each pose, record <code>T_base_grip</code> from FK and <code>T_cam_marker</code> from detecting the marker.</li>
+    <li>Solve. Your camera is fixed and looks at the arm ("eye-to-hand"); OpenCV's solver is written for a camera on the gripper ("eye-in-hand"). The trick: give it the inverse robot poses, and it returns the camera in the base frame.</li>
+  </ol>
+  <details>
+    <summary>hand_eye.py (tested: recovers a known camera pose from simulated, noisy views)</summary>
+    {{code:hand_eye.py|python}}
+  </details>
+  <p>Then publish it so every ROS node knows where the camera is:</p>
+  <pre data-lang="bash"><code>ros2 run tf2_ros static_transform_publisher --x 0.30 --y 0.0 --z 0.50 \
+  --roll 3.1416 --pitch 0 --yaw -1.5708 --frame-id base_link --child-frame-id camera_optical_frame</code></pre>
+  <p class="small">The angles there describe a camera looking straight down, with the same axes as the worked example in section 04 (an "optical" frame: z out of the lens, x right, y down in the image). Use the numbers your calibration gives (convert its rotation matrix to roll/pitch/yaw with <code>scipy.spatial.transform.Rotation</code>).</p>
+
+  <h3>5. The A010: depth and object height</h3>
+  <p>In its default unit setting (<code>AT+UNIT=0</code>), each raw pixel value p (0-255) maps to a distance in millimetres as <code>(p / 5.1)²</code>. That curve gives fine steps up close and coarse steps far away. With <code>UNIT=n</code> (1-9) the distance is simply <code>p × n</code> mm, with even steps.</p>
+  <div class="lab" id="depthlab">
+    <h4>Lab: A010 pixel to distance and height</h4>
+    <div class="ctrls">
+      <label>Raw pixel value p (0-255) <input id="dp_p" type="number" min="0" max="255" value="110"></label>
+      <label>UNIT setting <select id="dp_unit"><option value="0" selected>0: (p/5.1)² mm</option><option value="1">1: p × 1 mm</option><option value="2">2: p × 2 mm</option><option value="3">3: p × 3 mm</option><option value="5">5: p × 5 mm</option></select></label>
+      <label>Pixel column u (0-99) <input id="dp_u" type="number" min="0" max="99" value="62"></label>
+      <label>Pixel row v (0-99) <input id="dp_v" type="number" min="0" max="99" value="50"></label>
+      <label>Camera to table (mm) <input id="dp_table" type="number" value="500"></label>
+    </div>
+    <pre class="readout" id="dp_out"></pre>
+    <p class="small">At p = 110 (about 465 mm) one raw step is about 8.5 mm, so a single pixel can't resolve a 5 mm object. Average (median) over the object's pixels. Fx and fy come from the field of view: fx = 50 / tan(35°) ≈ 71.4, fy = 50 / tan(30°) ≈ 86.6 pixels.</p>
+  </div>
+  <details>
+    <summary>a010.py: read frames over USB serial (tested against simulated frames)</summary>
+    {{code:a010.py|python}}
+  </details>
+  <div class="callout warn"><p><span class="tag unv">unverified</span> Sipeed's documentation doesn't say whether the value is distance along the optical axis or straight-line distance to the point (the lab shows both), and doesn't fully document the frame header. The parser checks its own checksum and accepts either length convention. Calibrate against a ruler: put a box of known height under it and compare. Also: time-of-flight struggles with black, shiny or transparent objects, and near edges ("flying pixels"); have a minimum-valid-pixels check.</p></div>
+
+  <h3>6. Reading the Vision AI V2</h3>
+  <p>The board runs Seeed's SSCMA firmware, which speaks AT commands and answers with one JSON object per line. Start continuous detection, then read events:</p>
+  <details open>
+    <summary>vision_ai.py (tested against recorded-format JSON, including broken lines)</summary>
+    {{code:vision_ai.py|python}}
+  </details>
+  <pre data-lang="python"><code>cam = VisionAI("/dev/ttyACM0")
+cam.start()                                 # AT+INVOKE=-1,0,1: forever, every frame, boxes only
+for data in cam.events():
+    for x, y, w, h, score, cls in boxes(data):
+        print(f"class {cls} at ({x}, {y}), score {score}")</code></pre>
+  <ul>
+    <li>To detect your own objects, train a model in Seeed's SenseCraft AI web tool (upload and label photos, train, flash) and check which class number each object gets. <span class="tag unv">unverified</span> The exact workflow changes with Seeed's tools; follow their current Grove Vision AI V2 wiki.</li>
+    <li>Scores are 0-100. Ignore detections below about 50 to avoid chasing ghosts.</li>
+  </ul>
+
+  <h3>7. Tracking a moving object</h3>
+  <p>The naive loop, "new box → IK → move", jerks the arm 4-8 times a second toward a noisy target, and lags behind a moving one. Three fixes, all in <code>track.py</code>:</p>
+  <div class="grid3">
+    <div class="card"><h4>Smooth the target</h4><p>Exponential moving average: <code>goal = (1−α)·goal + α·new</code>. α = 0.3 removes jitter at the cost of a little lag.</p></div>
+    <div class="card"><h4>Decouple the rates</h4><p>Detections arrive at 4-8 Hz; the control loop runs at a steady 50 Hz and moves the command toward the latest goal in small steps.</p></div>
+    <div class="card"><h4>Limit the speed</h4><p>The command may move at most 1 cm per loop. Even a wildly wrong detection can't make the arm lunge.</p></div>
+  </div>
+  <details>
+    <summary>track.py (tested: converges on a target without exceeding the step limit; ignores other classes)</summary>
+    {{code:track.py|python}}
+  </details>
+  <div class="lab" id="latlab">
+    <h4>Lab: latency budget</h4>
+    <p>How old is the information the arm acts on, and how far ahead is a moving object?</p>
+    <div class="ctrls">
+      <label>Detection rate (Hz) <input id="lt_fps" type="range" min="2" max="30" step="1" value="6"><span class="v"></span></label>
+      <label>Inference time (ms) <input id="lt_inf" type="range" min="10" max="300" step="5" value="120"><span class="v"></span></label>
+      <label>Serial link + parsing (ms) <input id="lt_link" type="range" min="1" max="50" step="1" value="10"><span class="v"></span></label>
+      <label>Control loop period (ms) <input id="lt_loop" type="range" min="5" max="100" step="5" value="20"><span class="v"></span></label>
+      <label>Servo response (ms) <input id="lt_servo" type="range" min="10" max="300" step="10" value="100"><span class="v"></span></label>
+      <label>Object speed (mm/s) <input id="lt_speed" type="range" min="0" max="300" step="10" value="50"><span class="v"></span></label>
+    </div>
+    <pre class="readout" id="lt_out"></pre>
+    <p class="small">These are example numbers, not measurements. Measure yours: timestamp each detection when it arrives, and film the arm and a moving object together with a phone at 240 fps.</p>
+  </div>
+  <p><span class="tag ind">industry</span> The next step up is a <b>Kalman filter</b>: it estimates the object's position <i>and velocity</i>, so the arm can aim where the object will be. It's one of the most common interview topics in robotics and autonomy.</p>
+
+  <h3>8. Putting it together: pick and place (milestone M9)</h3>
+  <ol class="steps">
+    <li>Detect the object; take the highest-scoring box of the class you want.</li>
+    <li>Box centre → table (x, y) with the homography.</li>
+    <li>A010: median depth over the box → object height h. Correct (x, y) for parallax with h.</li>
+    <li>Wrist roll: if the object is long, align the jaws across it (use the box's aspect ratio, or the A010's footprint).</li>
+    <li>Move above it: IK to (x, y, h + 8 cm), gripper pointing down, open the jaws.</li>
+    <li>Descend straight down in small steps (a Cartesian move), to h − 1 cm or until the gripper servo's load rises.</li>
+    <li>Close the gripper; check its present position (did it close on something, or all the way?) and its load.</li>
+    <li>Lift straight up, move to the place pose, lower, open, lift.</li>
+  </ol>
+  <p>In ROS 2, each step is a node or an action: a camera node publishes detections (the standard message is <code>vision_msgs/msg/Detection2DArray</code>), a perception node turns them into 3D poses in <code>base_link</code> using TF, and a task node runs the sequence with MoveIt or the trajectory controller.</p>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Your homography works perfectly for flat stickers, but the gripper misses 6 cm-tall bottles by about a centimetre, always away from the camera. Why?</p>
+    <div class="opts"><button>The homography needs more points.</button><button>Parallax: the homography assumes the point is on the table, and the bottle's top isn't.</button><button>The camera's frame rate is too low.</button><button>IK is wrong for tall objects.</button></div>
+    <p class="explain">Correct with the object height: move the table point toward the spot under the camera by h/Hc of the distance.</p>
+  </div>
+  <div class="quiz" data-answer="2">
+    <p class="q">For hand-eye calibration you move the arm to 15 poses, all with the gripper pointing straight down at the same angle. The result is poor. Why?</p>
+    <div class="opts"><button>15 poses is too many.</button><button>The marker is too big.</button><button>Without rotation differences between poses, the rotation part of the solution is unconstrained.</button><button>The camera needs to move instead.</button></div>
+    <p class="explain">Vary the wrist's tilt and roll between poses, not just the position.</p>
+  </div>
+</section>

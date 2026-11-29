@@ -1,0 +1,98 @@
+<section class="chap" id="start" data-group="Start" data-short="Start here">
+  <div class="chap-head"><span class="num">00</span><span class="time">10 min read</span></div>
+  <h1>Your robot arm's software, from zero to a tracking, learning arm</h1>
+  <p class="lead">A hands-on guide for this project: ROS 2, talking to your serial bus servos, forward and inverse kinematics, MATLAB and Simulink modeling, cameras and depth, training the arm, safety, debugging, and how all of it shows up in industry and in interviews. Mechanical design is covered elsewhere.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>How to use this page</h4>
+      <ul>
+        <li>Work top to bottom. Each section ends with <b>Mark this section done</b>; the dots in the sidebar fill in.</li>
+        <li><b>Labs</b> (grey panels) run right here in the page: an IK playground, a servo packet builder, a servo control simulator and more.</li>
+        <li>Every code block has a <b>Copy</b> button. The Python examples were run against simulated servos and simulated cameras before they went in.</li>
+        <li>Use the search box at the top to jump to a topic.</li>
+        <li><span class="tag unv">unverified</span> marks things I couldn't confirm from a primary source. Check those on your hardware first.</li>
+        <li><span class="tag ind">industry</span> marks how real robotics teams do it. <span class="tag fw">firmware</span> marks the parts that build your embedded résumé.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Your hardware (what this guide assumes)</h4>
+      <ul>
+        <li><b>Servos:</b> 8 × HD1910M serial bus servos (Feetech-style protocol, 12-bit encoder, TTL half-duplex bus at 1 Mbps).</li>
+        <li><b>Bus adapter:</b> FE-URT-1 (USB to servo bus), powered by the DPS-150 at 6.0 V, 3 A.</li>
+        <li><b>Brain:</b> Arduino UNO Q (Linux computer + STM32U585 microcontroller on one board).</li>
+        <li><b>Tracking camera:</b> OV5647 on a Grove Vision AI V2 (runs the detector on-board, sends boxes over USB serial, about 4-8 results per second at 240×240).</li>
+        <li><b>Depth:</b> MaixSense A010 ToF camera, overhead, for object height.</li>
+        <li><b>PC:</b> Windows with an AMD RX 9070 (no CUDA).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <p><b>The example arm.</b> The arm's real dimensions come from the design work happening in parallel. Until then this guide uses an example with the same layout:
+    base yaw (1 servo), shoulder pitch (2 servos, paired), elbow pitch (2 servos, paired), wrist pitch (1), wrist roll (1), gripper (1) = 8 servos.
+    Shoulder height <span class="mono">d1 = 10 cm</span>, upper arm <span class="mono">L1 = 15 cm</span>, forearm <span class="mono">L2 = 15 cm</span>, wrist-to-tip <span class="mono">L3 = 10 cm</span>.
+    When your real numbers exist, change four constants in <code>arm_kinematics.py</code> and the four <code>xacro:property</code> lines in the URDF. Everything else follows.</p>
+  </div>
+
+  <h3>The roadmap</h3>
+  <p>Each milestone works on its own, so you always have something running. Tick them off as you go.</p>
+  <ul class="checklist" data-key="roadmap">
+    <li><b>M1 Bus alive:</b> ping all 8 servos from Python, set unique IDs, read positions.</li>
+    <li><b>M2 Calibrated:</b> every joint's zero and direction known; paired servos agree within 1°.</li>
+    <li><b>M3 Kinematics:</b> your FK matches a tape measure; IK puts the gripper within 5 mm of a target.</li>
+    <li><b>M4 ROS 2 mock:</b> the arm moves in RViz with mock hardware.</li>
+    <li><b>M5 ROS 2 real:</b> the same launch file moves the real arm through ros2_control.</li>
+    <li><b>M6 Teach and replay:</b> record waypoints by hand, replay them smoothly.</li>
+    <li><b>M7 See:</b> camera calibrated; a pixel converts to a table point within 1 cm.</li>
+    <li><b>M8 Track:</b> the gripper hovers over a moving object.</li>
+    <li><b>M9 Pick:</b> detect, reach, grasp, place, using A010 height.</li>
+    <li><b>M10 Learn:</b> record 50 demos and train an imitation policy, or train a reach policy in simulation.</li>
+    <li><b>M11 Model:</b> MATLAB/Simulink model of the arm that matches a logged real move.</li>
+    <li><b>M12 Show it:</b> a 2-minute demo video, a README with measured numbers, and a résumé bullet.</li>
+  </ul>
+
+  <h3>The whole system at a glance</h3>
+  <p>Click a box to see what it does and which section covers it.</p>
+  <svg class="diagram" viewBox="0 0 900 400" data-info="archInfo" role="img" aria-label="System architecture">
+    <rect class="zone" x="10" y="10" width="300" height="250" rx="12"/>
+    <text x="22" y="32" class="sm">Windows PC (WSL2 Ubuntu 24.04)</text>
+    <rect class="zone" x="340" y="10" width="300" height="250" rx="12"/>
+    <text x="352" y="32" class="sm">Arduino UNO Q</text>
+    <g class="box"><rect x="30" y="45" width="260" height="46" rx="8"/><text x="44" y="73">MoveIt 2 + RViz (planning, view)</text>
+      <desc><b>MoveIt 2 and RViz</b> run on the PC because they're heavy. MoveIt plans collision-free paths; RViz shows the robot, camera images and TF frames. See <a href="#moveit">MoveIt 2</a> and <a href="#urdf">URDF</a>.</desc></g>
+    <g class="box"><rect x="30" y="100" width="260" height="46" rx="8"/><text x="44" y="128">Training (LeRobot / PPO)</text>
+      <desc><b>Training</b> happens on the PC or a rented GPU. Your RX 9070 needs ROCm for PyTorch. See <a href="#train">Training the arm</a>.</desc></g>
+    <g class="box"><rect x="30" y="155" width="260" height="46" rx="8"/><text x="44" y="183">MATLAB / Simulink (Windows)</text>
+      <desc><b>MATLAB and Simulink</b> run natively on Windows (Cal Poly Pomona has a campus-wide license). They model the arm and can talk to ROS 2 with ROS Toolbox. See <a href="#matlab">MATLAB and Simulink</a>.</desc></g>
+    <g class="box"><rect x="30" y="205" width="260" height="46" rx="8"/><text x="44" y="233">Gazebo / MuJoCo simulation</text>
+      <desc><b>Simulation</b> lets you break things for free. Gazebo plugs into ros2_control; MuJoCo is fast and good for learning. See <a href="#sim">Simulation</a>.</desc></g>
+    <g class="box"><rect x="360" y="45" width="260" height="46" rx="8"/><text x="374" y="73">ros2_control + controllers</text>
+      <desc><b>ros2_control</b> runs the control loop: controllers (like the joint trajectory controller) turn a planned path into position commands 50 times a second. See <a href="#ros2control">ros2_control</a>.</desc></g>
+    <g class="box"><rect x="360" y="100" width="260" height="46" rx="8"/><text x="374" y="128">servo_bridge node (Python)</text>
+      <desc><b>servo_bridge</b> is your driver node: it turns joint angles into servo ticks and reads positions back. It talks to the FE-URT-1 over USB. See <a href="#servos">Servo bus</a>.</desc></g>
+    <g class="box"><rect x="360" y="155" width="260" height="46" rx="8"/><text x="374" y="183">camera nodes (Vision AI, A010)</text>
+      <desc><b>Camera nodes</b> read boxes from the Vision AI V2 and depth frames from the A010, and publish them as ROS 2 topics. See <a href="#vision">Cameras and tracking</a>.</desc></g>
+    <g class="box"><rect x="360" y="205" width="260" height="46" rx="8"/><text x="374" y="233">STM32U585 MCU (optional)</text>
+      <desc><b>The microcontroller</b> half of the UNO Q can run hard real-time jobs: a watchdog, an e-stop input, or the servo bus itself. This is the firmware part of the project. See <a href="#unoq">UNO Q</a>.</desc></g>
+    <g class="box"><rect x="680" y="45" width="200" height="46" rx="8"/><text x="694" y="73">FE-URT-1 adapter</text>
+      <desc><b>FE-URT-1</b> converts USB to the servo's half-duplex TTL bus and feeds the 6 V supply into the servo chain. See <a href="#servos">Servo bus</a> and <a href="#safety">Safety</a>.</desc></g>
+    <g class="box"><rect x="680" y="120" width="200" height="66" rx="8"/><text x="694" y="146">8 × HD1910M servos</text><text x="694" y="166" class="sm">IDs 1-8, daisy-chained</text>
+      <desc><b>Servos</b> share one 3-wire bus (ground, power, data). Each has its own ID; shoulder and elbow have two servos each. See <a href="#servos">Servo bus</a>.</desc></g>
+    <g class="box"><rect x="680" y="215" width="200" height="46" rx="8"/><text x="694" y="243">Vision AI V2 + OV5647</text>
+      <desc><b>Vision AI V2</b> runs an object detector on its own chip and sends boxes as JSON over USB serial. See <a href="#vision">Cameras and tracking</a>.</desc></g>
+    <g class="box"><rect x="680" y="290" width="200" height="46" rx="8"/><text x="694" y="318">MaixSense A010 (ToF)</text>
+      <desc><b>A010</b> gives a 100×100 depth image, used here to measure how tall an object is. See <a href="#vision">Cameras and tracking</a>.</desc></g>
+    <g class="box"><rect x="360" y="300" width="260" height="46" rx="8"/><text x="374" y="328">DPS-150 bench supply, 6.0 V 3 A</text>
+      <desc><b>Power</b> for the servos comes from the bench supply, through an inline switch (your e-stop) and fuse, into the FE-URT-1. The UNO Q is powered separately over USB-C. See <a href="#safety">Safety</a>.</desc></g>
+    <path class="wire net" d="M310 120 H340"/><text x="300" y="112" class="sm">Wi-Fi (DDS)</text>
+    <path class="wire usb" d="M620 122 C650 122 650 68 680 68"/>
+    <path class="wire bus" d="M780 91 V120"/>
+    <path class="wire usb" d="M620 178 C650 178 650 238 680 238"/>
+    <path class="wire usb" d="M620 178 C660 178 640 313 680 313"/>
+    <path class="wire" d="M620 323 C660 323 650 80 680 80" stroke-dasharray="2 3"/>
+    <text x="690" y="380" class="sm">blue = USB, orange = servo bus, green dashed = network, grey dotted = power</text>
+  </svg>
+  <div class="callout" id="archInfo"><p>Click a box above.</p></div>
+  <div class="callout"><p>The UNO Q has a single USB-C port that also powers it, so you'll need a <b>USB-C hub with power delivery</b> to plug in the FE-URT-1, the Vision AI V2 and the A010 at once. During development, plug everything into the PC instead: the code is the same.</p></div>
+</section>

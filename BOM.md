@@ -1,0 +1,88 @@
+# Bill of materials
+
+Common parts only: M2 and M3 screws, M3 heat-set inserts, 608 skate bearings and 20×20 aluminium tube. The only other screws are the M2.5 horn centre screws that come with the servos. Buy a few spares of every screw.
+
+The build guide (`build-guide/index.html`) places one fastener for every screw hole in the CAD, and `build-guide/verify_guide.py` checks that the guide's totals match this table.
+
+## Bought parts you already have
+
+| Part | Qty |
+|---|---|
+| Feetech HD1910M servo (with horns and M2.5 centre screws) | 8 |
+| Grove Vision AI V2 + XIAO ESP32S3 + OV5647-62 | 1 set |
+| MaixSense A010 | 1 |
+
+## Mechanical
+
+| Part | Qty | Where |
+|---|---|---|
+| M2×8 flat (countersunk) head | 4 | Yaw servo case, driven up from under the block into 4 mm counterbores |
+| M2×6 countersunk | 32 | Turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 4, gripper frame 4 |
+| M2×5 countersunk | 4 | Horn coupler |
+| M2×5 pan head | 36 | Upper arm plates 8, forearm plates 8, wrist bracket 8, roll horn 4, left finger 4, OV5647 4 (self-tappers also fine for the camera) |
+| M3×8 socket head | 22 | Tower 4, arm plates 16, gripper cover 2 |
+| M3 heat-set insert, M3×5.7 (hole Ø4.0×6) | 30 | Block 6, upper arm 8, forearm 8, gripper frame 2, mast corner 4, A010 holder 2 |
+| M3 grub screw, 6 mm | 8 | Block 2, mast corner 4, A010 holder 2 |
+| M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
+| M3×16 countersunk + M3 nyloc nut | 1 | Finger axle |
+| 608ZZ bearing | 2 | Yaw tower |
+| 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom |
+| Stick-on rubber or silicone feet, about Ø20×5 mm | 4 | Under the block |
+| Small zip ties | 2 | Camera boards in the gripper tray |
+
+The block needs no screws to the table: it is heavy and sits on the four feet.
+
+## Electrical
+
+| Part | Qty |
+|---|---|
+| 12 V 5 A power adapter + DC jack | 1 |
+| Inline fuse holder + 5 A slow-blow fuses | 1 + spares |
+| E-stop switch, rated 10 A or more | 1 |
+| Buck converter set to 7.2 V, 8 A peak or more | 1 |
+| Electrolytic capacitor 2200 µF 16 V | 1 |
+| Electrolytic capacitor 470 µF 16 V | 2 |
+| USB bus-servo adapter (or USB-UART + 74LVC1G125/126) | 1 |
+| Servo hub board with 2.0 mm 3-pin headers | 2–3 |
+| 2.0 mm 3-pin servo leads: 100 mm ×2, 200 mm ×3, 300 mm ×2 | 7 |
+| Spare 2.0 mm 3-pin housings and crimps | a few |
+| Silicone wire, 18, 20 and 22 AWG | about 1 m each |
+| 5 V 3 A buck module (camera) | 1 |
+| 1 A polyfuse (camera) | 1 |
+| SS34 Schottky diode (camera) | 1 |
+| U.FL 2.4 GHz antenna for the XIAO | 1 |
+| 15-pin FFC for the OV5647, if the stock one is too short | 1 |
+| USB-C cables (A010, XIAO) | 2 |
+| Heat-shrink, braided sleeve, zip ties | — |
+
+## Printed (PLA, `out/stl`)
+
+| Part | Qty | 30 % infill | 50 % infill |
+|---|---|---|---|
+| fit_coupon (print first) | 1 | 17 g | 18 g |
+| base_block (print solid, 100 %) | 1 | 1769 g | 1769 g |
+| tower_upper | 1 | 11 g | 13 g |
+| horn_coupler | 1 | 1 g | 1 g |
+| yaw_shaft (solid) | 1 | 3 g | 3 g |
+| bearing_spacer | 1 | 0.3 g | 0.3 g |
+| top_washer | 1 | 0.1 g | 0.1 g |
+| turntable | 1 | 18 g | 20 g |
+| upper_arm_plate_L / _R | 1 each | 7 g each | 8 g each |
+| upper_arm_spacer | 1 | 6 g | 7 g |
+| elbow_cradle | 1 | 16 g | 18 g |
+| forearm_plate_L / _R | 1 each | 7 g each | 7 g each |
+| forearm_spacer | 1 | 6 g | 7 g |
+| wrist_cradle | 1 | 14 g | 15 g |
+| wrist_bracket | 1 | 13 g | 13 g |
+| gripper_frame | 1 | 17 g | 18 g |
+| gripper_cover | 1 | 13 g | 13 g |
+| finger_L / finger_R | 1 each | 6 g each | 6 g each |
+| finger_bushing | 1 | 0.2 g | 0.2 g |
+| mast_corner | 1 | 41 g | 49 g |
+| a010_holder | 1 | 36 g | 41 g |
+| **Total (without the coupon)** | | **2005 g** | **2029 g** |
+| Everything except the block | | 236 g | 260 g |
+
+The block alone takes about 1.8 kg of filament, so start it on a full 2 kg spool. The infill columns only change the small parts: the block is printed solid either way. A 50 % gyroid block (about 950 g) also works on the rubber feet if fast 180° swings take at least 1 s; see `NOTES.md`.
+
+Print orientation and supports for each part are in `NOTES.md` ("Print settings") and `out/parts_info.json`.

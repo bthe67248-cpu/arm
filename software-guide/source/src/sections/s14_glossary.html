@@ -1,0 +1,86 @@
+<section class="chap" id="glossary" data-group="Reference" data-short="Glossary">
+  <div class="chap-head"><span class="num">14</span><span class="time">reference</span></div>
+  <h2>Glossary</h2>
+  <input type="search" data-filter="glosstable" placeholder="Filter terms…">
+  <table id="glosstable">
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Action (ROS 2)</td><td>A long-running request with feedback and cancel, e.g. FollowJointTrajectory.</td></tr>
+      <tr><td>ACT</td><td>Action Chunking with Transformers: an imitation-learning policy that predicts a chunk of future actions from images and joint states.</td></tr>
+      <tr><td>Analytic IK</td><td>Inverse kinematics solved with formulas (closed form), exact and fast, for arms with suitable geometry.</td></tr>
+      <tr><td>ArUco marker</td><td>A printed square code whose pose a camera can measure; used for calibration.</td></tr>
+      <tr><td>atan2(y, x)</td><td>The angle of the point (x, y), correct in all four quadrants. Always prefer it to atan(y/x).</td></tr>
+      <tr><td>Broadcast ID</td><td>0xFE on the servo bus: every servo obeys, none replies.</td></tr>
+      <tr><td>Checksum</td><td>A byte computed from a packet's contents so the receiver can detect corruption. Here: ~(sum) &amp; 0xFF.</td></tr>
+      <tr><td>colcon</td><td>The ROS 2 build tool that builds every package in a workspace.</td></tr>
+      <tr><td>Command / state interface</td><td>In ros2_control, the values a controller writes (commands) and reads (states) for each joint.</td></tr>
+      <tr><td>Controller manager</td><td>The ros2_control process that loads controllers and runs the read/update/write loop.</td></tr>
+      <tr><td>DDS</td><td>Data Distribution Service, the networking layer under ROS 2 that handles discovery and messaging.</td></tr>
+      <tr><td>DH parameters</td><td>Denavit-Hartenberg: four numbers per joint describing a serial arm's geometry.</td></tr>
+      <tr><td>DLS</td><td>Damped least squares, a numeric IK step that stays stable near singularities.</td></tr>
+      <tr><td>DOF</td><td>Degrees of freedom: independent ways something can move. Your arm has 5 plus a gripper.</td></tr>
+      <tr><td>Domain randomization</td><td>Training in simulation with randomized physics or visuals so a policy copes with the real world.</td></tr>
+      <tr><td>EEPROM / RAM registers</td><td>Servo settings saved through power-off (EEPROM, locked by default) vs reset at power-up (RAM).</td></tr>
+      <tr><td>Elbow up / down</td><td>The two IK solutions of a 2-link arm, folding one way or the other.</td></tr>
+      <tr><td>End effector / tool0</td><td>The gripper; tool0 is the frame at its tip where IK aims.</td></tr>
+      <tr><td>Extrinsics</td><td>A camera's pose relative to another frame.</td></tr>
+      <tr><td>FK</td><td>Forward kinematics: joint angles → end-effector pose.</td></tr>
+      <tr><td>Frame</td><td>An origin and three axes. Every link, camera and object has one.</td></tr>
+      <tr><td>Gazebo</td><td>A robot simulator that integrates with ROS 2 and ros2_control.</td></tr>
+      <tr><td>Gravity compensation</td><td>Adding the torque (or position offset) needed to hold the arm against gravity.</td></tr>
+      <tr><td>Half duplex</td><td>One wire, both directions, one talker at a time.</td></tr>
+      <tr><td>Hand-eye calibration</td><td>Finding the transform between a camera and the robot.</td></tr>
+      <tr><td>Homogeneous transform</td><td>A 4×4 matrix combining rotation and translation.</td></tr>
+      <tr><td>Homography</td><td>A 3×3 matrix mapping one plane to another, e.g. image pixels to the table.</td></tr>
+      <tr><td>IK</td><td>Inverse kinematics: desired pose → joint angles.</td></tr>
+      <tr><td>Imitation learning</td><td>Learning a policy from demonstrations.</td></tr>
+      <tr><td>Intrinsics (K)</td><td>A camera's focal lengths and image centre, plus distortion.</td></tr>
+      <tr><td>Jacobian</td><td>The matrix that maps joint velocities to end-effector velocity.</td></tr>
+      <tr><td>Joint Trajectory Controller</td><td>The ros2_control controller that follows timed joint-position trajectories.</td></tr>
+      <tr><td>Kalman filter</td><td>An estimator combining a motion model and noisy measurements, e.g. to track position and velocity.</td></tr>
+      <tr><td>Latency</td><td>Delay between something happening and the system reacting.</td></tr>
+      <tr><td>Launch file</td><td>A Python (or XML/YAML) file that starts many ROS 2 nodes with parameters.</td></tr>
+      <tr><td>LeRobot</td><td>Hugging Face's library for robot datasets, policies and real-arm control.</td></tr>
+      <tr><td>Leader / follower arm</td><td>Teleoperation: you move a passive leader arm; the real follower copies it.</td></tr>
+      <tr><td>Little-endian</td><td>Multi-byte numbers sent low byte first.</td></tr>
+      <tr><td>Manipulability</td><td>√det(J Jᵀ): how freely the tip can move in a pose; zero at a singularity.</td></tr>
+      <tr><td>Minimum jerk</td><td>A smooth motion profile with zero speed and acceleration at both ends.</td></tr>
+      <tr><td>Mock hardware</td><td>A ros2_control plugin that copies commands to states, for testing without a robot.</td></tr>
+      <tr><td>MoveIt 2</td><td>The ROS 2 motion planning framework: IK, collision checking, planning, execution.</td></tr>
+      <tr><td>MuJoCo</td><td>A fast physics simulator popular for control and RL.</td></tr>
+      <tr><td>Node</td><td>One ROS 2 program with one job.</td></tr>
+      <tr><td>Paired servos</td><td>Two servos driving one joint, mounted facing each other, so one has a negative sign.</td></tr>
+      <tr><td>Parallax</td><td>The shift in apparent position of a raised object seen from an angle.</td></tr>
+      <tr><td>PID / PD</td><td>Feedback control from proportional, integral and derivative terms of the error.</td></tr>
+      <tr><td>Policy</td><td>In learning: the function (often a neural network) mapping observations to actions.</td></tr>
+      <tr><td>PPO</td><td>Proximal Policy Optimization, a standard reinforcement-learning algorithm.</td></tr>
+      <tr><td>QoS</td><td>Quality of Service settings on ROS 2 topics: reliability, durability, history.</td></tr>
+      <tr><td>Quaternion</td><td>Four numbers representing a 3D rotation, without gimbal lock.</td></tr>
+      <tr><td>REP 103</td><td>The ROS convention: x forward, y left, z up, metres, radians.</td></tr>
+      <tr><td>Repeatability vs accuracy</td><td>Repeatability: how close repeated moves land to each other. Accuracy: how close they land to the commanded point.</td></tr>
+      <tr><td>Reinforcement learning</td><td>Learning a policy by trial and error from a reward signal.</td></tr>
+      <tr><td>ROCm</td><td>AMD's GPU computing platform, the AMD counterpart of CUDA.</td></tr>
+      <tr><td>rosbag2</td><td>The ROS 2 tool for recording and replaying topics.</td></tr>
+      <tr><td>ros2_control</td><td>The ROS 2 framework connecting controllers to hardware through standard interfaces.</td></tr>
+      <tr><td>RViz</td><td>The ROS visualisation tool.</td></tr>
+      <tr><td>Saturation</td><td>An actuator at its limit (torque, speed); the loop stops behaving linearly.</td></tr>
+      <tr><td>Service</td><td>A ROS 2 request/response call.</td></tr>
+      <tr><td>Sim-to-real</td><td>Transferring something developed in simulation to the real robot.</td></tr>
+      <tr><td>Simscape Multibody</td><td>MATLAB/Simulink's tool for simulating mechanical systems in 3D.</td></tr>
+      <tr><td>Singularity</td><td>A pose where the arm loses a direction of motion; joint speeds blow up nearby.</td></tr>
+      <tr><td>Sync read / sync write</td><td>One packet that reads from or writes to many servos at once.</td></tr>
+      <tr><td>System identification</td><td>Fitting a model's parameters to measured data.</td></tr>
+      <tr><td>Teleoperation</td><td>A person controlling the robot remotely, live.</td></tr>
+      <tr><td>TF2</td><td>The ROS 2 library tracking coordinate frames over time.</td></tr>
+      <tr><td>Tick</td><td>One encoder step: 4096 per turn here, about 0.088°.</td></tr>
+      <tr><td>Time of flight (ToF)</td><td>Depth sensing by timing reflected light, like the A010.</td></tr>
+      <tr><td>Topic</td><td>A named ROS 2 message stream.</td></tr>
+      <tr><td>URDF / xacro</td><td>The XML robot description format, and its macro language.</td></tr>
+      <tr><td>usbipd</td><td>The Windows tool that passes USB devices into WSL.</td></tr>
+      <tr><td>Watchdog</td><td>A timer that triggers a safe action if software stops checking in.</td></tr>
+      <tr><td>Workspace (ROS)</td><td>A folder of packages built together with colcon.</td></tr>
+      <tr><td>Workspace (robot)</td><td>The set of points the arm can reach.</td></tr>
+      <tr><td>WSL2</td><td>Windows Subsystem for Linux: Ubuntu running inside Windows.</td></tr>
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,150 @@
+<section class="chap" id="industry" data-group="Career" data-short="Industry and interviews">
+  <div class="chap-head"><span class="num">13</span><span class="time">read now, come back before every interview</span></div>
+  <h2>Using this in industry, and what interviewers ask</h2>
+  <p>Almost everything in this guide is used by real robotics teams. This section maps your project onto industry tools and habits, shows how to turn it into evidence an employer trusts, and drills the questions you're likely to get.</p>
+
+  <h3>1. What you learned → what industry uses</h3>
+  <input type="search" data-filter="indtable" placeholder="Filter, e.g. C++, safety, vision…">
+  <table id="indtable">
+    <thead><tr><th>In this project</th><th>The industry version</th><th>Where you'll see it</th></tr></thead>
+    <tbody>
+      <tr><td>ROS 2 Jazzy, nodes, topics, actions</td><td>ROS 2 LTS releases (Humble, Jazzy) in research, startups, warehouse and mobile robots; in-house middleware at big companies uses the same ideas</td><td>Robotics software engineer job posts list ROS/ROS 2 constantly</td></tr>
+      <tr><td>ros2_control, hardware interface</td><td>C++ hardware plugins for real actuators; vendor drivers for industrial servos over EtherCAT or CAN</td><td>Robot bring-up, controls software</td></tr>
+      <tr><td>MoveIt 2</td><td>MoveIt in research and startups; vendor planners on industrial arms</td><td>Manipulation teams</td></tr>
+      <tr><td>Your FK/IK and DLS</td><td>Analytic solvers from vendors, IKFast, TRAC-IK, KDL; optimisation-based IK</td><td>Every manipulation interview</td></tr>
+      <tr><td>Feetech bus protocol driver</td><td>Embedded drivers for RS-485, CAN, EtherCAT, SPI devices; Dynamixel in research</td><td>Embedded and firmware roles</td></tr>
+      <tr><td>STM32 servo loop (section 10)</td><td>Real-time firmware on Cortex-M with FreeRTOS or Zephyr; hardware timers, DMA, watchdogs</td><td>Embedded, motor control, consumer robots</td></tr>
+      <tr><td>MATLAB, Simulink, Simscape</td><td>Model-based design and code generation</td><td>Automotive, aerospace, medical devices, controls roles</td></tr>
+      <tr><td>Gazebo, MuJoCo</td><td>Simulation in CI; Isaac Sim and Isaac Lab for GPU-parallel RL and synthetic data</td><td>Sim and robot learning teams</td></tr>
+      <tr><td>Homography, calibration, hand-eye</td><td>Production calibration procedures, often automated at the factory</td><td>Perception and manufacturing engineering</td></tr>
+      <tr><td>Vision AI V2 detection, OpenCV</td><td>PyTorch detection and segmentation models, often deployed with TensorRT or ONNX Runtime on edge computers</td><td>Perception, computer vision</td></tr>
+      <tr><td>LeRobot, ACT</td><td>Teleoperation data collection at scale, diffusion and transformer policies, vision-language-action models</td><td>Robot learning teams, humanoid and home-robot startups</td></tr>
+      <tr><td>PPO, domain randomization</td><td>Massively parallel RL in simulation for locomotion and dexterous manipulation</td><td>Legged robots, dexterous hands</td></tr>
+      <tr><td>Safety checklist</td><td>ISO 10218-1/-2 (2025 edition, which now includes the collaborative-robot rules from ISO/TS 15066), risk assessments, hard-wired e-stops, safety PLCs</td><td>Industrial automation, any robot that ships</td></tr>
+      <tr><td>Teach and replay</td><td>Teach pendants and vendor languages (FANUC TP/KAREL, ABB RAPID, KUKA KRL, URScript); PLCs (IEC 61131-3)</td><td>Factory automation, integrators, application engineers</td></tr>
+      <tr><td>rosbag, plots</td><td>Logging and telemetry pipelines, Foxglove, PlotJuggler, dashboards</td><td>Everywhere; debugging fleets</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2. How professional teams work</h3>
+  <div class="grid3">
+    <div class="card"><h4>Version control and review</h4><p>Everything in Git. Small branches, pull requests, and a teammate reviews every change before it merges. Commit messages say why, not just what.</p></div>
+    <div class="card"><h4>Automated tests and CI</h4><p>Unit tests (pytest, GoogleTest, launch_testing in ROS) run on every push in CI such as GitHub Actions. Simulation tests catch integration bugs before a robot moves.</p></div>
+    <div class="card"><h4>Reproducible environments</h4><p>Docker images or devcontainers, pinned versions. "Works on my machine" doesn't ship.</p></div>
+    <div class="card"><h4>Requirements and measurements</h4><p>Specs with numbers: repeatability ±1 mm, cycle time 4 s, 99% pick success. Claims are backed by test data.</p></div>
+    <div class="card"><h4>Design docs and reviews</h4><p>A short document with a block diagram, interfaces and trade-offs is reviewed before a big build. It saves weeks.</p></div>
+    <div class="card"><h4>Logging, telemetry, postmortems</h4><p>Robots log everything; when something fails, the team writes up what happened and what changes, without blame.</p></div>
+  </div>
+
+  <h3>3. Make your project look like industry work</h3>
+  <ul class="checklist" data-key="industry">
+    <li>A public Git repo with a clear layout (<code>arm_description</code>, <code>arm_driver</code>, <code>arm_moveit_config</code>, <code>docs/</code>), a license, and a <code>.gitignore</code>.</li>
+    <li>A README with a demo GIF or video, a block diagram, how to run mock and real, and a results table with measured numbers.</li>
+    <li>Unit tests for IK, the packet encoder and the joint map, running in GitHub Actions on every push.</li>
+    <li>One launch file for mock and real hardware (<code>hw:=</code>), and the same controllers and MoveIt config in simulation.</li>
+    <li>A Dockerfile or devcontainer that builds the workspace from scratch.</li>
+    <li>Calibration procedure documented, with calibration files stored and dated.</li>
+    <li>A one-page design doc and a one-page risk assessment in <code>docs/</code>.</li>
+    <li>A short write-up of one hard problem: what you tried, the data, what fixed it.</li>
+  </ul>
+
+  <h3>4. Measure numbers you can put on a résumé</h3>
+  <table>
+    <tr><th>Metric</th><th>How to measure it</th></tr>
+    <tr><td>Repeatability</td><td>Send the arm to the same point 30 times from different starting poses; measure the spread of the tip (a dial indicator, or a pen mark on paper, or the camera). Report the standard deviation or max deviation in mm.</td></tr>
+    <tr><td>Accuracy</td><td>Command known table points; measure where the tip actually lands. Report mean error. Expect gravity sag here (section 06).</td></tr>
+    <tr><td>Pick success rate</td><td>20+ trials with objects at random positions; report successes / trials and the failure reasons.</td></tr>
+    <tr><td>Tracking latency</td><td>Film the object and the arm with a phone in slow motion; count frames between the object moving and the arm responding.</td></tr>
+    <tr><td>Control loop rate and jitter</td><td>Timestamp each loop iteration (or toggle a pin on the MCU and scope it); report the mean period and the worst case.</td></tr>
+    <tr><td>Sim-to-real match</td><td>Overlay a logged step response on the simulated one; report the error in rise time or final position.</td></tr>
+  </table>
+
+  <h3>5. Which roles this project prepares you for</h3>
+  <div class="grid2">
+    <div class="card"><h4>Robotics software engineer</h4><p>Lead with ROS 2, ros2_control, MoveIt, the C++ hardware plugin, testing in CI.</p></div>
+    <div class="card"><h4>Embedded / firmware engineer</h4><p>Lead with the bus protocol driver, the STM32 real-time loop, timing measurements, watchdog and e-stop handling.</p></div>
+    <div class="card"><h4>Controls engineer</h4><p>Lead with the Simulink/Simscape model, PD tuning, delay and saturation analysis, the sim matched to hardware data.</p></div>
+    <div class="card"><h4>Perception engineer</h4><p>Lead with calibration (intrinsics, hand-eye), the depth pipeline, tracking with latency compensation.</p></div>
+    <div class="card"><h4>Robot learning / ML</h4><p>Lead with the dataset you recorded, ACT training, the RL environment, sim-to-real, success rates.</p></div>
+    <div class="card"><h4>Test, field or application engineer</h4><p>Lead with debugging stories, measurement methods, safety and documentation.</p></div>
+  </div>
+
+  <h3>6. The interview</h3>
+  <p>Robotics interviews usually mix five kinds of round:</p>
+  <ol class="steps">
+    <li><b>Project deep dive:</b> you present this arm; they dig into every decision. Know why you chose each part, what failed, and your numbers.</li>
+    <li><b>Fundamentals:</b> kinematics, transforms, control, ROS, embedded basics, depending on the role. The flashcards below.</li>
+    <li><b>Coding:</b> general data-structure problems, plus robotics-flavoured ones: write a PID controller, convert a quaternion to a rotation matrix, interpolate a trajectory, parse a binary packet, implement a ring buffer.</li>
+    <li><b>System design:</b> "design a pick-and-place cell", "how would you split work between an MCU and Linux". Clarify requirements first, draw blocks, discuss failure cases and safety.</li>
+    <li><b>Behavioral:</b> teamwork, conflict, failure, learning. Use STAR: Situation, Task, Action, Result, with your own real stories.</li>
+  </ol>
+
+  <div class="lab" id="flash">
+    <h4>Interview flashcards</h4>
+    <p>Pick a category. Click a card to see a model answer. Use <b>Mock question</b> to practise out loud: answer for 60-90 seconds before you look. Cards you mark as known are remembered in this browser.</p>
+    <div class="row" id="fc_cats"></div>
+    <div class="row" style="margin:8px 0"><button id="fc_rand">Mock question</button><span id="fc_count" class="small"></span></div>
+    <div id="fc_mock"></div>
+    <div id="fc_grid" class="fcgrid"></div>
+  </div>
+
+  <h3>7. Coding warm-ups (do them without looking anything up)</h3>
+  <details>
+    <summary>Write a PID controller class with anti-windup</summary>
+    <pre data-lang="python"><code>class PID:
+    def __init__(self, kp, ki, kd, out_min, out_max):
+        self.kp, self.ki, self.kd = kp, ki, kd
+        self.out_min, self.out_max = out_min, out_max
+        self.integral = 0.0
+        self.prev_meas = None
+
+    def update(self, setpoint, measured, dt):
+        error = setpoint - measured
+        # derivative on the measurement, so a setpoint jump doesn't kick the output
+        d_meas = 0.0 if self.prev_meas is None else (measured - self.prev_meas) / dt
+        self.prev_meas = measured
+        out = self.kp * error + self.ki * self.integral - self.kd * d_meas
+        # anti-windup: only integrate when not pushing further into saturation
+        if self.out_min &lt; out &lt; self.out_max or (out &gt;= self.out_max and error &lt; 0) \
+                or (out &lt;= self.out_min and error &gt; 0):
+            self.integral += error * dt
+        return min(self.out_max, max(self.out_min, out))</code></pre>
+    <p>Things to say out loud: why derivative on measurement, why clamp, what happens with a noisy sensor (filter the derivative), how you'd pick dt (fixed rate, measured).</p>
+  </details>
+  <details>
+    <summary>Parse a status packet from a byte stream that may contain noise</summary>
+    <p>Hunt for FF FF, read ID and LEN, read LEN more bytes, check the checksum, return (id, error, params); on a bad checksum, resume hunting one byte later. Section 03's <code>_read_status</code> does the header hunt and checksum check but raises on a bad checksum; extend it to resume hunting. Be ready to discuss timeouts and what happens if LEN itself is corrupted (bound it).</p>
+  </details>
+  <details>
+    <summary>Quaternion to rotation matrix</summary>
+    <pre data-lang="python"><code>import numpy as np
+def quat_to_R(w, x, y, z):
+    n = np.sqrt(w*w + x*x + y*y + z*z); w, x, y, z = w/n, x/n, y/n, z/n   # normalise first
+    return np.array([[1-2*(y*y+z*z), 2*(x*y-w*z),   2*(x*z+w*y)],
+                     [2*(x*y+w*z),   1-2*(x*x+z*z), 2*(y*z-w*x)],
+                     [2*(x*z-w*y),   2*(y*z+w*x),   1-2*(x*x+y*y)]])</code></pre>
+    <p>Mention: ROS messages store (x, y, z, w) while many libraries take (w, x, y, z), a classic bug. Check with a known case: a 90° rotation about z is w = cos 45°, z = sin 45°.</p>
+  </details>
+
+  <h3>8. Résumé bullets (fill in your own measured numbers)</h3>
+  <p>Strong bullets say what you built, how, and a measured result. The brackets are for your real numbers; never put in a number you didn't measure.</p>
+  <pre data-lang="text"><code>• Built a 5-DOF, 8-servo robot arm with paired servos on high-load joints; wrote a Python serial-bus
+  servo driver (sync read/write at 1 Mbps) and a ROS 2 ros2_control interface, controlled from MoveIt 2.
+• Derived closed-form and damped-least-squares inverse kinematics; achieved [X] mm repeatability and
+  [Y] mm accuracy over [N] trials.
+• Calibrated a camera-to-robot transform (homography and hand-eye) and built an object tracker with
+  smoothing and rate limiting; [Z] ms end-to-end latency, [P]% pick success over [N] trials.
+• Modelled the arm in Simulink/Simscape Multibody and matched simulated step responses to logged
+  hardware data within [E]%; used the model to tune joint control gains.
+• Trained a reaching policy with PPO in MuJoCo using domain randomization, and an imitation-learning
+  (ACT) policy from [N] teleoperated demonstrations; [P]% task success on hardware.
+• Ported the servo control loop to an STM32 (Arduino UNO Q) with a [R] Hz fixed-rate loop
+  (jitter &lt; [J] µs measured), watchdog and e-stop handling.</code></pre>
+  <div class="callout"><p><b>On a résumé, depth beats breadth.</b> Two bullets with real numbers and a video link beat six bullets of buzzwords. Pick the bullets that match the job post.</p></div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">An interviewer asks: "How accurate is your arm?" Which answer is strongest?</p>
+    <div class="opts"><button>"Very accurate, the IK is exact."</button><button>"About a millimetre, I think."</button><button>"Over 30 trials the mean error was [X] mm, mostly gravity sag at full reach; repeatability was [Y] mm. I'd add gravity compensation next."</button></div>
+    <p class="explain">Measured, honest, explains the cause and the next step. Exact IK doesn't make an accurate arm.</p>
+  </div>
+</section>

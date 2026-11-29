@@ -1,0 +1,135 @@
+<section class="chap" id="ros2" data-group="Foundations" data-short="ROS 2 core ideas">
+  <div class="chap-head"><span class="num">02</span><span class="time">2-3 h with the exercises</span></div>
+  <h2>ROS 2: the core ideas, hands-on</h2>
+  <p>ROS 2 (Robot Operating System 2) isn't an operating system. It's a set of libraries and tools that let many small programs, called <b>nodes</b>, pass messages to each other, on one computer or across a network. A robot becomes a graph of nodes: a camera driver, a detector, a planner, a servo driver. Each can be written, tested and restarted on its own.</p>
+
+  <h3>The six things you must know</h3>
+  <div class="grid3">
+    <div class="card"><h4>Node</h4><p>One program with one job. Your <code>servo_bridge</code> is a node. Nodes find each other automatically through DDS, the networking layer underneath.</p></div>
+    <div class="card"><h4>Topic</h4><p>A named stream of messages, many-to-many, fire-and-forget. <code>/joint_states</code> carries joint angles about 50 times a second. Use for continuous data.</p></div>
+    <div class="card"><h4>Message</h4><p>A typed data structure, like <code>sensor_msgs/msg/JointState</code> (names, positions, velocities, efforts). See one with <code>ros2 interface show</code>.</p></div>
+    <div class="card"><h4>Service</h4><p>Request and reply, like a function call. "Switch controllers", "save calibration". Use for quick one-off questions.</p></div>
+    <div class="card"><h4>Action</h4><p>A long job with progress feedback and the option to cancel. "Move the arm along this path" is the <code>FollowJointTrajectory</code> action.</p></div>
+    <div class="card"><h4>Parameter</h4><p>A setting a node reads at startup or changes live: serial port, control rate, gains. Set in YAML files or on the command line.</p></div>
+  </div>
+  <p>Two more you'll meet constantly: <b>launch files</b> start many nodes with their parameters in one command, and <b>TF2</b> keeps track of where every coordinate frame is (base, each link, camera, gripper) over time.</p>
+
+  <h3>Hands-on: explore a running system</h3>
+  <ol class="steps">
+    <li>Start turtlesim and a keyboard teleop in two terminals:
+      <pre data-lang="bash"><code>ros2 run turtlesim turtlesim_node
+ros2 run turtlesim turtle_teleop_key</code></pre></li>
+    <li>In a third terminal, look around:
+      <pre data-lang="bash"><code>ros2 node list
+ros2 topic list -t                       # -t shows message types
+ros2 topic echo /turtle1/pose            # live data (Ctrl+C to stop)
+ros2 topic hz /turtle1/pose              # how often it's published
+ros2 interface show geometry_msgs/msg/Twist
+ros2 run rqt_graph rqt_graph             # picture of nodes and topics</code></pre></li>
+    <li>Publish by hand, then call a service:
+      <pre data-lang="bash"><code>ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"
+ros2 service list
+ros2 service call /spawn turtlesim/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name: 'turtle2'}"</code></pre></li>
+    <li>Send an action goal and watch the feedback:
+      <pre data-lang="bash"><code>ros2 action list
+ros2 action send_goal --feedback /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}"</code></pre></li>
+  </ol>
+
+  <h3>Your first node in Python</h3>
+  <p>Put this in <code>arm_driver/arm_driver/talker.py</code>, add <code>'talker = arm_driver.talker:main'</code> to <code>entry_points</code>, rebuild, and run <code>ros2 run arm_driver talker</code>.</p>
+  <pre data-lang="python"><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class Talker(Node):
+    def __init__(self):
+        super().__init__("talker")
+        self.pub = self.create_publisher(String, "chatter", 10)   # 10 = queue depth
+        self.count = 0
+        self.create_timer(0.5, self.tick)                         # call tick() every 0.5 s
+
+    def tick(self):
+        msg = String()
+        msg.data = f"hello {self.count}"
+        self.pub.publish(msg)
+        self.get_logger().info(f"sent: {msg.data}")
+        self.count += 1
+
+
+def main():
+    rclpy.init()
+    node = Talker()
+    rclpy.spin(node)          # runs timers and callbacks until Ctrl+C
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+  <p>And a listener:</p>
+  <pre data-lang="python"><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class Listener(Node):
+    def __init__(self):
+        super().__init__("listener")
+        self.create_subscription(String, "chatter", self.on_msg, 10)
+
+    def on_msg(self, msg):
+        self.get_logger().info(f"heard: {msg.data}")
+
+
+def main():
+    rclpy.init()
+    rclpy.spin(Listener())</code></pre>
+  <div class="callout"><p><b>The mental model:</b> nothing happens until <code>rclpy.spin()</code>. Spin is a loop that waits for events (a timer firing, a message arriving) and calls your function. Never put a long <code>while True</code> or <code>time.sleep()</code> inside a callback: it blocks every other callback in that node.</p></div>
+
+  <h3>QoS: why "my subscriber gets nothing"</h3>
+  <p><b>Quality of Service</b> settings decide how messages travel. Publisher and subscriber must be compatible or they silently don't connect.</p>
+  <table>
+    <tr><th>Setting</th><th>Options</th><th>Use</th></tr>
+    <tr><td>Reliability</td><td>reliable / best effort</td><td>Commands: reliable. Camera frames and fast sensor data: best effort (a late frame is useless anyway).</td></tr>
+    <tr><td>Durability</td><td>volatile / transient local</td><td>Transient local keeps the last message for late joiners. <code>/robot_description</code> uses it so RViz gets the URDF even if it starts later.</td></tr>
+    <tr><td>History / depth</td><td>keep last N</td><td>How many messages to buffer.</td></tr>
+  </table>
+  <p>A best-effort publisher can't feed a reliable subscriber. <code>ros2 topic info -v /topic</code> shows each side's QoS.</p>
+
+  <h3>Coordinate frames and TF2</h3>
+  <p>ROS uses SI units (metres, radians, seconds) and right-handed frames with <b>x forward, y left, z up</b> (REP 103). TF2 stores how frames relate. Your URDF defines the arm's frames; <code>robot_state_publisher</code> turns joint angles into transforms.</p>
+  <pre data-lang="bash"><code>ros2 run tf2_ros tf2_echo world tool0       # where is the gripper tip right now?
+ros2 run tf2_tools view_frames              # writes frames_<date_time>.pdf: the whole tree</code></pre>
+
+  <h3>Record and replay everything</h3>
+  <pre data-lang="bash"><code>ros2 bag record -a -o test_run      # record all topics (Ctrl+C to stop)
+ros2 bag info test_run
+ros2 bag play test_run              # replay into a live system</code></pre>
+  <p><span class="tag ind">industry</span> Teams record bags of every interesting run. When something fails, they replay the bag into the nodes on a desk instead of re-running the robot. Logging well is a professional habit you can show.</p>
+
+  <details><summary>Cheat sheet: commands you'll use daily</summary>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>ros2 run pkg exe</code></td><td>Run one node</td></tr>
+      <tr><td><code>ros2 launch pkg file.launch.py arg:=value</code></td><td>Run a launch file</td></tr>
+      <tr><td><code>ros2 node info /name</code></td><td>A node's topics, services, actions</td></tr>
+      <tr><td><code>ros2 param list /node</code>, <code>ros2 param get /node p</code>, <code>ros2 param set /node p v</code></td><td>Inspect and change parameters live</td></tr>
+      <tr><td><code>ros2 topic echo /t --once</code></td><td>Print one message</td></tr>
+      <tr><td><code>ros2 control list_controllers</code></td><td>Controller states (needs ros2controlcli, part of ros2_control)</td></tr>
+      <tr><td><code>ros2 doctor --report</code></td><td>Checks your setup and network</td></tr>
+      <tr><td><code>ros2 multicast receive</code> / <code>send</code></td><td>Tests whether two machines can discover each other</td></tr>
+      <tr><td><code>colcon build --packages-select arm_driver</code></td><td>Rebuild one package</td></tr>
+      <tr><td><code>export ROS_DOMAIN_ID=7</code></td><td>Separate your robot from others on the same Wi-Fi (0-101; same on every machine)</td></tr>
+    </table>
+  </details>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">The arm should move along a path that takes 3 seconds, report progress, and be cancellable. Which ROS 2 tool fits?</p>
+    <div class="opts"><button>A topic</button><button>An action</button><button>A service</button><button>A parameter</button></div>
+    <p class="explain">Long-running, with feedback and cancel: that's exactly what actions are for. ros2_control's trajectory controller offers <code>follow_joint_trajectory</code> as an action.</p>
+  </div>
+  <div class="quiz" data-answer="0">
+    <p class="q">RViz shows no robot model, but <code>ros2 topic list</code> shows <code>/robot_description</code>. A likely cause?</p>
+    <div class="opts"><button>The RobotModel display's topic QoS doesn't match (durability), or it's pointed at the wrong topic.</button><button>The URDF must be in JSON.</button><button>RViz only reads URDF from a file.</button></div>
+    <p class="explain">The robot description is published once with transient-local durability. If the display subscribes with incompatible settings or to the wrong topic, it never gets it. In the RobotModel display, set Description Source to Topic and Durability Policy to Transient Local.</p>
+  </div>
+</section>

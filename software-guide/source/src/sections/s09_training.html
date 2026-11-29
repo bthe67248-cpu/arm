@@ -1,0 +1,139 @@
+<section class="chap" id="train" data-group="Learning" data-short="Training the arm">
+  <div class="chap-head"><span class="num">09</span><span class="time">teach/replay: an evening. Imitation learning: 2-3 weekends. RL: a weekend to learn it</span></div>
+  <h2>Training the arm</h2>
+  <p>"Training" means different things, and the right one depends on the task. Here they are from simplest to most ambitious. Do them roughly in this order; each one teaches you something the next needs.</p>
+  <table>
+    <tr><th>Method</th><th>What you do</th><th>Good for</th><th>Needs</th></tr>
+    <tr><td><b>Teach and replay</b></td><td>Move the arm by hand, save poses, replay them</td><td>Fixed, repeated motions</td><td>Just the arm</td></tr>
+    <tr><td><b>Classical pipeline</b></td><td>Write the logic: detect → locate → IK → grasp</td><td>Pick and place with a camera</td><td>Sections 04 and 08</td></tr>
+    <tr><td><b>Imitation learning</b> (ACT, diffusion policy)</td><td>Demonstrate a task ~50 times; a neural network learns to copy you from camera images</td><td>Tasks that are hard to script: messy objects, folding, stacking</td><td>A way to demonstrate (leader arm or teleop), USB cameras, a GPU for training</td></tr>
+    <tr><td><b>Reinforcement learning</b> (PPO, SAC)</td><td>Define a reward; the policy learns by trial and error, in simulation</td><td>Learning RL itself; dynamic skills; tasks with a clear score</td><td>A simulator that matches the real arm (section 06)</td></tr>
+    <tr><td><b>Vision-language-action models</b></td><td>Fine-tune a large pretrained model on your demos, control it with text</td><td>Generalising across objects and instructions</td><td>The imitation-learning setup, more data, a bigger GPU</td></tr>
+  </table>
+
+  <div class="lab" id="chooser">
+    <h4>Which method for your task?</h4>
+    <div class="ctrls">
+      <label>The task
+        <select id="ch_task">
+          <option value="fixed">Same motion every time</option>
+          <option value="vision" selected>Pick objects the camera finds</option>
+          <option value="dexterous">Messy or hard-to-script manipulation</option>
+          <option value="reach">Learn RL with a reaching task</option>
+        </select></label>
+      <label>How you can demonstrate
+        <select id="ch_demo">
+          <option value="none" selected>No way yet</option>
+          <option value="leader">Leader arm or gamepad teleop</option>
+        </select></label>
+      <label>Training hardware
+        <select id="ch_gpu">
+          <option value="cpu">CPU only</option>
+          <option value="amd" selected>My AMD RX 9070</option>
+          <option value="nvidia">A rented NVIDIA GPU</option>
+        </select></label>
+    </div>
+    <div id="ch_out"></div>
+  </div>
+
+  <h3>1. Teach and replay</h3>
+  <p>Torque off, move the arm through a task by hand, press Enter at each key pose. Then replay: the script turns torque on without a jump and glides between the poses with a minimum-jerk profile (every joint starts and stops smoothly and arrives together).</p>
+  <details open>
+    <summary>teach_replay.py (tested against simulated servos)</summary>
+    {{code:teach_replay.py|python}}
+  </details>
+  <pre data-lang="bash"><code>python teach_replay.py /dev/ttyUSB0 teach      # hold the arm! torque goes off
+python teach_replay.py /dev/ttyUSB0 replay</code></pre>
+  <p>Improvements worth making: a gripper open/close per waypoint, per-move durations, recording continuously at 20 Hz instead of waypoints (that's a demonstration dataset, the first step toward imitation learning), and a ROS 2 version that sends the waypoints as one trajectory to <code>arm_controller</code>.</p>
+
+  <h3>2. Teleoperation: how you demonstrate</h3>
+  <div class="grid2">
+    <div class="card"><h4>Leader arm (the popular way)</h4><p>Build a second, cheaper copy of the arm's joints with servos whose torque stays off. You move the leader by hand; a script reads its angles and sends them to the real arm (the "follower") 30-50 times a second. Intuitive, and it captures natural motions. This is how LeRobot's SO-100/SO-101 kits work, and they use Feetech servos on the same kind of bus as yours.</p></div>
+    <div class="card"><h4>Gamepad or keyboard + IK</h4><p>Sticks move the gripper's target (x, y, z), buttons rotate the wrist and work the gripper; your IK turns that into joint angles every loop. No extra hardware, but demonstrations are slower and less natural. A good first step, and it reuses your tracking loop: the gamepad just replaces the camera as the target source.</p></div>
+  </div>
+  <p>Either way, record at a fixed rate: joint positions (the observation), the commanded positions (the action), and camera frames, all timestamped together. That's a <b>demonstration dataset</b>.</p>
+
+  <h3>3. Imitation learning with LeRobot and ACT</h3>
+  <p><b>LeRobot</b> is Hugging Face's open-source library for exactly this: recording datasets from real arms, training policies, and running them. <b>ACT</b> (Action Chunking with Transformers) is its go-to policy for beginners: from camera images and joint angles it predicts the next chunk of actions at once (100 steps by default, about 3 seconds at 30 fps), which makes motions smooth and robust.</p>
+  <ol class="steps">
+    <li><b>Cameras.</b> ACT learns from images. The Vision AI V2 sends boxes, not a video stream, so add one or two cheap USB webcams: one overhead or in front, one on the wrist if you can.</li>
+    <li><b>Hook up your arm.</b> LeRobot supports specific arms out of the box. For your own, follow its "Bring Your Own Hardware" guide: you write a small <code>Robot</code> class with <code>get_observation()</code> (joint angles + camera frames) and <code>send_action()</code> (joint targets). Its SO-101 class is the closest template, because it drives Feetech servos with LeRobot's own Feetech bus code. <span class="tag unv">unverified</span> whether LeRobot's Feetech code accepts the HD1910M's model number; if it doesn't, call your own <code>feetech_bus.py</code> from the Robot class instead.</li>
+    <li><b>Record ~50 demonstrations</b> of one task, varying where the object starts (LeRobot's guide suggests at least 50, about 10 per location). Keep everything else consistent: lighting, camera positions, speed.
+      <pre data-lang="bash"><code>pip install lerobot            # see LeRobot's install page for the full steps
+lerobot-record \
+  --robot.type=&lt;your_robot&gt; --robot.port=/dev/ttyUSB0 \
+  --robot.cameras="{ top: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30} }" \
+  --teleop.type=&lt;your_leader&gt; --teleop.port=/dev/ttyUSB1 \
+  --dataset.repo_id=$HF_USER/pick_cube --dataset.num_episodes=50 \
+  --dataset.single_task="Pick up the red cube and put it in the bowl"</code></pre></li>
+    <li><b>Train ACT:</b>
+      <pre data-lang="bash"><code>lerobot-train --dataset.repo_id=$HF_USER/pick_cube --policy.type=act \
+  --output_dir=outputs/train/act_pick_cube --job_name=act_pick_cube --policy.device=cuda \
+  --policy.repo_id=$HF_USER/act_pick_cube</code></pre>
+      <p class="small">By default it uploads the trained model to your Hugging Face account under that name, and stops with "'repo_id' argument missing" if you leave it out. To keep the model on your computer only, use <code>--policy.push_to_hub=false</code> instead.</p></li>
+    <li><b>Run it on the arm</b> (LeRobot calls this a rollout) and watch with a hand near the power switch:
+      <pre data-lang="bash"><code>lerobot-rollout --strategy.type=base --policy.path=outputs/train/act_pick_cube/checkpoints/last/pretrained_model \
+  --robot.type=&lt;your_robot&gt; --robot.port=/dev/ttyUSB0 \
+  --robot.cameras="{ top: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30} }" \
+  --task="Pick up the red cube and put it in the bowl" --duration=60</code></pre></li>
+  </ol>
+  <div class="callout warn"><p><span class="tag unv">check the docs</span> These commands match LeRobot's documentation as I read it today, but LeRobot renames commands and flags often (older tutorials use <code>python -m lerobot.record</code>, for example). Copy from the current docs for your installed version. The camera names you choose become dataset keys, so use the same <code>--robot.cameras</code> value when recording and running.</p></div>
+  <details>
+    <summary>Where to train: your RX 9070 vs a rented GPU</summary>
+    <ul>
+      <li><b>PyTorch on AMD</b> uses ROCm instead of CUDA. AMD's docs list the RX 9070 as supported on Linux from ROCm 6.4.1, and AMD also publishes ways to run PyTorch with ROCm in WSL2 and on Windows. PyTorch-on-ROCm still answers to <code>device="cuda"</code> in code.</li>
+      <li><b>LeRobot</b> documents NVIDIA (cuda) and Apple (mps), not AMD. ROCm should work because LeRobot is plain PyTorch, but expect to troubleshoot (video decoding libraries are a common snag). <span class="tag unv">unverified</span> on RDNA4.</li>
+      <li><b>Rented GPU</b>: LeRobot points to Google Colab notebooks and pay-per-use Hugging Face Jobs; other clouds rent NVIDIA GPUs by the hour. For a first ACT model this is often the least frustrating option. Check prices yourself; they change.</li>
+      <li><b>Running</b> a trained ACT policy is much lighter than training it; your PC can run it.</li>
+      <li><b>Small RL policies</b> (below) train fine on the CPU; a GPU barely helps a tiny network.</li>
+    </ul>
+  </details>
+  <p>Tips that matter more than the network: demonstrate the same way every time, keep the camera fixed, start each episode from the same arm pose, and look at your recorded data before training. If imitation fails, it's almost always the data.</p>
+
+  <h3>4. Reinforcement learning in simulation</h3>
+  <p>In RL, a <b>policy</b> (a small neural network) sees an <b>observation</b>, picks an <b>action</b>, and gets a <b>reward</b>. It improves by trial and error over millions of steps, which is why you do it in simulation. PPO (Proximal Policy Optimization) is the standard first algorithm.</p>
+  <p>This guide's environment is a reaching task in MuJoCo, using the arm model from section 06:</p>
+  <table>
+    <tr><th>Piece</th><th>In <code>reach_env.py</code></th><th>Why</th></tr>
+    <tr><td>Observation (18 numbers)</td><td>joint angles, joint speeds, current joint targets, tip position, target − tip</td><td>Everything the policy needs to decide; the targets are there because the policy builds them up step by step</td></tr>
+    <tr><td>Action (4 numbers, −1…1)</td><td>small changes to the four joint targets (up to 0.05 rad per step)</td><td>Small deltas are safe and transfer better to a real servo than raw torques</td></tr>
+    <tr><td>Reward</td><td>−distance − 0.01·|action|² + 1 inside 1 cm</td><td>Closer is better, jerky is worse, a bonus for arriving</td></tr>
+    <tr><td>Episode</td><td>100 steps at 25 Hz (4 s), random reachable target</td><td></td></tr>
+    <tr><td>Domain randomization</td><td>servo stiffness ×0.7-1.3, 0-2 steps of delay, new each episode</td><td>A policy that copes with a range of servos copes better with yours</td></tr>
+  </table>
+  <details>
+    <summary>reach_env.py (passes Gymnasium's environment checker; a scripted IK controller reaches within 1-2 cm through it)</summary>
+    {{code:reach_env.py|python}}
+  </details>
+  <details open>
+    <summary>train_reach.py</summary>
+    {{code:train_reach.py|python}}
+  </details>
+  <pre data-lang="bash"><code>pip install stable-baselines3 mujoco gymnasium
+python train_reach.py            # watch ep_rew_mean climb in the printed table</code></pre>
+  <div class="callout" id="rlresult"><p><b>What happened when I ran it:</b> My first version left the joint targets out of the observation. After 500,000 steps the policy would swing near the target and drift off again, ending about 15 cm away on average. With the targets added (the version above), 1,000,000 steps took about 10 minutes on a 4-core cloud CPU. Tested on 50 new random targets, the median final distance was 2.4 mm, all 50 ended within 1 cm, and the worst was 5.1 mm. With randomized servo stiffness and delay it was nearly the same: median 2.5 mm, all 50 within 1 cm, worst 5.0 mm. Your numbers will differ a little from run to run.</p></div>
+  <p>What to look at while it trains: <code>ep_rew_mean</code> (average reward per episode; should climb), <code>ep_len_mean</code> (fixed here), <code>std</code> (the policy's exploration noise; shrinks as it gets confident). Plot them with TensorBoard: add <code>tensorboard_log="runs"</code> to <code>PPO(...)</code> and run <code>tensorboard --logdir runs</code>.</p>
+
+  <h3>5. Sim-to-real: getting a policy onto the real arm</h3>
+  <ol class="steps">
+    <li><b>Match the sim first</b> (section 06): servo stiffness, delay, masses. The smaller the gap, the less else you need.</li>
+    <li><b>Randomize what you can't match exactly</b>: gains, delay, masses, friction, sensor noise, camera position. The policy learns to cope with a range.</li>
+    <li><b>Same interface on both sides</b>: same observation order and units, same control rate, same action limits. Write one function that builds the observation, used in sim and on the robot.</li>
+    <li><b>Safety wrapper</b> on the real arm: clamp every target to joint limits, rate-limit changes, stop if a servo's temperature or load climbs, and keep the torque limit low at first.</li>
+    <li><b>Start slow</b>: run the policy at reduced speed, a hand on the power, and log everything to compare with simulation.</li>
+  </ol>
+  <div class="callout"><p><b>Honest perspective.</b> For reaching a point, your IK already gives the exact answer instantly; RL is the learning exercise. Where learning earns its keep on an arm like yours is imitation learning for tasks you can't easily script. Interviewers like candidates who know when <i>not</i> to use learning.</p></div>
+
+  <div class="callout"><p><span class="tag ind">industry</span> Robot learning teams (warehouse picking, home robots, humanoids) use exactly these ideas: teleoperated demonstration data, ACT and diffusion policies, large pretrained vision-language-action models fine-tuned on their own data, RL in massively parallel simulation, and domain randomization for sim-to-real. A project that records its own dataset, trains a policy and reports a measured success rate (for example, 14 of 20 picks) is a strong portfolio piece.</p></div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Your first reach policy kept missing until the joint targets were added to the observation. Why would that help?</p>
+    <div class="opts"><button>It makes the network bigger.</button><button>The action changes the targets incrementally; without seeing them, the policy can't tell where its commands are, only where the joints happen to be.</button><button>It speeds up the simulator.</button><button>It turns off gravity.</button></div>
+    <p class="explain">When an action is a change to some internal state, put that state in the observation. Otherwise the problem isn't fully observable.</p>
+  </div>
+  <div class="quiz" data-answer="3">
+    <p class="q">Your ACT policy works on the training table but fails when you move the camera 5 cm. Best first fix?</p>
+    <div class="opts"><button>Train for twice as long.</button><button>Use a bigger network.</button><button>Switch to RL.</button><button>Put the camera back, mount it rigidly, and record new demos if it must move; or vary camera placement during data collection.</button></div>
+    <p class="explain">Imitation policies learn the exact visual setup they saw. Consistency, or deliberate variation in the data, beats more training.</p>
+  </div>
+</section>

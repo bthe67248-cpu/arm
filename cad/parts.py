@@ -1,0 +1,514 @@
+"""Printable parts. Each function returns a CadQuery shape in its LINK frame (see params.py)."""
+import math
+import numpy as np
+import cadquery as cq
+from params import *
+from lib import *
+
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+NX, NY, NZ = (-1, 0, 0), (0, -1, 0), (0, 0, -1)
+
+# ---------------- servo frames (in the frame of the link that HOLDS the servo case) ----------------
+FR_YAW = Frame((0, 0, YAW_SERVO_MID), Y=X, Z=Z)                      # base frame
+FR_SH = [Frame((0, s * PAIR_C, H_SHOULDER), Y=X, Z=(0, s, 0)) for s in (1, -1)]   # yaw-link frame
+FR_EL = [Frame((L2, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]           # upper-arm frame
+FR_WR = Frame((L3, 0, 0), Y=X, Z=Y)                                   # forearm frame
+FR_ROLL = Frame((ROLL_MID_X, 0, 0), Y=Z, Z=X)                         # wrist frame
+FR_GRIP = Frame((PIVOT_L[0], PIVOT_L[1], GRIP_SERVO_Z), Y=X, Z=Z)    # roll frame: axis up, case toward the roll horn
+
+# same servos seen from the link that is driven by their horns
+FR_SH_U = [Frame((0, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]    # upper-arm frame
+FR_EL_F = [Frame((0, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]    # forearm frame
+FR_WR_W = Frame((0, 0, 0), Y=X, Z=Y)                                         # wrist frame
+FR_ROLL_R = Frame((-HORN_FACE, 0, 0), Y=Z, Z=X)                              # roll frame
+FR_GRIP_J = Frame((0, 0, GRIP_SERVO_Z), Y=X, Z=Z)                           # left-finger frame (origin on its pivot)
+
+
+def sector_xy(r0, r1, a_deg, half_deg, z0, z1, n=12):
+    a0 = math.radians(a_deg - half_deg); a1 = math.radians(a_deg + half_deg)
+    pts = [(r1 * math.cos(a0 + (a1 - a0) * i / n), r1 * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+    pts += [(r0 * math.cos(a1 - (a1 - a0) * i / n), r0 * math.sin(a1 - (a1 - a0) * i / n)) for i in range(n + 1)]
+    return prism_xy(pts, z0, z1)
+
+
+def hex_xy(af, z0, z1, cx=0.0, cy=0.0):
+    r = af / math.sqrt(3)
+    pts = [(cx + r * math.cos(math.radians(30 + 60 * i)), cy + r * math.sin(math.radians(30 + 60 * i))) for i in range(6)]
+    return prism_xy(pts, z0, z1)
+
+
+# =====================================================================================
+# BASE (fixed)
+# =====================================================================================
+def base_block():
+    """One solid block: footprint for stability, the yaw servo pocket (was tower_lower) and the mast socket."""
+    bk = BLOCK; x0, x1 = bk['x']; y0, y1 = bk['y']; top = bk['top']
+    t = TOWER
+    adds = [rrect_xy(x0, x1, y0, y1, 0, top, bk['r'])]
+    cx0, cx1 = t['cav_x']; cy = t['cav_y']
+    cuts = [box((cx0 - 8.0, -cy, rel(t['floor_t'])), (cx1, cy, top + 1)), # yaw servo pocket (+8 mm behind the case for an end plug)
+            cyl((0, 0, rel(t['floor_t']) - 4.0), Z, 8.5, 5.0)]             # recess for the servo's idler horn
+    cuts += case_screws(FR_YAW, -1, 4.0)   # M2x8 flat heads: seat 4 mm under the servo, in a 4 mm bore up from the bottom face
+    f = FEET                                                                # recesses for 4 stick-on rubber feet
+    for fx in (x0 + f['inset'], x1 - f['inset']):
+        for fy in (y0 + f['inset'], y1 - f['inset']):
+            cuts.append(cyl((fx, fy, -1.0), Z, f['recess_d'] / 2, f['recess'] + 1.0))
+    for (px, py) in t['cols']:
+        cuts += m3_insert((px, py, top), NZ)                                # tower_upper screws
+    # mast socket, 40 mm deep, two M3 grub screws from the back face (inserts sit 6.5 mm from the socket)
+    mx, my = MAST_XY; hw = TUBE_FIT / 2
+    cuts.append(box((mx - hw, my - hw, Z0), (mx + hw, my + hw, top + 1)))
+    xi = mx - hw - (M3_INSERT_L + 0.5)
+    for zz in (Z0 + 12, Z0 + 30):
+        cuts.append(cyl((x0 - 1, my, zz), X, 3.6, xi - x0 + 1))
+        cuts += m3_insert((xi, my, zz), X, mx - hw - xi + 0.5)
+    # cable channels: from the pocket out past the tower flange (open at the top), then a groove to the side edge
+    for sg in (1, -1):
+        ya, yb = sg * (cy - 1.0), sg * 32.0
+        cuts.append(box((-23.0, min(ya, yb), rel(6.0)), (-11.0, max(ya, yb), top + 1)))
+        ye = (y1 if sg > 0 else y0) + sg
+        cuts.append(box((-23.0, min(yb, ye), top - 10.0), (-11.0, max(yb, ye), top + 1)))
+    return build(adds, cuts)
+
+
+def tower_upper():
+    t = TOWER
+    zf0, zf1 = rel(t['top']), rel(t['top'] + t['flange_t'])
+    adds = [rrect_xy(-33.5, 18.5, -19.5, 19.5, zf0, zf1, 4.5),
+            cyl((0, 0, zf0), Z, t['housing_d'] / 2, rel(t['upper_bearing'][1]) - zf0)]
+    b = B608
+    cuts = [cyl((0, 0, zf0 - 0.1), Z, b['bore_fit'] / 2, rel(t['lip'][0]) - zf0 + 0.1),
+            cyl((0, 0, rel(t['lip'][0]) - 0.1), Z, 19.5 / 2, 4.2),   # 1.3 mm lip: prints flange-down
+            cyl((0, 0, rel(t['upper_bearing'][0])), Z, b['bore_fit'] / 2, 7.2)]
+    for (px, py) in t['cols']:
+        cuts += m3_cb((px, py, zf1), Z, t['flange_t'], cb=0)
+    cuts.append(box((-33.6, -4, zf0 - 1), (-30.5, 4, zf1 + 1)))   # zip-tie slot for the arm cable loop
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# YAW LINK
+# =====================================================================================
+def horn_coupler():
+    c = COUPLER
+    z0 = c['z0']; z1 = z0 + c['t']
+    adds = [cyl((0, 0, z0), Z, c['d'] / 2, c['t'])]
+    for a in (45, 225):
+        adds.append(sector_xy(c['dog_r'][0], c['dog_r'][1], a, c['dog_half_deg'], z1 - 0.01, z1 + c['dog_h']))
+    cuts = [cyl((0, 0, z0 - 1), Z, SERVO['horn_center_d'] / 2, c['t'] + 2)]
+    for a in (0, 90, 180, 270):
+        x = 6 * math.cos(math.radians(a)); y = 6 * math.sin(math.radians(a))
+        cuts += m2_csk((x, y, z1), Z, c['t'])
+    return build(adds, cuts)
+
+
+def yaw_shaft():
+    s = SHAFT
+    adds = [cyl((0, 0, s['z_bot']), Z, s['body_d'] / 2, s['body_top'] - s['z_bot']),
+            cyl((0, 0, s['collar'][0] - 0.01), Z, s['collar_d'] / 2, s['collar'][1] - s['collar'][0] + 0.01),
+            cyl((0, 0, s['collar'][1] - 0.01), Z, B608['d'] / 2 - 0.02, s['top'] - s['collar'][1] + 0.01)]
+    cuts = [cyl((0, 0, s['z_bot'] - 1), Z, M3_CLEAR / 2, s['top'] - s['z_bot'] + 2),
+            cyl((0, 0, s['z_bot'] - 1), Z, s['recess_d'] / 2, s['nut'][0] - s['z_bot'] + 1),
+            hex_xy(M3_NUT_AF, s['nut'][0] - 0.01, s['nut'][1])]
+    for a in (45, 225):
+        cuts.append(sector_xy(s['notch_r'], 11.0, a, 23.0, s['z_bot'] - 1, s['z_bot'] + s['notch_h']))
+    zt = rel(TOWER['upper_bearing'][1])
+    for sx in (1, -1):
+        cuts.append(box((sx * s['d_flat'] / 2 if sx > 0 else -10, -10, zt), (10 if sx > 0 else -s['d_flat'] / 2, 10, s['top'] + 1)))
+    return build(adds, cuts)
+
+
+def bearing_spacer():
+    sp = SPACER_608
+    zc = rel((TOWER['lip'][0] + TOWER['lip'][1]) / 2)
+    return build([cyl((0, 0, zc - sp['L'] / 2), Z, sp['od'] / 2, sp['L'])],
+                 [cyl((0, 0, zc - sp['L']), Z, sp['id'] / 2, 2 * sp['L'])])
+
+
+def top_washer():
+    """1 mm washer between the upper bearing's inner race and the turntable (keeps the turntable flat)."""
+    r0, r1 = TURNTABLE['ring']
+    return build([cyl((0, 0, r0), Z, B608['inner_race_od'] / 2, r1 - r0)],
+                 [cyl((0, 0, r0 - 1), Z, SPACER_608['id'] / 2, 3)])
+
+
+def turntable():
+    tt = TURNTABLE
+    p0, p1 = tt['plate']; hw = tt['half_w']; x0, x1 = tt['x']
+    zt = p1
+    adds = [rrect_xy(x0, x1, -hw, hw, p0, p1, 4.0)]
+    for s in (1, -1):
+        adds.append(box((-13.0, min(s * 3.5, s * PAIR_CASE_OUT), zt - 0.01), (9.5, max(s * 3.5, s * PAIR_CASE_OUT), zt + PAD_H)))
+        yin, yout = s * PAIR_CASE_OUT, s * (PAIR_CASE_OUT + WALL_T)
+        adds.append(box((-27.5, min(yin, yout), p0), (11.5, max(yin, yout), H_SHOULDER + 12.0)))
+    adds.append(box((-27.5, -hw, p0), (-25.0, hw, H_SHOULDER + 3.5)))
+    cuts = []
+    # hub: double-D socket and bolt hole
+    dsock = cyl((0, 0, p0 - 0.1), Z, 8.25 / 2, tt['socket_top'] - p0 + 0.1)
+    dsock = dsock.intersect(box((-SHAFT['d_flat'] / 2 - 0.1, -6, tt['ring'][0] - 1), (SHAFT['d_flat'] / 2 + 0.1, 6, tt['socket_top'] + 1)))
+    cuts.append(dsock)
+    cuts.append(cyl((0, 0, tt['ring'][0] - 1), Z, M3_CLEAR / 2, 20))
+    for fr in FR_SH:
+        cuts += horn_clear(fr, +1, WALL_T)
+        cuts += case_screws(fr, +1, WALL_T)
+    for s in (1, -1):     # plug / cable notches under the back of each shoulder servo
+        cuts.append(box((x0 - 1, min(s * 5, s * 25), p0 - 1), (-13.0, max(s * 5, s * 25), zt + 0.5)))
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# UPPER ARM
+# =====================================================================================
+def link_plate(side, L, fr_horn, spacer_x):
+    y0, y1 = (YOKE_IN, YOKE_OUT) if side > 0 else (-YOKE_OUT, -YOKE_IN)
+    xe = L + BLOCK_SCREW_X
+    adds = [slot_plate_xz([(0, 0, HUB_R), (xe, 0, LINK_H / 2)], y0, y1)]
+    yo = y1 if side > 0 else y0
+    n = (0, side, 0)
+    cuts = horn_pattern(fr_horn, +1, YOKE_T, cb=1.0)
+    for xx in (xe, spacer_x + 5.0):
+        for zz in (5.0, -5.0):
+            cuts += m3_cb((xx, yo, zz), n, YOKE_T, cb=0)
+    # lightening slots
+    for (a, b) in ((HUB_R + 6, spacer_x - 6), (spacer_x + 16, xe - 9)):
+        if b - a > 10:
+            cuts.append(slot_plate_xz([(a, 0, 4.5), (b, 0, 4.5)], y0 - 1, y1 + 1))
+    return build(adds, cuts)
+
+
+def upper_arm_plate(side):
+    return link_plate(side, L2, FR_SH_U[0 if side > 0 else 1], SPACER_X0)
+
+
+def forearm_plate(side):
+    return link_plate(side, L3, FR_EL_F[0 if side > 0 else 1], SPACER_X0_FOREARM)
+
+
+def link_spacer(x0=SPACER_X0):
+    hw = YOKE_IN
+    adds = [box((x0, -hw, -9), (x0 + 10, hw, 9))]
+    cuts = [box((x0 - 1, -7, -4), (x0 + 11, 7, 4))]
+    for s in (1, -1):
+        cuts.append(box((x0 - 1, min(s * 9.5, s * 22), -6.5), (x0 + 11, max(s * 9.5, s * 22), 6.5)))
+        for zz in (5, -5):
+            cuts += m3_insert((x0 + 5, s * hw, zz), (0, -s, 0))
+    return build(adds, cuts)
+
+
+def pair_cradle(L):
+    """Elbow cradle (holds the elbow pair) in the upper-arm frame."""
+    frs = [Frame((L, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]
+    adds = []
+    for s in (1, -1):
+        yin, yout = s * PAIR_CASE_OUT, s * (PAIR_CASE_OUT + WALL_T)
+        adds.append(box((L - 27.5, min(yin, yout), -12), (L + 11.5, max(yin, yout), 12)))
+    adds.append(box((L - 27.5, -(PAIR_CASE_OUT + WALL_T), -12), (L + 11.5, PAIR_CASE_OUT + WALL_T, -10)))
+    adds.append(box((L + BLOCK_X[0], -YOKE_IN, -12), (L + BLOCK_X[1], YOKE_IN, 10)))
+    cuts = []
+    for fr in frs:
+        cuts += horn_clear(fr, +1, WALL_T)
+        cuts += case_screws(fr, +1, WALL_T)
+    for s in (1, -1):
+        cuts.append(box((L - 25.0, min(s * 5, s * 25), -13), (L - 12.0, max(s * 5, s * 25), -9)))
+        for zz in (5, -5):
+            cuts += m3_insert((L + BLOCK_SCREW_X, s * YOKE_IN, zz), (0, -s, 0))
+    cuts.append(box((L + BLOCK_X[0] - 1, -7, -4), (L + BLOCK_X[1] + 2, 7, 4)))
+    return build(adds, cuts)
+
+
+def elbow_cradle():
+    return pair_cradle(L2)
+
+
+# =====================================================================================
+# FOREARM
+# =====================================================================================
+def wrist_cradle():
+    L = L3
+    fr = FR_WR
+    adds = []
+    trim = box((L - 40, -20, -12), (L + 20, 20, 12))
+    for s in (1, -1):
+        yin, yout = s * (HALF_T + SLOT_CLEAR), s * (HALF_T + SLOT_CLEAR + WALL_T)
+        y0, y1 = min(yin, yout), max(yin, yout)
+        w = box((L - 27.5, y0, -12), (L, y1, 12)).fuse(cyl((L, y0, 0), Y, WRIST_WALL_TRIM_R, y1 - y0)).intersect(trim)
+        adds.append(w)
+    adds.append(box((L - 27.5, -(HALF_T + SLOT_CLEAR + WALL_T), -12), (L + 5, HALF_T + SLOT_CLEAR + WALL_T, -10)))
+    adds.append(box((L + BLOCK_X[0], -YOKE_IN, -12), (L + BLOCK_X[1], YOKE_IN, 10)))
+    cuts = horn_clear(fr, +1, WALL_T) + horn_clear(fr, -1, WALL_T)
+    cuts += case_screws(fr, +1, WALL_T, gap=SLOT_CLEAR) + case_screws(fr, -1, WALL_T, gap=SLOT_CLEAR)
+    cuts.append(box((L - 25.0, -9, -13), (L - 12.0, 9, -9)))
+    for s in (1, -1):
+        for zz in (5, -5):
+            cuts += m3_insert((L + BLOCK_SCREW_X, s * YOKE_IN, zz), (0, -s, 0))
+    cuts.append(box((L + BLOCK_X[0] - 1, -7, -4), (L + BLOCK_X[1] + 2, 7, 4)))
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# WRIST (pitch bracket carrying the roll servo)
+# =====================================================================================
+def wrist_bracket():
+    cx0, cx1 = WB_CROSS_X
+    zlo, zhi = -27.0, 12.0
+    adds = []
+    for s in (1, -1):
+        y0, y1 = (WB_IN, WB_OUT) if s > 0 else (-WB_OUT, -WB_IN)
+        adds.append(cyl((0, y0, 0), Y, HUB_R, y1 - y0))
+        adds.append(prism_xz([(0, -HUB_R), (cx0 - 3, zlo), (cx1, zlo), (cx1, zhi), (0, HUB_R)], y0, y1))
+        # side rails that stop the roll servo rocking
+        r0, r1 = (10.2, 12.7) if s > 0 else (-12.7, -10.2)
+        adds.append(box((cx1 - 0.01, r0, zlo), (cx1 + 12.0, r1, 8.0)))   # from the bed up
+    adds.append(box((cx0, -WB_OUT, zlo), (cx1, WB_OUT, zhi)))
+    cuts = horn_pattern(FR_WR_W, +1, WB_OUT - WB_IN, cb=1.0)
+    cuts += horn_pattern(FR_WR_W, -1, WB_OUT - WB_IN, cb=1.0)
+    cuts += horn_clear(FR_ROLL, -1, cx1 - cx0)
+    cuts += case_screws(FR_ROLL, -1, cx1 - cx0)
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# ROLL LINK: gripper frame, cover with the camera, and the two fingers (JAW = left, JAW2 = right)
+# =====================================================================================
+def pad_beta():
+    """Pad face angle (rad) at closed so the pads are parallel when PAD['parallel_at_mm'] apart."""
+    px, py = PIVOT_L
+    tx, ty = PAD['tip_x'] - px, -py
+    lo, hi = 0.0, math.radians(30)
+    for _ in range(60):
+        b = (lo + hi) / 2
+        cx = tx - PAD['len'] / 2 * math.cos(b); cy = ty - PAD['len'] / 2 * math.sin(b)
+        y_open = -cx * math.sin(b) + cy * math.cos(b)              # pad centre after opening by b
+        gap = -2 * (py + y_open)
+        lo, hi = (b, hi) if gap < PAD['parallel_at_mm'] else (lo, b)
+    return (lo + hi) / 2
+
+
+def finger(side):
+    """side -1 = left finger (driven, on the servo horn), +1 = right finger (on the bushing).
+    Modelled in its own pivot frame (axes = roll frame), closed: fingertips touching on y = 0."""
+    px, py = PIVOT_L
+    b = pad_beta()
+    u = np.array([math.cos(b), math.sin(b)]); n = np.array([math.sin(b), -math.cos(b)])   # left finger: face direction, outward
+    T = np.array([PAD['tip_x'] - px, -py]); B = T - PAD['len'] * u; t = PAD['t']
+    pad = [T, B, B + t * n, T - 6.0 * u + t * n, T + 1.5 * n]
+    arm = [(-2.0, -8.0), (-2.0, 8.0), tuple(B), tuple(B + 10 * u), tuple(B + 10 * u + t * n), tuple(B + t * n)]
+    m = (lambda pts: [(p[0], -p[1]) for p in pts]) if side > 0 else (lambda pts: [(p[0], p[1]) for p in pts])
+    fz0, fz1 = FINGER_Z
+    adds = [prism_xy(m([tuple(p) for p in pad]), PAD['z'][0], PAD['z'][1]),
+            prism_xy(m(arm), fz0, fz1),
+            cyl((0, 0, fz0), Z, 10.0, fz1 - fz0)]
+    phase = 90.0 if side < 0 else -90.0 + 180.0 / GEAR['z']       # left: tooth toward the other pivot; right: a gap
+    gp = gear_pts(GEAR['m'], GEAR['z'], GEAR['backlash'], phase)
+    from shapely.geometry import Polygon as _Poly                  # first 0.3 mm of the teeth 0.3 mm smaller:
+    gin = list(_Poly(gp).buffer(-0.3, join_style=2).exterior.coords)[:-1]   # stands in for a chamfer, eats the elephant foot
+    adds += [prism_xy(gin, fz0, fz0 + 0.3), prism_xy(gp, fz0 + 0.29, fz1)]
+    cuts = []
+    for k in range(4):                                             # grip grooves across the pad face
+        c = T - (4.0 + 6.0 * k) * u
+        g = [c - 0.6 * u - 1.0 * n, c + 0.6 * u - 1.0 * n, c + 0.6 * u + 0.6 * n, c - 0.6 * u + 0.6 * n]
+        cuts.append(prism_xy(m([tuple(p) for p in g]), PAD['z'][0] - 1, PAD['z'][1] + 1))
+    if side < 0:
+        cuts += horn_pattern(FR_GRIP_J, +1, fz1 - fz0, cb=2.0, center_d=6.0)   # 4 x M2x5 pan + the horn centre screw (6 mm: keeps a web)
+    else:
+        cuts.append(cyl((0, 0, fz0 - 1), Z, BUSH['hole'] / 2, fz1 - fz0 + 2))
+    return build(adds, cuts)
+
+
+def gripper_frame():
+    """Back plate on the roll horn, floor under the fingers, the gripper servo hanging under the floor."""
+    y0, y1 = GRIP_Y
+    f0, f1 = FLOOR_Z
+    zb = GRIP_SERVO_Z - HALF_T                                    # servo bottom face
+    ws = PIVOT_L[1] - SERVO['W'] / 2 - SLOT_CLEAR                  # servo outer side face (y), plus clearance
+    floor = (cq.Workplane('XY', origin=((3.99 + GRIP_FRONT_X) / 2, (y0 + y1) / 2, f0))
+             .rect(GRIP_FRONT_X - 3.99, y1 - y0).extrude(f1 - f0).edges('|Z and >X').fillet(6.0).val())
+    adds = [box((0, y0, zb - 1.0), (4, y1, 10.0)),                 # back plate on the roll horn
+            floor,
+            box((3.99, ws - WALL_T, zb), (40.0, ws, f0 + 0.01)),   # side wall on the servo's outer face
+            box((3.99, y1 - 2.5, f0 - 8.0), (40.0, y1, f0 + 0.01))]  # stiffening rib on the open side
+    for (qx, qy) in GRIP_POSTS:                                     # cover posts, joined to the back plate (prints on its back)
+        adds.append(box((3.99, qy - 4.0, f1 - 0.01), (qx + 3.5, qy + 4.0, COVER_Z[0])))
+    cuts = horn_pattern(FR_ROLL_R, +1, 4.0, cb=1.0)                 # 4 x M2 pan, driven along +x before the fingers go in
+    cuts += horn_clear(FR_GRIP, +1, f1 - f0)
+    cuts += case_screws(FR_GRIP, +1, f1 - f0)                       # from the top of the floor into the servo
+    cuts.append(cyl((PIVOT_R[0], PIVOT_R[1], f0 - 1), Z, AXLE_HOLE / 2, f1 - f0 + 2))  # right finger's M3x16 axle, nyloc nut below
+    cuts.append(box((-1.0, ws + 1.0, zb + 4.0), (4.5, -3.0, f0 - 3.0)))  # window in the back plate if your servo's plug is on its end face
+    for (qx, qy) in GRIP_POSTS:
+        cuts += m3_insert((qx, qy, COVER_Z[0]), NZ)
+    cuts.append(box((7.0, ws - WALL_T - 1, zb + 5), (19.0, ws + 1, f0 - 4)))   # cable window (plug end of the servo)
+    return build(adds, cuts)
+
+
+def finger_bushing():
+    """Tube the right finger turns on, clamped between the cover and the floor by its M3 axle (roll frame)."""
+    z0, z1 = FLOOR_Z[1], COVER_Z[0]
+    return build([cyl((PIVOT_R[0], PIVOT_R[1], z0), Z, BUSH['od'] / 2, z1 - z0)],
+                 [cyl((PIVOT_R[0], PIVOT_R[1], z0 - 1), Z, BUSH['bore'] / 2, z1 - z0 + 2)])
+
+
+CAM_C = (46.0, 0.0, COVER_Z[1] + 19.0)      # OV5647 board plate centre (roll frame)
+
+
+def cam_frame():
+    """Frame of the OV5647 board plate on the gripper cover (roll frame)."""
+    a = math.radians(CAM_TILT_DEG)
+    w = np.array([math.cos(a), 0, -math.sin(a)])     # plate normal (camera view direction)
+    v = np.array([math.sin(a), 0, math.cos(a)])      # up the plate
+    u = np.array([0, 1, 0])
+    return np.array(CAM_C), u, v, w
+
+
+def gripper_cover():
+    """Plate over the fingers (with the right finger's bushing) and the camera tray on top of it."""
+    y0, y1 = GRIP_Y
+    c0, c1 = COVER_Z
+    cx0 = 4.9                                                       # clears the roll-horn screw heads (tops at x 4.6)
+    plate = (cq.Workplane('XY', origin=((cx0 + GRIP_FRONT_X) / 2, (y0 + y1) / 2, c0))
+             .rect(GRIP_FRONT_X - cx0, y1 - y0).extrude(c1 - c0).edges('|Z and >X').fillet(6.0).val())
+    adds = [plate]
+    for sg in (1, -1):                                              # tray walls for the Vision AI V2 + XIAO stack
+        adds.append(box((6.0, 11.0 if sg > 0 else -13.0, c1 - 0.01), (42.0, 13.0 if sg > 0 else -11.0, c1 + 22.0)))
+    adds = [adds[0]] + [a.cut(box((PIVOT_R[0] - 4.0, 10.0, c1 + 0.5), (PIVOT_R[0] + 4.0, 14.0, c1 + 30))) for a in adds[1:]]
+    c, u, v, w = cam_frame()
+    R = np.column_stack([u, v, w])
+    pl = box((-13.5, -14, -3), (13.5, 14, 0))
+    vl = -CAMBOARD['h'] / 2 + CAMBOARD['lens_from_ribbon']        # lens line (ribbon edge down)
+    holes = [(sx * CAMBOARD['hole_dx'] / 2, vl + dv) for sx in (1, -1) for dv in (0.0, CAMBOARD['hole_dz'])]
+    pl = pl.fuse(*[cyl((hu, hv, -0.01), (0, 0, 1), 2.3, 3.0) for (hu, hv) in holes])
+    pc = [cyl((hu, hv, -4), (0, 0, 1), M2_PILOT / 2, 7.5) for (hu, hv) in holes]
+    pc.append(box((-9, -14.5, -4), (9, -9.5, 1)))                  # ribbon notch
+    adds.append(transform(pl.cut(*pc), R, c))
+    adds.append(box((38.0, -13, c1 - 0.01), (44.0, 13, c1 + 8.0)))  # foot joining the plate to the tray
+    cuts = []
+    for (qx, qy) in GRIP_POSTS:
+        cuts += m3_cb((qx, qy, c1), Z, c1 - c0, cb=0)               # M3x8 socket head into the post inserts
+    pr = np.array([PIVOT_R[0], PIVOT_R[1], c1])                     # right finger's axle: M3x16 countersunk, flush
+    cuts += [cyl(pr - (0, 0, c1 - c0 + 1), Z, AXLE_HOLE / 2, c1 - c0 + 2), cone(pr - (0, 0, 1.6), Z, AXLE_HOLE / 2, 3.15, 1.6),
+             cyl(pr, Z, 3.15, 30.0)]                                # (the tray wall is notched above it for the driver)
+    for xx in (14.0, 30.0):                                         # zip-tie slots
+        cuts.append(box((xx, -14, c1 + 4), (xx + 2.2, 14, c1 + 18)))
+    cuts.append(transform(box((-9, -14.5, -8), (9, -9.5, 1)), R, c))   # keep the ribbon path clear
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# OVERHEAD MAST PARTS (base frame)
+# =====================================================================================
+def mast_corner():
+    mx, my = MAST_XY
+    hw = TUBE_FIT / 2
+    bz0, bz1 = BOOM_Z - hw, BOOM_Z + hw
+    adds = [box((mx - hw - 6, my - hw - 5, bz0 - 38), (mx + hw + 5, my + hw + 5, bz1 + 6)),
+            box((mx - hw - 6, my - hw - 5, bz0 - 5), (mx + hw + 40, my + hw + 5, bz1 + 6))]
+    cuts = [box((mx - hw, my - hw, bz0 - 39), (mx + hw, my + hw, bz0 - 2)),
+            box((mx - hw, my - hw, bz0), (mx + hw + 41, my + hw, bz1))]
+    for zz in (bz0 - 28, bz0 - 12):
+        cuts += m3_insert((mx - hw - 6, my, zz), X, 6.5)
+    for xx in (mx + 8, mx + hw + 25):
+        cuts += m3_insert((xx, my, bz1 + 6), NZ, 6.5)
+    return build(adds, cuts)
+
+
+def a010_holder():
+    """Sleeve on the boom (boom runs along x at y = MAST_XY[1]) with an arm reaching to y = A010_Y,
+    where the A010 hangs lens-down. Optional plate for the OV5647 board beside it."""
+    hw = TUBE_FIT / 2
+    by = MAST_XY[1]
+    bz0, bz1 = BOOM_Z - hw, BOOM_Z + hw
+    ax, ay = A010_X, A010_Y
+    aw, ah, at = A010['w'], A010['h'], A010['t']
+    lz = A010_LENS_Z
+    cz1 = bz0 - 3.0                       # top of the cradle block
+    adds = [box((ax - 20, by - hw - 5, bz0 - 5), (ax + 20, by + hw + 5, bz1 + 6)),          # sleeve
+            box((ax - 15, by, bz0 - 8), (ax + 15, ay + aw / 2 + 3.3, bz0 - 2.99)),          # arm
+            box((ax - ah / 2 - 3.3, ay - aw / 2 - 3.3, lz - 2.5), (ax + ah / 2 + 3.3, ay + aw / 2 + 3.3, cz1)),
+            box((ax + ah / 2 + 3.29, ay - 14, cz1 - 5), (ax + ah / 2 + 34, ay + 14, cz1))]   # OV5647 plate
+    # ribs under the arm
+    for xx in (ax - 15, ax + 12):
+        adds.append(prism_yz([(by + hw + 5, bz0 - 8), (ay + aw / 2 + 3.3, cz1 - 0.01), (by + hw + 5, cz1 - 0.01)][::-1]
+                             if False else [(by + hw + 5, bz0 - 7.99), (ay - aw / 2 - 3.3, bz0 - 7.99), (by + hw + 5, lz + 4)], xx, xx + 3))
+    cuts = [box((ax - 21, by - hw, bz0), (ax + 21, by + hw, bz1))]
+    for xx in (ax - 10, ax + 10):
+        cuts += m3_insert((xx, by, bz1 + 6), NZ, 6.5)
+    # A010 pocket, lens down, slides in from +y (its plug end), window in the floor
+    cuts.append(box((ax - ah / 2 - 0.3, ay - aw / 2 - 0.3, lz), (ax + ah / 2 + 0.3, ay + aw / 2 + 4, lz + at + 0.4)))
+    cuts.append(box((ax - ah / 2 + 2.0, ay - aw / 2 + 2.0, lz - 3), (ax + ah / 2 - 2.0, ay + aw / 2 + 4, lz + 0.1)))
+    # 45 deg chamfer under the window so an off-centre lens (70 x 60 deg FOV) is not clipped by the floor
+    cuts.append(cq.Workplane('XY', origin=(ax, ay, lz - 2.51)).rect(ah - 4.0 + 5.2, aw - 4.0 + 5.2).extrude(2.6, taper=45).val())
+    for xx in (ax - 6, ax + 4):     # zip-tie slots across the pocket
+        cuts.append(box((xx, ay - aw / 2 - 4, lz + 2), (xx + 2.2, ay + aw / 2 + 4, lz + 6)))
+    cxp = ax + ah / 2 + 18.5
+    for sx in (1, -1):
+        for sy in (1, -1):
+            cuts.append(cyl((cxp + sx * 6.25, ay + sy * 10.5, cz1 - 6), Z, M2_PILOT / 2, 5))
+    cuts.append(box((cxp - 3.5, ay - 4.5, cz1 - 6), (cxp + 3.5, ay + 4.5, cz1 - 1)))
+    return build(adds, cuts)
+
+
+# =====================================================================================
+# FIT COUPON: print this first
+# =====================================================================================
+def fit_coupon():
+    fr = Frame((0, 0, 0), Y=X, Z=Z)      # servo lying horn-up on the coupon
+    # A: cradle wall piece with the horn hole where the design assumes it, case outline lip
+    a = box((-14, -30, -HALF_T - WALL_T), (14, 13.5, -HALF_T))
+    a = a.fuse(box((-14, -30, -HALF_T - 0.01), (14, -24.5 - 0.0, -HALF_T + 1.5)))   # end stop for the far case end
+    a = a.cut(*(horn_clear(fr, -1, WALL_T) + case_screws(fr, -1, WALL_T)))
+    a = transform(a, np.eye(3), (0, 0, HALF_T + WALL_T))
+    # B: horn plate (4 mm) with the 12 mm PCD pattern and centre hole
+    b = cyl((0, 0, 0), Z, 12, 4.0)
+    b = b.cut(*horn_pattern(Frame((0, 0, -HORN_FACE), Y=X, Z=Z), +1, 4.0, cb=1.0))
+    b = transform(b, np.eye(3), (40, 0, 0))
+    # C: 608 seat ring, D: 8 mm pin, E: insert test block, F: double-D pin into turntable-style socket
+    c = cyl((75, 0, 0), Z, 16, 9).cut(cyl((75, 0, 2), Z, B608['bore_fit'] / 2, 8), cyl((75, 0, -1), Z, 8.5, 5))
+    d = cyl((75, 30, 0), Z, B608['d'] / 2 - 0.02, 12)
+    e = box((40, 20, 0), (60, 34, 10))
+    for xx in (45, 55):
+        e = e.cut(*m3_insert((xx, 27, 10), NZ))
+    # F: double-D socket (as in the turntable hub) and a double-D pin (as the yaw shaft top)
+    fs = box((96, -9, 0), (114, 9, 10)).cut(
+        cyl((105, 0, -1), Z, 8.25 / 2, 12).intersect(box((105 - SHAFT['d_flat'] / 2 - 0.1, -6, -2), (105 + SHAFT['d_flat'] / 2 + 0.1, 6, 12))))
+    fp = cyl((105, 30, 0), Z, B608['d'] / 2 - 0.02, 12).intersect(box((105 - SHAFT['d_flat'] / 2, 20, -1), (105 + SHAFT['d_flat'] / 2, 40, 13)))
+    # G: single-servo slot, two 2.5 mm walls 23 + 2 x SLOT_CLEAR apart: the case should slide in by hand
+    gap = SERVO['T'] + 2 * SLOT_CLEAR
+    g = box((-10, 20, 0), (10, 25 + gap, 2)).fuse(box((-10, 20, 0), (10, 22.5, 12)), box((-10, 22.5 + gap, 0), (10, 25 + gap, 12)))
+    return build([a, b, c, d, e, fs, fp, g])
+
+
+PARTS = {
+    # name: (function, link, qty, print-rotation note)
+    'base_block': (base_block, 'base', 1),
+    'tower_upper': (tower_upper, 'base', 1),
+    'horn_coupler': (horn_coupler, 'yaw', 1),
+    'yaw_shaft': (yaw_shaft, 'yaw', 1),
+    'bearing_spacer': (bearing_spacer, 'yaw', 1),
+    'top_washer': (top_washer, 'yaw', 1),
+    'turntable': (turntable, 'yaw', 1),
+    'upper_arm_plate_L': (lambda: upper_arm_plate(+1), 'upper', 1),
+    'upper_arm_plate_R': (lambda: upper_arm_plate(-1), 'upper', 1),
+    'upper_arm_spacer': (lambda: link_spacer(SPACER_X0), 'upper', 1),
+    'elbow_cradle': (elbow_cradle, 'upper', 1),
+    'forearm_plate_L': (lambda: forearm_plate(+1), 'fore', 1),
+    'forearm_plate_R': (lambda: forearm_plate(-1), 'fore', 1),
+    'forearm_spacer': (lambda: link_spacer(SPACER_X0_FOREARM), 'fore', 1),
+    'wrist_cradle': (wrist_cradle, 'fore', 1),
+    'wrist_bracket': (wrist_bracket, 'wrist', 1),
+    'gripper_frame': (gripper_frame, 'roll', 1),
+    'gripper_cover': (gripper_cover, 'roll', 1),
+    'finger_bushing': (finger_bushing, 'roll', 1),
+    'finger_L': (lambda: finger(-1), 'jaw', 1),
+    'finger_R': (lambda: finger(+1), 'jaw2', 1),
+    'mast_corner': (mast_corner, 'base', 1),
+    'a010_holder': (a010_holder, 'base', 1),
+}
+
+# servo dummies: (frame, link)
+SERVOS = {
+    'yaw': (FR_YAW, 'base'),
+    'shoulder_A': (FR_SH[0], 'yaw'), 'shoulder_B': (FR_SH[1], 'yaw'),
+    'elbow_A': (FR_EL[0], 'upper'), 'elbow_B': (FR_EL[1], 'upper'),
+    'wrist_pitch': (FR_WR, 'fore'),
+    'wrist_roll': (FR_ROLL, 'wrist'),
+    'gripper': (FR_GRIP, 'roll'),
+}

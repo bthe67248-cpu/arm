@@ -1,0 +1,156 @@
+<section class="chap" id="ros2control" data-group="ROS 2 on the arm" data-short="URDF, ros2_control, MoveIt">
+  <div class="chap-head"><span class="num">05</span><span class="time">a weekend: mock first, then the real arm</span></div>
+  <h2>Your arm in ROS 2: URDF, ros2_control, the servo bridge, MoveIt 2</h2>
+  <p>This is where the pieces join. By the end, one launch command shows the arm in RViz, and the same command with <code>hw:=real</code> moves the real servos. You'll build it in this order, and each step works on its own:</p>
+  <ol class="steps">
+    <li><b>URDF:</b> describe the arm's links and joints so ROS knows its shape.</li>
+    <li><b>ros2_control with mock hardware:</b> controllers move a pretend arm in RViz.</li>
+    <li><b>The servo bridge:</b> swap the pretend arm for your servos.</li>
+    <li><b>MoveIt 2:</b> plan collision-free motions by dragging the gripper in RViz.</li>
+  </ol>
+
+  <h3 id="urdf">1. URDF: the arm's description</h3>
+  <p>URDF (Unified Robot Description Format) is an XML file listing <b>links</b> (rigid parts) and <b>joints</b> (how each link moves relative to its parent). Xacro is a macro language on top, so you can use variables and avoid repeating yourself.</p>
+  <div class="grid2">
+    <div class="card"><h4>A joint has</h4><ul><li><code>type</code>: revolute (with limits), continuous, prismatic or fixed.</li><li><code>parent</code> and <code>child</code> links.</li><li><code>origin</code>: where the child's frame sits in the parent's frame, at joint angle 0.</li><li><code>axis</code>: what it turns about, in the child's frame.</li><li><code>limit</code>: lower/upper (rad), effort (N·m), velocity (rad/s).</li></ul></div>
+    <div class="card"><h4>A link has</h4><ul><li><code>visual</code>: what RViz draws (boxes, or meshes from your CAD).</li><li><code>collision</code>: a simpler shape for collision checking.</li><li><code>inertial</code>: mass, centre of mass, inertia. RViz ignores it; simulators and Simscape need it. Every moving link needs one.</li></ul></div>
+  </div>
+  <p>The example arm's tree: <code>world → base_link → (base_yaw) → turret → (shoulder) → upper_arm → (elbow) → forearm → (wrist_pitch) → wrist → (wrist_roll) → hand → tool0</code>, plus a gripper jaw. <code>tool0</code> is a frame at the gripper tip with nothing attached. Industrial arms all have one; it's where IK aims.</p>
+  <details>
+    <summary>arm.urdf.xacro (tested: its tool0 position matches arm_kinematics.fk for random angles, and MuJoCo loads it)</summary>
+    {{code:arm.urdf.xacro|xml}}
+  </details>
+  <pre data-lang="bash"><code># expand the xacro and check it
+xacro arm.urdf.xacro hw:=mock > /tmp/arm.urdf
+check_urdf /tmp/arm.urdf                       # prints the link tree, or the error
+# look at it, with sliders for every joint
+sudo apt install ros-jazzy-urdf-tutorial
+ros2 launch urdf_tutorial display.launch.py model:=$PWD/arm.urdf.xacro</code></pre>
+  <div class="callout"><p><b>From CAD to URDF.</b> When the mechanical design exists, export each link as an STL or DAE mesh (in metres, origin at the joint) and use it in <code>visual</code>. Keep simple boxes or cylinders for <code>collision</code>. Get masses from the CAD's mass properties. Exporters exist for Fusion 360, SolidWorks and Onshape; check what they produce against <code>check_urdf</code> and FK, because exporters often get axes or origins wrong. Don't change link names or joint names later: controllers, MoveIt and your code all refer to them.</p></div>
+
+  <h3>2. ros2_control: how commands reach the hardware</h3>
+  <svg class="diagram" viewBox="0 0 900 300" data-info="rcInfo" text-anchor="middle" role="img" aria-label="ros2_control architecture">
+    <g class="box"><rect x="20" y="20" width="200" height="60" rx="10"/><text x="120" y="47">Your code / MoveIt</text><text x="120" y="66" class="sm">FollowJointTrajectory action</text><desc>MoveIt, your scripts, or a teleop node send a trajectory (a list of joint positions with times) to the trajectory controller's action.</desc></g>
+    <g class="box"><rect x="260" y="20" width="380" height="180" rx="12"/><text x="450" y="45">controller_manager (ros2_control_node)</text><desc>The controller manager runs every controller at update_rate (50 Hz here). Each cycle: read() all hardware states, update() every controller, write() all commands.</desc></g>
+    <g class="box"><rect x="280" y="65" width="160" height="55" rx="8"/><text x="360" y="90">arm_controller</text><text x="360" y="108" class="sm">JointTrajectoryController</text><desc>Joint Trajectory Controller: interpolates the trajectory and writes a position command for every joint each cycle. Also checks tolerances and reports success or failure.</desc></g>
+    <g class="box"><rect x="460" y="65" width="160" height="55" rx="8"/><text x="540" y="90">joint_state_broadcaster</text><text x="540" y="108" class="sm">publishes /joint_states</text><desc>Joint State Broadcaster: reads every state interface and publishes /joint_states, which robot_state_publisher turns into TF frames for RViz.</desc></g>
+    <g class="box"><rect x="280" y="135" width="340" height="50" rx="8"/><text x="450" y="157">hardware interface plugin</text><text x="450" y="175" class="sm">mock | topic bridge | Gazebo | your own C++</text><desc>The hardware interface plugin: exposes command interfaces (what controllers write) and state interfaces (what they read). Swap the plugin, keep everything else.</desc></g>
+    <g class="box"><rect x="20" y="230" width="200" height="55" rx="8"/><text x="120" y="255">mock</text><text x="120" y="272" class="sm">commands → states</text><desc>hw:=mock: mock_components/GenericSystem copies commands straight to states. Perfect for learning and testing, no hardware needed.</desc></g>
+    <g class="box"><rect x="250" y="230" width="200" height="55" rx="8"/><text x="350" y="255">real: topic + servo_bridge</text><text x="350" y="272" class="sm">/servo/joint_commands ↔ bus</text><desc>hw:=real: the topic hardware interface publishes commands on /servo/joint_commands and reads /servo/joint_states. Your Python servo_bridge node talks to the bus.</desc></g>
+    <g class="box"><rect x="480" y="230" width="200" height="55" rx="8"/><text x="580" y="255">gz</text><text x="580" y="272" class="sm">Gazebo physics</text><desc>hw:=gz: gz_ros2_control drives joints inside a Gazebo simulation, with physics. Gazebo runs the controller manager itself, so you start it with sim.launch.py (section 06) instead of bringup.launch.py.</desc></g>
+    <g class="box"><rect x="710" y="230" width="170" height="55" rx="8"/><text x="795" y="255">C++ plugin</text><text x="795" y="272" class="sm">later / industry way</text><desc>The industry route: a C++ SystemInterface plugin that talks to the bus directly inside the control loop. Lowest latency, one less process.</desc></g>
+    <path class="wire" d="M220 50 L280 90"/><path class="wire" d="M450 185 L120 230"/><path class="wire" d="M450 185 L350 230"/><path class="wire" d="M450 185 L580 230"/><path class="wire" d="M450 185 L795 230"/>
+  </svg>
+  <div class="callout" id="rcInfo"><p>Click a box above.</p></div>
+  <p>The key idea: <b>controllers never know what hardware they're driving.</b> They read <i>state interfaces</i> (here, each joint's position) and write <i>command interfaces</i> (each joint's position goal). The hardware plugin connects those to something real. So the same <code>controllers.yaml</code> and the same MoveIt config run in RViz, in Gazebo (started with <code>sim.launch.py</code>) and on the arm.</p>
+  <details>
+    <summary>controllers.yaml</summary>
+    {{code:controllers.yaml|yaml}}
+  </details>
+  <details>
+    <summary>bringup.launch.py (install it into arm_description/launch)</summary>
+    {{code:bringup.launch.py|python}}
+  </details>
+  <p>Copy the xacro to <code>arm_description/urdf/</code>, the YAML to <code>arm_description/config/</code>, the launch file to <code>arm_description/launch/</code>, add the install line from section 01, then:</p>
+  <pre data-lang="bash"><code>cd ~/arm_ws && colcon build --symlink-install && source install/setup.bash
+ros2 launch arm_description bringup.launch.py hw:=mock
+# in another terminal:
+ros2 control list_controllers          # all three should say "active"
+ros2 control list_hardware_interfaces  # the command/state interfaces, claimed or not
+ros2 topic echo /joint_states --once</code></pre>
+  <p>In RViz: set Fixed Frame to <code>world</code>, add a RobotModel display (Description Topic <code>/robot_description</code>) and a TF display. Then move the arm from the command line:</p>
+  <pre data-lang="bash"><code>ros2 action send_goal /arm_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory "{
+  trajectory: {
+    joint_names: [base_yaw, shoulder, elbow, wrist_pitch, wrist_roll],
+    points: [ {positions: [0.5, 1.0, -1.5, -1.0, 0.0], time_from_start: {sec: 3}} ]
+  }
+}"</code></pre>
+  <div class="callout warn"><p><span class="tag unv">not run here</span> I couldn't install ROS 2 in my workspace, so the launch file, controller config and action command above were checked against the Jazzy documentation and the URDF was tested by expanding it with xacro, not by running ros2_control. Expect to fix small things on first launch; section 12 lists the usual ones.</p></div>
+
+  <h3>3. The real arm: the servo bridge</h3>
+  <p>For the real arm, the URDF switches to <code>joint_state_topic_hardware_interface/JointStateTopicSystem</code>. That plugin publishes the controllers' commands on <code>/servo/joint_commands</code> and takes joint states from <code>/servo/joint_states</code>. A small Python node, <code>servo_bridge</code>, sits between those topics and the bus:</p>
+  <pre data-lang="text"><code>arm_controller ─► JointStateTopicSystem ─► /servo/joint_commands ─► servo_bridge ─► SYNC WRITE ─► servos
+joint_state_broadcaster ◄─ JointStateTopicSystem ◄─ /servo/joint_states ◄─ servo_bridge ◄─ SYNC READ ◄─┘</code></pre>
+  <details>
+    <summary>servo_bridge.py (tested against simulated servos with stub ROS classes; not run on real ROS 2)</summary>
+    {{code:servo_bridge.py|python}}
+  </details>
+  <ol class="steps">
+    <li>Copy <code>feetech_bus.py</code>, <code>joint_map.py</code>, <code>arm_kinematics.py</code>, <code>servo_bridge.py</code> and <code>move_to_point.py</code> into <code>arm_driver/arm_driver/</code>, rebuild.</li>
+    <li>Support the arm (hand or a stand). Power the servos.</li>
+    <li>Start the bridge first, and check it's publishing the real angles:
+      <pre data-lang="bash"><code>ros2 run arm_driver servo_bridge --ros-args -p port:=/dev/ttyUSB0
+ros2 topic echo /servo/joint_states --once</code></pre></li>
+    <li>Then the rest: <pre data-lang="bash"><code>ros2 launch arm_description bringup.launch.py hw:=real</code></pre></li>
+    <li>Send a small move first (one joint, 0.2 rad, 3 seconds), then <code>move_to_point</code>.</li>
+  </ol>
+  <p>Two details in the bridge matter for safety. It ignores commands that aren't real numbers: before the controllers start, ros2_control can send NaN for a joint, and a NaN must never reach a servo. And its <code>finally</code> block turns torque off on <i>any</i> exit, a crash included, not only Ctrl+C. So keep a hand or a stand under the arm whenever the bridge is running.</p>
+  <div class="callout danger"><p><b>Start the bridge before the controllers.</b> When the trajectory controller activates, it holds the joints wherever the state interface says they are. If no state has arrived yet, that's the URDF's initial value, 0.0 for every joint: arm straight out horizontally, the worst-case pose for torque. Starting the bridge first, and checking <code>/servo/joint_states</code>, avoids a lunge on startup. Do your first real launch with a low torque limit and a hand on the arm.</p></div>
+  <details>
+    <summary>Why a Python bridge and not a C++ plugin?</summary>
+    <p>A ros2_control hardware plugin is a C++ class loaded into the controller manager. It's the standard, fastest route, and the one industry uses. But it means C++, pluginlib, CMake, and debugging inside the control loop, all at once, as a beginner. The topic bridge lets you reuse the Python driver you already tested. It adds a few milliseconds of latency, which doesn't matter at 50 Hz with position-controlled servos.</p>
+    <p>When you're ready (a great résumé project in itself), port the bridge into a <code>hardware_interface::SystemInterface</code> plugin. Its shape:</p>
+    <pre data-lang="cpp"><code>// servo_arm_hardware.hpp (outline only: not compiled here)
+class ServoArmHardware : public hardware_interface::SystemInterface {
+public:
+  // read the serial port, joint list and servo IDs from the URDF's <hardware> params
+  CallbackReturn on_init(/* see the Jazzy docs for your exact version */) override;
+  CallbackReturn on_configure(const rclcpp_lifecycle::State &) override;  // open the port, ping
+  CallbackReturn on_activate(const rclcpp_lifecycle::State &) override;   // goal = present, torque on
+  CallbackReturn on_deactivate(const rclcpp_lifecycle::State &) override; // torque off
+  hardware_interface::return_type read(const rclcpp::Time &, const rclcpp::Duration &) override;  // SYNC READ
+  hardware_interface::return_type write(const rclcpp::Time &, const rclcpp::Duration &) override; // SYNC WRITE
+};
+PLUGINLIB_EXPORT_CLASS(servo_arm::ServoArmHardware, hardware_interface::SystemInterface)</code></pre>
+    <p><span class="tag unv">check your version</span> The <code>on_init</code> signature and how interfaces are exported changed during the Jazzy release series, and the official page shows both styles. Copy the structure from the ros2_control_demos repository's 6-DOF arm example on its <code>jazzy</code> branch, which is kept compiling, and replace its fake hardware with your bus code (reuse the packet logic from section 03, ported to C++).</p>
+  </details>
+
+  <h3 id="moveit">4. MoveIt 2: planning, not just moving</h3>
+  <p>Your own IK sends the arm to a point. MoveIt adds what a real application needs: IK for any arm, collision checking against itself and obstacles, path planning around them, and time-parameterised trajectories that respect velocity and acceleration limits.</p>
+  <pre data-lang="bash"><code>sudo apt install ros-jazzy-moveit
+ros2 launch moveit_setup_assistant setup_assistant.launch.py</code></pre>
+  <ol class="steps">
+    <li><b>Load</b> your xacro (pass <code>hw:=mock</code> in the xacro arguments box).</li>
+    <li><b>Self-collisions:</b> generate the matrix. It disables checks between links that touch or can never collide.</li>
+    <li><b>Planning groups:</b> <code>arm</code> as a kinematic chain from <code>base_link</code> to <code>tool0</code>, and <code>gripper</code> with the gripper joint. Pick the KDL kinematics plugin for <code>arm</code>.</li>
+    <li><b>Robot poses:</b> add <code>home</code> and <code>ready</code>. You'll use them constantly.</li>
+    <li><b>End effector:</b> the gripper group, parent link <code>hand</code>.</li>
+    <li><b>ros2_control URDF modification:</b> skip it; your URDF already has a <code>&lt;ros2_control&gt;</code> block.</li>
+    <li><b>ROS 2 controllers and MoveIt controllers:</b> point MoveIt at <code>arm_controller</code> and <code>gripper_controller</code> with the FollowJointTrajectory interface.</li>
+    <li><b>Generate</b> a package named <code>arm_moveit_config</code> in <code>~/arm_ws/src</code>, then build.</li>
+  </ol>
+  <pre data-lang="bash"><code># everything simulated, in one go:
+ros2 launch arm_moveit_config demo.launch.py
+# with your real arm: your bringup without its own RViz, then MoveIt's planner and RViz
+ros2 launch arm_description bringup.launch.py hw:=real rviz:=false
+ros2 launch arm_moveit_config move_group.launch.py
+ros2 launch arm_moveit_config moveit_rviz.launch.py</code></pre>
+  <p>In RViz's MotionPlanning panel, drag the interactive marker at the gripper, click <b>Plan</b>, check the ghost arm's path, then <b>Execute</b>.</p>
+  <div class="callout warn"><p><b>Five joints and MoveIt.</b> By default KDL tries to match the marker's full 6D pose, which this arm usually can't (section 04). Two fixes: tick <b>Approx IK Solutions</b> in the MotionPlanning panel while dragging, and in <code>arm_moveit_config/config/kinematics.yaml</code> add <code>position_only_ik: true</code> under <code>arm</code> so the KDL solver ignores orientation (a KDL plugin parameter in MoveIt 2 Jazzy). If you later want orientation weighted down rather than ignored, try the pick_ik plugin.</p></div>
+  <pre data-lang="yaml"><code>arm:
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.05
+  position_only_ik: true</code></pre>
+
+  <h3>5. Your first program that moves the arm</h3>
+  <p>Send your own IK solution straight to the trajectory controller's action. This works with mock and real hardware alike, no MoveIt needed:</p>
+  <details open>
+    <summary>move_to_point.py</summary>
+    {{code:move_to_point.py|python}}
+  </details>
+  <p>From here, a common progression: a node that subscribes to a target point topic and moves there (that's the tracking node in section 08), then the MoveIt C++ <code>MoveGroupInterface</code> for planned, collision-free moves.</p>
+
+  <div class="callout"><p><span class="tag ind">industry</span> This exact stack (URDF, ros2_control, MoveIt) runs on research arms, warehouse picking cells and many startups' robots. Being able to bring up a new arm in it, mock first, then hardware, is directly hireable. Interviewers ask about ros2_control's read/update/write loop and about why controllers shouldn't know about hardware.</p></div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">You want to test the whole stack on your laptop with no servos attached. Which change is enough?</p>
+    <div class="opts"><button>Rewrite the controllers for simulation.</button><button>Launch with hw:=mock, which swaps only the hardware plugin.</button><button>Delete the ros2_control block.</button><button>Comment out the servo bridge's sync_write.</button></div>
+    <p class="explain">That's the point of ros2_control: controllers, MoveIt and your code stay the same; only the hardware plugin changes.</p>
+  </div>
+  <div class="quiz" data-answer="2">
+    <p class="q">Why must the bridge publish on <code>/servo/joint_states</code> and not <code>/joint_states</code>?</p>
+    <div class="opts"><button>ROS 2 doesn't allow topics with that name.</button><button>It's faster.</button><button>joint_state_broadcaster already publishes /joint_states from the controller manager's state; two publishers would fight and the state would loop back on itself.</button></div>
+    <p class="explain">The bridge feeds the hardware interface; the broadcaster then republishes the official <code>/joint_states</code> for TF and RViz.</p>
+  </div>
+</section>

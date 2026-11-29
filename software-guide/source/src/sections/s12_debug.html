@@ -1,0 +1,49 @@
+<section class="chap" id="debug" data-group="Doing it right" data-short="Debugging">
+  <div class="chap-head"><span class="num">12</span><span class="time">keep this open while you work</span></div>
+  <h2>Debugging: symptom, cause, fix</h2>
+  <p>Work from the bottom up: power, then bus, then one servo, then the driver, then ROS. A problem that looks like "MoveIt is broken" is very often a loose ground. Type a word to filter.</p>
+  <input type="search" data-filter="dbgtable" placeholder="Filter, e.g. ping, RViz, WSL, oscillates…">
+  <table id="dbgtable">
+    <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check / fix</th></tr></thead>
+    <tbody>
+      <tr><td>No servo answers a ping</td><td>Wrong port; no bus power; adapter not attached to WSL; wrong baud</td><td><code>ls /dev/ttyUSB*</code>, <code>dmesg | tail</code>; <code>usbipd list</code> on Windows; supply output on; try one servo; baud 1,000,000.</td></tr>
+      <tr><td>Pings sometimes fail, bad checksums</td><td>Duplicate IDs; missing common ground; long or loose cable; voltage sag</td><td>One servo at a time to check IDs; reseat connectors; watch the supply's voltage during moves.</td></tr>
+      <tr><td>Permission denied on /dev/ttyUSB0</td><td>User not in the dialout group</td><td><code>sudo usermod -aG dialout $USER</code>, then log out and in (or restart WSL).</td></tr>
+      <tr><td>Each read takes about 16 ms</td><td>USB-serial latency timer</td><td>Lower the adapter's latency timer (FTDI: <code>/sys/bus/usb-serial/devices/ttyUSB0/latency_timer</code>); use sync read.</td></tr>
+      <tr><td>Servo jumps when torque turns on</td><td>Old value in the goal register</td><td>Write goal = present position first (<code>hold_here()</code>).</td></tr>
+      <tr><td>Paired joint warm, buzzing, high idle current</td><td>Zero offsets don't match; servos fight</td><td>Recalibrate both from one reference; compare present current; nudge one zero by a few ticks.</td></tr>
+      <tr><td>Joint moves the wrong way</td><td>Wrong sign in joint_map; URDF axis flipped</td><td>Command +0.2 rad, watch which way it goes; fix the sign or the axis, not both.</td></tr>
+      <tr><td>Arm sags below targets, worse when reaching out</td><td>Position servo needs error to make torque; payload too heavy</td><td>Expected (section 06). Gravity compensation, camera feedback, or a lighter payload.</td></tr>
+      <tr><td>Joint oscillates or rings</td><td>Gains too high for the load; delay in a loop you closed; mechanical slop</td><td>Lower gains or speed; PD lab in section 07; tighten horns and set screws.</td></tr>
+      <tr><td>Servo stops responding mid-session, error byte set</td><td>Overheating, overload or voltage protection tripped</td><td>Read voltage, temperature, error byte; let it cool; lower load or duty; check the supply's current limit.</td></tr>
+      <tr><td>IK returns None</td><td>Target out of reach; pitch impossible at that point</td><td>Check distance to the wrist point vs L1 + L2; try another pitch; use the IK lab in section 04.</td></tr>
+      <tr><td>IK correct in Python, wrong on the arm</td><td>Zero offsets; degrees vs radians; joint order mismatch</td><td>Command all zeros and compare with the zero pose; print names next to values everywhere.</td></tr>
+      <tr><td>Talker/listener don't see each other</td><td>Different ROS_DOMAIN_ID; terminal not sourced; firewall; WSL networking</td><td><code>printenv | grep ROS</code>; source <code>/opt/ros/jazzy/setup.bash</code>; <code>ros2 doctor --report</code>; <code>ros2 multicast receive</code> / <code>send</code>.</td></tr>
+      <tr><td>Windows MATLAB can't see ROS 2 nodes in WSL</td><td>WSL not in mirrored networking; firewall; domain ID</td><td>Mirrored mode in <code>.wslconfig</code>, then <code>wsl --shutdown</code>; allow MATLAB through the firewall; same ROS_DOMAIN_ID.</td></tr>
+      <tr><td>Package not found after building</td><td>Workspace not sourced; build failed quietly; wrong package name</td><td><code>source install/setup.bash</code> in every new terminal; read the colcon output; <code>ros2 pkg list | grep arm</code>.</td></tr>
+      <tr><td>Python code changes have no effect</td><td>Built without symlink install</td><td><code>colcon build --symlink-install</code>; new entry points still need a rebuild.</td></tr>
+      <tr><td>RViz shows no robot or a white model</td><td>Fixed frame wrong; no TF; robot_state_publisher not running; QoS mismatch</td><td>Fixed frame <code>world</code>; RobotModel from topic <code>/robot_description</code> with Transient Local durability; <code>ros2 run tf2_tools view_frames</code>.</td></tr>
+      <tr><td>Controller fails to load or activate</td><td>Name or type typo in YAML; interface not exported; plugin not installed</td><td><code>ros2 control list_controllers</code>, <code>list_hardware_interfaces</code>; read the controller_manager log; check joint names match the URDF exactly.</td></tr>
+      <tr><td>Trajectory goal rejected</td><td>Joint names or order wrong; positions outside limits; time_from_start zero</td><td>Use the exact URDF names; check limits; give the first point a few seconds.</td></tr>
+      <tr><td>Goal aborted with a tolerance error</td><td>Real arm lags (sag, speed limit) beyond the controller's tolerances</td><td>Slow the trajectory; relax <code>goal_time</code> or the per-joint goal tolerance in controllers.yaml.</td></tr>
+      <tr><td>Arm lunges at startup with ros2_control</td><td>Controllers activated before real joint states arrived</td><td>Start the bridge first; check <code>/servo/joint_states</code>; then launch.</td></tr>
+      <tr><td>MoveIt: "No IK solution"</td><td>Asking a 5-joint arm for an impossible 6D pose</td><td>Approx IK Solutions in RViz; <code>position_only_ik</code> in kinematics.yaml; a reachable orientation.</td></tr>
+      <tr><td>Gazebo: robot falls through the floor or explodes</td><td>Missing or tiny inertials; collision overlap at start</td><td>Every link has realistic mass and inertia; start pose not in collision.</td></tr>
+      <tr><td>Homography off by centimetres</td><td>Camera moved; too few or clustered points; tall objects</td><td>Re-calibrate with points spread over the area; parallax correction (section 08).</td></tr>
+      <tr><td>A010 depth jumps or reads 0</td><td>Dark or shiny surface; edges; out of range</td><td>Median over a region; ignore zeros; matte tape on the test object.</td></tr>
+      <tr><td>Vision AI events never arrive</td><td>Wrong port or baud; detection not started; no model flashed</td><td>Open a serial terminal at 921600 and send <code>AT+ID?</code>; check the model in SenseCraft.</td></tr>
+      <tr><td>Tracker jitters</td><td>Raw detections used directly; low score threshold</td><td>Lower α in the smoothing; raise the score threshold; rate limit.</td></tr>
+      <tr><td>RL reward doesn't improve</td><td>Observation missing information; reward too sparse; actions too large</td><td>Check the env with a scripted controller first; shape the reward; normalize observations; smaller action scale.</td></tr>
+      <tr><td>PyTorch can't see the AMD GPU</td><td>CUDA build of PyTorch installed; ROCm missing or unsupported version</td><td>Install the ROCm build of PyTorch; <code>python -c "import torch; print(torch.cuda.is_available())"</code> (ROCm also answers to "cuda").</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><p><span class="tag unv">unverified</span> <code>AT+ID?</code> is from Seeed's SSCMA AT command list; if your firmware answers differently, check its wiki.</p></div>
+
+  <h3>Habits that make bugs easy</h3>
+  <div class="grid2">
+    <div class="card"><h4>Log everything with time</h4><p>Record bags (<code>ros2 bag record -a</code>) or CSVs of commands and measured positions. A bug you can replay is half fixed.</p></div>
+    <div class="card"><h4>Change one thing</h4><p>Then test. Commit to git after every working step, so "it worked yesterday" becomes <code>git diff</code>.</p></div>
+    <div class="card"><h4>Test without hardware</h4><p>The fake servo bus, mock hardware and MuJoCo let you find most logic bugs before the arm moves.</p></div>
+    <div class="card"><h4>Plot, don't print</h4><p><code>rqt_plot</code>, PlotJuggler, or matplotlib on a CSV. Oscillation, lag and sag are obvious in a plot and invisible in a scroll of numbers.</p></div>
+  </div>
+</section>

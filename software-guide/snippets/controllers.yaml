@@ -1,0 +1,29 @@
+# controllers.yaml - ros2_control controllers for the arm (ROS 2 Jazzy)
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # Hz. The servo bus can't usefully go much faster.
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+arm_controller:
+  ros__parameters:
+    joints: [base_yaw, shoulder, elbow, wrist_pitch, wrist_roll]
+    command_interfaces: [position]
+    state_interfaces: [position]
+    allow_partial_joints_goal: false
+    constraints:
+      goal_time: 0.5           # s allowed past the trajectory's end
+      stopped_velocity_tolerance: 0.05
+
+gripper_controller:
+  ros__parameters:
+    joints: [gripper]
+    command_interfaces: [position]
+    state_interfaces: [position]

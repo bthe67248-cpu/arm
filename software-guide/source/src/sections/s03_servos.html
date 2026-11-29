@@ -1,0 +1,224 @@
+<section class="chap" id="servos" data-group="Hardware software" data-short="Servo bus and driver">
+  <div class="chap-head"><span class="num">03</span><span class="time">3-4 h, best done with the servos on the bench</span></div>
+  <h2>Talking to your servos: the bus, the protocol, a driver</h2>
+  <p>Everything else in this guide ends in one place: bytes on the servo bus. If you understand this section, you can debug any layer above it. It's also the part that most resembles embedded work in industry, because it's a real binary protocol on a shared wire.</p>
+
+  <h3>What's inside a serial bus servo</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Hardware</h4>
+      <ul>
+        <li>A DC motor and a gearbox.</li>
+        <li>A 12-bit magnetic encoder on the output shaft: 4096 ticks per turn, about 0.088° each.</li>
+        <li>A small microcontroller that runs its own position loop (a PID controller) hundreds of times a second.</li>
+        <li>Two identical connectors, so servos chain together on one cable.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>What that means for you</h4>
+      <ul>
+        <li>You never drive the motor directly. You write a <b>goal position</b> into a register and the servo's own loop gets there.</li>
+        <li>You can read back position, speed, load, voltage, temperature and current.</li>
+        <li>Every servo has an <b>ID</b>. One wire carries everyone's messages; each servo only answers to its own ID.</li>
+        <li>The bus is <b>half duplex</b>: one data line, so only one device talks at a time. Your PC asks, one servo answers.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Wiring and power</h3>
+  <ol class="steps">
+    <li><b>Power first, with a current limit.</b> Set the DPS-150 to 6.0 V and a current limit before you connect anything. Start at 1 A while you're only pinging, then raise it.</li>
+    <li><b>FE-URT-1 between PC and bus.</b> USB to the PC, the 3-pin bus cable to the first servo, and the supply into the adapter's power input so it reaches the bus.</li>
+    <li><b>Daisy chain.</b> Servo to servo. Order doesn't matter to the protocol, only the IDs do.</li>
+    <li><b>Common ground.</b> Every device on the bus shares ground. A missing ground is the classic cause of "it pings sometimes".</li>
+  </ol>
+  <div class="callout warn">
+    <p><b>Power budget.</b> A stalled servo draws far more current than a moving one. Two paired servos holding the shoulder against gravity can draw a few amps together. If the total goes past the supply's limit, the voltage sags, the servos brown out and reset, and the arm drops. Watch the DPS-150's current readout during your first real moves, and raise the limit only as far as the wiring can carry. <span class="tag unv">unverified</span> I couldn't find a datasheet for the HD1910M's stall current, so measure it: hold one servo against a stop at low torque limit and read the supply.</p>
+  </div>
+
+  <h3>The packet format</h3>
+  <p>Every message, in both directions, has the same shape. The servo's reply (a <b>status packet</b>) has an error byte where the request had the instruction.</p>
+  <div class="hexbytes">
+    <div class="b h">FF<small>header</small></div><div class="b h">FF<small>header</small></div><div class="b">ID<small>which servo</small></div><div class="b">LEN<small>params + 2</small></div><div class="b i">INSTR<small>or ERROR</small></div><div class="b">P1…Pn<small>parameters</small></div><div class="b c">CHK<small>checksum</small></div>
+  </div>
+  <table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td>FF FF</td><td>Start of packet. The reader hunts for these two bytes to find the start.</td></tr>
+    <tr><td>ID</td><td>0-253 for one servo. <b>0xFE (254) is broadcast</b>: every servo obeys and none replies.</td></tr>
+    <tr><td>LEN</td><td>Number of parameter bytes + 2 (the instruction and the checksum).</td></tr>
+    <tr><td>INSTR</td><td>0x01 PING, 0x02 READ, 0x03 WRITE, 0x82 SYNC READ, 0x83 SYNC WRITE.</td></tr>
+    <tr><td>CHK</td><td><code>~(ID + LEN + INSTR + P1 + … + Pn) &amp; 0xFF</code>: add up everything after the header, flip the bits, keep the low byte.</td></tr>
+  </table>
+  <p><b>Multi-byte values are little-endian:</b> low byte first. Goal position 2048 = 0x0800 goes on the wire as <code>00 08</code>.</p>
+
+  <div class="lab" id="pktlab">
+    <h4>Lab: packet builder and decoder</h4>
+    <p>Build a packet, then check it against what the driver sends. Paste bytes from a logic analyzer or a debug print into the decoder.</p>
+    <div class="grid2">
+      <div>
+        <label>Instruction
+          <select id="pk_ins">
+            <option value="ping">PING (is anyone there?)</option>
+            <option value="read">READ a register</option>
+            <option value="write" selected>WRITE a register</option>
+            <option value="sync">SYNC WRITE (many servos, one packet)</option>
+          </select></label>
+        <div id="pk_idrow"><label>Servo ID <input id="pk_id" type="number" min="0" max="254" value="1"></label></div>
+        <div id="pk_regrow"><label>Register <select id="pk_reg"></select></label></div>
+        <div id="pk_valrow"><label>Value <input id="pk_val" type="number" value="2048"></label></div>
+        <div id="pk_syncrow"><label>id:value pairs <input id="pk_sync" type="text" value="2:2389 3:1707"></label></div>
+      </div>
+      <div>
+        <div class="hexbytes" id="pk_out"></div>
+        <pre class="readout" id="pk_line"></pre>
+        <pre class="readout" id="pk_why"></pre>
+      </div>
+    </div>
+    <h4>Decoder</h4>
+    <label>Bytes (hex) <input id="pk_dec" type="text" value="FF FF 01 04 00 00 08 F2"></label>
+    <label>This packet is a <select id="pk_dir"><option value="resp" selected>reply from a servo</option><option value="req">request from the PC</option></select></label>
+    <pre class="readout" id="pk_decout"></pre>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You write goal position 1000 (0x03E8) to servo 3 at register 42. Which parameter bytes follow the instruction?</p>
+    <div class="opts"><button>03 E8 2A</button><button>2A 03 E8</button><button>2A E8 03</button><button>E8 03 2A</button></div>
+    <p class="explain">Address first (42 = 0x2A), then the value low byte first: E8, then 03. Try it in the lab above.</p>
+  </div>
+
+  <h3>The registers you'll use</h3>
+  <p>The servo's settings and readings live in a numbered memory table. The low addresses are <b>EEPROM</b> (saved through power-off, locked by default). The rest is <b>RAM</b> (reset at power-up). Your HD1910M register dump matches the common Feetech STS layout below.</p>
+  <input type="search" data-filter="regtable" placeholder="Filter registers…">
+  <table id="regtable">
+    <thead><tr><th>Addr</th><th>Name</th><th>Bytes</th><th>Where</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>ID</td><td>1</td><td>EEPROM</td><td>Unique per servo. Set once, one servo at a time.</td></tr>
+      <tr><td>6</td><td>Baud rate</td><td>1</td><td>EEPROM</td><td>0 = 1 Mbps. Leave it.</td></tr>
+      <tr><td>9 / 11</td><td>Min / max angle limit</td><td>2</td><td>EEPROM</td><td>The servo refuses goals outside these. Your first line of mechanical protection.</td></tr>
+      <tr><td>21-23</td><td>P, D, I gains</td><td>1 each</td><td>EEPROM</td><td>The servo's internal loop. Leave at factory values until section 07 shows you why you'd change them.</td></tr>
+      <tr><td>31</td><td>Position offset</td><td>2</td><td>EEPROM</td><td>Shifts the servo's zero. You can do this in software instead, which is easier to undo.</td></tr>
+      <tr><td>33</td><td>Operating mode</td><td>1</td><td>EEPROM</td><td>0 = position mode on STS servos. <span class="tag unv">unverified</span> Your dump shows 4, which looks HD-specific. Don't change it until you know what it does.</td></tr>
+      <tr><td>40</td><td>Torque enable</td><td>1</td><td>RAM</td><td>0 = limp (you can move it by hand), 1 = holding.</td></tr>
+      <tr><td>41</td><td>Acceleration</td><td>1</td><td>RAM</td><td>Ramps the start and stop of each move. 0 = as fast as possible.</td></tr>
+      <tr><td>42</td><td>Goal position</td><td>2</td><td>RAM</td><td>0-4095. Writing this is how you move.</td></tr>
+      <tr><td>46</td><td>Goal speed</td><td>2</td><td>RAM</td><td>Speed cap for each move. 0 = maximum.</td></tr>
+      <tr><td>48</td><td>Torque limit</td><td>2</td><td>RAM</td><td>0-1000 (per mille of max). Keep it low while testing.</td></tr>
+      <tr><td>55</td><td>EEPROM lock</td><td>1</td><td>RAM</td><td>Write 0 to unlock EEPROM, 1 to lock it again.</td></tr>
+      <tr><td>56</td><td>Present position</td><td>2</td><td>RAM</td><td>Where the shaft is now.</td></tr>
+      <tr><td>58</td><td>Present speed</td><td>2</td><td>RAM</td><td>Sign-magnitude: bit 15 is the sign.</td></tr>
+      <tr><td>60</td><td>Present load</td><td>2</td><td>RAM</td><td>Sign-magnitude: bit 10 is the sign.</td></tr>
+      <tr><td>62</td><td>Present voltage</td><td>1</td><td>RAM</td><td>Units of 0.1 V. 60 means 6.0 V.</td></tr>
+      <tr><td>63</td><td>Present temperature</td><td>1</td><td>RAM</td><td>°C. Stop above about 70.</td></tr>
+      <tr><td>66</td><td>Moving</td><td>1</td><td>RAM</td><td>1 while the servo is still moving.</td></tr>
+      <tr><td>69</td><td>Present current</td><td>2</td><td>RAM</td><td>Raw counts. Log it; it tells you which servo is working hardest.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>First contact</h3>
+  <ol class="steps">
+    <li>Connect <b>one</b> servo. Install pyserial: <pre data-lang="bash"><code>pip install pyserial</code></pre></li>
+    <li>Find the port. On Windows it's <code>COMx</code> in Device Manager. In WSL, attach it with usbipd (section 01) and look for <code>/dev/ttyUSB0</code> or <code>/dev/ttyACM0</code>:
+      <pre data-lang="bash"><code>ls /dev/ttyUSB* /dev/ttyACM*
+dmesg | tail -5        # shows what just appeared</code></pre></li>
+    <li>Save the driver below as <code>feetech_bus.py</code> and run it. It pings IDs 1-10:
+      <pre data-lang="bash"><code>python feetech_bus.py /dev/ttyUSB0      # or COM5 on Windows</code></pre></li>
+    <li>New servos usually all ship as ID 1. Give each its own ID, <b>one servo on the bus at a time</b>, using <code>set_id.py</code>. Label each servo with tape as you go.</li>
+  </ol>
+  <details>
+    <summary>feetech_bus.py: the whole driver (about 150 lines, pyserial only)</summary>
+    {{code:feetech_bus.py|python}}
+  </details>
+  <details>
+    <summary>set_id.py: change one servo's ID</summary>
+    {{code:set_id.py|python}}
+  </details>
+  <div class="callout">
+    <p><b>Why two servos with the same ID are a problem:</b> both answer at the same moment, their replies collide on the wire, and you read garbage checksums. If pings come back corrupted, suspect duplicate IDs before anything else.</p>
+  </div>
+
+  <h3>Reading and writing many servos fast</h3>
+  <p>Talking to 8 servos one at a time means 8 round trips. Two instructions fix that:</p>
+  <div class="grid2">
+    <div class="card"><h4>SYNC WRITE (0x83)</h4><p>One broadcast packet carries a goal for every servo. They all start moving together, and nobody replies. This is what you use every control cycle, and it's essential for paired servos: both halves of a joint get their new goal in the same packet.</p></div>
+    <div class="card"><h4>SYNC READ (0x82)</h4><p>One request lists the IDs; each servo answers in turn. One request plus 8 short replies instead of 8 full round trips.</p></div>
+  </div>
+  <p>At 1 Mbps a byte takes about 10 µs. A sync write to 8 servos is 32 bytes (about 0.3 ms). A sync read of 8 positions is a 16-byte request and 8 replies of 8 bytes, plus each servo's reply delay: a couple of milliseconds. So a 50-100 Hz control loop is comfortable. The usual bottleneck is USB latency, not the bus.</p>
+  <div class="callout warn">
+    <p><b>USB latency.</b> Many USB-serial chips hold incoming bytes for a few milliseconds before passing them on. If each read takes about 16 ms instead of about 1 ms, that's the cause. On Linux, FTDI-based adapters have a <code>latency_timer</code> setting you can lower to 1 ms. <span class="tag unv">unverified</span> I couldn't confirm which USB chip the FE-URT-1 uses; time a read loop and see.</p>
+  </div>
+
+  <h3>Test without hardware</h3>
+  <p><code>fake_servos.py</code> pretends to be a bus of servos: it parses real packets and answers with real status packets. Pass it to the driver as <code>ser=</code> and every script in this guide runs on your laptop. That's how this guide's code was tested. <span class="tag ind">industry</span> Teams do the same thing with "hardware-in-the-loop" and "software-in-the-loop" testing; a fake device is the cheapest version.</p>
+  <details>
+    <summary>fake_servos.py</summary>
+    {{code:fake_servos.py|python}}
+  </details>
+  <pre data-lang="python"><code>from feetech_bus import FeetechBus
+from fake_servos import FakeServoPort
+
+bus = FeetechBus(port=None, ser=FakeServoPort(ids=range(1, 9)))
+print(bus.ping(3))                       # True
+bus.move_many({2: 2389, 3: 1707})
+print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></pre>
+
+  <h3>Calibration: zero and direction for every joint</h3>
+  <p>Your kinematics thinks in joint angles: "shoulder at 30°". The servos think in ticks. Calibration finds, for each servo, the tick reading at joint angle 0 (<b>zero_ticks</b>) and which way is positive (<b>sign</b>). Then:</p>
+  <pre data-lang="text"><code>ticks = zero_ticks + sign × angle_rad × 4096 / (2π)</code></pre>
+  <ol class="steps">
+    <li>Decide what 0 means for each joint, and write it down. The convention used in this guide's code: with every pitch joint at 0, the whole arm sticks straight out forward, level with the table. Positive pitch lifts a link (counter-clockwise when you stand at the arm's right side), and positive base yaw turns the arm to its left. Section 04 explains why.</li>
+    <li>Torque off (register 40 = 0). Move the joint by hand to its zero pose. A 3D-printed jig or a square makes this repeatable.</li>
+    <li>Read present position (56) of each servo in that joint. That's its <code>zero_ticks</code>.</li>
+    <li>Move the joint by hand in its positive direction. If a servo's ticks go up, its sign is +1. If they go down, -1.</li>
+    <li>Put the numbers in <code>joint_map.py</code>. Check by commanding +10° and measuring with a protractor or a phone level.</li>
+  </ol>
+
+  <h3>Paired servos: two motors, one joint</h3>
+  <p>Your shoulder and elbow each use two servos facing each other on opposite sides of the joint. Because they face each other, when the joint turns one way, one servo turns clockwise and the other counter-clockwise. So one gets sign +1 and its partner -1.</p>
+  <div class="callout danger">
+    <p><b>The fight.</b> If the two zero offsets are even slightly off, each servo's loop pulls toward a slightly different angle. They push against each other through the metal, forever, even when the arm is still. Symptoms: current climbs while idle, servos get warm doing nothing, a buzzing sound. Left alone, they overheat or strip a gear. Calibrate both servos of a pair in the same session, against the same reference, and check the idle current after.</p>
+  </div>
+  <ol class="steps">
+    <li>Calibrate the pair with both servos limp, from the same reference pose, so their zeros describe the same physical angle.</li>
+    <li>Always send both goals in one SYNC WRITE, so neither moves first.</li>
+    <li>Read both positions back and compare. <code>joint_angle_from_ticks</code> averages them and warns if they disagree by more than 2°.</li>
+    <li>Watch present current (69) on both while holding still. If one is much higher, nudge its zero by a few ticks toward relieving it, and check again.</li>
+    <li>Set the torque limit (48) the same on both, and keep it moderate. If they do fight, a lower limit caps the damage.</li>
+  </ol>
+  <div class="lab" id="ticklab">
+    <h4>Lab: angle to ticks for a paired joint</h4>
+    <div class="grid3">
+      <label>Joint angle (°) <input id="tk_ang" type="number" value="30" step="1"></label>
+      <label>Servo A zero ticks <input id="tk_zA" type="number" value="2048"></label>
+      <label>Servo B zero ticks <input id="tk_zB" type="number" value="2048"></label>
+    </div>
+    <label><input id="tk_mirror" type="checkbox" checked> Servo B is mirrored (sign −1)</label>
+    <pre class="readout" id="tk_out"></pre>
+    <p class="small">Try 200°: both servos run off the ends of their 0-4095 range. That's why zero_ticks should be near the middle (2048) of each servo's range, which you set when you assemble the horn onto the shaft.</p>
+  </div>
+  <details>
+    <summary>joint_map.py: joint angles ↔ ticks, with the pair check</summary>
+    {{code:joint_map.py|python}}
+  </details>
+
+  <h3>The safe way to switch torque on</h3>
+  <p>A servo that powers up remembers nothing about where you want it, but its goal register may still hold an old value. Switch torque on and it jumps there at full speed. The fix is two lines, and the driver has it as <code>hold_here()</code>:</p>
+  <pre data-lang="python"><code>bus.write(sid, 42, u16(bus.read_position(sid)))   # goal = where it is now
+bus.write(sid, 40, bytes([1]))                    # then torque on: nothing moves</code></pre>
+  <p>Every script in this guide does this before it moves anything. Make it a habit.</p>
+
+  <h3>Reading errors</h3>
+  <p>The error byte in a status packet is a set of flags. Non-zero means look closer: voltage out of range, overheating, overload, or a goal outside the angle limits. The exact bit meanings vary between Feetech models. <span class="tag unv">unverified</span> for the HD1910M; log the byte and the voltage and temperature together, and the cause is usually obvious.</p>
+
+  <div class="callout"><p><span class="tag fw">firmware</span> Section 10 shows how to run this same protocol from the UNO Q's STM32 microcontroller in C++, with exact loop timing. Writing a protocol driver that talks to real hardware is one of the strongest things you can put on an embedded résumé.</p></div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">You switch torque on and the shoulder jumps 40° before you've sent anything. Why?</p>
+    <div class="opts"><button>The baud rate is wrong.</button><button>The goal register still held an old value, so the servo went there.</button><button>The EEPROM is locked.</button><button>The checksum is wrong.</button></div>
+    <p class="explain">Torque on means "go to the goal register". Write goal = present position first. That's <code>hold_here()</code>.</p>
+  </div>
+  <div class="quiz" data-answer="3">
+    <p class="q">The two shoulder servos are warm and drawing current while the arm is perfectly still. Most likely cause?</p>
+    <div class="opts"><button>The bus is too slow.</button><button>The P gain is too low.</button><button>The arm is too light.</button><button>Their zero offsets don't match, so they're pushing against each other.</button></div>
+    <p class="explain">Each servo's loop pulls toward its own idea of the angle. Recalibrate the pair from one reference and compare idle currents.</p>
+  </div>
+</section>
