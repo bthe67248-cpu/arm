@@ -242,7 +242,7 @@ An interactive 3D page that places every part, screw and nut one step at a time,
   - joint moves and the block turn stay clear of the table;
   - each step's camera is outside the parts and actually shows that step's new parts.
   It draws `storyboard/step_NN.png` (start, middle and end of each step) and writes `verify_report.txt`. `--no-pictures` skips the storyboard (about 15 minutes).
-  After the screws-and-nuts revision the storyboard pictures and the camera check were not redrawn (the ray casting needs the `rtree` package, which was not installed), so `storyboard/` still shows the insert design. The 3D page itself is current.
+  After the screws-and-nuts revision the storyboard pictures and the camera check were not redrawn (`cad/render.py` needs embree through the `embreex` package; trimesh's fallback with `rtree` alone runs out of memory on these scenes), so `storyboard/` still shows the insert design. The 3D page itself is current.
 - `check_page.py` / `check_page.js`: run the page's own maths in Node and compare every part position with the checker's (3072 samples, worst difference 0.00008 mm).
 - `index.html`, `guide.json`, `parts.json` (the meshes; `parts.bin` is the same data for the checker), `grasp_anim.json`: the page. To open it locally, run `python -m http.server` in `build-guide/` and go to `http://localhost:8000`. Without WebGL it falls back to every step as text.
 
