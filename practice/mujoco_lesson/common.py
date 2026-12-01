@@ -1,0 +1,31 @@
+"""Finds Duet's files in Desktop/arm. Only reads them: nothing is written there."""
+import math
+import os
+import sys
+
+sys.dont_write_bytecode = True                  # leave no __pycache__ folders in Desktop/arm
+HERE = os.path.dirname(os.path.abspath(__file__))
+ARM = os.path.abspath(os.path.join(HERE, "..", "..", "arm"))
+for sub in ("cad", "sim", "control"):
+    sys.path.insert(0, os.path.join(ARM, sub))
+
+import numpy as np
+import mujoco
+import servo as S                               # Duet's servo model and IK
+
+LIFT = 4.0                                      # mm, rubber feet: Duet's model measures from under the base
+
+
+def set_pose(m, d, q):
+    """Put all six joints at q (radians), then let MuJoCo work out where everything is."""
+    d.qpos[:] = 0
+    d.qvel[:] = 0
+    for a, v in zip(S.qadr(m), q):
+        d.qpos[a] = v
+    S.mirror_fingers(m, d)
+    mujoco.mj_forward(m, d)
+
+
+def tcp_mm(m, d):
+    """Grip point in mm above the real table."""
+    return d.site_xpos[S.site_id(m)]*1000 + [0, 0, LIFT]
