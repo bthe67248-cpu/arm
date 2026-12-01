@@ -15,29 +15,30 @@ S = 0.001   # mm -> m
 # weights from cad/mass.py BOUGHT (online figures, sources listed there); fastener counts from the CAD holes
 import mass as MS
 _g = lambda k: MS.BOUGHT[k][0]
-_M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_insert'), _g('servo_lead_150mm')
+_M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_nut'), _g('servo_lead_150mm')
+_M3L = _g('m3x12_16_screw') + _g('m3_nut')   # M3x12 arm plate screws, M3x16 tower screws, each with its captive nut
 _CAB = _g('cam_power_pair_per_m') / 1000.0   # g per mm of the camera power pair
 CAM_STACK_G = _g('grove_vision_ai_v2') + _g('xiao_esp32s3') + _g('xiao_antenna') + _g('ov5647_62') + _g('ov5647_ffc_mount')
 EXTRA = {   # grams
     'yaw':   [('screws_leads', 12 * _M2 + _g('m3x30_screw_nut') + 2 * _LEAD + 1.0, (0, 0, 80), (15, 15, 10))],
-    'upper': [('screws_leads', 16 * _M2 + 8 * _M3 + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
+    'upper': [('screws_leads', 16 * _M2 + 8 * _M3L + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
               ('cam_power_pair', 160 * _CAB, (55, 0, 0), (55, 5, 5))],
-    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3 + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
+    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3L + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
               ('cam_power_pair', 140 * _CAB, (50, 0, 0), (50, 5, 5))],
     'wrist': [('screws_lead', 12 * _M2 + _LEAD, (18, 0, 0), (8, 15, 10)),
               ('cam_power_pair', 60 * _CAB, (20, 0, 0), (15, 5, 5))],
     # roll: 3 x M2 roll horn + 4 x M2 gripper case screws + 4 x M2 finger horn screws (on jaw) ; 2 x M3x8 cover screws
-    # into inserts; M3x16 countersunk axle + nyloc nut; gripper servo lead; camera stack in the tray on the cover
+    # into captive nuts; M3x16 countersunk axle + nyloc nut; gripper servo lead; camera stack in the tray on the cover
     'roll':  [('screws_lead', 7 * _M2 + 2 * _M3 + _g('m3x30_screw_nut') * 0.7 + _LEAD, (22, 0, -14), (12, 15, 12)),
               ('vision_ai_v2_xiao_ov5647', CAM_STACK_G, (24, 0, 9), (18, 12, 8)),
               ('cam_power_pair_5v_buck', 60 * _CAB + 2.0, (15, 0, 15), (15, 5, 5))],
     'jaw':   [('horn_screws', 5 * _M2, (0, 0, -6), (8, 8, 2))],
     'base':  [('bearings_608x2', 2 * _g('bearing_608zz'), (0, 0, rel(51)), (11, 11, 9)),
-              ('base_screws_inserts_leads', 10 * _M3 + 4 * _M2 + 2 * _LEAD, (-10, 0, 20), (30, 20, 10)),
+              ('base_screws_nuts_leads', 10 * _M3L + 4 * _M2 + 2 * _LEAD, (-10, 0, 20), (30, 20, 10)),
               ('a010', _g('maixsense_a010'), (A010_X, A010_Y, A010_LENS_Z + 5), (12, 20, 5)),
               ('mast_tube_20x20x1.5_alu', _g('tube_20x20x1.5_per_mm') * MAST_LEN, (MAST_XY[0], MAST_XY[1], Z0 + MAST_LEN / 2), (10, 10, MAST_LEN / 2)),
               ('boom_tube_20x20x1.5_alu', _g('tube_20x20x1.5_per_mm') * BOOM_LEN, (MAST_XY[0] - 10.25 + BOOM_LEN / 2, MAST_XY[1], BOOM_Z), (BOOM_LEN / 2, 10, 10)),
-              ('mast_clamp_screws_inserts', 6 * _M3, (MAST_XY[0], MAST_XY[1], 250), (10, 10, 100))],
+              ('mast_clamp_screws_nuts', 6 * _M3, (MAST_XY[0], MAST_XY[1], 250), (10, 10, 100))],
 }
 SCREWS = {l: [(n, gr / 1000.0, p, hs) for (n, gr, p, hs) in v] for l, v in EXTRA.items()}
 
