@@ -2,7 +2,7 @@
 
 A 5-axis desktop arm built from 8 Feetech HD1910M serial bus servos, with a two-finger pinch gripper. The shoulder and elbow each use two servos working together. The base is one solid printed block that sits on rubber feet, with no screws into the table. A Grove Vision AI V2 camera (XIAO ESP32S3 + OV5647) rides on the gripper for tracking, and a MaixSense A010 depth camera looks down from a mast to measure object heights.
 
-All the parts are parametric Python (CadQuery), and the arm is simulated in MuJoCo. Screws are M2 and M3 only, plus M3 heat-set inserts, two 608 bearings and 20×20 aluminium tube.
+All the parts are parametric Python (CadQuery), and the arm is simulated in MuJoCo. Screws are M2 and M3 only, plus M3 nuts that sit in slots printed into the parts (no heat-set inserts or grub screws), two 608 bearings and 20×20 aluminium tube.
 
 ## What's here
 

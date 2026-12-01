@@ -38,6 +38,12 @@ M3_INSERT_L = 6.0
 M3_NUT_AF = 5.7     # nut trap across flats (M3 nut is 5.5)
 M3_NUT_SLOT_AF = 5.8   # side-entry captive-nut slot: width across the nut's flats (M3 nut 5.5 AF, sags a little when bridged)
 M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
+# captive nuts in the base-side parts (they replace the heat-set inserts there)
+TOWER_NUT_DEPTH = 8.4  # tower_upper screws: nut centre under the block top (M3x16 from the 4 mm flange, tip at top - 12)
+MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
+MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
+CORNER_NUT_IN = 3.0    # mast_corner / a010_holder: nut centre this far in from the outer face of the 6 mm wall
+YAW_CSK_WALL = 2.7     # base_block: M2x6 countersunk yaw case screws, seat this far under the servo (3.3 mm into the case)
 B608 = dict(d=8.0, D=22.0, B=7.0, bore_fit=22.05, inner_race_od=11.5)
 
 # ---------------- pair layout ----------------
@@ -70,7 +76,7 @@ YAW_SERVO_MID = rel(TOWER['floor_t'] + HALF_T)       # 21.0 abs
 COUPLER = dict(z0=rel(29.5), t=3.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
 SHAFT = dict(z_bot=rel(33.0), body_top=rel(40.0), body_d=19.0, notch_h=4.5, notch_r=6.4,
              notch_half_deg=25.0, collar=(rel(40.0), rel(42.0)), collar_d=11.5,
-             top=rel(64.0), d_flat=6.6, nut=(rel(37.0), rel(39.4)), recess_d=7.0)
+             top=rel(64.0), d_flat=6.6, nut=(rel(38.5), rel(40.9)), recess_d=7.0)   # nut: the M3x30 bolt ends 1.5 mm past it
 SPACER_608 = dict(od=11.5, id=8.2, L=4.0)   # same as the 4 mm lip, so the bolt clamps the inner races without preload
 TURNTABLE = dict(ring=(rel(60.0), rel(61.0)), plate=(rel(61.0), rel(67.0)),
                  x=(-29.0, 14.0), half_w=29.0, socket_top=rel(64.5))
@@ -84,6 +90,8 @@ BLOCK_X = (-35.0, -25.5)            # rear block of a cradle, relative to its se
 BLOCK_SCREW_X = -30.25
 SPACER_X0 = 45.0                    # link spacer starts here (x), 10 long, screws at +5
 SPACER_X0_FOREARM = 40.0
+YOKE_NUT_Y = 24.4                   # |y| of the captive M3 nuts in the spacers and cradle rear blocks: M3x12 from the plate's
+                                    # outer face (|y| 33.5), nut pulled onto the slot face at 25.8, tip at 21.5 (1.9 past the nut)
 
 # ---------------- wrist / roll / gripper ----------------
 WRIST_C = 0.0                       # single wrist servo centred
@@ -109,7 +117,8 @@ FLOOR_Z = (GRIP_SERVO_Z + HALF_T, FINGER_Z[0] - 0.15)   # (-12.0, -9.15) floor u
 COVER_Z = (FINGER_Z[1] + 0.15, FINGER_Z[1] + 3.15)      # (-3.85, -0.85) cover over the fingers, carries the camera
 GRIP_Y = (-31.0, 21.0)                           # frame / cover width
 GRIP_FRONT_X = 44.0                              # frame floor and cover end here; the tall finger parts start past it
-GRIP_POSTS = [(11.0, -27.0), (11.0, 17.0)]       # cover screws (M3 into inserts)
+GRIP_POSTS = [(11.0, -27.0), (11.0, 17.0)]       # cover screws (M3x8 into captive nuts)
+GRIP_POST_NUT_Z = -6.2                           # nut centre in the posts (slot z -7.6..-4.8, slides in from the post's +x face)
 BUSH = dict(od=7.0, hole=7.2, bore=3.1)         # separate printed bushing for the right finger (finger hole 7.2, bore snug on the M3)
 AXLE_HOLE = 3.2                                  # M3 axle holes in the floor and cover (less play than M3_CLEAR)
 # ---------------- camera on the gripper (Grove Vision AI V2 + XIAO ESP32 + OV5647-62) ----------------

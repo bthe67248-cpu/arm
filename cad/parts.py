@@ -47,21 +47,31 @@ def base_block():
     adds = [rrect_xy(x0, x1, y0, y1, 0, top, bk['r'])]
     cx0, cx1 = t['cav_x']; cy = t['cav_y']
     cuts = [box((cx0 - 8.0, -cy, rel(t['floor_t'])), (cx1, cy, top + 1)), # yaw servo pocket (+8 mm behind the case for an end plug)
-            cyl((0, 0, rel(t['floor_t']) - 4.0), Z, 8.5, 5.0)]             # recess for the servo's idler horn
-    cuts += case_screws(FR_YAW, -1, 4.0)   # M2x8 flat heads: seat 4 mm under the servo, in a 4 mm bore up from the bottom face
+            cyl((0, 0, rel(t['floor_t']) - 4.0), Z, 8.5, 5.0),             # recess for the servo's idler horn
+            cyl((0, 0, rel(t['floor_t']) - 6.5), Z, 4.0, 2.51)]            # 2.5 mm deeper in its centre: idler-horn screw head
+    cuts += case_screws(FR_YAW, -1, YAW_CSK_WALL)   # M2x6 countersunk: seat 2.7 mm under the servo, 3.3 mm into the case
+    for (hx, hy) in SERVO['holes']:                 # head bores from the bottom face up to the seats
+        ps = FR_YAW.p(hx, hy, -HALF_T - YAW_CSK_WALL)
+        cuts.append(cyl((ps[0], ps[1], -1.0), Z, M2_CSK_D / 2, ps[2] + 1.0))
     f = FEET                                                                # recesses for 4 stick-on rubber feet
     for fx in (x0 + f['inset'], x1 - f['inset']):
         for fy in (y0 + f['inset'], y1 - f['inset']):
             cuts.append(cyl((fx, fy, -1.0), Z, f['recess_d'] / 2, f['recess'] + 1.0))
+    zn = top - TOWER_NUT_DEPTH                                              # tower_upper screws: M3x16 socket head + captive nut
     for (px, py) in t['cols']:
-        cuts += m3_insert((px, py, top), NZ)                                # tower_upper screws
-    # mast socket, 40 mm deep, two M3 grub screws from the back face (inserts sit 6.5 mm from the socket)
+        cuts.append(cyl((px, py, top + 1), NZ, M3_CLEAR / 2, 15.0))         # down to top - 14 (screw tip at top - 12)
+        if px < 0:      # rear pair: the nut slides in from the servo pocket (behind the case, above it)
+            cuts += m3_nut_slot((px, py, zn), NZ, (0, -math.copysign(1, py), 0), abs(py) - cy)
+        else:           # front pair: the nut slides in from the front face
+            cuts += m3_nut_slot((px, py, zn), NZ, X, x1 - px)
+    # mast socket, 40 mm deep, two M3x16 socket heads from the back face press the tube; captive nuts 1.5 mm from the socket,
+    # dropped in from the top. The screws sit 4 mm either side of the centre line so the two nut channels don't overlap.
     mx, my = MAST_XY; hw = TUBE_FIT / 2
     cuts.append(box((mx - hw, my - hw, Z0), (mx + hw, my + hw, top + 1)))
-    xi = mx - hw - (M3_INSERT_L + 0.5)
-    for zz in (Z0 + 12, Z0 + 30):
-        cuts.append(cyl((x0 - 1, my, zz), X, 3.6, xi - x0 + 1))
-        cuts += m3_insert((xi, my, zz), X, mx - hw - xi + 0.5)
+    xn = mx - hw - MAST_CLAMP_WALL - M3_NUT_SLOT_T / 2
+    for zz, dy in ((Z0 + 30, MAST_CLAMP_DY), (Z0 + 12, -MAST_CLAMP_DY)):
+        cuts.append(cyl((x0 - 1, my + dy, zz), X, M3_CLEAR / 2, mx - hw + 1 - (x0 - 1)))
+        cuts += m3_nut_slot((xn, my + dy, zz), X, Z, top - zz)
     # cable channels: from the pocket out past the tower flange (open at the top), then a groove to the side edge
     for sg in (1, -1):
         ya, yb = sg * (cy - 1.0), sg * 32.0
@@ -80,8 +90,11 @@ def tower_upper():
     cuts = [cyl((0, 0, zf0 - 0.1), Z, b['bore_fit'] / 2, rel(t['lip'][0]) - zf0 + 0.1),
             cyl((0, 0, rel(t['lip'][0]) - 0.1), Z, 19.5 / 2, 4.2),   # 1.3 mm lip: prints flange-down
             cyl((0, 0, rel(t['upper_bearing'][0])), Z, b['bore_fit'] / 2, 7.2)]
+    rb, ch, zt = b['bore_fit'] / 2, 0.4, rel(t['upper_bearing'][1])
+    cuts += [cone((0, 0, zf0 - 0.1), Z, rb + ch + 0.1, rb, ch + 0.1),      # 0.4 x 45 deg entry chamfers: lower bore on the bed side,
+             cone((0, 0, zt - ch), Z, rb, rb + ch + 0.1, ch + 0.1)]        # upper bore at the top
     for (px, py) in t['cols']:
-        cuts += m3_cb((px, py, zf1), Z, t['flange_t'], cb=0)
+        cuts += m3_cb((px, py, zf1), Z, t['flange_t'], cb=0)              # M3x16 socket heads into captive nuts in the block
     cuts.append(box((-33.6, -4, zf0 - 1), (-30.5, 4, zf1 + 1)))   # zip-tie slot for the arm cable loop
     return build(adds, cuts)
 
@@ -159,6 +172,16 @@ def turntable():
 # =====================================================================================
 # UPPER ARM
 # =====================================================================================
+def yoke_nut(x, s, zz, x_face):
+    """M3x12 socket head from a link plate's outer face (|y| = YOKE_OUT, tip at |y| 21.5) into a captive M3 nut
+    (replaces a heat-set insert). The nut slides in from the -x face at x = x_face; clearance hole from
+    |y| = YOKE_IN to |y| = 20 (1.5 mm past the tip)."""
+    n = (0, -s, 0)
+    cuts = m3_nut_slot((x, s * YOKE_NUT_Y, zz), n, NX, x - x_face)
+    cuts.append(cyl((x, s * (YOKE_IN + 1.0), zz), n, M3_CLEAR / 2, YOKE_IN + 1.0 - 20.0))
+    return cuts
+
+
 def link_plate(side, L, fr_horn, spacer_x):
     y0, y1 = (YOKE_IN, YOKE_OUT) if side > 0 else (-YOKE_OUT, -YOKE_IN)
     xe = L + BLOCK_SCREW_X
@@ -191,7 +214,7 @@ def link_spacer(x0=SPACER_X0):
     for s in (1, -1):
         cuts.append(box((x0 - 1, min(s * 9.5, s * 22), -6.5), (x0 + 11, max(s * 9.5, s * 22), 6.5)))
         for zz in (5, -5):
-            cuts += m3_insert((x0 + 5, s * hw, zz), (0, -s, 0))
+            cuts += yoke_nut(x0 + 5, s, zz, x0)                     # nuts slide in from the x0 face
     return build(adds, cuts)
 
 
@@ -211,7 +234,7 @@ def pair_cradle(L):
     for s in (1, -1):
         cuts.append(box((L - 25.0, min(s * 5, s * 25), -13), (L - 12.0, max(s * 5, s * 25), -9)))
         for zz in (5, -5):
-            cuts += m3_insert((L + BLOCK_SCREW_X, s * YOKE_IN, zz), (0, -s, 0))
+            cuts += yoke_nut(L + BLOCK_SCREW_X, s, zz, L + BLOCK_X[0])   # nuts slide in from the rear face
     cuts.append(box((L + BLOCK_X[0] - 1, -7, -4), (L + BLOCK_X[1] + 2, 7, 4)))
     return build(adds, cuts)
 
@@ -240,7 +263,7 @@ def wrist_cradle():
     cuts.append(box((L - 25.0, -9, -13), (L - 12.0, 9, -9)))
     for s in (1, -1):
         for zz in (5, -5):
-            cuts += m3_insert((L + BLOCK_SCREW_X, s * YOKE_IN, zz), (0, -s, 0))
+            cuts += yoke_nut(L + BLOCK_SCREW_X, s, zz, L + BLOCK_X[0])   # nuts slide in from the rear face
     cuts.append(box((L + BLOCK_X[0] - 1, -7, -4), (L + BLOCK_X[1] + 2, 7, 4)))
     return build(adds, cuts)
 
@@ -334,8 +357,10 @@ def gripper_frame():
     cuts += case_screws(FR_GRIP, +1, f1 - f0)                       # from the top of the floor into the servo
     cuts.append(cyl((PIVOT_R[0], PIVOT_R[1], f0 - 1), Z, AXLE_HOLE / 2, f1 - f0 + 2))  # right finger's M3x16 axle, nyloc nut below
     cuts.append(box((-1.0, ws + 1.0, zb + 4.0), (4.5, -3.0, f0 - 3.0)))  # window in the back plate if your servo's plug is on its end face
-    for (qx, qy) in GRIP_POSTS:
-        cuts += m3_insert((qx, qy, COVER_Z[0]), NZ)
+    zt = COVER_Z[1] - 8.0                                           # tip of the M3x8 cover screw (-8.85)
+    for (qx, qy) in GRIP_POSTS:                                     # captive nut, slides in from the post's +x face
+        cuts += m3_nut_slot((qx, qy, GRIP_POST_NUT_Z), NZ, X, 3.5)
+        cuts.append(cyl((qx, qy, COVER_Z[0] + 1.0), NZ, M3_CLEAR / 2, COVER_Z[0] + 1.0 - (zt - 1.15)))
     cuts.append(box((7.0, ws - WALL_T - 1, zb + 5), (19.0, ws + 1, f0 - 4)))   # cable window (plug end of the servo)
     return build(adds, cuts)
 
@@ -403,10 +428,14 @@ def mast_corner():
             box((mx - hw - 6, my - hw - 5, bz0 - 5), (mx + hw + 40, my + hw + 5, bz1 + 6))]
     cuts = [box((mx - hw, my - hw, bz0 - 39), (mx + hw, my + hw, bz0 - 2)),
             box((mx - hw, my - hw, bz0), (mx + hw + 41, my + hw, bz1))]
-    for zz in (bz0 - 28, bz0 - 12):
-        cuts += m3_insert((mx - hw - 6, my, zz), X, 6.5)
-    for xx in (mx + 8, mx + hw + 25):
-        cuts += m3_insert((xx, my, bz1 + 6), NZ, 6.5)
+    # M3x8 socket heads press the tubes; captive nuts in the middle of the 6 mm walls, slid in from the -y face
+    yo = my - hw - 5
+    for zz in (bz0 - 28, bz0 - 12):                                         # on the mast
+        cuts.append(cyl((mx - hw - 7, my, zz), X, M3_CLEAR / 2, 8.0))
+        cuts += m3_nut_slot((mx - hw - 6 + CORNER_NUT_IN, my, zz), X, NY, my - yo)
+    for xx in (mx + 8, mx + hw + 25):                                       # on the boom, from the top
+        cuts.append(cyl((xx, my, bz1 + 7), NZ, M3_CLEAR / 2, 8.0))
+        cuts += m3_nut_slot((xx, my, bz1 + 6 - CORNER_NUT_IN), NZ, NY, my - yo)
     return build(adds, cuts)
 
 
@@ -429,8 +458,9 @@ def a010_holder():
         adds.append(prism_yz([(by + hw + 5, bz0 - 8), (ay + aw / 2 + 3.3, cz1 - 0.01), (by + hw + 5, cz1 - 0.01)][::-1]
                              if False else [(by + hw + 5, bz0 - 7.99), (ay - aw / 2 - 3.3, bz0 - 7.99), (by + hw + 5, lz + 4)], xx, xx + 3))
     cuts = [box((ax - 21, by - hw, bz0), (ax + 21, by + hw, bz1))]
-    for xx in (ax - 10, ax + 10):
-        cuts += m3_insert((xx, by, bz1 + 6), NZ, 6.5)
+    for xx in (ax - 10, ax + 10):       # M3x8 socket heads from the top press the boom; captive nuts slid in from the -y face
+        cuts.append(cyl((xx, by, bz1 + 7), NZ, M3_CLEAR / 2, 8.0))
+        cuts += m3_nut_slot((xx, by, bz1 + 6 - CORNER_NUT_IN), NZ, NY, hw + 5)
     # A010 pocket, lens down, slides in from +y (its plug end), window in the floor
     cuts.append(box((ax - ah / 2 - 0.3, ay - aw / 2 - 0.3, lz), (ax + ah / 2 + 0.3, ay + aw / 2 + 4, lz + at + 0.4)))
     cuts.append(box((ax - ah / 2 + 2.0, ay - aw / 2 + 2.0, lz - 3), (ax + ah / 2 - 2.0, ay + aw / 2 + 4, lz + 0.1)))
@@ -460,12 +490,17 @@ def fit_coupon():
     b = cyl((0, 0, 0), Z, 12, 4.0)
     b = b.cut(*horn_pattern(Frame((0, 0, -HORN_FACE), Y=X, Z=Z), +1, 4.0, cb=1.0))
     b = transform(b, np.eye(3), (40, 0, 0))
-    # C: 608 seat ring, D: 8 mm pin, E: insert test block, F: double-D pin into turntable-style socket
+    # C: 608 seat ring, D: 8 mm pin, E: captive-nut test block, F: double-D pin into turntable-style socket
     c = cyl((75, 0, 0), Z, 16, 9).cut(cyl((75, 0, 2), Z, B608['bore_fit'] / 2, 8), cyl((75, 0, -1), Z, 8.5, 5))
     d = cyl((75, 30, 0), Z, B608['d'] / 2 - 0.02, 12)
-    e = box((40, 20, 0), (60, 34, 10))
-    for xx in (45, 55):
-        e = e.cut(*m3_insert((xx, 27, 10), NZ))
+    # E: two captive-nut slots, M3x12 socket heads from the y = 20 face (through holes): left, side entry from the x = 38 face
+    #    (channel along x, screw along y, as in the arm spacers); right, top entry (channel up, screw level, as in the mast clamp)
+    e = box((38, 20, 0), (62, 34, 12))
+    ec = []
+    for ex, d_open, open_len in ((45, NX, 45 - 38), (55, Z, 12 - 6)):
+        ec.append(cyl((ex, 19, 6), Y, M3_CLEAR / 2, 16))
+        ec += m3_nut_slot((ex, 26, 6), Y, d_open, open_len)
+    e = e.cut(*ec)
     # F: double-D socket (as in the turntable hub) and a double-D pin (as the yaw shaft top)
     fs = box((96, -9, 0), (114, 9, 10)).cut(
         cyl((105, 0, -1), Z, 8.25 / 2, 12).intersect(box((105 - SHAFT['d_flat'] / 2 - 0.1, -6, -2), (105 + SHAFT['d_flat'] / 2 + 0.1, 6, 12))))

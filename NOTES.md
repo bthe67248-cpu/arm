@@ -11,7 +11,7 @@ Print `out/stl/fit_coupon.stl` before anything else. The servo dimensions come f
 - **B:** the horn plate with its 12 mm screw circle
 - **C:** the 608 bearing seat
 - **D:** the 8 mm pin
-- **E:** the heat-set inserts
+- **E:** two M3 nut slots, one entered from the side and one from the top. A nut should slide in by hand and stop over the screw hole.
 - **F:** the double-D shaft in its socket
 - **G:** a single-servo slot. The case should slide in by hand.
 
@@ -219,20 +219,20 @@ Stall is about 2 A per servo, so don't send all the current down the stock daisy
 ## Assembly order
 
 Follow the 35 steps of the build guide (`build-guide/index.html`). It only goes together in that order. The points that are easy to get wrong:
-1. **Fit coupon first**, then press the inserts into the block before anything else goes in it.
-2. **Yaw servo:** drop it into the block's pocket, then **stand the block on its front face** (the long side away from the mast socket) to drive the 4 M2×8 screws up through the floor into the case. Standing that way, the servo rests against the front wall of its pocket, where its holes line up; the 8 mm spare for the plug is then at the top. Stick the 4 feet on while it's standing, then set it down on them.
-3. **Shoulder and elbow pairs:** fit every servo's case screws before its plates go on (some end up under the plates). The middle idler horns come off the pairs, because the plates sit there.
+1. **Fit coupon first.** Then slide the two rear tower nuts into the block from inside the yaw servo pocket. They must go in before the yaw servo.
+2. **Yaw servo:** drop it into the block's pocket, then **stand the block on its front face** (the long side away from the mast socket) to drive the 4 M2×6 countersunk screws up through the floor into the case. Standing that way, the servo rests against the front wall of its pocket, where its holes line up; the 8 mm spare for the plug is then at the top. Stick the 4 feet on while it's standing, then set it down on them. Slide the two front tower nuts in from the front face once the block is back on its feet, before `tower_upper` goes on. A 2.5 mm hex key or a spare M3 screw pushes them the last bit down the 26 mm slots. `tower_upper` takes 4 M3×16 socket head screws.
+3. **Shoulder and elbow pairs:** fit every servo's case screws before its plates go on (some end up under the plates). The middle idler horns come off the pairs, because the plates sit there. Also before the plates go on, slide 4 nuts into each spacer and into the back block of each cradle (elbow and wrist), from their rear faces. The plates take M3×12 socket head screws.
 4. **Wrist:** the wrist servo goes into its cradle bare; its horns are pressed on afterwards. Screw the roll servo to `wrist_bracket` before the bracket goes on the arm.
-5. **Gripper:** the frame onto the roll horn, the gripper servo into the frame, then the fingers with the gears meshed and the tips touching on the centre line. Looking out along the arm from behind, `finger_L` is on the right (on the servo horn) and `finger_R` on the left (on the bushing): the file names count left and right facing the gripper.
-6. **Camera:** screw the OV5647 to the cover on the bench, off the arm. Then the cover goes on, then the finger axle and nyloc, and only then the XIAO and Vision AI V2 go into the tray (the axle head needs the room). Two zip ties hold the boards.
-7. **Mast:** press the inserts into `mast_corner` and `a010_holder` on the bench. Then mast tube into the block socket, the corner on top, the boom, and the holder on the boom at x = 120 mm, all held with M3 grub screws. The small 4-hole plate beside the A010 pocket is a spare mount and stays empty.
+5. **Gripper:** the frame onto the roll horn, the gripper servo into the frame, a nut into each of the frame's two cover posts from the front, then the fingers with the gears meshed and the tips touching on the centre line. Looking out along the arm from behind, `finger_L` is on the right (on the servo horn) and `finger_R` on the left (on the bushing): the file names count left and right facing the gripper.
+6. **Camera:** screw the OV5647 to the cover on the bench, off the arm. Then the cover goes on with its 2 M3×8 screws into the post nuts, then the finger axle and nyloc, and only then the XIAO and Vision AI V2 go into the tray (the axle head needs the room). Two zip ties hold the boards.
+7. **Mast:** slide the nuts into `mast_corner` (4) and `a010_holder` (2) on the bench, from their −y side face (the right side, looking forward along the arm). Drop the 2 clamp nuts into the slots in the block's top face, push the mast tube into the block socket and clamp it with 2 M3×16 socket head screws from the block's back face. Then the corner on top, the boom, and the holder on the boom at x = 120 mm, held with M3×8 socket head screws. The small 4-hole plate beside the A010 pocket is a spare mount and stays empty.
 8. **Zero the joints** against a square or a straight edge (step 33), then run the pairing procedure above.
 
 ## Build guide (`build-guide/`)
 
-An interactive 3D page that places every part, screw and insert one step at a time, animated, with the camera flying to each step. You can orbit and zoom, show the parts still to come as ghosts, click a part in the list to highlight it, and jump to any step. The last panel, "Watch it work", plays the cube grab from the MuJoCo run with the grip force and cube height.
+An interactive 3D page that places every part, screw and nut one step at a time, animated, with the camera flying to each step. You can orbit and zoom, show the parts still to come as ghosts, click a part in the list to highlight it, and jump to any step. The last panel, "Watch it work", plays the cube grab from the MuJoCo run with the grip force and cube height.
 
-- `holes.py`: finds every screw hole and insert pocket in the CAD and writes `holes.json`.
+- `holes.py`: finds every screw hole and nut slot in the CAD and writes `holes.json`.
 - `make_assets.py`: writes `guide.json` (the steps, where each part goes and how it moves in) and `parts.bin` (the meshes).
 - `verify_guide.py`: the checker. It checks that:
   - every CAD hole gets exactly one fastener, and the totals match the Mechanical table in `BOM.md` (read from the file);
@@ -253,7 +253,7 @@ An interactive 3D page that places every part, screw and insert one step at a ti
 - **Gripper:** geared fingers, pads square at a 30 mm grip, opening to about 50 mm.
 - **Overhead camera:** the A010 on a 20×20 tube mast. Wood or 2020 extrusion work the same.
 - **Camera position and IDs:** A010 at x = 120, lens about 429 mm above the table. Servo IDs 11–61 by joint. Supply 7.2 V.
-- **Fasteners:** M2 into the servo cases and horns, M3 everywhere else, M3 heat-set inserts. The only other screws are the M2.5 horn centre screws that come with the servos.
+- **Fasteners:** M2 into the servo cases and horns, M3 screws into captive M3 nuts everywhere else. No heat-set inserts or grub screws, so no soldering iron. The only other screws are the M2.5 horn centre screws that come with the servos.
 
 ## What the design review changed
 
@@ -269,14 +269,14 @@ An interactive 3D page that places every part, screw and insert one step at a ti
 - Bare PLA on a table is too slick for fast swings, so the block got the 4 rubber feet, and the tipping check was rerun at friction 0.3 with the feet as separate contacts and a yaw-stall case.
 - The gripper range was set to 0…32° with the pads square at a 30 mm gap.
 - Pivot play was tightened: finger hole 7.2 mm, bushing bore 3.1 mm, axle holes 3.2 mm, gear backlash 0.25 mm with chamfers.
-- The cover's insert posts moved in 1 mm, and the fourth roll-horn screw moved to a drivable angle.
+- The cover's insert posts (now nut posts) moved in 1 mm, and the fourth roll-horn screw moved to a drivable angle.
 - The old "printed gauge" for zeroing no longer exists, so the pairing tool now says to zero against a square or a straight edge.
 
 **Build guide checker (`verify_guide.py`) drove these assembly changes:**
 - The yaw servo's case screws come from under the block, so the guide turns the block over for them and for the feet.
 - The finger axle's head grazed the Vision AI V2 board, so the boards now go into the tray after the axle.
 - The camera screws had only 20 mm of screwdriver room beside the fingers, so the camera goes onto the cover on the bench first.
-- The mast corner and A010 holder get their inserts on the bench, before they go on the tube.
+- The mast corner and A010 holder get their inserts (now nuts) on the bench, before they go on the tube.
 
 **Review of the build guide (a separate agent pass) found and fixed:**
 - On its back, the block let the yaw servo slide 8 mm down its pocket, off its screw holes. The block now stands on its front face, where the servo rests in the right place.
@@ -287,6 +287,15 @@ An interactive 3D page that places every part, screw and insert one step at a ti
 - The gripper steps mixed two meanings of left and right. They now say "looking out along the arm from behind" and name the finger files.
 - The checker used to excuse any overlap involving a screw, so a screw that was too long would pass. It now only allows a screw in its own part, its thread or a bare circuit board.
 - Page: Reset view no longer restarts the cube run, browser back and forward change the step, the Labels button shows on phones, keyboard focus stays on the parts list, and without WebGL every step is shown as text.
+
+**Screws-and-nuts revision:**
+- **Why:** no heat-set inserts and no grub screws, so the build needs no soldering iron and is easier as a first build. Every M3 screw now goes into a hex nut.
+- **Captive nuts:** each former insert is now an M3 nut in a slot printed into the part. The nut slides in on its flats and stops centred on the screw, so it needs no holding.
+- **Block:** `tower_upper` takes 4 M3×16 socket head screws (were M3×8 into inserts). The rear two nuts go in from inside the yaw servo pocket, before the servo; the front two from the front face. The mast clamp is 2 M3×16 socket head screws from the back face, 4 mm either side of the mast's centre line, with nuts dropped in from the top face (were 2 grub screws).
+- **Arm and gripper:** the upper arm and forearm plates take M3×12 socket head screws (were M3×8). Their nuts slide into the spacers and the cradles' back blocks from the rear, before the plates go on. The gripper cover keeps its 2 M3×8, with a nut in each frame post from the front.
+- **Mast and yaw servo:** the mast corner (4) and A010 holder (2) take M3×8 socket head screws instead of grub screws, with nuts from the −y side face. The yaw servo case takes 4 M2×6 countersunk screws (were M2×8 flat heads), the same screw as the turntable and cradles.
+- **Small fixes:** the yaw shaft's nut trap is 1.5 mm higher, so the M3×30 bolt shows past its nut. Both 608 bores have a 0.4 mm entry chamfer for elephant's foot. The idler-horn recess under the yaw servo has a deeper Ø8 centre for a horn screw head. Fit coupon piece E now tests one side-entry and one top-entry nut slot.
+- **Unchanged:** link frames, lengths, joint limits and the simulation. Each part's mass changes by under a gram.
 
 ## Not verified (check on the bench)
 
@@ -306,7 +315,7 @@ An interactive 3D page that places every part, screw and insert one step at a ti
 - `cad/`:
   - `params.py`: every dimension, joint limits, A010 position
   - `parts.py`: the parts
-  - `lib.py`: screw, insert and horn helpers
+  - `lib.py`: screw, nut slot and horn helpers
   - `mass.py`: weights and sources
   - `assembly.py`: joint frames and poses
   - `build.py`: writes STL/STEP and `parts_info.json`

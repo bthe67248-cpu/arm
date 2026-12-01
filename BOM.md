@@ -1,6 +1,6 @@
 # Bill of materials
 
-Common parts only: M2 and M3 screws, M3 heat-set inserts, 608 skate bearings and 20×20 aluminium tube. The only other screws are the M2.5 horn centre screws that come with the servos. Buy a few spares of every screw.
+Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings and 20×20 aluminium tube. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. Buy a few spares of every screw and nut.
 
 The build guide (`build-guide/index.html`) places one fastener for every screw hole in the CAD, and `build-guide/verify_guide.py` checks that the guide's totals match this table.
 
@@ -16,13 +16,13 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 | Part | Qty | Where |
 |---|---|---|
-| M2×8 flat (countersunk) head | 4 | Yaw servo case, driven up from under the block into 4 mm counterbores |
-| M2×6 countersunk | 32 | Turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 4, gripper frame 4 |
+| M2×6 countersunk | 36 | Turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 4, gripper frame 4, yaw servo case 4 (driven up from under the block) |
 | M2×5 countersunk | 4 | Horn coupler |
 | M2×5 pan head | 36 | Upper arm plates 8, forearm plates 8, wrist bracket 8, roll horn 4, left finger 4, OV5647 4 (self-tappers also fine for the camera) |
-| M3×8 socket head | 22 | Tower 4, arm plates 16, gripper cover 2 |
-| M3 heat-set insert, M3×5.7 (hole Ø4.0×6) | 30 | Block 6, upper arm 8, forearm 8, gripper frame 2, mast corner 4, A010 holder 2 |
-| M3 grub screw, 6 mm | 8 | Block 2, mast corner 4, A010 holder 2 |
+| M3×8 socket head | 8 | Gripper cover 2, mast corner 4, A010 holder 2 |
+| M3×12 socket head | 16 | Upper arm plates 8, forearm plates 8 |
+| M3×16 socket head | 6 | Tower to block 4, mast clamp 2 |
+| M3 hex nut | 30 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2 |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
 | M3×16 countersunk + M3 nyloc nut | 1 | Finger axle |
 | 608ZZ bearing | 2 | Yaw tower |
@@ -31,6 +31,20 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 | Small zip ties | 2 | Camera boards in the gripper tray |
 
 The block needs no screws to the table: it is heavy and sits on the four feet.
+
+The yaw shaft nut and the finger axle nyloc are counted in their own rows, not in the 30 hex nuts.
+
+## Tools
+
+| Tool | For |
+|---|---|
+| 2.5 mm hex key | M3 socket head screws |
+| 2 mm hex key | M3 countersunk screw (finger axle) |
+| Small screwdrivers or hex keys | M2 screws |
+| Tweezers or needle-nose pliers | Putting the nuts into their slots |
+| A square | Zeroing the joints |
+
+A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slot. The block's front slots are 26 mm long.
 
 ## Electrical
 
