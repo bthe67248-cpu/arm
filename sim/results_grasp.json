@@ -37,11 +37,11 @@
  "parts_into_cube": {},
  "parts_into_cube_no_skin": {
   "finger_L": {
-   "overlap_mm3": 42.5,
+   "overlap_mm3": 42.0,
    "at_s": 4.336
   },
   "finger_R": {
-   "overlap_mm3": 59.2,
+   "overlap_mm3": 58.2,
    "at_s": 5.218
   }
  },
@@ -64,7 +64,7 @@
    "mean": 3.92
   },
   "friction_needed_per_pad_N": 0.66,
-  "peak_grip_N": 4.36,
+  "peak_grip_N": 4.37,
   "cube_lifted_mm": 64.3,
   "cube_slip_in_gripper_mm": 0.36,
   "cube_tilt_while_carried_deg": 11.74,
@@ -112,7 +112,7 @@
   "cube_final_upright": true,
   "cube_on_table": true,
   "lowest_arm_part_above_table_mm": 6.3,
-  "peak_bus_current_A": 1.13,
+  "peak_bus_current_A": 1.14,
   "ok": true
  },
  "pad_friction_0.15_speed_x1.0": {
@@ -134,7 +134,7 @@
    "mean": 3.92
   },
   "friction_needed_per_pad_N": 1.09,
-  "peak_grip_N": 4.86,
+  "peak_grip_N": 4.57,
   "cube_lifted_mm": 64.3,
   "cube_slip_in_gripper_mm": 0.36,
   "cube_tilt_while_carried_deg": 11.74,
@@ -204,13 +204,13 @@
    "mean": 0.65
   },
   "friction_needed_per_pad_N": 4.11,
-  "peak_grip_N": 4.92,
+  "peak_grip_N": 4.77,
   "cube_lifted_mm": 0.4,
   "cube_slip_in_gripper_mm": 165.81,
   "cube_tilt_while_carried_deg": 0.45,
   "cube_bottom_before_release_mm": -0.03,
   "cube_final_xy_mm": [
-   130.9,
+   131.0,
    75.6
   ],
   "cube_final_error_mm": 160.8,

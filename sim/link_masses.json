@@ -1,15 +1,15 @@
 {
  "infill_50": {
   "base": {
-   "mass_g": 2155.9,
+   "mass_g": 2157.8,
    "com_mm": [
     -40.6,
     -7.3,
-    70.8
+    70.7
    ]
   },
   "yaw": {
-   "mass_g": 75.7,
+   "mass_g": 75.6,
    "com_mm": [
     -5.9,
     -0.0,
@@ -17,17 +17,17 @@
    ]
   },
   "upper": {
-   "mass_g": 100.2,
+   "mass_g": 102.9,
    "com_mm": [
-    79.0,
+    78.6,
     0.0,
     -0.4
    ]
   },
   "fore": {
-   "mass_g": 73.4,
+   "mass_g": 76.1,
    "com_mm": [
-    65.4,
+    65.1,
     0.0,
     -0.3
    ]
@@ -41,7 +41,7 @@
    ]
   },
   "roll": {
-   "mass_g": 83.1,
+   "mass_g": 83.3,
    "com_mm": [
     21.4,
     -4.6,
@@ -64,16 +64,16 @@
     -3.3
    ]
   },
-  "moving_arm_g": 384.2,
-  "total_g": 2540.1
+  "moving_arm_g": 389.7,
+  "total_g": 2547.5
  },
  "infill_30": {
   "base": {
-   "mass_g": 2141.6,
+   "mass_g": 2144.3,
    "com_mm": [
     -40.8,
     -7.1,
-    68.5
+    68.7
    ]
   },
   "yaw": {
@@ -85,17 +85,17 @@
    ]
   },
   "upper": {
-   "mass_g": 97.1,
+   "mass_g": 100.2,
    "com_mm": [
-    79.5,
+    79.0,
     -0.0,
     -0.4
    ]
   },
   "fore": {
-   "mass_g": 70.5,
+   "mass_g": 73.7,
    "com_mm": [
-    65.8,
+    65.4,
     0.0,
     -0.3
    ]
@@ -109,7 +109,7 @@
    ]
   },
   "roll": {
-   "mass_g": 81.8,
+   "mass_g": 82.0,
    "com_mm": [
     21.5,
     -4.6,
@@ -132,8 +132,8 @@
     -3.3
    ]
   },
-  "moving_arm_g": 373.4,
-  "total_g": 2515.0
+  "moving_arm_g": 379.9,
+  "total_g": 2524.2
  },
  "note": "printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%",
  "items": [
@@ -141,19 +141,19 @@
    "item": "base_block",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 1768.9,
-   "g50": 1768.9,
+   "g30": 1767.1,
+   "g50": 1767.1,
    "solid_frac": 0.08,
-   "volume_cc": 1426.55
+   "volume_cc": 1425.05
   },
   {
    "item": "tower_upper",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 11.3,
-   "g50": 12.8,
+   "g30": 11.2,
+   "g50": 12.7,
    "solid_frac": 0.54,
-   "volume_cc": 13.34
+   "volume_cc": 13.33
   },
   {
    "item": "horn_coupler",
@@ -168,10 +168,10 @@
    "item": "yaw_shaft",
    "link": "yaw",
    "kind": "printed PLA",
-   "g30": 3.3,
-   "g50": 3.3,
-   "solid_frac": 0.83,
-   "volume_cc": 2.64
+   "g30": 3.2,
+   "g50": 3.2,
+   "solid_frac": 0.86,
+   "volume_cc": 2.6
   },
   {
    "item": "bearing_spacer",
@@ -222,19 +222,19 @@
    "item": "upper_arm_spacer",
    "link": "upper",
    "kind": "printed PLA",
-   "g30": 6.2,
+   "g30": 6.3,
    "g50": 6.5,
-   "solid_frac": 0.78,
-   "volume_cc": 5.94
+   "solid_frac": 0.88,
+   "volume_cc": 5.59
   },
   {
    "item": "elbow_cradle",
    "link": "upper",
    "kind": "printed PLA",
-   "g30": 16.1,
+   "g30": 16.3,
    "g50": 17.5,
-   "solid_frac": 0.66,
-   "volume_cc": 17.05
+   "solid_frac": 0.7,
+   "volume_cc": 16.64
   },
   {
    "item": "forearm_plate_L",
@@ -258,19 +258,19 @@
    "item": "forearm_spacer",
    "link": "fore",
    "kind": "printed PLA",
-   "g30": 6.2,
+   "g30": 6.3,
    "g50": 6.5,
-   "solid_frac": 0.78,
-   "volume_cc": 5.94
+   "solid_frac": 0.88,
+   "volume_cc": 5.59
   },
   {
    "item": "wrist_cradle",
    "link": "fore",
    "kind": "printed PLA",
-   "g30": 14.0,
-   "g50": 15.4,
-   "solid_frac": 0.63,
-   "volume_cc": 15.25
+   "g30": 14.3,
+   "g50": 15.5,
+   "solid_frac": 0.68,
+   "volume_cc": 14.84
   },
   {
    "item": "wrist_bracket",
@@ -287,8 +287,8 @@
    "kind": "printed PLA",
    "g30": 17.0,
    "g50": 17.9,
-   "solid_frac": 0.76,
-   "volume_cc": 16.4
+   "solid_frac": 0.77,
+   "volume_cc": 16.3
   },
   {
    "item": "gripper_cover",
@@ -330,19 +330,19 @@
    "item": "mast_corner",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 41.4,
-   "g50": 48.9,
-   "solid_frac": 0.44,
-   "volume_cc": 54.73
+   "g30": 41.9,
+   "g50": 49.0,
+   "solid_frac": 0.47,
+   "volume_cc": 53.77
   },
   {
    "item": "a010_holder",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 36.3,
-   "g50": 41.4,
-   "solid_frac": 0.53,
-   "volume_cc": 43.8
+   "g30": 36.6,
+   "g50": 41.5,
+   "solid_frac": 0.54,
+   "volume_cc": 43.32
   },
   {
    "item": "servo_yaw",
@@ -411,8 +411,8 @@
    "item": "screws_leads",
    "link": "upper",
    "kind": "bought",
-   "g30": 16.6,
-   "g50": 16.6
+   "g30": 19.4,
+   "g50": 19.4
   },
   {
    "item": "cam_power_pair",
@@ -425,8 +425,8 @@
    "item": "screws_leads",
    "link": "fore",
    "kind": "bought",
-   "g30": 14.6,
-   "g50": 14.6
+   "g30": 17.4,
+   "g50": 17.4
   },
   {
    "item": "cam_power_pair",
@@ -453,8 +453,8 @@
    "item": "screws_lead",
    "link": "roll",
    "kind": "bought",
-   "g30": 7.0,
-   "g50": 7.0
+   "g30": 7.1,
+   "g50": 7.1
   },
   {
    "item": "vision_ai_v2_xiao_ov5647",
@@ -485,11 +485,11 @@
    "g50": 24.0
   },
   {
-   "item": "base_screws_inserts_leads",
+   "item": "base_screws_nuts_leads",
    "link": "base",
    "kind": "bought",
-   "g30": 16.1,
-   "g50": 16.1
+   "g30": 19.6,
+   "g50": 19.6
   },
   {
    "item": "a010",
@@ -513,11 +513,11 @@
    "g50": 75.0
   },
   {
-   "item": "mast_clamp_screws_inserts",
+   "item": "mast_clamp_screws_nuts",
    "link": "base",
    "kind": "bought",
-   "g30": 6.9,
-   "g50": 6.9
+   "g30": 7.2,
+   "g50": 7.2
   }
  ]
 }

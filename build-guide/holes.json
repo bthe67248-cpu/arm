@@ -5,14 +5,14 @@
 "p": [
 7.5,
 -8.0,
-5.5
+6.8
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 4.0,
+"depth": 2.7,
 "cb": 0.0
 },
 {
@@ -20,14 +20,14 @@
 "p": [
 7.5,
 8.0,
-5.5
+6.8
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 4.0,
+"depth": 2.7,
 "cb": 0.0
 },
 {
@@ -35,14 +35,14 @@
 "p": [
 -22.5,
 -8.0,
-5.5
+6.8
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 4.0,
+"depth": 2.7,
 "cb": 0.0
 },
 {
@@ -50,96 +50,121 @@
 "p": [
 -22.5,
 8.0,
-5.5
+6.8
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 4.0,
+"depth": 2.7,
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 -29.0,
 15.0,
-46.0
+37.6
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 4.5,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "tower_upper",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 -29.0,
 -15.0,
-46.0
+37.6
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+0.0,
+1.0,
+0.0
+],
+"open_len": 4.5,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "tower_upper",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 14.0,
 15.0,
-46.0
+37.6
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 6.0,
-"cb": 0.0
-},
-{
-"kind": "m3_insert",
-"p": [
-14.0,
--15.0,
-46.0
-],
-"n": [
-0.0,
-0.0,
--1.0
-],
-"depth": 6.0,
-"cb": 0.0
-},
-{
-"kind": "m3_insert",
-"p": [
--116.75,
--60.0,
-18.0
-],
-"n": [
+"d_open": [
 1.0,
 0.0,
 0.0
 ],
-"depth": 7.0,
-"cb": 0.0
+"open_len": 26.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "tower_upper",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
--116.75,
--60.0,
+14.0,
+-15.0,
+37.6
+],
+"n": [
+0.0,
+0.0,
+-1.0
+],
+"d_open": [
+1.0,
+0.0,
+0.0
+],
+"open_len": 26.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "tower_upper",
+"screw_kind": "m3_cb"
+},
+{
+"kind": "m3_nut_slot",
+"p": [
+-113.15,
+-56.0,
 36.0
 ],
 "n": [
@@ -147,7 +172,72 @@
 0.0,
 0.0
 ],
-"depth": 7.0,
+"d_open": [
+0.0,
+0.0,
+1.0
+],
+"open_len": 10.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "base_block",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_nut_slot",
+"p": [
+-113.15,
+-64.0,
+18.0
+],
+"n": [
+1.0,
+0.0,
+0.0
+],
+"d_open": [
+0.0,
+0.0,
+1.0
+],
+"open_len": 28.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "base_block",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_clear",
+"p": [
+-125.0,
+-56.0,
+36.0
+],
+"n": [
+-1.0,
+0.0,
+0.0
+],
+"depth": 15.75,
+"cb": 0.0
+},
+{
+"kind": "m3_clear",
+"p": [
+-125.0,
+-64.0,
+18.0
+],
+"n": [
+-1.0,
+0.0,
+0.0
+],
+"depth": 15.75,
 "cb": 0.0
 }
 ],
@@ -262,7 +352,7 @@
 {
 "kind": "m2_csk",
 "p": [
--0.0,
+0.0,
 -6.0,
 38.5
 ],
@@ -451,7 +541,7 @@
 "p": [
 -6.0,
 33.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -543,7 +633,7 @@
 "p": [
 6.0,
 -33.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -646,10 +736,10 @@
 ],
 "upper_arm_spacer": [
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 50.0,
-29.5,
+24.4,
 5.0
 ],
 "n": [
@@ -657,14 +747,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 50.0,
-29.5,
+24.4,
 -5.0
 ],
 "n": [
@@ -672,14 +772,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 50.0,
--29.5,
+-24.4,
 5.0
 ],
 "n": [
@@ -687,14 +797,24 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_R",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 50.0,
--29.5,
+-24.4,
 -5.0
 ],
 "n": [
@@ -702,8 +822,18 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_R",
+"screw_kind": "m3_cb"
 }
 ],
 "elbow_cradle": [
@@ -828,10 +958,10 @@
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 79.75,
-29.5,
+24.4,
 5.0
 ],
 "n": [
@@ -839,14 +969,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 79.75,
-29.5,
+24.4,
 -5.0
 ],
 "n": [
@@ -854,14 +994,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 79.75,
--29.5,
+-24.4,
 5.0
 ],
 "n": [
@@ -869,14 +1019,24 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_R",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 79.75,
--29.5,
+-24.4,
 -5.0
 ],
 "n": [
@@ -884,8 +1044,18 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "upper_arm_plate_R",
+"screw_kind": "m3_cb"
 }
 ],
 "forearm_plate_L": [
@@ -939,7 +1109,7 @@
 "p": [
 -6.0,
 33.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -1031,7 +1201,7 @@
 "p": [
 6.0,
 -33.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -1134,10 +1304,10 @@
 ],
 "forearm_spacer": [
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 45.0,
-29.5,
+24.4,
 5.0
 ],
 "n": [
@@ -1145,14 +1315,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 45.0,
-29.5,
+24.4,
 -5.0
 ],
 "n": [
@@ -1160,14 +1340,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 45.0,
--29.5,
+-24.4,
 5.0
 ],
 "n": [
@@ -1175,14 +1365,24 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_R",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 45.0,
--29.5,
+-24.4,
 -5.0
 ],
 "n": [
@@ -1190,8 +1390,18 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 5.0,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_R",
+"screw_kind": "m3_cb"
 }
 ],
 "wrist_cradle": [
@@ -1316,10 +1526,10 @@
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 69.75,
-29.5,
+24.4,
 5.0
 ],
 "n": [
@@ -1327,14 +1537,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 69.75,
-29.5,
+24.4,
 -5.0
 ],
 "n": [
@@ -1342,14 +1562,24 @@
 -1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_L",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 69.75,
--29.5,
+-24.4,
 5.0
 ],
 "n": [
@@ -1357,14 +1587,24 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_R",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 69.75,
--29.5,
+-24.4,
 -5.0
 ],
 "n": [
@@ -1372,8 +1612,18 @@
 1.0,
 0.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+-1.0,
+0.0,
+0.0
+],
+"open_len": 4.75,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "forearm_plate_R",
+"screw_kind": "m3_cb"
 }
 ],
 "wrist_bracket": [
@@ -1427,7 +1677,7 @@
 "p": [
 -6.0,
 18.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -1487,7 +1737,7 @@
 "p": [
 -6.0,
 -18.5,
--0.0
+0.0
 ],
 "n": [
 0.0,
@@ -1608,7 +1858,7 @@
 "kind": "m2_pan",
 "p": [
 4.0,
--0.0,
+0.0,
 -6.0
 ],
 "n": [
@@ -1680,34 +1930,54 @@
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 11.0,
 -27.0,
--3.85
+-6.2
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+1.0,
+0.0,
+0.0
+],
+"open_len": 3.5,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "gripper_cover",
+"screw_kind": "m3_cb"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
 11.0,
 17.0,
--3.85
+-6.2
 ],
 "n": [
 0.0,
 0.0,
 -1.0
 ],
-"depth": 6.0,
-"cb": 0.0
+"d_open": [
+1.0,
+0.0,
+0.0
+],
+"open_len": 3.5,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "gripper_cover",
+"screw_kind": "m3_cb"
 }
 ],
 "gripper_cover": [
@@ -1763,7 +2033,7 @@
 "kind": "m2_pan",
 "p": [
 6.0,
--0.0,
+0.0,
 -4.0
 ],
 "n": [
@@ -1808,9 +2078,9 @@
 "finger_R": [],
 "mast_corner": [
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
--116.25,
+-112.65,
 -60.0,
 416.75
 ],
@@ -1819,13 +2089,23 @@
 0.0,
 0.0
 ],
-"depth": 6.5,
-"cb": 0.0
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "mast_corner",
+"screw_kind": "m3_clear"
 },
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
 "p": [
--116.25,
+-112.65,
 -60.0,
 432.75
 ],
@@ -1834,11 +2114,101 @@
 0.0,
 0.0
 ],
-"depth": 6.5,
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "mast_corner",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_nut_slot",
+"p": [
+-92.0,
+-60.0,
+467.65
+],
+"n": [
+0.0,
+0.0,
+-1.0
+],
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "mast_corner",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_nut_slot",
+"p": [
+-64.75,
+-60.0,
+467.65
+],
+"n": [
+0.0,
+0.0,
+-1.0
+],
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "mast_corner",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_clear",
+"p": [
+-116.25,
+-60.0,
+416.75
+],
+"n": [
+-1.0,
+0.0,
+0.0
+],
+"depth": 7.0,
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_clear",
+"p": [
+-116.25,
+-60.0,
+432.75
+],
+"n": [
+-1.0,
+0.0,
+0.0
+],
+"depth": 7.0,
+"cb": 0.0
+},
+{
+"kind": "m3_clear",
 "p": [
 -92.0,
 -60.0,
@@ -1847,13 +2217,13 @@
 "n": [
 0.0,
 0.0,
--1.0
+1.0
 ],
-"depth": 6.5,
+"depth": 7.0,
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_clear",
 "p": [
 -64.75,
 -60.0,
@@ -1862,15 +2232,65 @@
 "n": [
 0.0,
 0.0,
--1.0
+1.0
 ],
-"depth": 6.5,
+"depth": 7.0,
 "cb": 0.0
 }
 ],
 "a010_holder": [
 {
-"kind": "m3_insert",
+"kind": "m3_nut_slot",
+"p": [
+110.0,
+-60.0,
+467.65
+],
+"n": [
+0.0,
+0.0,
+-1.0
+],
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "a010_holder",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_nut_slot",
+"p": [
+130.0,
+-60.0,
+467.65
+],
+"n": [
+0.0,
+0.0,
+-1.0
+],
+"d_open": [
+0.0,
+-1.0,
+0.0
+],
+"open_len": 15.25,
+"t": 2.8,
+"af": 5.8,
+"depth": null,
+"cb": 0.0,
+"screw_part": "a010_holder",
+"screw_kind": "m3_clear"
+},
+{
+"kind": "m3_clear",
 "p": [
 110.0,
 -60.0,
@@ -1879,13 +2299,13 @@
 "n": [
 0.0,
 0.0,
--1.0
+1.0
 ],
-"depth": 6.5,
+"depth": 7.0,
 "cb": 0.0
 },
 {
-"kind": "m3_insert",
+"kind": "m3_clear",
 "p": [
 130.0,
 -60.0,
@@ -1894,9 +2314,9 @@
 "n": [
 0.0,
 0.0,
--1.0
+1.0
 ],
-"depth": 6.5,
+"depth": 7.0,
 "cb": 0.0
 }
 ]

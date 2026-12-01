@@ -73,8 +73,8 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 
 | Part | Qty | 30 % infill | 50 % infill |
 |---|---|---|---|
-| fit_coupon (print first) | 1 | 17 g | 18 g |
-| base_block (print solid, 100 %) | 1 | 1769 g | 1769 g |
+| fit_coupon (print first) | 1 | 18 g | 19 g |
+| base_block (print solid, 100 %) | 1 | 1767 g | 1767 g |
 | tower_upper | 1 | 11 g | 13 g |
 | horn_coupler | 1 | 1 g | 1 g |
 | yaw_shaft (solid) | 1 | 3 g | 3 g |
@@ -92,10 +92,10 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 | gripper_cover | 1 | 13 g | 13 g |
 | finger_L / finger_R | 1 each | 6 g each | 6 g each |
 | finger_bushing | 1 | 0.2 g | 0.2 g |
-| mast_corner | 1 | 41 g | 49 g |
-| a010_holder | 1 | 36 g | 41 g |
-| **Total (without the coupon)** | | **2005 g** | **2029 g** |
-| Everything except the block | | 236 g | 260 g |
+| mast_corner | 1 | 42 g | 49 g |
+| a010_holder | 1 | 37 g | 41 g |
+| **Total (without the coupon)** | | **2004 g** | **2027 g** |
+| Everything except the block | | 237 g | 260 g |
 
 The block alone takes about 1.8 kg of filament, so start it on a full 2 kg spool. The infill columns only change the small parts: the block is printed solid either way. A 50 % gyroid block (about 950 g) also works on the rubber feet if fast 180° swings take at least 1 s; see `NOTES.md`.
 

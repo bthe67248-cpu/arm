@@ -13,18 +13,27 @@ item's transform with the same rules as the page:
   * q: if a step has q_from, smoothstep from q_from to q over [q_t0, q_t0 + q_dur], else q
 
 Checks
-  1  every screw / insert hole the CAD cuts (holes.json) has exactly one fastener in it, on its axis
+  1  every screw hole the CAD cuts (holes.json) has exactly one screw in it, on its axis; every captive-nut slot
+     has exactly one nut seated in it (on the screw axis, inside the slot, flats along the slot) and exactly one
+     screw on its axis; that screw goes through the nut by at least 1 mm (2 threads) and does not bottom out
+     (a clamping screw has room left past its tip; a screw that presses a tube touches it with its head still
+     proud of the part); the nut goes in before its screw, and its way in along the slot, from its seat until it
+     is clear of the part, is free of everything on screen at the moment it is put in
   2  fastener totals match the parts list
   3  nothing moves through anything: along every act and every mount, the overlap volume between the
      moving thing and everything else on screen never exceeds the overlap the same pair has once seated
-     (press fits, threads into servo cases and heat-set inserts overlap by design and are allowed for)
+     (press fits, screws through their nuts and threads into servo cases overlap by design and are allowed for)
   4  nothing goes under the table, staged sub-assemblies rest on it or are held clear of the arm
-  5  every screw and insert can be reached: a 3.2 mm driver shaft (4.4 mm iron for inserts) straight out
-     from the head, against everything on screen when it is driven, table included
+  5  every screw can be reached: a 3.2 mm driver shaft straight out from the head, against everything on
+     screen when it is driven, table included
   6  the joint moves in the last steps keep every part above the table
-  7  storyboard/step_NN.png: each step's start and end, new parts highlighted (for a reviewer to look at)
+  7  each step's camera shows its new parts
+  8  storyboard/step_NN.png: each step's start and end, new parts highlighted (for a reviewer to look at)
+  7 and 8 render with cad/render.py, which needs trimesh's ray casting (the rtree package, or embreex); without it
+  they are reported as not run.
 
 Run: python verify_guide.py [--no-pictures]
+Exit status: 0 when every check ran and passed, 1 when there are problems, 3 when checks 7 and 8 could not run.
 """
 import json, re, math, os, sys
 from collections import defaultdict
@@ -64,6 +73,11 @@ STEPS = G['steps']
 GROUPS = G['groups']
 PRINTED = {'pla'}
 FASTENER_PROTOS = {p for p in (it['proto'] for it in ITEMS.values()) if p}
+SCREW_PROTOS = {'m2x6_flat', 'm2x5_flat', 'm2x5_pan', 'm3x8_socket', 'm3x12_socket', 'm3x16_socket', 'm3x30_socket',
+                'm3x16_flat'}
+SLOT_NUT_PROTOS = {'m3_nut'}           # the M3 hex nuts in printed slots (the shaft nut and the nyloc are not)
+for _p in FASTENER_PROTOS - SCREW_PROTOS - SLOT_NUT_PROTOS - {'m3_shaft_nut', 'm3_nyloc', 'foot'}:
+    raise SystemExit(f'verify_guide.py does not know the fastener prototype {_p}: add it to SCREW_PROTOS or SLOT_NUT_PROTOS')
 
 
 # ---------------------------------------------------------------- kinematics, same as assembly.fk
@@ -261,66 +275,203 @@ if bad_manifold:
     say('  meshes that are not closed solids (skipped in overlap checks): ' + ', '.join(bad_manifold))
 
 # ---------------------------------------------------------------- 1 holes
-say('\n1  Every hole has its fastener')
-SCREW = {'m2_csk', 'm2_pan', 'm3_cb'}
-fast_by_host = defaultdict(list)
-for i, it in ITEMS.items():
-    if it['proto']:
-        fast_by_host[it['link']].append(it)
+say('\n1  Every hole has its screw, every nut slot its nut and screw')
+SCREW_HOLES = {'m2_csk', 'm2_pan', 'm3_cb', 'm3_clear'}
+JACK_MAX = 3.0                       # a screw that presses a tube may stand this far proud of its hole
 n_holes = 0; n_missing = 0
-HOST = {}          # fastener id -> the part whose hole it sits in
+HOST = {}          # fastener id -> the part whose hole or slot it sits in
+HOLE_OF = {}       # screw id -> (part, hole record)
 for part, hl in HOLES.items():
     host_link = ITEMS[part]['link']
     for h in hl:
+        if h['kind'] == 'm3_nut_slot':
+            continue
         n_holes += 1
         p = np.array(h['p'], float); n = np.array(h['n'], float); n /= np.linalg.norm(n)
-        if h['kind'] == 'm3_insert':
-            want_o, want_z = p, n
-        elif h['kind'] == 'm2_csk':
-            want_o, want_z = p, -n
-        else:
-            want_o, want_z = p - n * h['cb'], -n
+        if h['kind'] not in SCREW_HOLES:
+            n_missing += 1
+            problem(f'{part} has a {h["kind"]} hole at {np.round(p, 2).tolist()}, a kind this checker does not know')
+            continue
+        want_o = p - n * h['cb'] if h['kind'] in ('m2_pan', 'm3_cb') else p
         hits = []
         for it in ITEMS.values():
-            if not it['proto']:
+            if it['proto'] not in SCREW_PROTOS or it['link'] != host_link:
                 continue
             o = it['M4'][:3, 3]; z = it['M4'][:3, 2]
-            if it['link'] != host_link:
+            if z @ -n < 0.9999:
                 continue
-            if h['kind'] == 'm3_insert' and it['proto'] == 'm3_insert':
-                if np.linalg.norm(o - want_o) < 0.02 and z @ want_z > 0.9999:
+            if h['kind'] == 'm3_clear':     # head on the surface, or proud of it when the screw presses a tube
+                if np.linalg.norm(np.cross(o - p, z)) < 0.02 and -0.01 <= (o - p) @ n <= JACK_MAX:
                     hits.append(it['id'])
-            elif h['kind'] != 'm3_insert' and it['proto'] not in ('m3_insert', 'm3x6_grub', 'm3_nut', 'm3_nyloc', 'foot'):
-                if np.linalg.norm(o - want_o) < 0.02 and z @ want_z > 0.9999:
-                    hits.append(it['id'])
-        # the item's link must be the link the hole's part rides on: compare in the item's own link frame
+            elif np.linalg.norm(o - want_o) < 0.02:
+                hits.append(it['id'])
         if len(hits) == 1:
-            HOST[hits[0]] = part
-        if len(hits) != 1:
+            HOST[hits[0]] = part; HOLE_OF[hits[0]] = (part, h)
+        else:
             n_missing += 1
-            problem(f'{part} {h["kind"]} hole at {np.round(p, 2).tolist()} has {len(hits)} fasteners {hits}')
+            problem(f'{part} {h["kind"]} hole at {np.round(p, 2).tolist()} has {len(hits)} screws {hits}')
 for it in ITEMS.values():          # fasteners placed into pilot holes the hole list doesn't record (camera board)
     if it.get('host'):
         HOST.setdefault(it['id'], it['host'])
-# grubs: each sits on an insert's axis
-grubs = [it for it in ITEMS.values() if it['proto'] == 'm3x6_grub']
-ins = [it for it in ITEMS.values() if it['proto'] == 'm3_insert']
-for gi in grubs:
-    o = gi['M4'][:3, 3]; z = gi['M4'][:3, 2]
-    ok = [x['id'] for x in ins if x['link'] == gi['link'] and abs(z @ x['M4'][:3, 2]) > 0.9999
-          and np.linalg.norm(np.cross(o - x['M4'][:3, 3], z)) < 0.02]
-    if len(ok) != 1:
-        problem(f'grub {gi["id"]} is not on exactly one insert axis ({ok})')
-    else:
-        HOST[gi['id']] = HOST.get(ok[0])
-say(f'  {n_holes} holes in the CAD, {n_holes - n_missing} with exactly one fastener; {len(grubs)} grub screws on insert axes')
+say(f'  {n_holes} screw holes in the CAD, {n_holes - n_missing} with exactly one screw')
+
+# the build once it is done, arm at home (a build step's pose)
+last = len(STEPS) - 1
+T_home = fk(STEPS[last - 3]['q'])
+FINAL = {i: T_home[it['link']] @ it['M4'] for i, it in ITEMS.items()}
+
+
+def proto_z(pr):
+    v = MESH['proto_' + pr].vertices
+    return float(v[:, 2].min()), float(v[:, 2].max())
+
+
+NUT_T = proto_z('m3_nut')[1] - proto_z('m3_nut')[0]
+_nv = MESH['proto_m3_nut'].vertices
+NUT_AF = float(_nv[:, 0].max() - _nv[:, 0].min()); NUT_RC = float(np.abs(_nv[:, 1]).max())
+
+
+def act_span(i):
+    k, a, j = ACT_OF[i]
+    t0 = a['t0'] + a['stagger'] * j
+    return k, t0, t0 + a['dur']
+
+
+def free_ahead(i, X, others, reach=5.0, r=1.45, step=0.1):
+    """How far the screw i (world transform X) could still advance before its tip meets one of `others`
+    ({id: world transform}); reach if nothing is that close."""
+    z = X[:3, 2]; tip = X[:3, 3] + z * proto_z(ITEMS[i]['proto'])[1]
+    far = tip + z * reach; lo_t = np.minimum(tip, far) - r; hi_t = np.maximum(tip, far) + r
+    cand = []
+    for oi, Xo in others.items():
+        lo2, hi2 = world_bbox(ITEMS[oi]['mesh'], Xo)
+        if np.any(lo_t > hi2) or np.any(lo2 > hi_t) or MAN[ITEMS[oi]['mesh']] is None:
+            continue
+        cand.append((oi, MAN[ITEMS[oi]['mesh']].transform(Xo[:3, :])))
+    for s0 in np.arange(0.0, reach, step):
+        Tc = np.eye(4); Tc[:3, :3] = X[:3, :3]; Tc[:3, 3] = tip + z * s0
+        c = mf.Manifold.cylinder(step, r, r, 24).transform(Tc[:3, :])
+        for oi, m in cand:
+            if (c ^ m).volume() > 0.002:
+                return float(s0), oi
+    return reach, None
+
+
+solid_final = {i: X for i, X in FINAL.items() if not ITEMS[i]['proto']}
+n_slots = 0; slot_ok = 0; engage = []; jacks = []; paths = []
+for part, hl in HOLES.items():
+    link = ITEMS[part]['link']
+    for h in hl:
+        if h['kind'] != 'm3_nut_slot':
+            continue
+        n_slots += 1
+        p = np.array(h['p'], float); n = np.array(h['n'], float); n /= np.linalg.norm(n)
+        d = np.array(h['d_open'], float); t = h['t']
+        where = f'{part} nut slot at {np.round(p, 2).tolist()}'
+        nuts, screws = [], []
+        for it in ITEMS.values():
+            if it['link'] != link:
+                continue
+            M = it['M4']; o = M[:3, 3]; z = M[:3, 2]
+            if it['proto'] in SLOT_NUT_PROTOS:
+                c = o + z * NUT_T / 2
+                if abs(z @ n) > 0.9999 and np.linalg.norm(np.cross(c - p, n)) < 0.02 and abs((c - p) @ n) <= (t - NUT_T) / 2 + 0.01:
+                    nuts.append(it['id'])
+            elif it['proto'] in SCREW_PROTOS:
+                if z @ n > 0.9999 and np.linalg.norm(np.cross(o - p, z)) < 0.02 and (o - p) @ n < -t / 2:
+                    screws.append(it['id'])
+        bad = len(problems)
+        if len(nuts) != 1:
+            problem(f'{where} has {len(nuts)} nuts seated in it {nuts}')
+        if len(screws) != 1:
+            problem(f'{where} has {len(screws)} screws on its axis {screws}')
+        if len(nuts) != 1 or len(screws) != 1:
+            continue
+        ni, si = nuts[0], screws[0]
+        HOST[ni] = part
+        Mn = ITEMS[ni]['M4']
+        if abs(Mn[:3, 1] @ d) < 0.9999:
+            problem(f'{where}: the nut is turned in its slot (its flats must run along the slot to slide in)')
+        # thread engagement and bottoming out
+        Ms = ITEMS[si]['M4']; L = proto_z(ITEMS[si]['proto'])[1]
+        c_s = float((Mn[:3, 3] + Mn[:3, 2] * NUT_T / 2 - p) @ n)
+        tip_s = float((Ms[:3, 3] + Ms[:3, 2] * L - p) @ n)
+        past = tip_s - (c_s + NUT_T / 2)
+        engage.append((past, f'{ITEMS[si]["name"]} ({si}) in {part}'))
+        if past < 1.0:
+            problem(f'{where}: {ITEMS[si]["name"]} ({si}) only reaches {past:.2f} mm past the nut (needs 1 mm, 2 threads)')
+        if (Ms[:3, 3] - p) @ n > c_s - NUT_T / 2:
+            problem(f'{where}: the head of {si} is not on the far side of the nut from its tip')
+        if si not in HOLE_OF:
+            problem(f'{where}: its screw {si} sits in no recorded screw hole')
+        else:
+            hp, hh = HOLE_OF[si]
+            hn = np.array(hh['n'], float); hn /= np.linalg.norm(hn)
+            want_o = np.array(hh['p']) - hn * (hh['cb'] if hh['kind'] in ('m2_pan', 'm3_cb') else 0.0)
+            proud = float((Ms[:3, 3] - want_o) @ hn)
+            ahead, who = free_ahead(si, FINAL[si], {i: X for i, X in solid_final.items()})
+            if proud <= 0.05:                    # head seated: the tip must not be sitting on anything
+                if ahead < 0.5:
+                    problem(f'{where}: {si} bottoms out, its tip is {ahead:.1f} mm from {ITEMS[who]["name"]} with the head seated')
+            else:                                # head proud: a screw that presses on something through the nut
+                jacks.append((si, part, proud, ahead, ITEMS[who]['name'] if who else 'nothing'))
+                if who is None:
+                    problem(f'{where}: {si} stands {proud:.1f} mm proud but its tip presses on nothing')
+                elif proud - ahead < 0.5:
+                    problem(f'{where}: {si} bottoms out, its head lands {proud - ahead:.1f} mm after its tip reaches {ITEMS[who]["name"]}')
+        # the nut goes in before its screw, along a free path
+        kn, tn0, tn1 = act_span(ni); ks, ts0, _ = act_span(si)
+        if (kn, tn1) > (ks, ts0 + 1e-6):
+            problem(f'{where}: the nut ({ni}, step {kn}) goes in after its screw ({si}, step {ks})')
+        sc = scene(kn, tn1 + 1e-3)
+        Xn = sc[ni][0]
+        dw = Xn[:3, 1]; zw = Xn[:3, 2]
+        X0 = Xn.copy(); X0[:3, 3] = Xn[:3, 3] + zw * (t - NUT_T) / 2          # centred in the slot while it slides
+        s_max = h['open_len'] + NUT_RC + 0.5                                   # until it is clear of the part
+        lo_s, hi_s = world_bbox('proto_m3_nut', X0)
+        X1 = X0.copy(); X1[:3, 3] = X0[:3, 3] + dw * s_max
+        lo1, hi1 = world_bbox('proto_m3_nut', X1)
+        lo_s = np.minimum(lo_s, lo1); hi_s = np.maximum(hi_s, hi1)
+        cand = []
+        for oi, (Xo, _) in sc.items():
+            if oi == ni:
+                continue
+            lo2, hi2 = world_bbox(ITEMS[oi]['mesh'], Xo)
+            if np.any(lo_s > hi2) or np.any(lo2 > hi_s) or MAN[ITEMS[oi]['mesh']] is None:
+                continue
+            cand.append((oi, MAN[ITEMS[oi]['mesh']].transform(Xo[:3, :])))
+        worst = (0.0, None, 0.0)
+        for s_ in np.arange(0.0, s_max + 1e-9, 0.5):
+            Xs = X0.copy(); Xs[:3, 3] = X0[:3, 3] + dw * s_
+            mn = MAN['proto_m3_nut'].transform(Xs[:3, :])
+            for oi, m in cand:
+                v = (mn ^ m).volume()
+                if v > worst[0]:
+                    worst = (v, oi, s_)
+        paths.append((worst[0], ni, kn))
+        if worst[0] > 0.1:
+            problem(f'{where}: in step {kn} "{STEPS[kn]["title"]}" the nut ({ni}) cannot slide in, it meets '
+                    f'{ITEMS[worst[1]]["name"]} ({worst[1]}) {worst[2]:.1f} mm out of its seat ({worst[0]:.1f} mm3)')
+        if len(problems) == bad:
+            slot_ok += 1
+say(f'  {n_slots} nut slots in the CAD, {slot_ok} with exactly one nut seated, flats along the slot, exactly one screw on its '
+    f'axis that goes through the nut and does not bottom out, the nut in first along a free path')
+if engage:
+    lo_e = min(engage)
+    say(f'  screw tips past their nuts: {lo_e[0]:.2f} mm least ({lo_e[1]}), {max(engage)[0]:.2f} mm most')
+for si, part, proud, ahead, who in jacks:
+    say(f'    {ITEMS[si]["name"]} ({si}) in {part} presses on {who}: head {proud:.1f} mm proud, tip {ahead:.1f} mm from it')
+if paths:
+    say(f'  nut paths: largest overlap on the way in {max(paths)[0]:.2f} mm3 (allowed 0.1)')
 
 # ---------------------------------------------------------------- 2 counts
 say('\n2  Fastener totals against the parts list')
-BOM_ROWS = [(r'M2×8 flat', ['M2x8 flat head']), (r'M2×6 countersunk', ['M2x6 countersunk']),
+# BOM.md counts the yaw shaft's nut and the finger axle's nyloc in their own rows, not in the slot nuts' row
+BOM_ROWS = [(r'M2×6 countersunk', ['M2x6 countersunk']),
             (r'M2×5 countersunk', ['M2x5 countersunk']), (r'M2×5 pan head', ['M2x5 pan head']),
-            (r'M3×8 socket head', ['M3x8 socket head']), (r'M3 heat-set insert', ['M3 heat-set insert']),
-            (r'M3 grub screw', ['M3x6 grub screw']), (r'M3×30 socket head \+ M3 nut', ['M3x30 socket head', 'M3 nut']),
+            (r'M3×8 socket head', ['M3x8 socket head']), (r'M3×12 socket head', ['M3x12 socket head']),
+            (r'M3×16 socket head', ['M3x16 socket head']), (r'M3 hex nut', ['M3 hex nut']),
+            (r'M3×30 socket head \+ M3 nut', ['M3x30 socket head', 'M3 nut (shaft bolt)']),
             (r'M3×16 countersunk \+ M3 nyloc', ['M3x16 countersunk', 'M3 nyloc nut']),
             (r'Stick-on rubber', ['Rubber foot 20 x 5'])]
 EXPECT = {}
@@ -330,10 +481,14 @@ for line in mech.splitlines():
     cells = [c.strip() for c in line.strip().strip('|').split('|')]
     if len(cells) < 2 or not cells[1].isdigit():
         continue
-    for pat, names in BOM_ROWS:
-        if re.match(pat, cells[0]):
-            for nm in names:
-                EXPECT[nm] = int(cells[1])
+    rows = [names for pat, names in BOM_ROWS if re.match(pat + r'(\s|$)', cells[0])]
+    if len(rows) > 1:
+        problem(f'BOM.md row "{cells[0]}" matches {len(rows)} fastener patterns')
+    for names in rows[:1]:
+        for nm in names:
+            if nm in EXPECT:
+                problem(f'BOM.md has two rows for {nm}')
+            EXPECT[nm] = int(cells[1])
 for pat, names in BOM_ROWS:
     if names[0] not in EXPECT:
         problem(f'BOM.md has no row matching "{pat}"')
@@ -367,11 +522,6 @@ for nm, a_, b_ in bad_list:
 
 # ---------------------------------------------------------------- seated overlaps (allowed)
 say('\n3  Nothing passes through anything')
-last = len(STEPS) - 1
-FINAL = {}
-T_home = fk(STEPS[last - 3]['q'])     # a build step: arm at home, every item seated once the build is done
-for i, it in ITEMS.items():
-    FINAL[i] = T_home[it['link']] @ it['M4']
 seated = {}
 ids = list(ITEMS)
 for a_ in range(len(ids)):
@@ -383,27 +533,27 @@ for a_ in range(len(ids)):
 
 
 def threads_in(i, j):
-    """A screw or grub running into a servo case, a horn or an insert: modelled solid, cut by the thread in life."""
+    """A screw running into a servo case or a horn: modelled solid, cut by the thread in life."""
     a, b = ITEMS[i], ITEMS[j]
     for f, o in ((a, b), (b, a)):
-        if f['proto'] and f['proto'] not in ('m3_insert', 'foot') and o['kind'] in ('servo', 'horn', 'brass'):
+        if f['proto'] in SCREW_PROTOS and o['kind'] in ('servo', 'horn'):
             return True
     return False
 
 
-OWN = {'m3_nut': {'yaw_shaft'}, 'foot': {'base_block'}, 'm3x6_grub': {'tube_mast', 'tube_boom'}}
+OWN = {'m3_shaft_nut': {'yaw_shaft'}, 'foot': {'base_block'}}
 
 
 def by_design(i, j):
     ki, kj = ITEMS[i], ITEMS[j]
     pi, pj = ki['proto'], kj['proto']
     if pi and pj:
-        return True                    # screw in an insert or a nut, or two fasteners in one hole
+        return True                    # screw through its nut, or two fasteners in one hole
     if pi or pj:
         f, o = (ki, kj) if pi else (kj, ki)
         if HOST.get(f['id']) == o['id'] or o['id'] in OWN.get(f['proto'], ()) or threads_in(f['id'], o['id']) \
                 or (o['kind'] in ('pcb', 'pcb2') and f['proto'] in ('m2x5_pan',)):    # bought boards are modelled without their holes
-            return True                # in its own hole, pocket or recess, or cutting its thread into a servo/horn/insert
+            return True                # in its own hole, slot, pocket or recess, or cutting its thread into a servo/horn
         return False                   # a fastener in any other part is too long or in the wrong place
     names = {ki['mesh'], kj['mesh']}
     if any(n.startswith('bearing') for n in names):
@@ -515,9 +665,8 @@ for k, st in enumerate(STEPS):
                     problem(f'step {k} at t={t:.1f}: {ITEMS[i]["name"]} and {ITEMS[j]["name"]} overlap {v:.1f} mm3 at rest')
 
 # ---------------------------------------------------------------- 5 tool access
-say('\n5  Every screw and insert can be reached')
-DRIVE = {'m2x8_flat': 1.6, 'm2x6_flat': 1.6, 'm2x5_flat': 1.6, 'm2x5_pan': 1.6, 'm3x8_socket': 1.6, 'm3x30_socket': 1.6,
-         'm3x16_flat': 1.6, 'm3x6_grub': 1.4, 'm3_insert': 2.2}
+say('\n5  Every screw can be reached')
+DRIVE = {p: 1.6 for p in SCREW_PROTOS}          # 3.2 mm driver shaft or hex key, straight out from the head
 LEN = 60.0
 access = []
 for i, it in ITEMS.items():
@@ -539,7 +688,7 @@ for i, it in ITEMS.items():
     blockers = {}
     free = LEN
     for oi, (Xo, _) in sc.items():
-        if oi == i or threads_in(i, oi):      # a grub's key goes down the insert's thread
+        if oi == i or threads_in(i, oi):
             continue
         lo2, hi2 = world_bbox(ITEMS[oi]['mesh'], Xo)
         # quick reject with the tool's bbox
@@ -561,7 +710,7 @@ for i, it in ITEMS.items():
     access.append((free, i, it['name'], k, ITEMS[who[0][0]]['name'] if who and who[0][1] <= free else ('table' if free_table <= free else '')))
 access.sort()
 tight = [x for x in access if x[0] < 25]
-say(f'  {len(access)} screws and inserts; {len(access) - len(tight)} have 25 mm or more of straight-line room for the tool')
+say(f'  {len(access)} screws; {len(access) - len(tight)} have 25 mm or more of straight-line room for the tool')
 for free, i, nm, k, who in tight:
     host = STEPS[k]['title']
     say(f'    {free:5.1f} mm  {nm} ({i}) in step {k} "{host}", stopped by {who}')
@@ -583,61 +732,73 @@ for k, st in enumerate(STEPS):
         problem(f'step {k}: the arm reaches the table during the joint move')
 
 # ---------------------------------------------------------------- 7 the camera sees each step's new parts
-say("\n7  Each step's camera shows its new parts")
-sys.path.insert(0, os.path.join(HERE, '..', 'cad'))
-from render import cast, look_at, save, edges_overlay
+# cad/render.py casts its rays through trimesh, which needs the rtree package (or embreex for embree)
+import importlib.util
+RAYS = any(importlib.util.find_spec(m) is not None for m in ('rtree', 'embreex'))
+NOT_RUN = []
+if not RAYS:
+    NOT_RUN.append('7')
+    say("\n7  Each step's camera shows its new parts: NOT RUN. cad/render.py casts rays through trimesh, which needs "
+        'the rtree package (or embreex); neither is installed in this Python.')
+else:
+    say("\n7  Each step's camera shows its new parts")
+    sys.path.insert(0, os.path.join(HERE, '..', 'cad'))
+    from render import cast, look_at, save, edges_overlay
 
 
-def cam_eye(cam):
-    az, el = math.radians(cam['az']), math.radians(cam['el'])
-    tg = np.array(cam['target'], float)
-    return tg + cam['dist'] * np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)]), tg
+    def cam_eye(cam):
+        az, el = math.radians(cam['az']), math.radians(cam['el'])
+        tg = np.array(cam['target'], float)
+        return tg + cam['dist'] * np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)]), tg
 
 
-VW, VH = 160, 120
-for k, st in enumerate(STEPS):
-    fresh = [i for a in st['acts'] for i in a['ids']]
-    fresh += [i for i, it in ITEMS.items() if it['group'] and GROUPS[it['group']]['step'] == k]
-    if st['overview'] or not fresh:
-        continue
-    fresh = set(fresh)
-    eye, tg = cam_eye(st['cam'])
-    _, f, r, u = look_at(eye, tg)
-    best = (-1.0, 0, 0.0); near = 1e9
-    for tt in (0.4 * st['dur'], 0.7 * st['dur'], st['dur']):
-        sc = scene(k, tt)
-        every, mine = [], []
-        for i, (X, _) in sc.items():
-            m = MESH[ITEMS[i]['mesh']].copy(); m.apply_transform(X)
-            every.append((m, (0.5, 0.5, 0.5)))
-            if i in fresh:
-                mine.append((m, (0.5, 0.5, 0.5)))
-        if not mine:
+    VW, VH = 160, 120
+    for k, st in enumerate(STEPS):
+        fresh = [i for a in st['acts'] for i in a['ids']]
+        fresh += [i for i, it in ITEMS.items() if it['group'] and GROUPS[it['group']]['step'] == k]
+        if st['overview'] or not fresh:
             continue
-        _, d_all = cast(every, eye, f, r, u, VW, VH, 35)
-        _, d_new = cast(mine, eye, f, r, u, VW, VH, 35)
-        want_ = np.isfinite(d_new)
-        seen_ = want_ & np.isfinite(d_all) & (np.abs(d_all - d_new) < 0.5)
-        fr_ = seen_.sum() / max(1, want_.sum())
-        if fr_ > best[0]:
-            best = (fr_, int(want_.sum()), tt)
-        if np.isfinite(d_all).any():
-            near = min(near, float(np.nanmin(d_all)))
-    frac, npx, tbest = best
-    class _W:                                       # pixel count of the best moment
-        def __init__(s_, n): s_.n = n
-        def sum(s_): return s_.n
-    want = _W(npx)
-    say(f'  step {k:2d} {st["title"]}: up to {100 * frac:3.0f} % of the new parts in view ({int(want.sum())} px at t={tbest:.1f} s), nearest surface {near:.0f} mm')
-    if near < 30:
-        problem(f'step {k}: the camera is inside or against a part ({near:.0f} mm away)')
-    if want.sum() < 8:
-        problem(f'step {k}: the new parts are almost out of the picture ({int(want.sum())} px at {VW}x{VH})')
-    elif frac < 0.35:
-        problem(f'step {k}: only {100 * frac:.0f} % of the new parts can be seen from the step\'s camera')
+        fresh = set(fresh)
+        eye, tg = cam_eye(st['cam'])
+        _, f, r, u = look_at(eye, tg)
+        best = (-1.0, 0, 0.0); near = 1e9
+        for tt in (0.4 * st['dur'], 0.7 * st['dur'], st['dur']):
+            sc = scene(k, tt)
+            every, mine = [], []
+            for i, (X, _) in sc.items():
+                m = MESH[ITEMS[i]['mesh']].copy(); m.apply_transform(X)
+                every.append((m, (0.5, 0.5, 0.5)))
+                if i in fresh:
+                    mine.append((m, (0.5, 0.5, 0.5)))
+            if not mine:
+                continue
+            _, d_all = cast(every, eye, f, r, u, VW, VH, 35)
+            _, d_new = cast(mine, eye, f, r, u, VW, VH, 35)
+            want_ = np.isfinite(d_new)
+            seen_ = want_ & np.isfinite(d_all) & (np.abs(d_all - d_new) < 0.5)
+            fr_ = seen_.sum() / max(1, want_.sum())
+            if fr_ > best[0]:
+                best = (fr_, int(want_.sum()), tt)
+            if np.isfinite(d_all).any():
+                near = min(near, float(np.nanmin(d_all)))
+        frac, npx, tbest = best
+        class _W:                                       # pixel count of the best moment
+            def __init__(s_, n): s_.n = n
+            def sum(s_): return s_.n
+        want = _W(npx)
+        say(f'  step {k:2d} {st["title"]}: up to {100 * frac:3.0f} % of the new parts in view ({int(want.sum())} px at t={tbest:.1f} s), nearest surface {near:.0f} mm')
+        if near < 30:
+            problem(f'step {k}: the camera is inside or against a part ({near:.0f} mm away)')
+        if want.sum() < 8:
+            problem(f'step {k}: the new parts are almost out of the picture ({int(want.sum())} px at {VW}x{VH})')
+        elif frac < 0.35:
+            problem(f'step {k}: only {100 * frac:.0f} % of the new parts can be seen from the step\'s camera')
 
 # ---------------------------------------------------------------- 8 storyboard
-if PICTURES:
+if PICTURES and not RAYS:
+    NOT_RUN.append('8')
+    say('\n8  Storyboard: NOT RUN, for the same reason (rtree missing); storyboard/ was left as it was.')
+elif PICTURES:
     from PIL import Image, ImageDraw
     COL = {'pla': (0.93, 0.55, 0.16), 'servo': (0.2, 0.2, 0.23), 'horn': (0.85, 0.85, 0.85), 'metal': (0.7, 0.72, 0.75),
            'steel': (0.55, 0.57, 0.6), 'brass': (0.8, 0.65, 0.3), 'rubber': (0.15, 0.15, 0.15), 'pcb': (0.1, 0.45, 0.25),
@@ -674,6 +835,10 @@ if PICTURES:
         print('  storyboard', k)
     say(f'\n8  Storyboard written to storyboard/step_00.png ... step_{len(STEPS) - 1:02d}.png')
 
-say('\n' + ('No problems found.' if not problems else f'{len(problems)} problems.'))
+if NOT_RUN:
+    say('\n' + ('No problems found' if not problems else f'{len(problems)} problems') + ' in the checks that ran; not run: '
+        + ', '.join(NOT_RUN) + ' (rtree missing). The exit status is 0 only when every check ran and passed.')
+else:
+    say('\n' + ('No problems found.' if not problems else f'{len(problems)} problems.'))
 open(os.path.join(HERE, 'verify_report.txt'), 'w').write('\n'.join(report) + '\n')
-sys.exit(1 if problems else 0)
+sys.exit(1 if problems else (3 if NOT_RUN else 0))

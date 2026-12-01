@@ -8,9 +8,9 @@
    200.0,
    46.0
   ],
-  "solid_cc": 1426.59,
-  "est_mass_g_30pct": 1768.9,
-  "est_mass_g_50pct": 1768.9,
+  "solid_cc": 1425.08,
+  "est_mass_g_30pct": 1767.1,
+  "est_mass_g_50pct": 1767.1,
   "solid_fraction": 0.08
  },
  "tower_upper": {
@@ -22,9 +22,9 @@
    39.0,
    20.0
   ],
-  "solid_cc": 13.36,
-  "est_mass_g_30pct": 11.3,
-  "est_mass_g_50pct": 12.8,
+  "solid_cc": 13.35,
+  "est_mass_g_30pct": 11.2,
+  "est_mass_g_50pct": 12.7,
   "solid_fraction": 0.54
  },
  "horn_coupler": {
@@ -50,10 +50,10 @@
    19.0,
    31.0
   ],
-  "solid_cc": 2.65,
-  "est_mass_g_30pct": 3.3,
-  "est_mass_g_50pct": 3.3,
-  "solid_fraction": 0.83
+  "solid_cc": 2.6,
+  "est_mass_g_30pct": 3.2,
+  "est_mass_g_50pct": 3.2,
+  "solid_fraction": 0.86
  },
  "bearing_spacer": {
   "link": "yaw",
@@ -134,10 +134,10 @@
    59.0,
    18.0
   ],
-  "solid_cc": 5.94,
-  "est_mass_g_30pct": 6.2,
+  "solid_cc": 5.59,
+  "est_mass_g_30pct": 6.3,
   "est_mass_g_50pct": 6.5,
-  "solid_fraction": 0.78
+  "solid_fraction": 0.88
  },
  "elbow_cradle": {
   "link": "upper",
@@ -148,10 +148,10 @@
    59.0,
    24.0
   ],
-  "solid_cc": 17.04,
-  "est_mass_g_30pct": 16.1,
+  "solid_cc": 16.64,
+  "est_mass_g_30pct": 16.3,
   "est_mass_g_50pct": 17.5,
-  "solid_fraction": 0.66
+  "solid_fraction": 0.7
  },
  "forearm_plate_L": {
   "link": "fore",
@@ -190,10 +190,10 @@
    59.0,
    18.0
   ],
-  "solid_cc": 5.94,
-  "est_mass_g_30pct": 6.2,
+  "solid_cc": 5.59,
+  "est_mass_g_30pct": 6.3,
   "est_mass_g_50pct": 6.5,
-  "solid_fraction": 0.78
+  "solid_fraction": 0.88
  },
  "wrist_cradle": {
   "link": "fore",
@@ -204,10 +204,10 @@
    59.0,
    24.0
   ],
-  "solid_cc": 15.25,
-  "est_mass_g_30pct": 14.0,
-  "est_mass_g_50pct": 15.4,
-  "solid_fraction": 0.63
+  "solid_cc": 14.84,
+  "est_mass_g_30pct": 14.3,
+  "est_mass_g_50pct": 15.5,
+  "solid_fraction": 0.68
  },
  "wrist_bracket": {
   "link": "wrist",
@@ -232,10 +232,10 @@
    52.0,
    44.0
   ],
-  "solid_cc": 16.4,
+  "solid_cc": 16.29,
   "est_mass_g_30pct": 17.0,
   "est_mass_g_50pct": 17.9,
-  "solid_fraction": 0.76
+  "solid_fraction": 0.77
  },
  "gripper_cover": {
   "link": "roll",
@@ -302,10 +302,10 @@
    30.5,
    64.5
   ],
-  "solid_cc": 54.73,
-  "est_mass_g_30pct": 41.4,
-  "est_mass_g_50pct": 48.9,
-  "solid_fraction": 0.44
+  "solid_cc": 53.77,
+  "est_mass_g_30pct": 41.9,
+  "est_mass_g_50pct": 49.0,
+  "solid_fraction": 0.47
  },
  "a010_holder": {
   "link": "base",
@@ -316,10 +316,10 @@
    98.9,
    65.6
   ],
-  "solid_cc": 43.8,
-  "est_mass_g_30pct": 36.3,
-  "est_mass_g_50pct": 41.4,
-  "solid_fraction": 0.53
+  "solid_cc": 43.32,
+  "est_mass_g_30pct": 36.6,
+  "est_mass_g_50pct": 41.5,
+  "solid_fraction": 0.54
  },
  "fit_coupon": {
   "link": "none",
@@ -330,9 +330,9 @@
    78.3,
    12.0
   ],
-  "solid_cc": 17.01,
-  "est_mass_g_30pct": 17.1,
-  "est_mass_g_50pct": 18.2,
+  "solid_cc": 17.9,
+  "est_mass_g_30pct": 18.0,
+  "est_mass_g_50pct": 19.2,
   "solid_fraction": 0.73
  }
 }

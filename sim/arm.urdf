@@ -1,19 +1,19 @@
 <?xml version="1.0"?>
 <robot name="hd1910m_arm">
-<link name="base"><inertial><origin xyz="-0.04057 -0.00733 0.07075"/><mass value="2.15587"/><inertia ixx="4.197e-02" iyy="4.182e-02" izz="1.377e-02" ixy="-7.845e-05" ixz="-2.672e-03" iyz="4.711e-03"/></inertial>
+<link name="base"><inertial><origin xyz="-0.04056 -0.00732 0.07073"/><mass value="2.15784"/><inertia ixx="4.198e-02" iyy="4.184e-02" izz="1.377e-02" ixy="-8.100e-05" ixz="-2.670e-03" iyz="4.706e-03"/></inertial>
 <visual><geometry><mesh filename="meshes/base_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_servo.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_bought.stl"/></geometry></visual>
 </link>
-<link name="yaw"><inertial><origin xyz="-0.00590 -0.00000 0.08026"/><mass value="0.07565"/><inertia ixx="2.991e-05" iyy="1.887e-05" izz="2.779e-05" ixy="1.579e-09" ixz="1.906e-06" iyz="-5.589e-11"/></inertial>
+<link name="yaw"><inertial><origin xyz="-0.00591 -0.00000 0.08029"/><mass value="0.07560"/><inertia ixx="2.984e-05" iyy="1.880e-05" izz="2.779e-05" ixy="1.579e-09" ixz="1.894e-06" iyz="-5.593e-11"/></inertial>
 <visual><geometry><mesh filename="meshes/yaw_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/yaw_servo.stl"/></geometry></visual>
 </link>
-<link name="upper"><inertial><origin xyz="0.07904 0.00000 -0.00045"/><mass value="0.10015"/><inertia ixx="4.289e-05" iyy="9.510e-05" izz="1.304e-04" ixy="-5.082e-21" ixz="9.236e-07" iyz="3.176e-22"/></inertial>
+<link name="upper"><inertial><origin xyz="0.07858 0.00000 -0.00045"/><mass value="0.10293"/><inertia ixx="4.339e-05" iyy="9.771e-05" izz="1.333e-04" ixy="-5.082e-21" ixz="9.684e-07" iyz="-2.426e-13"/></inertial>
 <visual><geometry><mesh filename="meshes/upper_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/upper_servo.stl"/></geometry></visual>
 </link>
-<link name="fore"><inertial><origin xyz="0.06538 0.00000 -0.00031"/><mass value="0.07336"/><inertia ixx="2.694e-05" iyy="5.856e-05" izz="8.000e-05" ixy="1.825e-20" ixz="3.543e-07" iyz="-3.093e-22"/></inertial>
+<link name="fore"><inertial><origin xyz="0.06506 0.00000 -0.00031"/><mass value="0.07615"/><inertia ixx="2.738e-05" iyy="6.013e-05" izz="8.187e-05" ixy="2.258e-20" ixz="3.719e-07" iyz="-2.426e-13"/></inertial>
 <visual><geometry><mesh filename="meshes/fore_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/fore_servo.stl"/></geometry></visual>
 </link>
@@ -21,7 +21,7 @@
 <visual><geometry><mesh filename="meshes/wrist_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/wrist_servo.stl"/></geometry></visual>
 </link>
-<link name="roll"><inertial><origin xyz="0.02142 -0.00457 -0.00629"/><mass value="0.08314"/><inertia ixx="3.171e-05" iyy="3.301e-05" izz="2.426e-05" ixy="-2.553e-07" ixz="-2.795e-06" iyz="-4.907e-06"/></inertial>
+<link name="roll"><inertial><origin xyz="0.02142 -0.00456 -0.00631"/><mass value="0.08325"/><inertia ixx="3.173e-05" iyy="3.306e-05" izz="2.428e-05" ixy="-2.543e-07" ixz="-2.801e-06" iyz="-4.905e-06"/></inertial>
 <visual><geometry><mesh filename="meshes/roll_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/roll_servo.stl"/></geometry></visual>
 </link>
