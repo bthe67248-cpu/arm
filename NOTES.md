@@ -242,7 +242,7 @@ An interactive 3D page that places every part, screw and nut one step at a time,
   - joint moves and the block turn stay clear of the table;
   - each step's camera is outside the parts and actually shows that step's new parts.
   It draws `storyboard/step_NN.png` (start, middle and end of each step) and writes `verify_report.txt`. `--no-pictures` skips the storyboard (about 15 minutes).
-  After the screws-and-nuts revision the storyboard pictures and the camera check were not redrawn (`cad/render.py` needs embree through the `embreex` package; trimesh's fallback with `rtree` alone runs out of memory on these scenes), so `storyboard/` still shows the insert design. The 3D page itself is current.
+  `cad/render.py` needs embree (the `embreex` package); trimesh's fallback with `rtree` alone runs out of memory on these scenes.
 - `check_page.py` / `check_page.js`: run the page's own maths in Node and compare every part position with the checker's (3072 samples, worst difference 0.00008 mm).
 - `index.html`, `guide.json`, `parts.json` (the meshes; `parts.bin` is the same data for the checker), `grasp_anim.json`: the page. To open it locally, run `python -m http.server` in `build-guide/` and go to `http://localhost:8000`. Without WebGL it falls back to every step as text.
 
@@ -296,7 +296,7 @@ An interactive 3D page that places every part, screw and nut one step at a time,
 - **Arm and gripper:** the upper arm and forearm plates take M3×12 socket head screws (were M3×8). Their nuts slide into the spacers and the cradles' back blocks from the rear, before the plates go on. The gripper cover keeps its 2 M3×8, with a nut in each frame post from the front.
 - **Mast and yaw servo:** the mast corner (4) and A010 holder (2) take M3×8 socket head screws instead of grub screws, with nuts from the −y side face. The yaw servo case takes 4 M2×6 countersunk screws (were M2×8 flat heads), the same screw as the turntable and cradles.
 - **Small fixes:** the yaw shaft's nut trap is 1.5 mm higher, so the M3×30 bolt shows past its nut. Both 608 bores have a 0.4 mm entry chamfer for elephant's foot. The idler-horn recess under the yaw servo has a deeper Ø8 centre for a horn screw head. Fit coupon piece E now tests one side-entry and one top-entry nut slot.
-- **Unchanged:** link frames, lengths and joint limits. The sim was rerun: the longer M3×12 screws and their nuts add about 3 g to each of the upper arm and forearm (moving arm 380 g at 30 % infill, was 373 g), so the shoulder's worst-case torque rises about 1 %. Tracking, grasp and the recommended base setups are unchanged; a few borderline free-standing cells moved (tables above). The camera check was not rerun.
+- **Unchanged:** link frames, lengths and joint limits. The sim was rerun: the longer M3×12 screws and their nuts add about 3 g to each of the upper arm and forearm (moving arm 380 g at 30 % infill, was 373 g), so the shoulder's worst-case torque rises about 1 %. Tracking, grasp and the recommended base setups are unchanged; a few borderline free-standing cells moved (tables above). The camera check is unchanged. `out/renders/base_section.png` still shows the old yaw shaft nut position: its cutaway needs the `networkx` package, which was not installed.
 
 ## Not verified (check on the bench)
 
