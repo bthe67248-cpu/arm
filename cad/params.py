@@ -42,7 +42,7 @@ M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 TOWER_NUT_DEPTH = 8.4  # tower_upper screws: nut centre under the block top (M3x16 from the 4 mm flange, tip at top - 12)
 MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
 MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
-CORNER_NUT_IN = 3.0    # mast_corner / a010_holder: nut centre this far in from the outer face of the 6 mm wall
+CORNER_NUT_IN = 3.6    # mast_corner / a010_holder: nut centre this far in from the outer face of the 6 mm wall (2.2 mm outer wall takes the clamp load, 1.0 mm inner)
 YAW_CSK_WALL = 2.7     # base_block: M2x6 countersunk yaw case screws, seat this far under the servo (3.3 mm into the case)
 B608 = dict(d=8.0, D=22.0, B=7.0, bore_fit=22.05, inner_race_od=11.5)
 
