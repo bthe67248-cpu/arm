@@ -36,6 +36,8 @@ M3_HEAD_CB = 6.2    # counterbore for M3 socket head
 M3_INSERT_D = 4.0   # heat-set insert hole (M3 x 5.7 x 4.6 style inserts; check your insert's spec)
 M3_INSERT_L = 6.0
 M3_NUT_AF = 5.7     # nut trap across flats (M3 nut is 5.5)
+M3_NUT_SLOT_AF = 5.8   # side-entry captive-nut slot: width across the nut's flats (M3 nut 5.5 AF, sags a little when bridged)
+M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 B608 = dict(d=8.0, D=22.0, B=7.0, bore_fit=22.05, inner_race_od=11.5)
 
 # ---------------- pair layout ----------------
