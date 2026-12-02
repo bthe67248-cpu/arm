@@ -1,0 +1,200 @@
+{
+ "plastic_and_servo": {
+  "modes": [
+   {
+    "f_Hz": 3.24,
+    "tcp_dir": [
+     0.0,
+     -1.0,
+     -0.02
+    ]
+   },
+   {
+    "f_Hz": 3.71,
+    "tcp_dir": [
+     0.0,
+     0.01,
+     -1.0
+    ]
+   },
+   {
+    "f_Hz": 21.79,
+    "tcp_dir": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 54.9,
+    "tcp_dir": [
+     -0.07,
+     0.01,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 97.15,
+    "tcp_dir": [
+     0.01,
+     1.0,
+     0.04
+    ]
+   },
+   {
+    "f_Hz": 151.93,
+    "tcp_dir": [
+     -0.28,
+     -0.16,
+     0.95
+    ]
+   }
+  ],
+  "tcp_compliance_mm_per_N": {
+   "z": 13.0634,
+   "y": 14.6486
+  }
+ },
+ "plastic_only_rigid_joints": {
+  "modes": [
+   {
+    "f_Hz": 13.96,
+    "tcp_dir": [
+     -0.02,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 15.82,
+    "tcp_dir": [
+     -0.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "f_Hz": 82.18,
+    "tcp_dir": [
+     0.07,
+     -0.04,
+     -1.0
+    ]
+   },
+   {
+    "f_Hz": 97.37,
+    "tcp_dir": [
+     0.01,
+     1.0,
+     -0.02
+    ]
+   },
+   {
+    "f_Hz": 178.3,
+    "tcp_dir": [
+     -0.72,
+     -0.41,
+     0.56
+    ]
+   },
+   {
+    "f_Hz": 193.44,
+    "tcp_dir": [
+     -0.37,
+     0.89,
+     0.24
+    ]
+   }
+  ],
+  "tcp_compliance_mm_per_N": {
+   "z": 0.9323,
+   "y": 0.6207
+  }
+ },
+ "servo_only_rigid_links": {
+  "modes": [
+   {
+    "f_Hz": 3.28,
+    "tcp_dir": [
+     -0.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "f_Hz": 3.85,
+    "tcp_dir": [
+     -0.0,
+     -0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 22.56,
+    "tcp_dir": [
+     0.0,
+     -0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 56.52,
+    "tcp_dir": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 181.19,
+    "tcp_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "f_Hz": 3696.99,
+    "tcp_dir": [
+     0.02,
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "tcp_compliance_mm_per_N": {
+   "z": 12.1316,
+   "y": 14.0285
+  }
+ },
+ "tcp_compliance_split_mm_per_N": {
+  "z": {
+   "plastic_yaw": 0.31509,
+   "servo_yaw": 0.00048,
+   "plastic_upper": 0.34978,
+   "servo_upper": 7.01443,
+   "plastic_fore": 0.17611,
+   "servo_fore": 3.1645,
+   "plastic_wrist": 0.03098,
+   "servo_wrist": 1.95359,
+   "plastic_roll": 0.06226,
+   "servo_roll": 0.00048,
+   "total_plastic": 0.93422,
+   "total_servo": 12.13349
+  },
+  "y": {
+   "plastic_yaw": 0.47655,
+   "servo_yaw": 14.02851,
+   "plastic_upper": 0.08242,
+   "servo_upper": 0.00048,
+   "plastic_fore": 0.03214,
+   "servo_fore": 0.00048,
+   "plastic_wrist": 0.01378,
+   "servo_wrist": 0.00048,
+   "plastic_roll": 0.01774,
+   "servo_roll": 0.00048,
+   "total_plastic": 0.62263,
+   "total_servo": 14.03044
+  }
+ }
+}
