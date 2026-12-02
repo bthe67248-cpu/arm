@@ -228,3 +228,13 @@ def spring_setup(k=None, F0=None, Lf=None, ia=None, ib=None):
     return dict(k=k, F0=F0, Lf=Lf, pin_d=SPRING_PIN_D, A=list(SPRING_A_HOLES[ia]), B=list(SPRING_B_HOLES[ib]),
                 F_base=F0 - k * (Lf + SPRING_PIN_D), L_slack=Lf + SPRING_PIN_D, A_holes=[list(h) for h in SPRING_A_HOLES],
                 B_holes=[list(h) for h in SPRING_B_HOLES], A_index=ia, B_index=ib)
+
+# ---------------- shoulder 2:1 spur reduction (v3: replaces the counterbalance spring) ----------------
+# Both shoulder servos drive ONE pinion, one from each end, through torque-only dog couplings (like the yaw horn coupler),
+# so the servo shafts carry no side load. The pinion and the upper-arm gear each turn on two 608 bearings in the turntable.
+# Servo angle = -SH_RATIO * shoulder angle + offset (the pinion turns the opposite way to the gear).
+# The CAD pass owns the numbers below (it may change them); sim / control code must read them from here, never hard-code them.
+SH_RATIO = 2.0                                    # servo turns per shoulder turn
+SH_GEAR = dict(m=1.5, z_pinion=16, z_gear=32, face=10.0, backlash=0.15, pa_deg=20.0)
+SH_CENTER_DIST = SH_GEAR['m'] * (SH_GEAR['z_pinion'] + SH_GEAR['z_gear']) / 2   # 36 mm, pinion axis behind the shoulder axis
+SH_PINION_X = -SH_CENTER_DIST                     # pinion axis x in the yaw frame (z = H_SHOULDER)
