@@ -6,7 +6,7 @@ Frames: 'pinion' link = origin on the pinion axis (x = SH_PINION_X, z = H_SHOULD
 y layout: see SH_Y in params.py (|y| values, mirrored on both sides)."""
 import math
 import numpy as np
-from shapely.geometry import Point, box as sbox
+from shapely.geometry import Point, Polygon, box as sbox
 from shapely import affinity
 from params import *
 from lib import *
@@ -22,7 +22,7 @@ HUB_R_COLLAR = 9.5
 D_FLAT = 3.3                               # double-D half width (pinion ends), as the yaw shaft (d_flat 6.6)
 D1_FLAT = 2.0                              # single-D flat distance (gear stubs and plate sockets): 1.98 mm key
 NOTCH_DEG = 45.0                           # hub notches (and coupler dogs) at +-this + 0/180
-DOG_CLEAR_DEG = 3.0                        # notch half angle minus dog half angle (0.1 mm per side at r 8.1 is 0.7 deg; printed dogs come out fat, see report)
+DOG_CLEAR_DEG = 0.7                         # notch half angle minus dog half angle: 0.1 mm per side at the dogs' mean radius 8.1 mm (printed dogs come out fat: see the coupon)
 GEAR_PHASE = 8.125                         # gear tooth centre angle (upper-arm frame): a GAP is centred at 180 - SH_Q2_TIMING = 137.5
 Q_T = SH_Q2_TIMING
 
@@ -65,15 +65,22 @@ def mark_groove(a_deg, r0, r1, y_face, w=1.6, depth=1.0):
 # The pinion and the gear are NOT one piece with their shafts: a gear lying flat can only grow its shaft up from one face, and a standing gear
 # would need supports under its disc. So each is a flat disc with a keyed bore, plus two identical stubs (key + 8 mm journal + keyed end) that
 # slide in from both faces; loose 2.2 mm spacer rings on the journals set the axial position against the bearings' inner races.
-KEY_OVER = 0.08            # radial oversize of the printed key sockets (the stub keys are printed to size)
-PIN_D = (135.0, False)     # pinion keys / ends: double-D, flats' normal at 135 deg (invariant under the 180 deg turn about the 45 deg line, so the two stubs are one print)
-GEAR_D = (45.0, True)      # gear keys / ends: single D, flat at +45 deg (same invariance)
-SP = dict(od=11.0, id=8.3, t=2.2)   # spacer ring: inner race (11.5 OD) side only, 0.25 clear of the outer race
+KEY_OVER = 0.03            # radial oversize of the hex key sockets in the gear discs (printed holes come out about this much small: a snug, vise-or-thumb push fit)
+END_OVER = 0.03            # same for the double-D / single-D end sockets (hubs, arm plates)
+HEX_AF = 9.6               # stub key: hexagon, 5.54 corner radius (< the 5.75 inner race radius, so its 2.2 mm outside the gear face is the bearing's axial stop)
+PIN_D = (135.0, False)     # pinion ends: double-D, flats' normal at 135 deg (invariant under the 180 deg turn about the 45 deg line, so the two stubs / hubs are one print)
+GEAR_D = (45.0, True)      # gear ends: single D, flat at +45 deg (same invariance)
 
 
 def _dpoly(kind, off=0.0):
     ang, single = kind
     return d_poly(JR, D1_FLAT if single else D_FLAT, ang, off=off, single=single)
+
+
+def hex_poly(af, off=0.0):
+    R = (af / 2 + off) / math.cos(math.pi / 6)
+    c0 = math.radians(15.0)     # corners at 15 + 60k deg: invariant under the flip about the 45 deg line, so the two stubs fit one bore orientation
+    return Polygon([(R * math.cos(math.pi / 3 * i + c0), R * math.sin(math.pi / 3 * i + c0)) for i in range(6)])
 
 
 def rot_flip(shp):
@@ -86,20 +93,21 @@ def pinion():
     s = SH_Y
     pts = gear_pts(G['m'], G['z_pinion'], G['backlash'], phase_deg=0.0, pa_deg=G['pa_deg'])
     adds = [prism_xz(pts, -s['body'], s['body'])]
-    cuts = [prism_poly_y(_dpoly(PIN_D, KEY_OVER), -s['body'] - 1, s['body'] + 1), mark_groove(0.0, 8.0, R_P - 2.0, s['body'])]
+    cuts = [prism_poly_y(hex_poly(HEX_AF, KEY_OVER), -s['body'] - 1, s['body'] + 1), mark_groove(0.0, 7.0, R_P - 2.0, s['body'])]
     return build(adds, cuts)
 
 
-def _stub(kind, y_key0, y_key1, y_end, pilot):
-    """Stub on the +y side: key section y_key0..y_key1, round journal y_key1..14.2, keyed end 14.2..y_end (all |y|)."""
-    adds = [prism_poly_y(_dpoly(kind), y_key0, y_key1 + 0.01), cyl_y(0, 0, JR, y_key1, 14.2 + 0.01),
+def _stub(kind, y_end, pilot):
+    """Stub on the +y side: hex key 0.1..7.2 (the last 2.2 mm stand proud of the gear face and are the bearing's stop), round journal 7.2..14.2,
+    keyed end 14.2..y_end (all |y|)."""
+    adds = [prism_poly_y(hex_poly(HEX_AF), 0.1, 7.2 + 0.01), cyl_y(0, 0, JR, 7.2, 14.2 + 0.01),
             prism_poly_y(_dpoly(kind), 14.2, y_end)]
     cuts = [cyl_y(0, 0, M2_PILOT / 2, y_end - 5.0, y_end + 1.0)] if pilot else []
     return build(adds, cuts)
 
 
 def pinion_stub(flip=False):
-    sh = _stub(PIN_D, 0.1, SH_Y['body'] - 0.1, 20.3, False)
+    sh = _stub(PIN_D, 20.3, False)
     return rot_flip(sh) if flip else sh
 
 
@@ -108,16 +116,11 @@ def pinion_hub(flip=False):
     flip=True gives the -y one (the same print turned over, see rot_flip)."""
     s = SH_Y
     adds = [cyl_y(0, 0, BOSS_R, 14.2, s['collar_in'] + 0.01), cyl_y(0, 0, HUB_R_COLLAR, s['collar_in'], s['collar_out'])]
-    cuts = [prism_poly_y(_dpoly(PIN_D, KEY_OVER), 13.0, 20.9)]
+    cuts = [prism_poly_y(_dpoly(PIN_D, END_OVER), 13.0, 20.9)]
     for a in (NOTCH_DEG, NOTCH_DEG + 180.0):
         cuts.append(sector_xz(6.4, 11.5, a, NOTCH_DEG_HALF, s['collar_out'] - 4.5, s['collar_out'] + 1.0))
     sh = build(adds, cuts)
     return rot_flip(sh) if flip else sh
-
-
-def sh_spacer():
-    """Spacer ring on a journal, between a gear face (|y| 5.0) and the bearing's inner race (|y| 7.2). Modelled flat (axis y), centred on y = 0.."""
-    return build([cyl_y(0, 0, SP['od'] / 2, 0, SP['t'])], [cyl_y(0, 0, SP['id'] / 2, -1, SP['t'] + 1)])
 
 
 COUPLER_SH = dict(t=4.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
@@ -151,14 +154,14 @@ def gear_sector():
     a0, a1 = SH_GEAR_ARC
     wedge = sector_xz(0.0, R_G + 5.0, (a0 + a1) / 2, (a1 - a0) / 2, -s['body'] - 1, s['body'] + 1)
     adds = [full.intersect(wedge), cyl_y(0, 0, 9.0, -s['body'], s['body'])]
-    cuts = [prism_poly_y(_dpoly(GEAR_D, KEY_OVER), -s['body'] - 1, s['body'] + 1),
+    cuts = [prism_poly_y(hex_poly(HEX_AF, KEY_OVER), -s['body'] - 1, s['body'] + 1),
             mark_groove(180.0 - Q_T, 13.0, R_G - 1.0, s['body'])]            # timing groove on the +y face at the marked gap (arm angle 180 - Q_T)
     return build(adds, cuts)
 
 
 def gear_stub(flip=False):
     """Stub for the gear: key, journal, single-D end to |y| 29.6 (the arm plate's boss slides over it), M2 pilot in the end."""
-    sh = _stub(GEAR_D, 0.1, SH_Y['body'] - 0.1, 29.6, True)
+    sh = _stub(GEAR_D, 29.6, True)
     return rot_flip(sh) if flip else sh
 
 

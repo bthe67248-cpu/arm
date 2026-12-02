@@ -13,7 +13,7 @@ SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
 SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
                'pinion': 1.0, 'shoulder_gear': 1.0, 'pinion_stub_L': 1.0, 'pinion_stub_R': 1.0, 'shoulder_stub_L': 1.0, 'shoulder_stub_R': 1.0,
-               'pinion_hub_L': 1.0, 'pinion_hub_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0, 'sh_spacer': 1.0}   # v3 shoulder drive parts: printed solid (gear teeth, keys, dogs)   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
+               'pinion_hub_L': 1.0, 'pinion_hub_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0}   # v3 shoulder drive parts: printed solid (gear teeth, keys, dogs)   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
 
 
 def R_axis(axis, deg):
@@ -26,7 +26,7 @@ def R_axis(axis, deg):
 PRINT_R = {
     'upper_arm_plate_L': R_axis((1, 0, 0), -90), 'upper_arm_plate_R': R_axis((1, 0, 0), 90),
     'shoulder_cap_L': R_axis((1, 0, 0), 180), 'shoulder_cap_R': R_axis((1, 0, 0), 180),
-    'pinion': R_axis((1, 0, 0), 90), 'shoulder_gear': R_axis((1, 0, 0), 90), 'sh_spacer': R_axis((1, 0, 0), 90),
+    'pinion': R_axis((1, 0, 0), 90), 'shoulder_gear': R_axis((1, 0, 0), 90), 
     'pinion_stub_L': R_axis((1, 0, 0), 90), 'pinion_stub_R': R_axis((1, 0, 0), -90),
     'shoulder_stub_L': R_axis((1, 0, 0), 90), 'shoulder_stub_R': R_axis((1, 0, 0), -90),
     'pinion_hub_L': R_axis((1, 0, 0), -90), 'pinion_hub_R': R_axis((1, 0, 0), 90),

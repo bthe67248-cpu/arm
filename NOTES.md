@@ -1,6 +1,6 @@
 # Robot arm from Feetech HD1910M serial servos (v2)
 
-A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. A spring on the shoulder takes most of the arm's weight off the servos. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
+A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. The v3 shoulder has no spring: both servos drive one printed 16T pinion that meshes with a 32T sector on the upper arm (2:1), see `v3_reports/shoulder.md`. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
 
 Everything here is parametric Python (CadQuery + MuJoCo). Change `cad/params.py`, then rebuild (see "Rebuild" at the end). The step-by-step build guide is `build-guide/index.html` (see "Build guide").
 
@@ -22,7 +22,7 @@ If anything is tight, change the matching value in `params.py` and rebuild. Do t
 | Joint | Servos | Range (deg) | Notes |
 |---|---|---|---|
 | Yaw | 1 (id 11) | ±115 | Stands on two 608 bearings with an M3×30 shaft bolt, so the servo carries no side load. The limit keeps the forearm clear of the mast. |
-| Shoulder | 2 (21, 22) | −15…100 | Pair, back to back. A spring takes most of the weight (see "Shoulder spring"). |
+| Shoulder | 2 (21, 22) | −15…100 | Pair, horns inward, both driving one pinion; 2:1 printed reduction (v3, `v3_reports/shoulder.md`). |
 | Elbow | 2 (31, 32) | −128…20 | Pair. The plates collide at −132. The IK only uses elbow-up. |
 | Wrist pitch | 1 (41) | −90…105 | |
 | Wrist roll | 1 (51) | ±95 | Kept off the encoder seam. The gripper is symmetric under a half turn, so ±90 covers every grip angle. |
@@ -32,7 +32,7 @@ If anything is tight, change the matching value in `params.py` and rebuild. Do t
 - **Lengths:** shoulder axis 86.5 mm above the underside of the base plate, so 87.5 mm above the desk with the 1 mm tape. Upper arm 110, forearm 100. Wrist axis to the tool centre point 125 mm (13 mm in from the fingertips), about 138 mm to the tips. Table reach is 80–320 mm.
 - **Base:** one flat print, no supports, 100 % infill: a 5 mm nose plate (a disc segment of radius 68 mm around the yaw axis), a 12 mm rear bar (x −125…−62, y ±100), a 70 × 68 mm core 46 mm tall around the yaw servo pocket, and the mast column (12 mm walls) at the back right. It has no feet. Under it go 6 foam tape pads (98 cm² in all); or screw it down through its 6 holes, or clamp the rear bar and the nose rim. The plate never limits a table pick: the closest pick is 80 mm out at every yaw (78 mm is the nearest the plate itself would allow).
 - **Mast:** 20×20 aluminium tube in the back-right corner of the base. The boom is 250 mm, with the A010 lens at x = 120 mm, about 425 mm above the base.
-- **Shoulder spring:** an extension spring between a post on the turntable (pin A) and a fin on the elbow cradle with three pin holes (B0, B1, B2). B1 is the default and fits a spring close to the spec in BOM.md. Steel M3×12 pins go into captive nuts. Full study, spec and trimming steps: `v2_reports/spring.md`. Numbers live in `SPRING` in `cad/params.py`; `sim/build_model.py` writes `control/spring.json` from them, and `control/pairing.py` subtracts the spring's lift from the shoulder feed-forward.
+- **Shoulder spring (v2, REMOVED in v3; text below is v2 history):** an extension spring between a post on the turntable (pin A) and a fin on the elbow cradle with three pin holes (B0, B1, B2). B1 is the default and fits a spring close to the spec in BOM.md. Steel M3×12 pins go into captive nuts. Full study, spec and trimming steps: `v2_reports/spring.md`. Numbers live in `SPRING` in `cad/params.py`; `sim/build_model.py` writes `control/spring.json` from them, and `control/pairing.py` subtracts the spring's lift from the shoulder feed-forward.
 
 ## Weights (online part weights, printed parts at 30–50 % PLA)
 
@@ -285,7 +285,7 @@ The spring cannot be shown as a rigid part going in through two slots that face 
 - **Servos:** 8, with pairs on the shoulder and elbow, not the wrist. The wrist pitch peaks at about 0.14 N·m with 50 g, about half of rated.
 - **Yaw:** carried on bearings, so its servo only turns the arm and carries no side load.
 - **Base:** a flat plate with tape pads. Tape, screws and clamps all work; tape is the default because it needs nothing else to buy.
-- **Shoulder spring:** pin A at the post on the turntable, pin B in fin hole B1. B0 and B2 are for a spring that turns out stiffer or softer than the spec.
+- **Shoulder spring (v2, REMOVED in v3; text below is v2 history):** pin A at the post on the turntable, pin B in fin hole B1. B0 and B2 are for a spring that turns out stiffer or softer than the spec.
 - **Park pose:** shoulder 100, elbow −10, wrist 0, gripper 25. The arm leans back about 10° onto the post stop and stays up with the torque off.
 - **Gripper:** geared fingers, pads square at a 30 mm grip, opening to about 50 mm.
 - **Overhead camera:** the A010 on a 20×20 tube mast. Wood or 2020 extrusion work the same.

@@ -1,23 +1,33 @@
 {
  "upper from pose [0, 0, 0, 0, 0, 0] toward 200": {
-  "last_free_deg": 102,
-  "first_hit_deg": 104,
+  "last_free_deg": 64,
+  "first_hit_deg": 66,
   "hits": [
    [
-    "upper_arm_spacer",
-    "turntable",
-    30.8
+    "finger_L",
+    "a010_holder",
+    3.8
+   ],
+   [
+    "finger_R",
+    "a010_holder",
+    3.8
    ]
   ]
  },
  "upper from pose [0, 0, 0, 0, 0, 0] toward -90": {
-  "last_free_deg": -8,
-  "first_hit_deg": -10,
+  "last_free_deg": -12,
+  "first_hit_deg": -14,
   "hits": [
+   [
+    "gripper_frame",
+    "table",
+    -3.6
+   ],
    [
     "servo_gripper",
     "table",
-    -2.0
+    -6.0
    ]
   ]
  },
@@ -28,22 +38,22 @@
    [
     "wrist_cradle",
     "table",
-    -28.0
+    -12.5
    ],
    [
     "wrist_bracket",
     "table",
-    -45.5
+    -30.0
    ],
    [
     "gripper_frame",
     "table",
-    -103.5
+    -88.0
    ],
    [
     "gripper_cover",
     "table",
-    -111.0
+    -95.5
    ]
   ]
  },
@@ -54,39 +64,28 @@
    [
     "wrist_cradle",
     "table",
-    -28.0
+    -12.5
    ],
    [
     "wrist_bracket",
     "table",
-    -45.5
+    -30.0
    ],
    [
     "gripper_frame",
     "table",
-    -103.5
+    -88.0
    ],
    [
     "gripper_cover",
     "table",
-    -111.0
+    -95.5
    ]
   ]
  },
  "fore from pose [0, 90, 0, 0, 0, 0] toward 180": {
-  "last_free_deg": 94,
-  "first_hit_deg": 96,
-  "hits": [
-   [
-    "forearm_spacer",
-    "elbow_cradle",
-    81.5
-   ]
-  ]
- },
- "fore from pose [0, 90, 0, 0, 0, 0] toward -180": {
-  "last_free_deg": -130,
-  "first_hit_deg": -132,
+  "last_free_deg": 130,
+  "first_hit_deg": 132,
   "hits": [
    [
     "forearm_plate_L",
@@ -97,6 +96,22 @@
     "forearm_plate_R",
     "upper_arm_plate_R",
     2.4
+   ]
+  ]
+ },
+ "fore from pose [0, 90, 0, 0, 0, 0] toward -180": {
+  "last_free_deg": -24,
+  "first_hit_deg": -26,
+  "hits": [
+   [
+    "finger_L",
+    "a010_holder",
+    23.0
+   ],
+   [
+    "finger_R",
+    "a010_holder",
+    23.0
    ]
   ]
  },
@@ -147,24 +162,24 @@
   "first_hit_deg": 0,
   "hits": [
    [
-    "wrist_cradle",
-    "table",
-    -14.6
-   ],
-   [
     "wrist_bracket",
     "table",
-    -41.3
+    -25.8
    ],
    [
     "gripper_frame",
     "table",
-    -92.1
+    -76.6
    ],
    [
     "gripper_cover",
     "table",
-    -80.0
+    -64.5
+   ],
+   [
+    "finger_L",
+    "table",
+    -108.9
    ]
   ]
  },
@@ -173,24 +188,24 @@
   "first_hit_deg": 0,
   "hits": [
    [
-    "wrist_cradle",
-    "table",
-    -14.6
-   ],
-   [
     "wrist_bracket",
     "table",
-    -41.3
+    -25.8
    ],
    [
     "gripper_frame",
     "table",
-    -92.1
+    -76.6
    ],
    [
     "gripper_cover",
     "table",
-    -80.0
+    -64.5
+   ],
+   [
+    "finger_L",
+    "table",
+    -108.9
    ]
   ]
  },

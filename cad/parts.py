@@ -197,6 +197,9 @@ def turntable():
         adds.append(box((-33.0, ry[0], p0), (-23.5, ry[1], H - 11.0)))                     # low rib under the case screws
         adds.append(box((-62.0, ry[0], p0), (-52.0, ry[1], H - 11.0)))
         cuts += SHD.bearing_bores(sg, 0.0) + SHD.bearing_bores(sg, SH_PINION_X)
+        for (wx0, wx1) in ((-47.0, -26.0), (-19.0, 3.0)):                                    # lightening windows through the bearing wall: 45 deg roof corners, flat roof <= 14 mm (prints without support)
+            zc0, zc1 = p1 + 4.5, p1 + 12.5
+            cuts.append(prism_xz([(wx0, zc0), (wx1, zc0), (wx1 - 4.0, zc1), (wx0 + 4.0, zc1)], wy[0] - 1, wy[1] + 1))
         yc = sg * (s['wall_in'] + s['wall_out']) / 2
         for x in SH_BOLTS_X:                                                               # cap screws: captive nut under the split plane, slides in from the outer face
             cuts.append(cyl((x, yc, H + 1.0), NZ, M3_CLEAR / 2, 6.5))
@@ -258,7 +261,7 @@ def upper_arm_plate(side):
     ya, yb = sorted((side * s['boss_out'], side * YOKE_IN))
     boss = SHD.cyl_y(0, 0, 9.0, ya, yb)
     ys0, ys1 = sorted((side * (s['boss_out'] - 1.0), side * 29.75))
-    sock = SHD.prism_poly_y(SHD._dpoly(SHD.GEAR_D, 0.15), ys0, ys1)
+    sock = SHD.prism_poly_y(SHD._dpoly(SHD.GEAR_D, SHD.END_OVER), ys0, ys1)
     csk = m2_csk((0, side * YOKE_OUT, 0), (0, side, 0), YOKE_OUT - 29.75)
     return link_plate(side, L2, None, SPACER_X0, extra_adds=[boss], extra_cuts=[sock] + csk)
 
@@ -580,7 +583,14 @@ def fit_coupon():
     pp = PIVOT_PIN
     h1 = box((126, -9, 0), (144, 9, 3.0)).cut(cyl((135, 0, -1), Z, pp['bore'] / 2, 1 + 2.2), bore_chamfer((135, 0, 0), Z, pp['bore'] / 2, 0.4))
     h2 = cyl((135, 30, 0), Z, pp['d'] / 2, 5.0 - 0.4).fuse(cone((135, 30, 5.0 - 0.4), Z, pp['d'] / 2, pp['d'] / 2 - 0.4, 0.4))
-    return build([a, b, c, d, e, fs, fp, g, h1, h2])
+    # I / J: the shoulder's press-fit drive joints. I = block with the hex key socket (gear discs) and the double-D end socket (hubs); J = the matching
+    #        hex rod and double-D rod. Push them together by hand or in a vise: snug, no rocking. Too tight: raise KEY_OVER / END_OVER in shoulder.py; loose: lower.
+    def pxy(poly, cx, cy, z0, z1):
+        return prism_xy([(x + cx, y + cy) for x, y in list(poly.exterior.coords)[:-1]], z0, z1)
+    pin_d = lambda off: SHD.d_poly(SHD.JR, SHD.D_FLAT, 0.0, off=off)
+    blk = box((92, 50, 0), (122, 70, 8)).cut(pxy(SHD.hex_poly(SHD.HEX_AF, SHD.KEY_OVER), 101, 60, -1, 9), pxy(pin_d(SHD.END_OVER), 113, 60, -1, 9))
+    rods = [pxy(SHD.hex_poly(SHD.HEX_AF), 131, 60, 0, 12), pxy(pin_d(0.0), 143, 60, 0, 12)]
+    return build([a, b, c, d, e, fs, fp, g, h1, h2, blk] + rods)
 
 
 PARTS = {
@@ -604,7 +614,6 @@ PARTS = {
     'shoulder_gear': (SHD.gear_sector, 'upper', 1),
     'shoulder_stub_L': (lambda: SHD.gear_stub(False), 'upper', 1),
     'shoulder_stub_R': (lambda: SHD.gear_stub(True), 'upper', 1),
-    'sh_spacer': (SHD.sh_spacer, 'none', 4),       # four identical rings; placed by SPACERS below (the model of the part itself sits at y = 0..2.2)
     'upper_arm_plate_L': (lambda: upper_arm_plate(+1), 'upper', 1),
     'upper_arm_plate_R': (lambda: upper_arm_plate(-1), 'upper', 1),
     'upper_arm_spacer': (lambda: link_spacer(SPACER_X0), 'upper', 1),
@@ -632,8 +641,3 @@ SERVOS = {
     'gripper': (FR_GRIP, 'roll'),
 }
 
-
-# the four spacer rings (axis along y): (name, link, centre-x in that link, y0 of the ring). Pinion rings sit between the pinion face (|y| 5.0)
-# and the inner race (7.2); gear rings likewise on the shoulder axis.
-SPACERS = [('sh_spacer_pin_L', 'pinion', 0.0, SH_Y['body']), ('sh_spacer_pin_R', 'pinion', 0.0, -SH_Y['body'] - 2.2),
-           ('sh_spacer_gear_L', 'upper', 0.0, SH_Y['body']), ('sh_spacer_gear_R', 'upper', 0.0, -SH_Y['body'] - 2.2)]

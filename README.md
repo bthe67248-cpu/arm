@@ -1,15 +1,15 @@
 # Servo robot arm
 
-A 5-axis desktop arm built from 8 Feetech HD1910M serial bus servos, with a two-finger pinch gripper. The shoulder and elbow each use two servos working together. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape, and a spring on the shoulder takes most of the arm's weight off the servos. A Grove Vision AI V2 camera (XIAO ESP32S3 + OV5647) rides on the gripper for tracking, and a MaixSense A010 depth camera looks down from a mast to measure object heights.
+A 5-axis desktop arm built from 8 Feetech HD1910M serial bus servos, with a two-finger pinch gripper. The shoulder and elbow each use two servos working together. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape and the shoulder is a printed 2:1 spur reduction driven by both servos on one pinion. A Grove Vision AI V2 camera (XIAO ESP32S3 + OV5647) rides on the gripper for tracking, and a MaixSense A010 depth camera looks down from a mast to measure object heights.
 
-All the parts are parametric Python (CadQuery), and the arm is simulated in MuJoCo. There is one M2 screw (M2×6 countersunk) and one M3 screw (M3×12, plus an M3×30 yaw bolt), with M3 nuts that sit in slots printed into the parts (no heat-set inserts or grub screws), two 608 bearings, an extension spring and 20×20 aluminium tube. About 810 g of PLA prints the whole arm, so one 1 kg spool is enough.
+All the parts are parametric Python (CadQuery), and the arm is simulated in MuJoCo. There is one M2 screw (M2×6 countersunk) and one M3 screw (M3×12, plus an M3×30 yaw bolt), with M3 nuts that sit in slots printed into the parts (no heat-set inserts or grub screws), six 608 bearings and 20×20 aluminium tube. About 870 g of PLA prints the whole arm, so one 1 kg spool is enough.
 
 ## What's here
 
 | Folder / file | What it holds |
 |---|---|
-| `NOTES.md` | Design notes: layout, weights, joint ranges, torque and reach results with the spring, staying on the desk, print settings, wiring, cameras, what v2 changed, rebuild steps |
-| `BOM.md` | Parts list: servos, screws, spring, foam tape, electrical parts, printed parts and filament totals |
+| `NOTES.md` | Design notes: layout, weights, joint ranges, torque and reach results (v2 numbers, with the spring), staying on the desk, print settings, wiring, cameras, what v2 changed, rebuild steps |
+| `BOM.md` | Parts list: servos, screws, bearings, foam tape, electrical parts, printed parts and filament totals |
 | `out/stl/` | Printable parts. Print `fit_coupon.stl` first |
 | `out/step/` | STEP files of each part and the assembled arm |
 | `out/renders/` | Pictures of the arm |
@@ -17,6 +17,7 @@ All the parts are parametric Python (CadQuery), and the arm is simulated in MuJo
 | `sim/` | MuJoCo and URDF models, plus the torque, motion, tipping, camera and cube-grab checks and their results |
 | `control/` | Code to drive the paired servos as one joint (`pairing.py`) and its tests |
 | `build-guide/` | Animated 3D step-by-step build guide, with the arm grabbing a cube, and the checker that verifies every step |
+| `v3_reports/` | v3 reports: `shoulder.md` (spring removed, geared shoulder) |
 | `v2_reports/` | The reports behind the v2 redesign: base, fasteners, servo load and spring, build guide |
 | `practice/` | Lessons that use the arm's real numbers |
 | `software-guide/` | Software guide: ROS 2, inverse kinematics, MATLAB, vision and training, with code snippets |

@@ -92,10 +92,10 @@
    61.0,
    47.0
   ],
-  "solid_cc": 82.58,
-  "est_mass_g_30pct": 59.1,
-  "est_mass_g_50pct": 71.5,
-  "solid_fraction": 0.4
+  "solid_cc": 76.62,
+  "est_mass_g_30pct": 57.8,
+  "est_mass_g_50pct": 68.4,
+  "solid_fraction": 0.44
  },
  "shoulder_cap_L": {
   "link": "yaw",
@@ -134,38 +134,38 @@
    27.0,
    10.0
   ],
-  "solid_cc": 3.86,
-  "est_mass_g_30pct": 4.8,
-  "est_mass_g_50pct": 4.8,
-  "solid_fraction": 0.73
+  "solid_cc": 3.52,
+  "est_mass_g_30pct": 4.4,
+  "est_mass_g_50pct": 4.4,
+  "solid_fraction": 0.81
  },
  "pinion_stub_L": {
   "link": "pinion",
   "qty": 1,
-  "print": "standing on its key end, no supports (print 2: L and R are the same print)",
+  "print": "standing on its hex end, no supports (print 2: L and R are the same print)",
   "bbox_mm": [
-   8.0,
-   8.0,
+   10.7,
+   10.7,
    20.2
   ],
-  "solid_cc": 0.96,
-  "est_mass_g_30pct": 1.2,
-  "est_mass_g_50pct": 1.2,
-  "solid_fraction": 0.71
+  "solid_cc": 1.19,
+  "est_mass_g_30pct": 1.5,
+  "est_mass_g_50pct": 1.5,
+  "solid_fraction": 0.67
  },
  "pinion_stub_R": {
   "link": "pinion",
   "qty": 1,
-  "print": "standing on its key end, no supports (same print as _L)",
+  "print": "standing on its hex end, no supports (same print as _L)",
   "bbox_mm": [
-   8.0,
-   8.0,
+   10.7,
+   10.7,
    20.2
   ],
-  "solid_cc": 0.96,
-  "est_mass_g_30pct": 1.2,
-  "est_mass_g_50pct": 1.2,
-  "solid_fraction": 0.71
+  "solid_cc": 1.19,
+  "est_mass_g_30pct": 1.5,
+  "est_mass_g_50pct": 1.5,
+  "solid_fraction": 0.67
  },
  "pinion_hub_L": {
   "link": "pinion",
@@ -176,10 +176,10 @@
    19.0,
    7.6
   ],
-  "solid_cc": 1.25,
-  "est_mass_g_30pct": 1.5,
-  "est_mass_g_50pct": 1.5,
-  "solid_fraction": 0.94
+  "solid_cc": 1.27,
+  "est_mass_g_30pct": 1.6,
+  "est_mass_g_50pct": 1.6,
+  "solid_fraction": 0.92
  },
  "pinion_hub_R": {
   "link": "pinion",
@@ -190,10 +190,10 @@
    19.0,
    7.6
   ],
-  "solid_cc": 1.25,
-  "est_mass_g_30pct": 1.5,
-  "est_mass_g_50pct": 1.5,
-  "solid_fraction": 0.94
+  "solid_cc": 1.27,
+  "est_mass_g_30pct": 1.6,
+  "est_mass_g_50pct": 1.6,
+  "solid_fraction": 0.92
  },
  "shoulder_coupler_L": {
   "link": "pinion",
@@ -232,52 +232,38 @@
    38.9,
    10.0
   ],
-  "solid_cc": 8.04,
-  "est_mass_g_30pct": 10.0,
-  "est_mass_g_50pct": 10.0,
-  "solid_fraction": 0.5
+  "solid_cc": 7.65,
+  "est_mass_g_30pct": 9.5,
+  "est_mass_g_50pct": 9.5,
+  "solid_fraction": 0.54
  },
  "shoulder_stub_L": {
   "link": "upper",
   "qty": 1,
-  "print": "standing on its key end, no supports (print 2: same print as _R)",
+  "print": "standing on its hex end, no supports (print 2: same print as _R)",
   "bbox_mm": [
-   8.0,
-   8.0,
+   10.7,
+   10.7,
    29.5
   ],
-  "solid_cc": 1.26,
-  "est_mass_g_30pct": 1.6,
-  "est_mass_g_50pct": 1.6,
-  "solid_fraction": 0.75
+  "solid_cc": 1.52,
+  "est_mass_g_30pct": 1.9,
+  "est_mass_g_50pct": 1.9,
+  "solid_fraction": 0.71
  },
  "shoulder_stub_R": {
   "link": "upper",
   "qty": 1,
-  "print": "standing on its key end, no supports (same print as _L)",
+  "print": "standing on its hex end, no supports (same print as _L)",
   "bbox_mm": [
-   8.0,
-   8.0,
+   10.7,
+   10.7,
    29.5
   ],
-  "solid_cc": 1.26,
-  "est_mass_g_30pct": 1.6,
-  "est_mass_g_50pct": 1.6,
-  "solid_fraction": 0.75
- },
- "sh_spacer": {
-  "link": "none",
-  "qty": 4,
-  "print": "flat (print 4)",
-  "bbox_mm": [
-   11.0,
-   11.0,
-   2.2
-  ],
-  "solid_cc": 0.09,
-  "est_mass_g_30pct": 0.1,
-  "est_mass_g_50pct": 0.1,
-  "solid_fraction": 1.0
+  "solid_cc": 1.52,
+  "est_mass_g_30pct": 1.9,
+  "est_mass_g_50pct": 1.9,
+  "solid_fraction": 0.71
  },
  "upper_arm_plate_L": {
   "link": "upper",
@@ -288,10 +274,10 @@
    24.0,
    17.2
   ],
-  "solid_cc": 10.6,
+  "solid_cc": 10.64,
   "est_mass_g_30pct": 9.2,
-  "est_mass_g_50pct": 10.3,
-  "solid_fraction": 0.58
+  "est_mass_g_50pct": 10.4,
+  "solid_fraction": 0.57
  },
  "upper_arm_plate_R": {
   "link": "upper",
@@ -302,10 +288,10 @@
    24.0,
    17.2
   ],
-  "solid_cc": 10.6,
+  "solid_cc": 10.64,
   "est_mass_g_30pct": 9.2,
-  "est_mass_g_50pct": 10.3,
-  "solid_fraction": 0.58
+  "est_mass_g_50pct": 10.4,
+  "solid_fraction": 0.57
  },
  "upper_arm_spacer": {
   "link": "upper",
@@ -494,13 +480,13 @@
   "qty": 1,
   "print": "flat",
   "bbox_mm": [
-   158.0,
-   78.3,
+   160.3,
+   100.0,
    12.0
   ],
-  "solid_cc": 18.99,
-  "est_mass_g_30pct": 19.3,
-  "est_mass_g_50pct": 20.5,
-  "solid_fraction": 0.74
+  "solid_cc": 24.28,
+  "est_mass_g_30pct": 24.1,
+  "est_mass_g_50pct": 25.8,
+  "solid_fraction": 0.72
  }
 }

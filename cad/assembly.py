@@ -69,13 +69,9 @@ def load_meshes(rebuild=False):
         return pickle.load(open(CACHE, 'rb'))
     meshes = {}
     for name, (fn, link, qty) in P.PARTS.items():
-        if link == 'none':
-            continue
         shp = fn()
         m = shape_to_mesh(shp)
         meshes[name] = (link, m, 'part')
-    for name, link, xc, y0 in P.SPACERS:
-        meshes[name] = (link, shape_to_mesh(transform(P.PARTS['sh_spacer'][0](), np.eye(3), (xc, y0, 0.0))), 'part')
     for name, (fr, link) in P.SERVOS.items():
         m = shape_to_mesh(servo_dummy(fr))
         meshes['servo_' + name] = (link, m, 'servo')
