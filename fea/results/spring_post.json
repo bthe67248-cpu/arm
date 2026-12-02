@@ -1,0 +1,39 @@
+{
+ "tag": "spring_post",
+ "F_N": 12.2,
+ "limits_MPa": {
+  "sustained_inplane": 10.0,
+  "sustained_across": 4.444444444444445
+ },
+ "worst_over_directions": {
+  "turntable": {
+   "vm": 13.383250326536057,
+   "vm_far": 13.383250326536057,
+   "p1": 13.073197659165862,
+   "p1_far": 11.888914616149563,
+   "s_in": 11.887572533290673,
+   "s_in_far": 11.887572533290673,
+   "s_n": 7.2004852294921875,
+   "s_n_far": 4.520692825317383,
+   "tau_n": 4.359390885067397,
+   "tau_n_far": 2.486907675764848,
+   "vm_at": [
+    -29.3,
+    -18.0,
+    89.3
+   ],
+   "vm_sm": 4.5169403086411615,
+   "p1_sm": 3.679579794516443,
+   "s_in_sm": 3.6786671478173156,
+   "s_n_sm": 2.2473902702331543,
+   "tau_n_sm": 1.46142294105773,
+   "vm_sm_at": [
+    -28.8,
+    -18.9,
+    89.7
+   ]
+  }
+ },
+ "h": 2.0,
+ "note": "vm_sm = von Mises smoothed over 1.5 mm; p1 = max in-plane principal; s_n = across-layer normal; *_far excludes elements touching the constraints"
+}

@@ -63,3 +63,12 @@ run the model without `--proto`.
 
 Solver notes: CalculiX 2.21 with SPOOLES only; run one solve at a time. If a mesh has an inverted curved tet the builder falls
 back to straight-sided mid-nodes and prints `[mesh] ... minSJ`.
+
+## Spring pin load (v2-spring)
+
+```bash
+python run_spring.py post --F 12.2 --h 2.0 --fine 1.2 --dirs 8     # post on the turntable   -> results/spring_post.json
+python run_spring.py fin 1 --F 12.2 --h 2.0 --fine 1.2 --dirs 8    # fin hole B1 on the elbow cradle (plates, spacer, cradle) -> results/spring_fin1.json
+```
+
+The shoulder spring pulls on the pin (rigid patch on the hole walls of both cheeks) with F along the spring axis, evaluated at `--dirs` shoulder angles from -15 to 100 for every fin hole and always at the full F (stress is linear in F: scale the numbers). The reactions are taken by the usual horn / servo-case patches, so the case is self-balanced. `run_models.py` still uses the cached loads of `results/loads_*.npz` (computed without the spring: the servo-only loads, conservative for the servo cases); the spring cases are added on top by superposition, not inside `run_models.py`. Do not regenerate `loads.py` with the spring on and feed it to `run_models.py`: the spring's pull on the arm would be counted at the shoulder joint without the pin load. `--fine` is the element size in the ball around the pin (1.2 to 0.9 mm changed the smoothed numbers by about 10 %; 0.8 mm with `--h 1.5` ran out of 14 GB).
