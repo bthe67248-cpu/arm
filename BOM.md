@@ -1,6 +1,6 @@
 # Bill of materials
 
-Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings, 20×20 aluminium tube and a little foam tape. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. There is one M2 screw kind (M2×6 countersunk) and one M3 screw length (M3×12; the M3×30 yaw bolt is the exception). Buy a few spares of every screw and nut.
+Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings, 20×20 aluminium tube and a little foam tape. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. There is one M2 screw kind (M2×6 countersunk) and one M3 screw length (M3×12; the M3×30 yaw bolt and the two M3×30 pinion screws are the exception). Buy a few spares of every screw and nut.
 
 The build guide (`build-guide/index.html`) places one fastener for every screw hole in the CAD, and `build-guide/verify_guide.py` checks that the guide's totals match this table.
 
@@ -19,8 +19,8 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 | M2×6 countersunk | 76 | Every servo case, horn, plate and camera screw, one kind: turntable 8 (shoulder servo cases), elbow cradle 8, wrist cradle 8, wrist bracket 12, forearm plates 8, gripper frame 8, left finger 4, yaw horn coupler 4, shoulder dog couplers 8 (4 per horn coupler), yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
 | M3×12 socket head, steel | 16 | Tower to base 4, mast clamp 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (2 per cheek, vertical, into the beam on the turntable) |
 | M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
-| M3 hex nut | 34 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (turntable rear beam, slid in from the outer side) |
-| M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
+| M3 hex nut | 36 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (turntable rear beam, slid in from the outer side), shoulder pinions 2 (hex pocket in the pinion's inner face, pressed in before the screw) |
+| M3×30 socket head + M3 nut | 3 | Yaw shaft bolt 1; one in each shoulder pinion, head on the journal end (through the cheek's end wall), nut in the pinion's inner-face pocket: clamps the layers of the journal and steels it, snug not tight (about 0.15 N·m) |
 | 608ZZ bearing | 8 | Yaw tower 2, shoulder pinion journals 4 (2 per cheek), upper arm plate hubs 2 (1 per plate) |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
 | Double-sided foam mounting tape, 1 mm thick | 6 | Six pads cut from it, 98 cm² in all (about 0.5 m of 25 mm wide tape, buy 1 m): under the base, see below |

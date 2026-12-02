@@ -92,7 +92,7 @@
    130.0,
    30.5
   ],
-  "solid_cc": 48.54,
+  "solid_cc": 48.55,
   "est_mass_g_30pct": 37.3,
   "est_mass_g_50pct": 43.9,
   "solid_fraction": 0.46
@@ -106,9 +106,9 @@
    30.0,
    30.0
   ],
-  "solid_cc": 27.36,
-  "est_mass_g_30pct": 20.2,
-  "est_mass_g_50pct": 24.1,
+  "solid_cc": 27.3,
+  "est_mass_g_30pct": 20.1,
+  "est_mass_g_50pct": 24.0,
   "solid_fraction": 0.42
  },
  "shoulder_cheek_R": {
@@ -120,9 +120,9 @@
    30.0,
    30.0
   ],
-  "solid_cc": 27.36,
-  "est_mass_g_30pct": 20.2,
-  "est_mass_g_50pct": 24.1,
+  "solid_cc": 27.3,
+  "est_mass_g_30pct": 20.1,
+  "est_mass_g_50pct": 24.0,
   "solid_fraction": 0.42
  },
  "pinion_L": {
@@ -134,10 +134,10 @@
    27.9,
    28.1
   ],
-  "solid_cc": 6.16,
-  "est_mass_g_30pct": 7.6,
-  "est_mass_g_50pct": 7.6,
-  "solid_fraction": 0.62
+  "solid_cc": 5.89,
+  "est_mass_g_30pct": 7.3,
+  "est_mass_g_50pct": 7.3,
+  "solid_fraction": 0.71
  },
  "pinion_R": {
   "link": "pinion",
@@ -148,10 +148,10 @@
    27.9,
    28.1
   ],
-  "solid_cc": 6.16,
-  "est_mass_g_30pct": 7.6,
-  "est_mass_g_50pct": 7.6,
-  "solid_fraction": 0.62
+  "solid_cc": 5.89,
+  "est_mass_g_30pct": 7.3,
+  "est_mass_g_50pct": 7.3,
+  "solid_fraction": 0.71
  },
  "shoulder_coupler_L": {
   "link": "pinion",

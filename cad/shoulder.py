@@ -87,10 +87,36 @@ def pinion(side):
     jb = Y['pocket_end'] - 0.1                                           # journal end (63.1), 0.1 short of the closed wall
     adds.append(cyl_ys(side, 0, 0, JR, Y['cheek_in'], jb - 0.5))
     adds.append(cone((0, side * (jb - 0.5), 0), (0, side, 0), JR, JR - 0.5, 0.5))     # 0.5 mm lead-in chamfer
+    fl = SH_SCREW['fillet']
+    adds.append(cone((0, side * Y['cheek_in'], 0), (0, side, 0), JR + fl, JR, fl))   # 45 deg fillet at the root of the journal (the weakest section, bending across the layers)
     cuts = [mark_groove(side, 0.0, 6.6, R_P - 1.0, Y['gear_out'])]
     for a in DOG_ANGLES:
         cuts.append(sector_xz(NOTCH_R[0], NOTCH_R[1], a, NOTCH_HALF, *ys(side, Y['gear_in'] - 1.0, Y['gear_in'] + Y['notch_depth'])))
+    cuts += pinion_screw_cuts(side)
+    pinion_screw_rec(side)
     return build(adds, cuts)
+
+
+def pinion_screw_cuts(side):
+    """M3x30 along the pinion axis: 3.1 mm hole through the whole pinion, hex pocket for the M3 nut in the inner face (opens to the bed, 2.8 deep; the nut sits on the
+    pocket ceiling at |y| 37.8). The screw head seats on the journal end (|y| 63.1), the tip ends 33.1 (1.9 below the pinion face, inside the coupler's centre hole)."""
+    S_ = SH_SCREW
+    jb = Y['pocket_end'] - 0.1
+    rc = S_['nut_af'] / math.sqrt(3)
+    hexp = [(rc * math.cos(math.radians(60 * i + 30)), rc * math.sin(math.radians(60 * i + 30))) for i in range(6)]
+    return [cyl_ys(side, 0, 0, S_['hole'] / 2, Y['gear_in'] - 1.0, jb + 1.0),
+            prism_xz(hexp, *ys(side, Y['gear_in'] - 1.0, Y['gear_in'] + S_['nut_t']))]
+
+
+def pinion_screw_rec(side):
+    """Hook for cad/holes_v3.py (records the M3x30 screw of the pinion); does nothing here."""
+    return None
+
+
+def screw_patches(side):
+    """Face rings where the M3x30 clamps the pinion (for the FEA): head on the journal end, nut on the pocket ceiling (pinion frame, y absolute)."""
+    S_ = SH_SCREW
+    return dict(head_y=side * (Y['pocket_end'] - 0.1), nut_y=side * (Y['gear_in'] + S_['nut_t']), r0=S_['hole'] / 2 + 0.02, r1=S_['head_d'] / 2)
 
 
 def horn_coupler_sh(side):
@@ -146,7 +172,8 @@ def cheek(side):
             cyl_ys(side, 0.0, H, BOSS_R, Y['gear_out'] - 0.01, Y['cheek_in'] + 0.01),   # pin boss (the plate bearing's stop)
             cyl_ys(side, 0.0, H, JR, pin0 + 0.5, Y['gear_out'] + 0.01),                 # pin: inner race 39.8 .. 46.8
             cone((0.0, side * pin0, H), (0, side, 0), JR - 0.5, JR, 0.5)]               # 0.5 mm lead-in
-    cuts = [cyl_ys(side, xp, H, POCKET_R, Y['cheek_in'] - 1.0, Y['pocket_end'])]          # two 608 (14.0) in 14.2
+    cuts = [cyl_ys(side, xp, H, POCKET_R, Y['cheek_in'] - 1.0, Y['pocket_end']),          # two 608 (14.0) in 14.2
+            cyl_ys(side, xp, H, SH_SCREW['cheek_hole'] / 2, Y['pocket_end'] - 0.01, Y['cheek_out'] + 1.0)]   # head hole through the end wall (M3x30 head 5.5 x 3, key access)
     for (bx, by) in SH_CHEEK_BOLTS:                                                      # foot screws: M3x12 vertical, head on the flange top (z 84)
         cuts += m3_cb((bx, side * by, SH_BEAM_TOP + SH_FLANGE_T), (0, 0, 1), SH_FLANGE_T + 1.0, cb=0)
     cuts += cheek_pocket(side, y0, y1)

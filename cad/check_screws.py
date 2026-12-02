@@ -41,6 +41,18 @@ for part, recs in H.items():
         bad += not ok
         tot += 1
         print(f"{part:14s} M3x12 seat->nut centre {seat:.2f}  tip past nut {past:.2f}  slot exit {s['open_len']:.2f} {'ok' if ok else 'BAD'}")
+# v3 shoulder pinion screws: M3x30 along each pinion axis (no holes_v3 record; geometry straight from params.SH_Y / SH_SCREW).
+from params import SH_Y, SH_SCREW as SC
+head_seat = SH_Y['pocket_end'] - 0.1                      # |y| of the journal end the head seats on
+tip = head_seat - SC['len']                                 # socket-head length is under the head
+nut_top = SH_Y['gear_in'] + SC['nut_t']                   # |y| of the pocket ceiling the nut sits on
+below_face = SH_Y['gear_in'] - tip                        # tip below the pinion's inner face
+past_nut = (nut_top - 2.4) - tip                            # thread past the nut's far face (nut 2.4 thick, seated on the ceiling)
+cpl_face = SH_Y['cpl_in'] + SH_Y['cpl_t']
+ok = (past_nut >= 1.0) and (tip > SH_Y['cpl_in'] + 1.0) and (SC['hole'] >= 3.0) and (SC['cheek_hole'] > SC['head_d'] + 0.5)
+bad += not ok
+print(f"Pinion M3x30 x2: head seat |y| {head_seat:.1f}, tip |y| {tip:.1f} ({below_face:.1f} below the pinion face), thread past nut {past_nut:.1f}, head hole {SC['cheek_hole']} in the cheek {'ok' if ok else 'BAD'}")
+tot += 2
 # OV5647 board: M2x6 countersunk, head on the board side. The 90 deg-ish cone (r 1.9 -> 1.0 over 1.2 mm) seats where it fills the board hole.
 from params import CAM_SCREW as CS
 r_hole = CS['board_hole_d'] / 2

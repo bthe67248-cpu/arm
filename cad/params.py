@@ -240,6 +240,10 @@ SH_Y = dict(cpl_in=29.5, cpl_t=4.0, dog_h=5.0,   # coupler disc on the horn (29.
             pocket_end=49.0 + 14.2,              # pinion bearing pocket: two 608 against the closed end wall
             cheek_out=65.0,                      # outer face of the cheek (end wall 1.8)
             pl_floor=39.6, pl_recess=38.1)       # arm plate bearing pocket floor, recess under the inner race
+SH_SCREW = dict(len=30.0, head_h=3.0, head_d=5.5,        # one steel M3x30 socket-head screw along each pinion axis (clamps the printed layers of the journal in compression)
+                nut_af=5.8, nut_t=2.8,                    # hex pocket for the M3 nut in the pinion's inner face (|y| 35 .. 37.8), nut seats on its ceiling
+                hole=3.1, cheek_hole=6.4,                  # 3.1 mm axial hole: printed holes come out 0.1-0.2 undersize, so the shank is a snug fit (it makes the journal a steel-cored composite in bending)
+                fillet=0.4)                               # 45 deg fillet at the journal root (boss -> journal step)            # axial hole through the pinion; head hole through the cheek's end wall (head 63.1 .. 66.1, 1.1 proud of the cheek face)
 SH_SERVO_C = PAIR_C                               # servo centre |y| (v2 pair)
 SH_HUB_R = 14.0                                   # plate hub radius around the bearing pocket (r 11.03 + 3.0)
 SH_WEB_R = 22.0                                   # sector web radius (just under the gear root 22.125)
@@ -248,5 +252,5 @@ SH_CHEEK_X0 = -72.0                               # rear end of the cheeks and o
 SH_BEAM_X = (-72.0, -54.0)                        # rear beam of the turntable (carries the cheek feet)
 SH_BEAM_TOP = 80.0                                # z of the beam top (plate 67..73, beam 67..80)
 SH_FLANGE_T = 3.0                                 # cheek foot flange (z 80..83), the M3x12 heads sit on it
-SH_KEY = dict(x=(-70.0, -55.0), depth=3.0, clear=0.1)   # tongue under the cheek's rear block, in a groove along y in the beam top (open at the beam's outer end): it takes the cheek's moment about z
+SH_KEY = dict(x=(-70.0, -55.0), depth=3.0, clear=0.05)   # tongue under the cheek's rear block, in a groove along y in the beam top (open at the beam's outer end): it takes the cheek's moment about z
 SH_CHEEK_BOLTS = ((-69.0, 42.0), (-55.5, 42.0))   # cheek foot screws (x, |y|), vertical, M3 nuts in the beam (slot centre 6.2 under the beam top)
