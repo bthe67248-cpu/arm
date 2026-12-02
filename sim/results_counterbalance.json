@@ -1,0 +1,3886 @@
+{
+ "F1_recommended": {
+  "name": "F1_recommended",
+  "design": {
+   "A": [
+    -24.8,
+    36.0
+   ],
+   "B": [
+    84.0,
+    35.0
+   ],
+   "k": 0.13,
+   "F0": 2.1,
+   "Lf": 42.0,
+   "wire": 0.9,
+   "OD": 15.0,
+   "tab_g": 3.0
+  },
+  "spring_mass_g": 4.3,
+  "tab_mass_g": 3.0,
+  "analytic_vs_mujoco_max_err_Nm": 0.0,
+  "grid": {
+   "0g": {
+    "feasible": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.113,
+     "worst_after_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "worst_after_signed": -0.113,
+     "most_negative_after_Nm": -0.113,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.056,
+     "max_increase_pose_deg": [
+      75,
+      20,
+      90
+     ],
+     "pct_poses_worse": 6.4,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.138,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.138,
+     "most_negative_after_Nm": -0.138,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.104,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 7.0,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "50g": {
+    "feasible": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.181,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.181,
+     "most_negative_after_Nm": -0.16,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.069,
+     "max_increase_pose_deg": [
+      70,
+      16,
+      90
+     ],
+     "pct_poses_worse": 6.8,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 19.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.181,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.181,
+     "most_negative_after_Nm": -0.162,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.152,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 7.5,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 17.3,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "100g": {
+    "feasible": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.262,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.262,
+     "most_negative_after_Nm": -0.208,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.083,
+     "max_increase_pose_deg": [
+      65,
+      20,
+      90
+     ],
+     "pct_poses_worse": 7.1,
+     "pct_poses_over_limit_7V4_before": 17.7,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 39.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.262,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.262,
+     "most_negative_after_Nm": -0.208,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.177,
+     "max_increase_pose_deg": [
+      -10,
+      -128,
+      -45
+     ],
+     "pct_poses_worse": 7.9,
+     "pct_poses_over_limit_7V4_before": 15.9,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 37.1,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   }
+  },
+  "elbow_wrist_change_Nm": 0.0,
+  "band_q2_empty_min__100g_max": [
+   {
+    "q2": -15,
+    "before": [
+     0.223,
+     0.434
+    ],
+    "after": [
+     0.051,
+     0.262
+    ]
+   },
+   {
+    "q2": -10,
+    "before": [
+     0.221,
+     0.438
+    ],
+    "after": [
+     0.044,
+     0.26
+    ]
+   },
+   {
+    "q2": -5,
+    "before": [
+     0.218,
+     0.44
+    ],
+    "after": [
+     0.037,
+     0.258
+    ]
+   },
+   {
+    "q2": 0,
+    "before": [
+     0.214,
+     0.441
+    ],
+    "after": [
+     0.03,
+     0.257
+    ]
+   },
+   {
+    "q2": 5,
+    "before": [
+     0.207,
+     0.44
+    ],
+    "after": [
+     0.023,
+     0.255
+    ]
+   },
+   {
+    "q2": 10,
+    "before": [
+     0.199,
+     0.438
+    ],
+    "after": [
+     0.016,
+     0.254
+    ]
+   },
+   {
+    "q2": 15,
+    "before": [
+     0.19,
+     0.434
+    ],
+    "after": [
+     0.009,
+     0.253
+    ]
+   },
+   {
+    "q2": 20,
+    "before": [
+     0.179,
+     0.429
+    ],
+    "after": [
+     0.002,
+     0.252
+    ]
+   },
+   {
+    "q2": 25,
+    "before": [
+     0.16,
+     0.422
+    ],
+    "after": [
+     -0.011,
+     0.251
+    ]
+   },
+   {
+    "q2": 30,
+    "before": [
+     0.153,
+     0.414
+    ],
+    "after": [
+     -0.011,
+     0.25
+    ]
+   },
+   {
+    "q2": 35,
+    "before": [
+     0.138,
+     0.404
+    ],
+    "after": [
+     -0.017,
+     0.249
+    ]
+   },
+   {
+    "q2": 40,
+    "before": [
+     0.122,
+     0.393
+    ],
+    "after": [
+     -0.022,
+     0.248
+    ]
+   },
+   {
+    "q2": 45,
+    "before": [
+     0.106,
+     0.381
+    ],
+    "after": [
+     -0.028,
+     0.248
+    ]
+   },
+   {
+    "q2": 50,
+    "before": [
+     0.088,
+     0.368
+    ],
+    "after": [
+     -0.034,
+     0.247
+    ]
+   },
+   {
+    "q2": 55,
+    "before": [
+     0.07,
+     0.354
+    ],
+    "after": [
+     -0.039,
+     0.245
+    ]
+   },
+   {
+    "q2": 60,
+    "before": [
+     0.051,
+     0.339
+    ],
+    "after": [
+     -0.045,
+     0.244
+    ]
+   },
+   {
+    "q2": 65,
+    "before": [
+     0.032,
+     0.324
+    ],
+    "after": [
+     -0.05,
+     0.241
+    ]
+   },
+   {
+    "q2": 70,
+    "before": [
+     0.013,
+     0.307
+    ],
+    "after": [
+     -0.057,
+     0.238
+    ]
+   },
+   {
+    "q2": 75,
+    "before": [
+     -0.008,
+     0.291
+    ],
+    "after": [
+     -0.064,
+     0.234
+    ]
+   },
+   {
+    "q2": 80,
+    "before": [
+     -0.028,
+     0.273
+    ],
+    "after": [
+     -0.072,
+     0.229
+    ]
+   },
+   {
+    "q2": 85,
+    "before": [
+     -0.048,
+     0.256
+    ],
+    "after": [
+     -0.081,
+     0.223
+    ]
+   },
+   {
+    "q2": 90,
+    "before": [
+     -0.069,
+     0.238
+    ],
+    "after": [
+     -0.091,
+     0.216
+    ]
+   },
+   {
+    "q2": 95,
+    "before": [
+     -0.089,
+     0.22
+    ],
+    "after": [
+     -0.102,
+     0.207
+    ]
+   },
+   {
+    "q2": 100,
+    "before": [
+     -0.109,
+     0.203
+    ],
+    "after": [
+     -0.113,
+     0.199
+    ]
+   }
+  ],
+  "spring": {
+   "k_theory_N_per_mm": 0.132,
+   "F0_typ_N": 1.68,
+   "Fmax_N": 11.52,
+   "Fmin_N": 2.4,
+   "L_pin_min_mm": 47.3,
+   "L_pin_max_mm": 117.5,
+   "zero_ext_pin_length_mm": 45.0,
+   "extension_max_mm": 72.5,
+   "extension_over_free_length": 1.73,
+   "body_stress_MPa": 619.0,
+   "body_stress_pct_UTS": 28.0,
+   "hook_stress_MPa": 1210.0,
+   "hook_stress_pct_UTS": 54.0,
+   "C": 15.7,
+   "active_coils": 17.5,
+   "body_len_mm": 16.6,
+   "uts_MPa": 2245.0
+  },
+  "spring_torque_total_Nm_by_q2": {
+   "-15": 0.348,
+   "0": 0.372,
+   "15": 0.366,
+   "30": 0.33,
+   "45": 0.27,
+   "60": 0.193,
+   "75": 0.113,
+   "90": 0.044,
+   "100": 0.007
+  },
+  "shoulder_shaft_radial_load": {
+   "0g": {
+    "without_spring_total_N": 2.97,
+    "with_spring_max_total_N": 11.3,
+    "with_spring_at_q2_0_total_N": 10.8,
+    "with_spring_max_per_shaft_N": 5.65,
+    "without_spring_per_shaft_N": 1.48,
+    "q2_of_max": -15
+   },
+   "50g": {
+    "without_spring_total_N": 3.46,
+    "with_spring_max_total_N": 11.34,
+    "with_spring_at_q2_0_total_N": 10.94,
+    "with_spring_max_per_shaft_N": 5.67,
+    "without_spring_per_shaft_N": 1.73,
+    "q2_of_max": -15
+   },
+   "100g": {
+    "without_spring_total_N": 3.95,
+    "with_spring_max_total_N": 11.4,
+    "with_spring_at_q2_0_total_N": 11.1,
+    "with_spring_max_per_shaft_N": 5.7,
+    "without_spring_per_shaft_N": 1.97,
+    "q2_of_max": -15
+   }
+  },
+  "capacity": {
+   "straight_out_0_0_0 (TCP 335 mm)": {
+    "6V": {
+     "before_g": 11,
+     "before_limited_by": "shoulder",
+     "after_g": 123,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 3,
+     "before_limited_by": "shoulder",
+     "after_g": 115,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 159,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 39,
+     "before_limited_by": "shoulder",
+     "after_g": 151,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 165,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 157,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "level_320mm_pitch0": {
+    "6V": {
+     "before_g": 22,
+     "before_limited_by": "shoulder",
+     "after_g": 134,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 14,
+     "before_limited_by": "shoulder",
+     "after_g": 126,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 60,
+     "before_limited_by": "shoulder",
+     "after_g": 172,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 52,
+     "before_limited_by": "shoulder",
+     "after_g": 164,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 66,
+     "before_limited_by": "shoulder",
+     "after_g": 178,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 58,
+     "before_limited_by": "shoulder",
+     "after_g": 170,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r80": {
+    "6V": {
+     "before_g": 501,
+     "before_limited_by": "elbow",
+     "after_g": 501,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 472,
+     "before_limited_by": "elbow",
+     "after_g": 472,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 636,
+     "before_limited_by": "elbow",
+     "after_g": 636,
+     "after_limited_by": "elbow"
+    },
+    "7.2V_trim2": {
+     "before_g": 608,
+     "before_limited_by": "elbow",
+     "after_g": 608,
+     "after_limited_by": "elbow"
+    },
+    "7.4V": {
+     "before_g": 658,
+     "before_limited_by": "elbow",
+     "after_g": 658,
+     "after_limited_by": "elbow"
+    },
+    "7.4V_trim2": {
+     "before_g": 630,
+     "before_limited_by": "elbow",
+     "after_g": 630,
+     "after_limited_by": "elbow"
+    }
+   },
+   "z25_r120": {
+    "6V": {
+     "before_g": 307,
+     "before_limited_by": "shoulder",
+     "after_g": 408,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 285,
+     "before_limited_by": "shoulder",
+     "after_g": 387,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 409,
+     "before_limited_by": "shoulder",
+     "after_g": 511,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 388,
+     "before_limited_by": "shoulder",
+     "after_g": 489,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 426,
+     "before_limited_by": "shoulder",
+     "after_g": 528,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 405,
+     "before_limited_by": "shoulder",
+     "after_g": 506,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r160": {
+    "6V": {
+     "before_g": 162,
+     "before_limited_by": "shoulder",
+     "after_g": 301,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 146,
+     "before_limited_by": "shoulder",
+     "after_g": 285,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 237,
+     "before_limited_by": "shoulder",
+     "after_g": 376,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 221,
+     "before_limited_by": "shoulder",
+     "after_g": 361,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 250,
+     "before_limited_by": "shoulder",
+     "after_g": 389,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 234,
+     "before_limited_by": "shoulder",
+     "after_g": 373,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r200": {
+    "6V": {
+     "before_g": 87,
+     "before_limited_by": "shoulder",
+     "after_g": 243,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 74,
+     "before_limited_by": "shoulder",
+     "after_g": 230,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 147,
+     "before_limited_by": "shoulder",
+     "after_g": 303,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 135,
+     "before_limited_by": "shoulder",
+     "after_g": 291,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 157,
+     "before_limited_by": "shoulder",
+     "after_g": 313,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 145,
+     "before_limited_by": "shoulder",
+     "after_g": 301,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r240": {
+    "6V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 196,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 44,
+     "before_limited_by": "shoulder",
+     "after_g": 186,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 105,
+     "before_limited_by": "shoulder",
+     "after_g": 247,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 94,
+     "before_limited_by": "shoulder",
+     "after_g": 236,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 113,
+     "before_limited_by": "shoulder",
+     "after_g": 255,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 103,
+     "before_limited_by": "shoulder",
+     "after_g": 245,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r260": {
+    "6V": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 178,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 35,
+     "before_limited_by": "shoulder",
+     "after_g": 168,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 92,
+     "before_limited_by": "shoulder",
+     "after_g": 224,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 82,
+     "before_limited_by": "shoulder",
+     "after_g": 215,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 100,
+     "before_limited_by": "shoulder",
+     "after_g": 232,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 90,
+     "before_limited_by": "shoulder",
+     "after_g": 223,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r300": {
+    "6V": {
+     "before_g": 25,
+     "before_limited_by": "shoulder",
+     "after_g": 147,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 16,
+     "before_limited_by": "shoulder",
+     "after_g": 138,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 65,
+     "before_limited_by": "shoulder",
+     "after_g": 187,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 57,
+     "before_limited_by": "shoulder",
+     "after_g": 179,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 72,
+     "before_limited_by": "shoulder",
+     "after_g": 194,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 63,
+     "before_limited_by": "shoulder",
+     "after_g": 185,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 134,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 9,
+     "before_limited_by": "shoulder",
+     "after_g": 126,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 172,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 164,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 178,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 170,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z60_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 133,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 10,
+     "before_limited_by": "shoulder",
+     "after_g": 125,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 171,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 163,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 177,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 169,
+     "after_limited_by": "shoulder"
+    }
+   }
+  }
+ },
+ "F2_weak": {
+  "name": "F2_weak",
+  "design": {
+   "A": [
+    -22.5,
+    37.3
+   ],
+   "B": [
+    84.0,
+    35.0
+   ],
+   "k": 0.115,
+   "F0": 2.2,
+   "Lf": 44.0,
+   "wire": 0.9,
+   "OD": 15.0,
+   "tab_g": 3.0
+  },
+  "spring_mass_g": 4.8,
+  "tab_mass_g": 3.0,
+  "analytic_vs_mujoco_max_err_Nm": 0.0,
+  "grid": {
+   "0g": {
+    "feasible": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.124,
+     "worst_after_pose_deg": [
+      65,
+      -64,
+      0
+     ],
+     "worst_after_signed": 0.124,
+     "most_negative_after_Nm": -0.107,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.044,
+     "max_increase_pose_deg": [
+      75,
+      16,
+      90
+     ],
+     "pct_poses_worse": 4.1,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.124,
+     "worst_after_pose_deg": [
+      65,
+      -64,
+      0
+     ],
+     "worst_after_signed": 0.124,
+     "most_negative_after_Nm": -0.123,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.089,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 4.7,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "50g": {
+    "feasible": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.196,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.196,
+     "most_negative_after_Nm": -0.155,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.055,
+     "max_increase_pose_deg": [
+      70,
+      16,
+      90
+     ],
+     "pct_poses_worse": 4.7,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 19.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.196,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.196,
+     "most_negative_after_Nm": -0.155,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.137,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 5.4,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 17.3,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "100g": {
+    "feasible": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.277,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.277,
+     "most_negative_after_Nm": -0.202,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.067,
+     "max_increase_pose_deg": [
+      65,
+      20,
+      90
+     ],
+     "pct_poses_worse": 5.0,
+     "pct_poses_over_limit_7V4_before": 17.7,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 39.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.277,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.277,
+     "most_negative_after_Nm": -0.202,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.16,
+     "max_increase_pose_deg": [
+      -10,
+      -128,
+      -45
+     ],
+     "pct_poses_worse": 6.0,
+     "pct_poses_over_limit_7V4_before": 15.9,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 37.1,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   }
+  },
+  "elbow_wrist_change_Nm": 0.0,
+  "band_q2_empty_min__100g_max": [
+   {
+    "q2": -15,
+    "before": [
+     0.223,
+     0.434
+    ],
+    "after": [
+     0.067,
+     0.277
+    ]
+   },
+   {
+    "q2": -10,
+    "before": [
+     0.221,
+     0.438
+    ],
+    "after": [
+     0.061,
+     0.277
+    ]
+   },
+   {
+    "q2": -5,
+    "before": [
+     0.218,
+     0.44
+    ],
+    "after": [
+     0.055,
+     0.277
+    ]
+   },
+   {
+    "q2": 0,
+    "before": [
+     0.214,
+     0.441
+    ],
+    "after": [
+     0.049,
+     0.276
+    ]
+   },
+   {
+    "q2": 5,
+    "before": [
+     0.207,
+     0.44
+    ],
+    "after": [
+     0.043,
+     0.276
+    ]
+   },
+   {
+    "q2": 10,
+    "before": [
+     0.199,
+     0.438
+    ],
+    "after": [
+     0.037,
+     0.275
+    ]
+   },
+   {
+    "q2": 15,
+    "before": [
+     0.19,
+     0.434
+    ],
+    "after": [
+     0.031,
+     0.275
+    ]
+   },
+   {
+    "q2": 20,
+    "before": [
+     0.179,
+     0.429
+    ],
+    "after": [
+     0.025,
+     0.274
+    ]
+   },
+   {
+    "q2": 25,
+    "before": [
+     0.16,
+     0.422
+    ],
+    "after": [
+     0.011,
+     0.273
+    ]
+   },
+   {
+    "q2": 30,
+    "before": [
+     0.153,
+     0.414
+    ],
+    "after": [
+     0.012,
+     0.273
+    ]
+   },
+   {
+    "q2": 35,
+    "before": [
+     0.138,
+     0.404
+    ],
+    "after": [
+     0.006,
+     0.271
+    ]
+   },
+   {
+    "q2": 40,
+    "before": [
+     0.122,
+     0.393
+    ],
+    "after": [
+     -0.001,
+     0.27
+    ]
+   },
+   {
+    "q2": 45,
+    "before": [
+     0.106,
+     0.381
+    ],
+    "after": [
+     -0.007,
+     0.269
+    ]
+   },
+   {
+    "q2": 50,
+    "before": [
+     0.088,
+     0.368
+    ],
+    "after": [
+     -0.014,
+     0.267
+    ]
+   },
+   {
+    "q2": 55,
+    "before": [
+     0.07,
+     0.354
+    ],
+    "after": [
+     -0.02,
+     0.264
+    ]
+   },
+   {
+    "q2": 60,
+    "before": [
+     0.051,
+     0.339
+    ],
+    "after": [
+     -0.027,
+     0.261
+    ]
+   },
+   {
+    "q2": 65,
+    "before": [
+     0.032,
+     0.324
+    ],
+    "after": [
+     -0.034,
+     0.257
+    ]
+   },
+   {
+    "q2": 70,
+    "before": [
+     0.013,
+     0.307
+    ],
+    "after": [
+     -0.042,
+     0.252
+    ]
+   },
+   {
+    "q2": 75,
+    "before": [
+     -0.008,
+     0.291
+    ],
+    "after": [
+     -0.052,
+     0.247
+    ]
+   },
+   {
+    "q2": 80,
+    "before": [
+     -0.028,
+     0.273
+    ],
+    "after": [
+     -0.061,
+     0.24
+    ]
+   },
+   {
+    "q2": 85,
+    "before": [
+     -0.048,
+     0.256
+    ],
+    "after": [
+     -0.072,
+     0.232
+    ]
+   },
+   {
+    "q2": 90,
+    "before": [
+     -0.069,
+     0.238
+    ],
+    "after": [
+     -0.084,
+     0.223
+    ]
+   },
+   {
+    "q2": 95,
+    "before": [
+     -0.089,
+     0.22
+    ],
+    "after": [
+     -0.095,
+     0.214
+    ]
+   },
+   {
+    "q2": 100,
+    "before": [
+     -0.109,
+     0.203
+    ],
+    "after": [
+     -0.107,
+     0.205
+    ]
+   }
+  ],
+  "spring": {
+   "k_theory_N_per_mm": 0.117,
+   "F0_typ_N": 1.68,
+   "Fmax_N": 10.08,
+   "Fmin_N": 2.25,
+   "L_pin_min_mm": 47.5,
+   "L_pin_max_mm": 115.5,
+   "zero_ext_pin_length_mm": 47.0,
+   "extension_max_mm": 68.5,
+   "extension_over_free_length": 1.56,
+   "body_stress_MPa": 541.0,
+   "body_stress_pct_UTS": 24.0,
+   "hook_stress_MPa": 1058.0,
+   "hook_stress_pct_UTS": 47.0,
+   "C": 15.7,
+   "active_coils": 19.7,
+   "body_len_mm": 18.6,
+   "uts_MPa": 2245.0
+  },
+  "spring_torque_total_Nm_by_q2": {
+   "-15": 0.317,
+   "0": 0.333,
+   "15": 0.322,
+   "30": 0.285,
+   "45": 0.228,
+   "60": 0.158,
+   "75": 0.088,
+   "90": 0.028,
+   "100": -0.005
+  },
+  "shoulder_shaft_radial_load": {
+   "0g": {
+    "without_spring_total_N": 2.97,
+    "with_spring_max_total_N": 9.87,
+    "with_spring_at_q2_0_total_N": 9.47,
+    "with_spring_max_per_shaft_N": 4.93,
+    "without_spring_per_shaft_N": 1.48,
+    "q2_of_max": -15
+   },
+   "50g": {
+    "without_spring_total_N": 3.46,
+    "with_spring_max_total_N": 9.92,
+    "with_spring_at_q2_0_total_N": 9.63,
+    "with_spring_max_per_shaft_N": 4.96,
+    "without_spring_per_shaft_N": 1.73,
+    "q2_of_max": -15
+   },
+   "100g": {
+    "without_spring_total_N": 3.95,
+    "with_spring_max_total_N": 10.0,
+    "with_spring_at_q2_0_total_N": 9.81,
+    "with_spring_max_per_shaft_N": 5.0,
+    "without_spring_per_shaft_N": 1.97,
+    "q2_of_max": -15
+   }
+  },
+  "capacity": {
+   "straight_out_0_0_0 (TCP 335 mm)": {
+    "6V": {
+     "before_g": 11,
+     "before_limited_by": "shoulder",
+     "after_g": 111,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 3,
+     "before_limited_by": "shoulder",
+     "after_g": 103,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 147,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 39,
+     "before_limited_by": "shoulder",
+     "after_g": 139,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 153,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 145,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "level_320mm_pitch0": {
+    "6V": {
+     "before_g": 22,
+     "before_limited_by": "shoulder",
+     "after_g": 120,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 14,
+     "before_limited_by": "shoulder",
+     "after_g": 112,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 60,
+     "before_limited_by": "shoulder",
+     "after_g": 157,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 52,
+     "before_limited_by": "shoulder",
+     "after_g": 149,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 66,
+     "before_limited_by": "shoulder",
+     "after_g": 164,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 58,
+     "before_limited_by": "shoulder",
+     "after_g": 156,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r80": {
+    "6V": {
+     "before_g": 501,
+     "before_limited_by": "elbow",
+     "after_g": 501,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 472,
+     "before_limited_by": "elbow",
+     "after_g": 472,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 636,
+     "before_limited_by": "elbow",
+     "after_g": 636,
+     "after_limited_by": "elbow"
+    },
+    "7.2V_trim2": {
+     "before_g": 608,
+     "before_limited_by": "elbow",
+     "after_g": 608,
+     "after_limited_by": "elbow"
+    },
+    "7.4V": {
+     "before_g": 658,
+     "before_limited_by": "elbow",
+     "after_g": 658,
+     "after_limited_by": "elbow"
+    },
+    "7.4V_trim2": {
+     "before_g": 630,
+     "before_limited_by": "elbow",
+     "after_g": 630,
+     "after_limited_by": "elbow"
+    }
+   },
+   "z25_r120": {
+    "6V": {
+     "before_g": 307,
+     "before_limited_by": "shoulder",
+     "after_g": 386,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 285,
+     "before_limited_by": "shoulder",
+     "after_g": 365,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 409,
+     "before_limited_by": "shoulder",
+     "after_g": 488,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 388,
+     "before_limited_by": "shoulder",
+     "after_g": 467,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 426,
+     "before_limited_by": "shoulder",
+     "after_g": 505,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 405,
+     "before_limited_by": "shoulder",
+     "after_g": 484,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r160": {
+    "6V": {
+     "before_g": 162,
+     "before_limited_by": "shoulder",
+     "after_g": 277,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 146,
+     "before_limited_by": "shoulder",
+     "after_g": 261,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 237,
+     "before_limited_by": "shoulder",
+     "after_g": 352,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 221,
+     "before_limited_by": "shoulder",
+     "after_g": 337,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 250,
+     "before_limited_by": "shoulder",
+     "after_g": 365,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 234,
+     "before_limited_by": "shoulder",
+     "after_g": 349,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r200": {
+    "6V": {
+     "before_g": 87,
+     "before_limited_by": "shoulder",
+     "after_g": 220,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 74,
+     "before_limited_by": "shoulder",
+     "after_g": 208,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 147,
+     "before_limited_by": "shoulder",
+     "after_g": 281,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 135,
+     "before_limited_by": "shoulder",
+     "after_g": 268,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 157,
+     "before_limited_by": "shoulder",
+     "after_g": 291,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 145,
+     "before_limited_by": "shoulder",
+     "after_g": 278,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r240": {
+    "6V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 177,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 44,
+     "before_limited_by": "shoulder",
+     "after_g": 167,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 105,
+     "before_limited_by": "shoulder",
+     "after_g": 227,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 94,
+     "before_limited_by": "shoulder",
+     "after_g": 217,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 113,
+     "before_limited_by": "shoulder",
+     "after_g": 236,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 103,
+     "before_limited_by": "shoulder",
+     "after_g": 225,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r260": {
+    "6V": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 160,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 35,
+     "before_limited_by": "shoulder",
+     "after_g": 150,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 92,
+     "before_limited_by": "shoulder",
+     "after_g": 207,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 82,
+     "before_limited_by": "shoulder",
+     "after_g": 197,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 100,
+     "before_limited_by": "shoulder",
+     "after_g": 214,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 90,
+     "before_limited_by": "shoulder",
+     "after_g": 205,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r300": {
+    "6V": {
+     "before_g": 25,
+     "before_limited_by": "shoulder",
+     "after_g": 132,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 16,
+     "before_limited_by": "shoulder",
+     "after_g": 123,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 65,
+     "before_limited_by": "shoulder",
+     "after_g": 172,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 57,
+     "before_limited_by": "shoulder",
+     "after_g": 164,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 72,
+     "before_limited_by": "shoulder",
+     "after_g": 179,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 63,
+     "before_limited_by": "shoulder",
+     "after_g": 170,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 121,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 9,
+     "before_limited_by": "shoulder",
+     "after_g": 113,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 159,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 151,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 165,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 157,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z60_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 119,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 10,
+     "before_limited_by": "shoulder",
+     "after_g": 111,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 157,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 149,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 163,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 155,
+     "after_limited_by": "shoulder"
+    }
+   }
+  }
+ },
+ "F3_long_lever": {
+  "name": "F3_long_lever",
+  "design": {
+   "A": [
+    -30.0,
+    43.0
+   ],
+   "B": [
+    100.0,
+    45.0
+   ],
+   "k": 0.116,
+   "F0": 2.8,
+   "Lf": 53.0,
+   "wire": 1.0,
+   "OD": 16.0,
+   "tab_g": 4.0
+  },
+  "spring_mass_g": 7.7,
+  "tab_mass_g": 4.0,
+  "analytic_vs_mujoco_max_err_Nm": 0.0,
+  "grid": {
+   "0g": {
+    "feasible": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.112,
+     "worst_after_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "worst_after_signed": -0.112,
+     "most_negative_after_Nm": -0.112,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.075,
+     "max_increase_pose_deg": [
+      75,
+      16,
+      90
+     ],
+     "pct_poses_worse": 7.2,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.195,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.195,
+     "most_negative_after_Nm": -0.195,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.161,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 10.7,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "50g": {
+    "feasible": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.16,
+     "worst_after_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "worst_after_signed": -0.16,
+     "most_negative_after_Nm": -0.16,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.092,
+     "max_increase_pose_deg": [
+      70,
+      20,
+      90
+     ],
+     "pct_poses_worse": 7.4,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 19.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.219,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.219,
+     "most_negative_after_Nm": -0.219,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.209,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 9.9,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 17.3,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "100g": {
+    "feasible": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.215,
+     "worst_after_pose_deg": [
+      75,
+      -76,
+      0
+     ],
+     "worst_after_signed": 0.215,
+     "most_negative_after_Nm": -0.207,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.11,
+     "max_increase_pose_deg": [
+      65,
+      20,
+      90
+     ],
+     "pct_poses_worse": 7.6,
+     "pct_poses_over_limit_7V4_before": 17.7,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 39.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.243,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.243,
+     "most_negative_after_Nm": -0.243,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.236,
+     "max_increase_pose_deg": [
+      -10,
+      -128,
+      -45
+     ],
+     "pct_poses_worse": 9.8,
+     "pct_poses_over_limit_7V4_before": 15.9,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 37.1,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   }
+  },
+  "elbow_wrist_change_Nm": 0.0,
+  "band_q2_empty_min__100g_max": [
+   {
+    "q2": -15,
+    "before": [
+     0.223,
+     0.434
+    ],
+    "after": [
+     -0.006,
+     0.205
+    ]
+   },
+   {
+    "q2": -10,
+    "before": [
+     0.221,
+     0.438
+    ],
+    "after": [
+     -0.014,
+     0.202
+    ]
+   },
+   {
+    "q2": -5,
+    "before": [
+     0.218,
+     0.44
+    ],
+    "after": [
+     -0.022,
+     0.199
+    ]
+   },
+   {
+    "q2": 0,
+    "before": [
+     0.214,
+     0.441
+    ],
+    "after": [
+     -0.03,
+     0.197
+    ]
+   },
+   {
+    "q2": 5,
+    "before": [
+     0.207,
+     0.44
+    ],
+    "after": [
+     -0.037,
+     0.196
+    ]
+   },
+   {
+    "q2": 10,
+    "before": [
+     0.199,
+     0.438
+    ],
+    "after": [
+     -0.044,
+     0.195
+    ]
+   },
+   {
+    "q2": 15,
+    "before": [
+     0.19,
+     0.434
+    ],
+    "after": [
+     -0.049,
+     0.194
+    ]
+   },
+   {
+    "q2": 20,
+    "before": [
+     0.179,
+     0.429
+    ],
+    "after": [
+     -0.055,
+     0.195
+    ]
+   },
+   {
+    "q2": 25,
+    "before": [
+     0.16,
+     0.422
+    ],
+    "after": [
+     -0.066,
+     0.196
+    ]
+   },
+   {
+    "q2": 30,
+    "before": [
+     0.153,
+     0.414
+    ],
+    "after": [
+     -0.063,
+     0.197
+    ]
+   },
+   {
+    "q2": 35,
+    "before": [
+     0.138,
+     0.404
+    ],
+    "after": [
+     -0.066,
+     0.199
+    ]
+   },
+   {
+    "q2": 40,
+    "before": [
+     0.122,
+     0.393
+    ],
+    "after": [
+     -0.069,
+     0.202
+    ]
+   },
+   {
+    "q2": 45,
+    "before": [
+     0.106,
+     0.381
+    ],
+    "after": [
+     -0.071,
+     0.204
+    ]
+   },
+   {
+    "q2": 50,
+    "before": [
+     0.088,
+     0.368
+    ],
+    "after": [
+     -0.073,
+     0.207
+    ]
+   },
+   {
+    "q2": 55,
+    "before": [
+     0.07,
+     0.354
+    ],
+    "after": [
+     -0.075,
+     0.21
+    ]
+   },
+   {
+    "q2": 60,
+    "before": [
+     0.051,
+     0.339
+    ],
+    "after": [
+     -0.076,
+     0.212
+    ]
+   },
+   {
+    "q2": 65,
+    "before": [
+     0.032,
+     0.324
+    ],
+    "after": [
+     -0.077,
+     0.214
+    ]
+   },
+   {
+    "q2": 70,
+    "before": [
+     0.013,
+     0.307
+    ],
+    "after": [
+     -0.08,
+     0.215
+    ]
+   },
+   {
+    "q2": 75,
+    "before": [
+     -0.008,
+     0.291
+    ],
+    "after": [
+     -0.083,
+     0.215
+    ]
+   },
+   {
+    "q2": 80,
+    "before": [
+     -0.028,
+     0.273
+    ],
+    "after": [
+     -0.087,
+     0.214
+    ]
+   },
+   {
+    "q2": 85,
+    "before": [
+     -0.048,
+     0.256
+    ],
+    "after": [
+     -0.092,
+     0.212
+    ]
+   },
+   {
+    "q2": 90,
+    "before": [
+     -0.069,
+     0.238
+    ],
+    "after": [
+     -0.098,
+     0.209
+    ]
+   },
+   {
+    "q2": 95,
+    "before": [
+     -0.089,
+     0.22
+    ],
+    "after": [
+     -0.105,
+     0.204
+    ]
+   },
+   {
+    "q2": 100,
+    "before": [
+     -0.109,
+     0.203
+    ],
+    "after": [
+     -0.112,
+     0.2
+    ]
+   }
+  ],
+  "spring": {
+   "k_theory_N_per_mm": 0.117,
+   "F0_typ_N": 2.15,
+   "Fmax_N": 12.61,
+   "Fmin_N": 2.94,
+   "L_pin_min_mm": 57.2,
+   "L_pin_max_mm": 140.6,
+   "zero_ext_pin_length_mm": 56.0,
+   "extension_max_mm": 84.6,
+   "extension_over_free_length": 1.6,
+   "body_stress_MPa": 527.0,
+   "body_stress_pct_UTS": 24.0,
+   "hook_stress_MPa": 1030.0,
+   "hook_stress_pct_UTS": 47.0,
+   "C": 15.0,
+   "active_coils": 25.0,
+   "body_len_mm": 26.0,
+   "uts_MPa": 2211.0
+  },
+  "spring_torque_total_Nm_by_q2": {
+   "-15": 0.465,
+   "0": 0.495,
+   "15": 0.485,
+   "30": 0.438,
+   "45": 0.358,
+   "60": 0.257,
+   "75": 0.15,
+   "90": 0.057,
+   "100": 0.003
+  },
+  "shoulder_shaft_radial_load": {
+   "0g": {
+    "without_spring_total_N": 2.97,
+    "with_spring_max_total_N": 12.42,
+    "with_spring_at_q2_0_total_N": 11.83,
+    "with_spring_max_per_shaft_N": 6.21,
+    "without_spring_per_shaft_N": 1.48,
+    "q2_of_max": -15
+   },
+   "50g": {
+    "without_spring_total_N": 3.46,
+    "with_spring_max_total_N": 12.46,
+    "with_spring_at_q2_0_total_N": 11.97,
+    "with_spring_max_per_shaft_N": 6.23,
+    "without_spring_per_shaft_N": 1.73,
+    "q2_of_max": -15
+   },
+   "100g": {
+    "without_spring_total_N": 3.95,
+    "with_spring_max_total_N": 12.52,
+    "with_spring_at_q2_0_total_N": 12.13,
+    "with_spring_max_per_shaft_N": 6.26,
+    "without_spring_per_shaft_N": 1.97,
+    "q2_of_max": -15
+   }
+  },
+  "capacity": {
+   "straight_out_0_0_0 (TCP 335 mm)": {
+    "6V": {
+     "before_g": 11,
+     "before_limited_by": "shoulder",
+     "after_g": 151,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 3,
+     "before_limited_by": "shoulder",
+     "after_g": 140,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 195,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 39,
+     "before_limited_by": "shoulder",
+     "after_g": 187,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 201,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 193,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "level_320mm_pitch0": {
+    "6V": {
+     "before_g": 22,
+     "before_limited_by": "shoulder",
+     "after_g": 163,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 14,
+     "before_limited_by": "shoulder",
+     "after_g": 151,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 60,
+     "before_limited_by": "shoulder",
+     "after_g": 208,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 52,
+     "before_limited_by": "shoulder",
+     "after_g": 200,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 66,
+     "before_limited_by": "shoulder",
+     "after_g": 214,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 58,
+     "before_limited_by": "shoulder",
+     "after_g": 206,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r80": {
+    "6V": {
+     "before_g": 501,
+     "before_limited_by": "elbow",
+     "after_g": 501,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 472,
+     "before_limited_by": "elbow",
+     "after_g": 472,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 636,
+     "before_limited_by": "elbow",
+     "after_g": 636,
+     "after_limited_by": "elbow"
+    },
+    "7.2V_trim2": {
+     "before_g": 608,
+     "before_limited_by": "elbow",
+     "after_g": 608,
+     "after_limited_by": "elbow"
+    },
+    "7.4V": {
+     "before_g": 658,
+     "before_limited_by": "elbow",
+     "after_g": 658,
+     "after_limited_by": "elbow"
+    },
+    "7.4V_trim2": {
+     "before_g": 630,
+     "before_limited_by": "elbow",
+     "after_g": 630,
+     "after_limited_by": "elbow"
+    }
+   },
+   "z25_r120": {
+    "6V": {
+     "before_g": 307,
+     "before_limited_by": "shoulder",
+     "after_g": 442,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 285,
+     "before_limited_by": "shoulder",
+     "after_g": 421,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 409,
+     "before_limited_by": "shoulder",
+     "after_g": 544,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 388,
+     "before_limited_by": "shoulder",
+     "after_g": 523,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 426,
+     "before_limited_by": "shoulder",
+     "after_g": 561,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 405,
+     "before_limited_by": "shoulder",
+     "after_g": 540,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r160": {
+    "6V": {
+     "before_g": 162,
+     "before_limited_by": "shoulder",
+     "after_g": 346,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 146,
+     "before_limited_by": "shoulder",
+     "after_g": 330,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 237,
+     "before_limited_by": "shoulder",
+     "after_g": 422,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 221,
+     "before_limited_by": "shoulder",
+     "after_g": 406,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 250,
+     "before_limited_by": "shoulder",
+     "after_g": 434,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 234,
+     "before_limited_by": "shoulder",
+     "after_g": 419,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r200": {
+    "6V": {
+     "before_g": 87,
+     "before_limited_by": "shoulder",
+     "after_g": 293,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 74,
+     "before_limited_by": "shoulder",
+     "after_g": 281,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 147,
+     "before_limited_by": "shoulder",
+     "after_g": 353,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 135,
+     "before_limited_by": "shoulder",
+     "after_g": 341,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 157,
+     "before_limited_by": "shoulder",
+     "after_g": 363,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 145,
+     "before_limited_by": "shoulder",
+     "after_g": 351,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r240": {
+    "6V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 242,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 44,
+     "before_limited_by": "shoulder",
+     "after_g": 231,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 105,
+     "before_limited_by": "shoulder",
+     "after_g": 292,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 94,
+     "before_limited_by": "shoulder",
+     "after_g": 282,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 113,
+     "before_limited_by": "shoulder",
+     "after_g": 301,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 103,
+     "before_limited_by": "shoulder",
+     "after_g": 290,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r260": {
+    "6V": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 220,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 35,
+     "before_limited_by": "shoulder",
+     "after_g": 211,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 92,
+     "before_limited_by": "shoulder",
+     "after_g": 267,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 82,
+     "before_limited_by": "shoulder",
+     "after_g": 257,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 100,
+     "before_limited_by": "shoulder",
+     "after_g": 275,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 90,
+     "before_limited_by": "shoulder",
+     "after_g": 265,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r300": {
+    "6V": {
+     "before_g": 25,
+     "before_limited_by": "shoulder",
+     "after_g": 186,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 16,
+     "before_limited_by": "shoulder",
+     "after_g": 174,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 65,
+     "before_limited_by": "shoulder",
+     "after_g": 226,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 57,
+     "before_limited_by": "shoulder",
+     "after_g": 218,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 72,
+     "before_limited_by": "shoulder",
+     "after_g": 233,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 63,
+     "before_limited_by": "shoulder",
+     "after_g": 225,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 168,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 9,
+     "before_limited_by": "shoulder",
+     "after_g": 156,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 210,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 202,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 216,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 208,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z60_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 164,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 10,
+     "before_limited_by": "shoulder",
+     "after_g": 152,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 208,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 200,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 214,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 207,
+     "after_limited_by": "shoulder"
+    }
+   }
+  }
+ },
+ "F4_strong": {
+  "name": "F4_strong",
+  "design": {
+   "A": [
+    -25.5,
+    34.0
+   ],
+   "B": [
+    84.0,
+    35.0
+   ],
+   "k": 0.15,
+   "F0": 2.4,
+   "Lf": 43.0,
+   "wire": 1.0,
+   "OD": 15.0,
+   "tab_g": 3.0
+  },
+  "spring_mass_g": 5.0,
+  "tab_mass_g": 3.0,
+  "analytic_vs_mujoco_max_err_Nm": 0.0,
+  "grid": {
+   "0g": {
+    "feasible": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.118,
+     "worst_after_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "worst_after_signed": -0.118,
+     "most_negative_after_Nm": -0.118,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.068,
+     "max_increase_pose_deg": [
+      75,
+      16,
+      90
+     ],
+     "pct_poses_worse": 7.1,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.276,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.153,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.153,
+     "most_negative_after_Nm": -0.153,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.109,
+     "max_increase_of_abs_demand_Nm": 0.119,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 8.3,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 0.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "50g": {
+    "feasible": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.166,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.166,
+     "most_negative_after_Nm": -0.165,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.082,
+     "max_increase_pose_deg": [
+      70,
+      16,
+      90
+     ],
+     "pct_poses_worse": 7.3,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 19.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.359,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.176,
+     "worst_after_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "worst_after_signed": -0.176,
+     "most_negative_after_Nm": -0.176,
+     "most_negative_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "most_negative_before_Nm": -0.156,
+     "max_increase_of_abs_demand_Nm": 0.167,
+     "max_increase_pose_deg": [
+      -15,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 8.4,
+     "pct_poses_over_limit_7V4_before": 0.0,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 17.3,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   },
+   "100g": {
+    "feasible": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.247,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.247,
+     "most_negative_after_Nm": -0.213,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.097,
+     "max_increase_pose_deg": [
+      65,
+      20,
+      90
+     ],
+     "pct_poses_worse": 7.5,
+     "pct_poses_over_limit_7V4_before": 17.7,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 39.0,
+     "pct_poses_over_limit_6V_after": 0.0
+    },
+    "whole_range": {
+     "worst_before_Nm": 0.441,
+     "worst_before_pose_deg": [
+      0,
+      0,
+      0
+     ],
+     "worst_after_Nm": 0.247,
+     "worst_after_pose_deg": [
+      -15,
+      16,
+      0
+     ],
+     "worst_after_signed": 0.247,
+     "most_negative_after_Nm": -0.213,
+     "most_negative_pose_deg": [
+      100,
+      20,
+      60
+     ],
+     "most_negative_before_Nm": -0.204,
+     "max_increase_of_abs_demand_Nm": 0.193,
+     "max_increase_pose_deg": [
+      -10,
+      -128,
+      -30
+     ],
+     "pct_poses_worse": 8.7,
+     "pct_poses_over_limit_7V4_before": 15.9,
+     "pct_poses_over_limit_7V4_after": 0.0,
+     "pct_poses_over_limit_6V_before": 37.1,
+     "pct_poses_over_limit_6V_after": 0.0
+    }
+   }
+  },
+  "elbow_wrist_change_Nm": 0.0,
+  "band_q2_empty_min__100g_max": [
+   {
+    "q2": -15,
+    "before": [
+     0.223,
+     0.434
+    ],
+    "after": [
+     0.037,
+     0.247
+    ]
+   },
+   {
+    "q2": -10,
+    "before": [
+     0.221,
+     0.438
+    ],
+    "after": [
+     0.028,
+     0.244
+    ]
+   },
+   {
+    "q2": -5,
+    "before": [
+     0.218,
+     0.44
+    ],
+    "after": [
+     0.02,
+     0.241
+    ]
+   },
+   {
+    "q2": 0,
+    "before": [
+     0.214,
+     0.441
+    ],
+    "after": [
+     0.012,
+     0.239
+    ]
+   },
+   {
+    "q2": 5,
+    "before": [
+     0.207,
+     0.44
+    ],
+    "after": [
+     0.004,
+     0.237
+    ]
+   },
+   {
+    "q2": 10,
+    "before": [
+     0.199,
+     0.438
+    ],
+    "after": [
+     -0.004,
+     0.235
+    ]
+   },
+   {
+    "q2": 15,
+    "before": [
+     0.19,
+     0.434
+    ],
+    "after": [
+     -0.011,
+     0.233
+    ]
+   },
+   {
+    "q2": 20,
+    "before": [
+     0.179,
+     0.429
+    ],
+    "after": [
+     -0.018,
+     0.232
+    ]
+   },
+   {
+    "q2": 25,
+    "before": [
+     0.16,
+     0.422
+    ],
+    "after": [
+     -0.032,
+     0.231
+    ]
+   },
+   {
+    "q2": 30,
+    "before": [
+     0.153,
+     0.414
+    ],
+    "after": [
+     -0.031,
+     0.23
+    ]
+   },
+   {
+    "q2": 35,
+    "before": [
+     0.138,
+     0.404
+    ],
+    "after": [
+     -0.037,
+     0.229
+    ]
+   },
+   {
+    "q2": 40,
+    "before": [
+     0.122,
+     0.393
+    ],
+    "after": [
+     -0.042,
+     0.229
+    ]
+   },
+   {
+    "q2": 45,
+    "before": [
+     0.106,
+     0.381
+    ],
+    "after": [
+     -0.047,
+     0.229
+    ]
+   },
+   {
+    "q2": 50,
+    "before": [
+     0.088,
+     0.368
+    ],
+    "after": [
+     -0.051,
+     0.229
+    ]
+   },
+   {
+    "q2": 55,
+    "before": [
+     0.07,
+     0.354
+    ],
+    "after": [
+     -0.056,
+     0.228
+    ]
+   },
+   {
+    "q2": 60,
+    "before": [
+     0.051,
+     0.339
+    ],
+    "after": [
+     -0.06,
+     0.228
+    ]
+   },
+   {
+    "q2": 65,
+    "before": [
+     0.032,
+     0.324
+    ],
+    "after": [
+     -0.065,
+     0.227
+    ]
+   },
+   {
+    "q2": 70,
+    "before": [
+     0.013,
+     0.307
+    ],
+    "after": [
+     -0.07,
+     0.225
+    ]
+   },
+   {
+    "q2": 75,
+    "before": [
+     -0.008,
+     0.291
+    ],
+    "after": [
+     -0.076,
+     0.222
+    ]
+   },
+   {
+    "q2": 80,
+    "before": [
+     -0.028,
+     0.273
+    ],
+    "after": [
+     -0.082,
+     0.219
+    ]
+   },
+   {
+    "q2": 85,
+    "before": [
+     -0.048,
+     0.256
+    ],
+    "after": [
+     -0.09,
+     0.214
+    ]
+   },
+   {
+    "q2": 90,
+    "before": [
+     -0.069,
+     0.238
+    ],
+    "after": [
+     -0.099,
+     0.208
+    ]
+   },
+   {
+    "q2": 95,
+    "before": [
+     -0.089,
+     0.22
+    ],
+    "after": [
+     -0.108,
+     0.201
+    ]
+   },
+   {
+    "q2": 100,
+    "before": [
+     -0.109,
+     0.203
+    ],
+    "after": [
+     -0.118,
+     0.194
+    ]
+   }
+  ],
+  "spring": {
+   "k_theory_N_per_mm": 0.214,
+   "F0_typ_N": 2.29,
+   "Fmax_N": 13.16,
+   "Fmin_N": 2.81,
+   "L_pin_min_mm": 48.7,
+   "L_pin_max_mm": 117.8,
+   "zero_ext_pin_length_mm": 46.0,
+   "extension_max_mm": 71.8,
+   "extension_over_free_length": 1.67,
+   "body_stress_MPa": 517.0,
+   "body_stress_pct_UTS": 23.0,
+   "hook_stress_MPa": 1008.0,
+   "hook_stress_pct_UTS": 46.0,
+   "C": 14.0,
+   "active_coils": 16.8,
+   "body_len_mm": 17.8,
+   "uts_MPa": 2211.0
+  },
+  "spring_torque_total_Nm_by_q2": {
+   "-15": 0.377,
+   "0": 0.408,
+   "15": 0.406,
+   "30": 0.371,
+   "45": 0.308,
+   "60": 0.225,
+   "75": 0.136,
+   "90": 0.059,
+   "100": 0.017
+  },
+  "shoulder_shaft_radial_load": {
+   "0g": {
+    "without_spring_total_N": 2.97,
+    "with_spring_max_total_N": 12.95,
+    "with_spring_at_q2_0_total_N": 12.33,
+    "with_spring_max_per_shaft_N": 6.47,
+    "without_spring_per_shaft_N": 1.48,
+    "q2_of_max": -15
+   },
+   "50g": {
+    "without_spring_total_N": 3.46,
+    "with_spring_max_total_N": 12.98,
+    "with_spring_at_q2_0_total_N": 12.46,
+    "with_spring_max_per_shaft_N": 6.49,
+    "without_spring_per_shaft_N": 1.73,
+    "q2_of_max": -15
+   },
+   "100g": {
+    "without_spring_total_N": 3.95,
+    "with_spring_max_total_N": 13.03,
+    "with_spring_at_q2_0_total_N": 12.61,
+    "with_spring_max_per_shaft_N": 6.51,
+    "without_spring_per_shaft_N": 1.97,
+    "q2_of_max": -15
+   }
+  },
+  "capacity": {
+   "straight_out_0_0_0 (TCP 335 mm)": {
+    "6V": {
+     "before_g": 11,
+     "before_limited_by": "shoulder",
+     "after_g": 134,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 3,
+     "before_limited_by": "shoulder",
+     "after_g": 126,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 170,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 39,
+     "before_limited_by": "shoulder",
+     "after_g": 162,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 176,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 168,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "level_320mm_pitch0": {
+    "6V": {
+     "before_g": 22,
+     "before_limited_by": "shoulder",
+     "after_g": 147,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 14,
+     "before_limited_by": "shoulder",
+     "after_g": 139,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 60,
+     "before_limited_by": "shoulder",
+     "after_g": 185,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 52,
+     "before_limited_by": "shoulder",
+     "after_g": 177,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 66,
+     "before_limited_by": "shoulder",
+     "after_g": 191,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 58,
+     "before_limited_by": "shoulder",
+     "after_g": 183,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r80": {
+    "6V": {
+     "before_g": 501,
+     "before_limited_by": "elbow",
+     "after_g": 501,
+     "after_limited_by": "elbow"
+    },
+    "6V_trim2": {
+     "before_g": 472,
+     "before_limited_by": "elbow",
+     "after_g": 472,
+     "after_limited_by": "elbow"
+    },
+    "7.2V": {
+     "before_g": 636,
+     "before_limited_by": "elbow",
+     "after_g": 636,
+     "after_limited_by": "elbow"
+    },
+    "7.2V_trim2": {
+     "before_g": 608,
+     "before_limited_by": "elbow",
+     "after_g": 608,
+     "after_limited_by": "elbow"
+    },
+    "7.4V": {
+     "before_g": 658,
+     "before_limited_by": "elbow",
+     "after_g": 658,
+     "after_limited_by": "elbow"
+    },
+    "7.4V_trim2": {
+     "before_g": 630,
+     "before_limited_by": "elbow",
+     "after_g": 630,
+     "after_limited_by": "elbow"
+    }
+   },
+   "z25_r120": {
+    "6V": {
+     "before_g": 307,
+     "before_limited_by": "shoulder",
+     "after_g": 429,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 285,
+     "before_limited_by": "shoulder",
+     "after_g": 408,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 409,
+     "before_limited_by": "shoulder",
+     "after_g": 531,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 388,
+     "before_limited_by": "shoulder",
+     "after_g": 510,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 426,
+     "before_limited_by": "shoulder",
+     "after_g": 548,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 405,
+     "before_limited_by": "shoulder",
+     "after_g": 527,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r160": {
+    "6V": {
+     "before_g": 162,
+     "before_limited_by": "shoulder",
+     "after_g": 322,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 146,
+     "before_limited_by": "shoulder",
+     "after_g": 307,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 237,
+     "before_limited_by": "shoulder",
+     "after_g": 398,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 221,
+     "before_limited_by": "shoulder",
+     "after_g": 382,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 250,
+     "before_limited_by": "shoulder",
+     "after_g": 411,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 234,
+     "before_limited_by": "shoulder",
+     "after_g": 395,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r200": {
+    "6V": {
+     "before_g": 87,
+     "before_limited_by": "shoulder",
+     "after_g": 263,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 74,
+     "before_limited_by": "shoulder",
+     "after_g": 251,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 147,
+     "before_limited_by": "shoulder",
+     "after_g": 323,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 135,
+     "before_limited_by": "shoulder",
+     "after_g": 311,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 157,
+     "before_limited_by": "shoulder",
+     "after_g": 333,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 145,
+     "before_limited_by": "shoulder",
+     "after_g": 321,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r240": {
+    "6V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 214,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 44,
+     "before_limited_by": "shoulder",
+     "after_g": 203,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 105,
+     "before_limited_by": "shoulder",
+     "after_g": 264,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 94,
+     "before_limited_by": "shoulder",
+     "after_g": 253,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 113,
+     "before_limited_by": "shoulder",
+     "after_g": 272,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 103,
+     "before_limited_by": "shoulder",
+     "after_g": 262,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r260": {
+    "6V": {
+     "before_g": 45,
+     "before_limited_by": "shoulder",
+     "after_g": 194,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 35,
+     "before_limited_by": "shoulder",
+     "after_g": 184,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 92,
+     "before_limited_by": "shoulder",
+     "after_g": 240,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 82,
+     "before_limited_by": "shoulder",
+     "after_g": 231,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 100,
+     "before_limited_by": "shoulder",
+     "after_g": 248,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 90,
+     "before_limited_by": "shoulder",
+     "after_g": 239,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r300": {
+    "6V": {
+     "before_g": 25,
+     "before_limited_by": "shoulder",
+     "after_g": 160,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 16,
+     "before_limited_by": "shoulder",
+     "after_g": 152,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 65,
+     "before_limited_by": "shoulder",
+     "after_g": 201,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 57,
+     "before_limited_by": "shoulder",
+     "after_g": 192,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 72,
+     "before_limited_by": "shoulder",
+     "after_g": 207,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 63,
+     "before_limited_by": "shoulder",
+     "after_g": 199,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z25_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 146,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 9,
+     "before_limited_by": "shoulder",
+     "after_g": 139,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 184,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 176,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 190,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 53,
+     "before_limited_by": "shoulder",
+     "after_g": 183,
+     "after_limited_by": "shoulder"
+    }
+   },
+   "z60_r320": {
+    "6V": {
+     "before_g": 17,
+     "before_limited_by": "shoulder",
+     "after_g": 146,
+     "after_limited_by": "shoulder"
+    },
+    "6V_trim2": {
+     "before_g": 10,
+     "before_limited_by": "shoulder",
+     "after_g": 138,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V": {
+     "before_g": 55,
+     "before_limited_by": "shoulder",
+     "after_g": 183,
+     "after_limited_by": "shoulder"
+    },
+    "7.2V_trim2": {
+     "before_g": 47,
+     "before_limited_by": "shoulder",
+     "after_g": 176,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V": {
+     "before_g": 61,
+     "before_limited_by": "shoulder",
+     "after_g": 190,
+     "after_limited_by": "shoulder"
+    },
+    "7.4V_trim2": {
+     "before_g": 54,
+     "before_limited_by": "shoulder",
+     "after_g": 182,
+     "after_limited_by": "shoulder"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "camera_board_centre_roll_frame_mm": [
+  46.0,
+  0.0,
+  18.1
+ ],
+ "path_mm": {
+  "boards on forearm (x 14..52): tray end -> wrist pitch axis": 48.0,
+  "pitch loop (service loop over the wrist, bend radius 10)": 47.1,
+  "wrist bracket top: pitch axis -> roll horn face": 46.0,
+  "roll crossing helix (r = 15, +-95 deg -> 190 deg of wrap = 0.53 turn)": 49.7,
+  "gripper cover: roll horn face -> camera": 56.0
+ },
+ "total_ribbon_mm": 247.0,
+ "twist_edge_strain_pct_at_roll_pm95": {
+  "15-pin 1.0 mm (16 mm wide), twist length 46 mm": 4.07,
+  "15-pin 1.0 mm (16 mm wide), twist length 80 mm": 1.37,
+  "15-pin 1.0 mm (16 mm wide), twist length 120 mm": 0.61,
+  "15-pin 1.0 mm (16 mm wide), twist length 200 mm": 0.22,
+  "22-pin 0.5 mm (11.5 mm wide), twist length 46 mm": 2.13,
+  "22-pin 0.5 mm (11.5 mm wide), twist length 80 mm": 0.71,
+  "22-pin 0.5 mm (11.5 mm wide), twist length 120 mm": 0.32,
+  "22-pin 0.5 mm (11.5 mm wide), twist length 200 mm": 0.11,
+  "folded to 8 mm, twist length 46 mm": 1.03,
+  "folded to 8 mm, twist length 80 mm": 0.34,
+  "folded to 8 mm, twist length 120 mm": 0.15,
+  "folded to 8 mm, twist length 200 mm": 0.05
+ },
+ "bend_strain_pct": {
+  "R=8 mm, t=0.3 mm": 1.88,
+  "R=8 mm, t=0.12 mm": 0.75,
+  "R=10 mm, t=0.3 mm": 1.5,
+  "R=10 mm, t=0.12 mm": 0.6,
+  "R=15 mm, t=0.3 mm": 1.0,
+  "R=15 mm, t=0.12 mm": 0.4
+ },
+ "guideline": "copper foil in flex: about 0.2-0.5 % strain for >1e5 cycles (rule of thumb, rolled-annealed Cu on polyimide); cheap tin-copper PET FFC is made for static or occasional flex"
+}
