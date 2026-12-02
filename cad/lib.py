@@ -216,13 +216,15 @@ def build(adds, cuts=()):
 
 
 # ---------------- spur gear outline ----------------
-def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
+def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8, shift=0.0, ra=None):
     """Closed (x, y) outline of an involute spur gear centred on the origin, one tooth centred on phase_deg.
-    Each gear's teeth are thinned by backlash/2 at the pitch circle."""
-    r = m * z / 2; rb = r * math.cos(math.radians(pa_deg)); ra = r + m; rf = r - 1.25 * m
+    Each gear's teeth are thinned by backlash/2 at the pitch circle.
+    shift = profile shift coefficient x (tooth thickness at the pitch circle m (pi/2 + 2 x tan a), root r - (1.25 - x) m);
+    ra = tip radius (default r + (1 + x) m)."""
+    r = m * z / 2; rb = r * math.cos(math.radians(pa_deg)); ra = (r + (1 + shift) * m) if ra is None else ra; rf = r - (1.25 - shift) * m
     inv = lambda a: math.tan(a) - a
     a_p = math.radians(pa_deg)
-    half_p = math.pi / (2 * z) - (backlash / 2) / (2 * r)          # half tooth angle at the pitch circle
+    half_p = (math.pi / 2 + 2 * shift * math.tan(a_p)) / z - (backlash / 2) / (2 * r)   # half tooth angle at the pitch circle
     def half(R):                                                    # half tooth angle at radius R (involute)
         aR = math.acos(min(1.0, rb / R))
         return half_p + inv(a_p) - inv(aR)
@@ -233,8 +235,6 @@ def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
     for k in range(z):
         c = math.radians(phase_deg) + k * pitch
         h0 = half(r0)
-        # root arc from the previous tooth to this one (at rf), then up the flank
-        g0 = c - pitch + h0 if False else None
         flank_l = [(R, c - half(R)) for R in radii]
         flank_r = [(R, c + half(R)) for R in reversed(radii)]
         if rf < r0:
@@ -249,6 +249,7 @@ def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
             a = a0 + (a1 - a0) * i / 4
             pts.append((rf * math.cos(a), rf * math.sin(a)))
     return pts
+
 
 def m3_nut_slot(p_nut, n_screw, d_open, open_len, t=None, af=None):
     """Captive M3 hex-nut slot (replaces a heat-set insert).

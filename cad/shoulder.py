@@ -1,13 +1,15 @@
-"""v3 shoulder: 2:1 spur reduction. Pinion (turns on 2 x 608, driven from both ends by the two shoulder servos through
-dog couplers), upper-arm gear sector (2 x 608), two bearing caps, pinion end hubs, horn couplers.
+"""v3 shoulder, second layout: one pinion per servo, outboard; the upper-arm plates carry the gear sectors.
+
+Parts made here: pinion (one print: dog notches, teeth, boss, journal), dog coupler (on the horn), cheek (bearing block with the plate's fixed pin),
+and the gear / hub pieces that the arm plate adds to itself (see parts.upper_arm_plate).
 
 Frames: 'pinion' link = origin on the pinion axis (x = SH_PINION_X, z = H_SHOULDER in the yaw frame), y absolute, rotates about -y.
-        'upper' link  = origin on the shoulder axis. 'yaw' link = yaw-frame (world at yaw 0) coordinates.
-y layout: see SH_Y in params.py (|y| values, mirrored on both sides)."""
+        'upper' link  = origin on the shoulder axis.  'yaw' link = yaw-frame (world at yaw 0) coordinates.
+y layout: see SH_Y in params.py (|y| values, mirrored on both sides; `side` = +1 left (y > 0), -1 right)."""
 import math
 import numpy as np
 from shapely.geometry import Point, Polygon, box as sbox
-from shapely import affinity
+from shapely.ops import unary_union
 from params import *
 from lib import *
 
@@ -16,19 +18,33 @@ G = SH_GEAR
 R_P = G['m'] * G['z_pinion'] / 2           # 12
 R_G = G['m'] * G['z_gear'] / 2             # 24
 B = B608
-JR = B['d'] / 2 - 0.02                     # journal radius 3.98
+JR = B['d'] / 2 - 0.02                     # journal / pin radius 3.98 (as the yaw shaft)
 BOSS_R = 5.5                               # boss (inner race is 11.5 across)
-HUB_R_COLLAR = 9.5
-D_FLAT = 3.3                               # double-D half width (pinion ends), as the yaw shaft (d_flat 6.6)
-D1_FLAT = 2.0                              # single-D flat distance (gear stubs and plate sockets): 1.98 mm key
-NOTCH_DEG = 45.0                           # hub notches (and coupler dogs) at +-this + 0/180
-DOG_CLEAR_DEG = 0.7                         # notch half angle minus dog half angle: 0.1 mm per side at the dogs' mean radius 8.1 mm (printed dogs come out fat: see the coupon)
+Y = SH_Y
 GEAR_PHASE = 8.125                         # gear tooth centre angle (upper-arm frame): a GAP is centred at 180 - SH_Q2_TIMING = 137.5
 Q_T = SH_Q2_TIMING
+DOG_R = (6.2, 8.8)                         # coupler dogs, radial extent
+DOG_HALF = 22.0                            # dog half angle, deg
+DOG_CLEAR = 0.10                           # clearance per side, mm, at the dogs' mean radius
+NOTCH_R = (5.8, 9.4)                       # pinion notch radial extent (0.4 mm radial clearance each side)
+NOTCH_HALF = DOG_HALF + math.degrees(DOG_CLEAR / (0.5 * (DOG_R[0] + DOG_R[1])))   # 22.76 deg
+DOG_ANGLES = (45.0, 135.0, 225.0, 315.0)   # four dogs, four notches: 90 deg symmetric (the 16T pinion looks the same after a quarter turn)
+CPL_R = 9.5                                # coupler disc radius
+POCKET_R = B['bore_fit'] / 2               # 11.025
+
+
+def ys(side, a, b):
+    """|y| range a..b on `side` as a sorted (y0, y1)."""
+    return tuple(sorted((side * a, side * b)))
 
 
 def cyl_y(x, z, r, y0, y1):
     return cyl((x, y0, z), Yv, r, y1 - y0)
+
+
+def cyl_ys(side, x, z, r, a, b):
+    y0, y1 = ys(side, a, b)
+    return cyl_y(x, z, r, y0, y1)
 
 
 def prism_poly_y(poly, y0, y1):
@@ -36,16 +52,7 @@ def prism_poly_y(poly, y0, y1):
     return prism_xz(list(poly.exterior.coords)[:-1], y0, y1)
 
 
-def d_poly(r, flat, ang_deg=0.0, off=0.0, single=False):
-    """(x, z) outline: circle r + off cut by two flats at +-flat (normal at ang_deg), or one flat at +flat if single."""
-    c = Point(0, 0).buffer(r + off, 48)
-    lo = 0.0 if single else -flat - off
-    strip = sbox(lo if not single else -r - 2, -r - 2, flat + off, r + 2)
-    g = c.intersection(strip)
-    return affinity.rotate(g, ang_deg, origin=(0, 0))
-
-
-def sector_xz(r0, r1, a_deg, half_deg, y0, y1, n=12):
+def sector_xz(r0, r1, a_deg, half_deg, y0, y1, n=24):
     a0 = math.radians(a_deg - half_deg); a1 = math.radians(a_deg + half_deg)
     pts = [(r1 * math.cos(a0 + (a1 - a0) * i / n), r1 * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
     if r0 > 0:
@@ -53,136 +60,136 @@ def sector_xz(r0, r1, a_deg, half_deg, y0, y1, n=12):
     return prism_xz(pts, y0, y1)
 
 
-def mark_groove(a_deg, r0, r1, y_face, w=1.6, depth=1.0):
-    """Timing groove (w wide, depth deep) along a radial line at angle a_deg (xz plane), cut into the +y face at y = y_face."""
+def mark_groove(side, a_deg, r0, r1, y_face, w=1.6, depth=1.0, cx=0.0, cz=0.0):
+    """Timing groove (w wide, depth deep) along a radial line at angle a_deg (xz plane), cut into the outer face at |y| = y_face."""
     a = math.radians(a_deg); u = np.array([math.cos(a), math.sin(a)]); n = np.array([-u[1], u[0]])
     p = [u * r0 + n * w / 2, u * r1 + n * w / 2, u * r1 - n * w / 2, u * r0 - n * w / 2]
-    pts = [(q[0], q[1]) for q in p]
-    return prism_xz(pts, y_face - depth, y_face + 1)
+    y0, y1 = ys(side, y_face - depth, y_face + 1.0)
+    return prism_xz([(q[0] + cx, q[1] + cz) for q in p], y0, y1)
+
+
+def pinion_pts():
+    return gear_pts(G['m'], G['z_pinion'], G['backlash'], phase_deg=0.0, pa_deg=G['pa_deg'], shift=G['x_pinion'], ra=SH_PINION_TIP)
+
+
+def gear_outline_pts():
+    return gear_pts(G['m'], G['z_gear'], G['backlash'], phase_deg=GEAR_PHASE, pa_deg=G['pa_deg'])
 
 
 # =====================================================================================
-# The pinion and the gear are NOT one piece with their shafts: a gear lying flat can only grow its shaft up from one face, and a standing gear
-# would need supports under its disc. So each is a flat disc with a keyed bore, plus two identical stubs (key + 8 mm journal + keyed end) that
-# slide in from both faces; loose 2.2 mm spacer rings on the journals set the axial position against the bearings' inner races.
-KEY_OVER = 0.03            # radial oversize of the hex key sockets in the gear discs (printed holes come out about this much small: a snug, vise-or-thumb push fit)
-END_OVER = 0.03            # same for the double-D / single-D end sockets (hubs, arm plates)
-HEX_AF = 9.6               # stub key: hexagon, 5.54 corner radius (< the 5.75 inner race radius, so its 2.2 mm outside the gear face is the bearing's axial stop)
-PIN_D = (135.0, False)     # pinion ends: double-D, flats' normal at 135 deg (invariant under the 180 deg turn about the 45 deg line, so the two stubs / hubs are one print)
-GEAR_D = (45.0, True)      # gear ends: single D, flat at +45 deg (same invariance)
-
-
-def _dpoly(kind, off=0.0):
-    ang, single = kind
-    return d_poly(JR, D1_FLAT if single else D_FLAT, ang, off=off, single=single)
-
-
-def hex_poly(af, off=0.0):
-    R = (af / 2 + off) / math.cos(math.pi / 6)
-    c0 = math.radians(15.0)     # corners at 15 + 60k deg: invariant under the flip about the 45 deg line, so the two stubs fit one bore orientation
-    return Polygon([(R * math.cos(math.pi / 3 * i + c0), R * math.sin(math.pi / 3 * i + c0)) for i in range(6)])
-
-
-def rot_flip(shp):
-    """The same print turned 180 deg about the 45 deg line in the xz plane: puts a +y part on the -y side with its xz pattern unchanged."""
-    return shp.rotate((0, 0, 0), (1, 0, 1), 180)
-
-
-def pinion():
-    """Pinion disc: 16 T, face 10, through bore with the double-D key socket. Timing groove on the +y face at tooth 0 (tooth 0 points at the gear at the timing pose)."""
-    s = SH_Y
-    pts = gear_pts(G['m'], G['z_pinion'], G['backlash'], phase_deg=0.0, pa_deg=G['pa_deg'])
-    adds = [prism_xz(pts, -s['body'], s['body'])]
-    cuts = [prism_poly_y(hex_poly(HEX_AF, KEY_OVER), -s['body'] - 1, s['body'] + 1), mark_groove(0.0, 7.0, R_P - 2.0, s['body'])]
+def pinion(side):
+    """Pinion, in the 'pinion' link frame (origin on its axis). Prints standing on its inner face (|y| 35): notches open to the bed, then the 12 mm tooth
+    layer, the 2 mm boss (the bearings' stop) and the 14 mm journal, every step narrower than the one below: no support, no overhang.
+    Timing groove on the outer face at tooth 0 (tooth 0 points at the gear at the timing pose)."""
+    y0, y1 = ys(side, Y['gear_in'], Y['gear_out'])
+    adds = [prism_xz(pinion_pts(), y0, y1),
+            cyl_ys(side, 0, 0, BOSS_R, Y['gear_out'] - 0.01, Y['cheek_in'] + 0.01)]
+    jb = Y['pocket_end'] - 0.1                                           # journal end (63.1), 0.1 short of the closed wall
+    adds.append(cyl_ys(side, 0, 0, JR, Y['cheek_in'], jb - 0.5))
+    adds.append(cone((0, side * (jb - 0.5), 0), (0, side, 0), JR, JR - 0.5, 0.5))     # 0.5 mm lead-in chamfer
+    cuts = [mark_groove(side, 0.0, 6.6, R_P - 1.0, Y['gear_out'])]
+    for a in DOG_ANGLES:
+        cuts.append(sector_xz(NOTCH_R[0], NOTCH_R[1], a, NOTCH_HALF, *ys(side, Y['gear_in'] - 1.0, Y['gear_in'] + Y['notch_depth'])))
     return build(adds, cuts)
 
 
-def _stub(kind, y_end, pilot):
-    """Stub on the +y side: hex key 0.1..7.2 (the last 2.2 mm stand proud of the gear face and are the bearing's stop), round journal 7.2..14.2,
-    keyed end 14.2..y_end (all |y|)."""
-    adds = [prism_poly_y(hex_poly(HEX_AF), 0.1, 7.2 + 0.01), cyl_y(0, 0, JR, 7.2, 14.2 + 0.01),
-            prism_poly_y(_dpoly(kind), 14.2, y_end)]
-    cuts = [cyl_y(0, 0, M2_PILOT / 2, y_end - 5.0, y_end + 1.0)] if pilot else []
-    return build(adds, cuts)
-
-
-def pinion_stub(flip=False):
-    sh = _stub(PIN_D, 20.3, False)
-    return rot_flip(sh) if flip else sh
-
-
-def pinion_hub(flip=False):
-    """End hub: boss (touches the inner race), 19 mm collar with two notches on its outer face, double-D socket. Modelled on the +y side;
-    flip=True gives the -y one (the same print turned over, see rot_flip)."""
-    s = SH_Y
-    adds = [cyl_y(0, 0, BOSS_R, 14.2, s['collar_in'] + 0.01), cyl_y(0, 0, HUB_R_COLLAR, s['collar_in'], s['collar_out'])]
-    cuts = [prism_poly_y(_dpoly(PIN_D, END_OVER), 13.0, 20.9)]
-    for a in (NOTCH_DEG, NOTCH_DEG + 180.0):
-        cuts.append(sector_xz(6.4, 11.5, a, NOTCH_DEG_HALF, s['collar_out'] - 4.5, s['collar_out'] + 1.0))
-    sh = build(adds, cuts)
-    return rot_flip(sh) if flip else sh
-
-
-COUPLER_SH = dict(t=4.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
-NOTCH_DEG_HALF = COUPLER_SH['dog_half_deg'] + DOG_CLEAR_DEG
-
-
-def horn_coupler_sh(flip=False):
-    """Coupler on a shoulder horn (the horn faces inward): disc 4.0 thick at |y| cpl_in .. cpl_in + 4, dogs on its inner face toward y = 0,
-    four M2x6 countersunk from the dog face into the horn, 12 mm PCD, heads between the dogs. Dogs at 45 / 225 deg."""
-    c = COUPLER_SH; s = SH_Y
-    y0 = s['cpl_in']; y1 = y0 + c['t']
-    adds = [cyl_y(0, 0, c['d'] / 2, y0, y1)]
-    for a in (NOTCH_DEG, NOTCH_DEG + 180.0):
-        adds.append(sector_xz(c['dog_r'][0], c['dog_r'][1], a, c['dog_half_deg'], y0 - c['dog_h'], y0 + 0.01))
-    cuts = [cyl_y(0, 0, SERVO['horn_center_d'] / 2, y0 - c['dog_h'] - 1, y1 + 1)]
+def horn_coupler_sh(side):
+    """Dog coupler on a shoulder horn (the horn faces outward): disc 4.0 thick at |y| 29.5..33.5, dogs 5.0 high on its outer face (33.5..38.5),
+    four M2x6 countersunk from the dog face into the horn, 12 mm PCD, heads between the dogs. 'pinion' link frame. Prints disc down, dogs up."""
+    y0, y1 = Y['cpl_in'], Y['cpl_in'] + Y['cpl_t']
+    adds = [cyl_ys(side, 0, 0, CPL_R, y0, y1)]
+    for a in DOG_ANGLES:
+        adds.append(sector_xz(DOG_R[0], DOG_R[1], a, DOG_HALF, *ys(side, y1 - 0.01, y1 + Y['dog_h'])))
+    cuts = [cyl_ys(side, 0, 0, SERVO['horn_center_d'] / 2, y0 - 1, y1 + Y['dog_h'] + 1)]
     for a in (0, 90, 180, 270):
         x = 6 * math.cos(math.radians(a)); z = 6 * math.sin(math.radians(a))
-        cuts += m2_csk((x, y0, z), (0, -1, 0), c['t'])           # head on the dog-side face (y0), screw runs outward into the horn
-    sh = build(adds, cuts)
-    return rot_flip(sh) if flip else sh
-
-
+        cuts += m2_csk((x, side * y1, z), (0, side, 0), Y['cpl_t'])      # head on the dog-side face, the screw runs inward into the horn
+    return build(adds, cuts)
 
 
 # =====================================================================================
-def gear_sector():
-    """Upper-arm gear in the upper-arm frame (origin on the shoulder axis): 32 T sector over SH_GEAR_ARC, hub r 9 with the single-D key bore."""
-    s = SH_Y
-    pts = gear_pts(G['m'], G['z_gear'], G['backlash'], phase_deg=GEAR_PHASE, pa_deg=G['pa_deg'])
-    full = prism_xz(pts, -s['body'], s['body'])
+def plate_gear_adds(side):
+    """What the upper-arm plate grows on its outer face, in the upper-arm frame (origin on the shoulder axis): the hub boss around the bearing pocket
+    (r 14, |y| 29.5..47), the sector web (r 22 over the gear arc, |y| 29.5..35: supports the teeth layer, so the plate prints flat on its inner face
+    without support) and the 32T teeth layer (35..47) over the gear arc."""
     a0, a1 = SH_GEAR_ARC
-    wedge = sector_xz(0.0, R_G + 5.0, (a0 + a1) / 2, (a1 - a0) / 2, -s['body'] - 1, s['body'] + 1)
-    adds = [full.intersect(wedge), cyl_y(0, 0, 9.0, -s['body'], s['body'])]
-    cuts = [prism_poly_y(hex_poly(HEX_AF, KEY_OVER), -s['body'] - 1, s['body'] + 1),
-            mark_groove(180.0 - Q_T, 13.0, R_G - 1.0, s['body'])]            # timing groove on the +y face at the marked gap (arm angle 180 - Q_T)
-    return build(adds, cuts)
+    am, ah = (a0 + a1) / 2, (a1 - a0) / 2
+    full = prism_xz(gear_outline_pts(), *ys(side, Y['gear_in'], Y['gear_out']))
+    wedge = sector_xz(0.0, R_G + 5.0, am, ah, *ys(side, Y['gear_in'] - 1, Y['gear_out'] + 1))
+    teeth = full.intersect(wedge)
+    web = sector_xz(0.0, SH_WEB_R, am, ah, *ys(side, Y['plate_in'], Y['gear_in'] + 0.01))
+    hub = cyl_ys(side, 0, 0, SH_HUB_R, Y['plate_in'], Y['gear_out'])
+    return [teeth, web, hub]
 
 
-def gear_stub(flip=False):
-    """Stub for the gear: key, journal, single-D end to |y| 29.6 (the arm plate's boss slides over it), M2 pilot in the end."""
-    sh = _stub(GEAR_D, 29.6, True)
-    return rot_flip(sh) if flip else sh
+def plate_gear_cuts(side):
+    """Bearing pocket (opens on the outer face), recess under the inner race, timing groove at the marked gap."""
+    return [cyl_ys(side, 0, 0, POCKET_R, Y['pl_floor'], Y['gear_out'] + 1.0),
+            cyl_ys(side, 0, 0, 13.0 / 2, Y['pl_recess'], Y['pl_floor'] + 0.01),
+            mark_groove(side, 180.0 - Q_T, 15.0, R_G - 0.5, Y['gear_out'])]
 
 
 # =====================================================================================
-def bearing_cap(side):
-    """Cap for the bearing wall on `side` (+1 / -1): clamps the pinion and gear bearings, 3 x M3x12 into captive nuts in the wall.
-    Modelled in place (yaw frame); prints with its top face down."""
-    s = SH_Y; H = H_SHOULDER
-    y0, y1 = (s['wall_in'], s['wall_out']) if side > 0 else (-s['wall_out'], -s['wall_in'])
-    x0, x1 = SH_WALL_X
-    adds = [box((x0, y0, H), (x1, y1, H + SH_CAP_T))]
-    cuts = bearing_bores(side, 0.0) + bearing_bores(side, SH_PINION_X)
-    yc = side * (s['wall_in'] + s['wall_out']) / 2
-    for x in SH_BOLTS_X:
-        cuts += m3_cb((x, yc, H + SH_CAP_T), (0, 0, 1), SH_CAP_T + 4.5, cb=5.5)       # head seat 5.5 under the top, clearance on down to the wall
+def cheek(side):
+    """Outer cheek, yaw-link frame (world coordinates at yaw 0). One 16 mm plate (|y| 49..65): a bone from the pinion boss (two 608 in one 14.2 mm
+    pocket against the closed 1.8 mm end wall) to the pin boss, a rear block, and a 4 mm foot flange pointing inboard (|y| 35..49, z 80..84) that is
+    screwed down with 2 x M3x12 into captive nuts in the turntable's rear beam. The 608 pin for the arm plate stands on the inner face
+    (boss r 5.5 for 2 mm, then the 7.96 mm journal 7.2 mm long). Prints on its outer face (|y| 65), inner face up: pin and pockets open upward."""
+    H = H_SHOULDER; xp = SH_PINION_X
+    y0, y1 = ys(side, Y['cheek_in'], Y['cheek_out'])
+    fy0, fy1 = ys(side, Y['plate_in'] + 5.5, Y['cheek_in'] + 0.01)                      # foot flange |y| 35 .. 49
+    pin0 = Y['pl_floor'] + 0.2                                                           # inner race inner face 39.8
+    adds = [slot_plate_xz([(xp, H, 15.0), (0.0, H, 13.0)], y0, y1),
+            box((SH_CHEEK_X0, y0, SH_BEAM_TOP), (xp - 11.5, y1, H + 15.0)),            # rear block
+            box((SH_CHEEK_X0, fy0, SH_BEAM_TOP), (SH_BEAM_X[1] - 0.5, fy1, SH_BEAM_TOP + SH_FLANGE_T)),   # foot flange, 3 thick
+            box((SH_KEY['x'][0], y0, SH_BEAM_TOP - SH_KEY['depth']), (SH_KEY['x'][1], y1, SH_BEAM_TOP + 0.01)),   # tongue (printed on the cheek's rear block)
+            cyl_ys(side, 0.0, H, BOSS_R, Y['gear_out'] - 0.01, Y['cheek_in'] + 0.01),   # pin boss (the plate bearing's stop)
+            cyl_ys(side, 0.0, H, JR, pin0 + 0.5, Y['gear_out'] + 0.01),                 # pin: inner race 39.8 .. 46.8
+            cone((0.0, side * pin0, H), (0, side, 0), JR - 0.5, JR, 0.5)]               # 0.5 mm lead-in
+    cuts = [cyl_ys(side, xp, H, POCKET_R, Y['cheek_in'] - 1.0, Y['pocket_end'])]          # two 608 (14.0) in 14.2
+    for (bx, by) in SH_CHEEK_BOLTS:                                                      # foot screws: M3x12 vertical, head on the flange top (z 84)
+        cuts += m3_cb((bx, side * by, SH_BEAM_TOP + SH_FLANGE_T), (0, 0, 1), SH_FLANGE_T + 1.0, cb=0)
+    cuts += cheek_pocket(side, y0, y1)
     return build(adds, cuts)
 
 
-def bearing_bores(side, xc):
-    """Cuts that make half of a bearing housing on a wall / cap: 22.05 pocket (7.2 wide) and the 13.2 rim holes (cylinders centred on the split plane)."""
-    s = SH_Y; H = H_SHOULDER
-    ya, yb = sorted((side * s['rim_in'], side * s['brg_out']))
-    yo0, yo1 = sorted((side * (s['wall_in'] - 0.1), side * (s['wall_out'] + 0.1)))
-    return [cyl_y(xc, H, B['bore_fit'] / 2, ya, yb), cyl_y(xc, H, 6.6, yo0, yo1)]
+def cheek_pocket(side, y0, y1):
+    """Lightening pocket in the cheek's inner face (|y| 49 .. 57, the outer 8 mm stay solid): 3.5 mm rim, solid rings round the two bosses, rear block left solid
+    (the foot flange hangs on it). Opens upward in the print."""
+    from shapely.geometry import MultiPoint
+    H = H_SHOULDER; xp = SH_PINION_X
+    c1, c2 = Point(xp, H).buffer(15.0, 48), Point(0.0, H).buffer(13.0, 48)
+    bone = unary_union([c1, c2, MultiPoint(list(c1.exterior.coords) + list(c2.exterior.coords)).convex_hull])
+    keep = unary_union([Point(xp, H).buffer(POCKET_R + 3.0, 48), Point(0.0, H).buffer(BOSS_R + 3.5, 48), sbox(SH_CHEEK_X0 - 1, 0, xp - 4.0, 200)])
+    pk = bone.buffer(-3.5).difference(keep)
+    out = []
+    ya, yb = ys(side, Y['cheek_in'] - 1.0, Y['cheek_in'] + 8.0)
+    for g in (pk.geoms if hasattr(pk, 'geoms') else [pk]):
+        if g.area > 20:
+            g = g.simplify(0.05)
+            p = prism_poly_y(g, ya, yb)
+            holes = [prism_xz(list(r.coords)[:-1], ya - 1, yb + 1) for r in g.interiors]
+            out.append(p.cut(*holes) if holes else p)
+    return out
+
+
+def cheek_nut_cuts(side):
+    """For the turntable: hole + captive-nut slot of each foot screw (slot opens toward the outer end of the beam, along y)."""
+    cuts = []
+    for (bx, by) in SH_CHEEK_BOLTS:
+        zn = SH_BEAM_TOP - 6.2                                                  # nut centre 73.8 (slot 72.4 .. 75.2)
+        cuts.append(cyl((bx, side * by, SH_BEAM_TOP + 1.0), (0, 0, -1), M3_CLEAR / 2, SH_BEAM_TOP + 1.0 - (zn - 4.0)))   # hole past the screw tip (z 71)
+        cuts += m3_nut_slot((bx, side * by, zn), (0, 0, -1), (0, side, 0), Y['cheek_out'] + 1.0 - by)
+    return cuts
+
+
+def beam_groove(side):
+    """For the turntable: groove along y in the beam top (open at the outer end) for the cheek's tongue."""
+    k = SH_KEY
+    y0, y1 = ys(side, Y['cheek_in'] - 0.5, Y['cheek_out'] + 1.0)
+    return box((k['x'][0] - k['clear'], y0, SH_BEAM_TOP - k['depth'] - 0.1), (k['x'][1] + k['clear'], y1, SH_BEAM_TOP + 1.0))
+
+
+def bearing_ring(x, z, y0, y1, ro=10.9, ri=4.0):
+    """Collision stand-in for a 608 (full ring)."""
+    return cyl_y(x, z, ro, y0, y1).cut(cyl_y(x, z, ri, y0 - 1, y1 + 1))

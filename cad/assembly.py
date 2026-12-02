@@ -85,13 +85,15 @@ def load_meshes(rebuild=False):
     for nm, (z0, z1) in (('bearing_low', TOWER['lower_bearing']), ('bearing_up', TOWER['upper_bearing'])):
         ring = _cyl((0, 0, rel(z0)), (0, 0, 1), 11, z1 - z0).cut(_cyl((0, 0, rel(z0) - 1), (0, 0, 1), 4, 9))
         meshes[nm] = ('base', shape_to_mesh(ring), 'bought')
-    # shoulder 608 bearings (outer races sit in the walls: yaw link; inner races turn with the shaft but the ring is a conservative full ring)
+    # shoulder 608 bearings (full rings as collision stand-ins): two per pinion journal in the cheek (yaw link), one in each arm plate (upper link)
+    import shoulder as _S
+    Yd = SH_Y; Hs = H_SHOULDER
     for sg in (1, -1):
-        for nm, xc in (('pin', SH_PINION_X), ('gear', 0.0)):
-            y0, y1 = sorted((sg * SH_Y['rim_in'] + sg * 0.1, sg * SH_Y['brg_out'] - sg * 0.1))
-            ring = _cyl((xc, y0, H_SHOULDER), (0, 1, 0), 11, y1 - y0).cut(_cyl((xc, y0 - 1, H_SHOULDER), (0, 1, 0), 4, y1 - y0 + 2))
-            meshes['bearing_sh_%s_%s' % (nm, 'L' if sg > 0 else 'R')] = ('yaw', shape_to_mesh(ring), 'bought')
-    # the shoulder servos and turntable live in world coordinates of the yaw link (fine: yaw axis at 0)
+        sd = 'L' if sg > 0 else 'R'
+        y0, y1 = sorted((sg * Yd['cheek_in'], sg * (Yd['cheek_in'] + 14.0)))
+        meshes['bearing_sh_pin_' + sd] = ('yaw', shape_to_mesh(_S.bearing_ring(SH_PINION_X, Hs, y0 + 0.05, y1 - 0.05)), 'bought')
+        y0, y1 = sorted((sg * (Yd['pl_floor'] + 0.2), sg * (Yd['pl_floor'] + 7.2)))
+        meshes['bearing_sh_arm_' + sd] = ('upper', shape_to_mesh(_S.bearing_ring(0.0, 0.0, y0, y1)), 'bought')
     # upper-link parts: modelled with origin at the shoulder axis -> nothing to shift
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     pickle.dump(meshes, open(CACHE, 'wb'))

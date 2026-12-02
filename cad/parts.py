@@ -11,7 +11,7 @@ NX, NY, NZ = (-1, 0, 0), (0, -1, 0), (0, 0, -1)
 
 # ---------------- servo frames (in the frame of the link that HOLDS the servo case) ----------------
 FR_YAW = Frame((0, 0, YAW_SERVO_MID), Y=X, Z=Z)                      # base frame
-FR_SH = [Frame((SH_PINION_X, s * SH_SERVO_C, H_SHOULDER), Y=X, Z=(0, -s, 0)) for s in (1, -1)]   # yaw-link frame: horns face INWARD (toward y = 0), cases behind the pinion axis
+FR_SH = [Frame((SH_PINION_X, s * PAIR_C, H_SHOULDER), Y=NX, Z=(0, s, 0)) for s in (1, -1)]   # yaw-link frame: the v2 pair (centres +-15, horns OUTWARD), case turned to extend FORWARD from the horn axis (local Y = -x)
 FR_EL = [Frame((L2, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]           # upper-arm frame
 FR_WR = Frame((L3, 0, 0), Y=X, Z=Y)                                   # forearm frame
 FR_ROLL = Frame((ROLL_MID_X, 0, 0), Y=Z, Z=X)                         # wrist frame
@@ -179,49 +179,47 @@ def top_washer():
 
 
 def turntable():
-    """v3 turntable: plate on the yaw bearing + two bearing walls (|y| 5.5 .. 15.9, half-bores for the pinion and gear bearings, captive nuts for the caps)
-    + two servo mount plates (|y| 26.6 .. 29.1, the shoulder servos hang outside them with their horns pointing inward) + ribs."""
+    """v3 turntable (second layout): the v2 plate on the yaw bearing (z 67..73, half width 29 under the servo walls, 28 in front of them so the arm's gear web,
+    which sweeps beside it at |y| >= 29.5, has 1.5 mm), the two shoulder servos behind the hub with their cases extending FORWARD from the horn axis (cradle walls
+    |y| 26.5..29 on the horn faces, v2 style), pads under the cases, and a rear beam (x -72..-54, |y| <= 65, z 67..80) that carries the two cheeks'
+    feet. Everything sits on the plate: prints plate down, no supports."""
     tt = TURNTABLE; s = SH_Y; H = H_SHOULDER
     p0, p1 = tt['plate']; zt = p1
-    xa, xb = SH_WALL_X
-    PX = (-64.0, 19.0); PHW = 30.5
-    adds = [rrect_xy(PX[0], PX[1], -PHW, PHW, p0, p1, 4.0)]
+    xr0 = SH_BEAM_X[1]
+    adds = [rrect_xy(xr0 - 1.0, -10.0, -PAIR_CASE_OUT - WALL_T, PAIR_CASE_OUT + WALL_T, p0, p1, 4.0),      # plate under the servos and walls (half width 29.0)
+            rrect_xy(-12.0, tt['x'][1] + 5.0, -28.0, 28.0, p0, p1, 4.0),                              # hub part (half width 28.0): 19 in front of the yaw axis
+            box((SH_BEAM_X[0], -s['cheek_out'], p0), (SH_BEAM_X[1] + 0.01, s['cheek_out'], p1))]               # rear beam (plate thickness across)
+    for sg in (1, -1):                                                                                   # raised feet of the beam under the cheeks (|y| 33 .. 65, z to 80)
+        fy = sorted((sg * 33.0, sg * s['cheek_out']))
+        adds.append(box((SH_BEAM_X[0], fy[0], p0), (SH_BEAM_X[1] + 0.01, fy[1], SH_BEAM_TOP)))
     cuts = []
     for sg in (1, -1):
-        wy = sorted((sg * s['wall_in'], sg * s['wall_out']))
-        adds.append(box((xa, wy[0], p0), (xb, wy[1], H)))                                  # bearing wall, top = split plane
-        my = sorted((sg * s['mount_in'], sg * s['case_face']))
-        adds.append(box((-63.0, my[0], p0), (-23.5, my[1], H + 12.0)))                     # servo mount plate
-        ry = sorted((sg * (s['wall_out'] - 0.5), sg * (s['mount_in'] + 0.5)))
-        adds.append(box((-45.0, ry[0], p0), (-41.0, ry[1], H - 11.0)))                     # ribs stay below the hub / coupler discs (r 9.5)
-        adds.append(box((-33.0, ry[0], p0), (-23.5, ry[1], H - 11.0)))                     # low rib under the case screws
-        adds.append(box((-62.0, ry[0], p0), (-52.0, ry[1], H - 11.0)))
-        cuts += SHD.bearing_bores(sg, 0.0) + SHD.bearing_bores(sg, SH_PINION_X)
-        for (wx0, wx1) in ((-47.0, -26.0), (-19.0, 3.0)):                                    # lightening windows through the bearing wall: 45 deg roof corners, flat roof <= 14 mm (prints without support)
-            zc0, zc1 = p1 + 4.5, p1 + 12.5
-            cuts.append(prism_xz([(wx0, zc0), (wx1, zc0), (wx1 - 4.0, zc1), (wx0 + 4.0, zc1)], wy[0] - 1, wy[1] + 1))
-        yc = sg * (s['wall_in'] + s['wall_out']) / 2
-        for x in SH_BOLTS_X:                                                               # cap screws: captive nut under the split plane, slides in from the outer face
-            cuts.append(cyl((x, yc, H + 1.0), NZ, M3_CLEAR / 2, 6.5))
-            cuts += m3_nut_slot((x, yc, H - 1.6), NZ, (0, sg, 0), s['wall_out'] - abs(yc))
-        fr = FR_SH[0 if sg > 0 else 1]
-        cuts.append(cyl((SH_PINION_X, sg * (s['mount_in'] - 1.0), H), (0, sg, 0), 17.0 / 2, 2.5 + 2.0))   # horn clearance
-        for (hx, hy) in SERVO['holes']:                                                    # M2x6 countersunk into the case from the inner face
-            pw = fr.p(hx, hy, HALF_T)
-            cuts += m2_csk((pw[0], sg * s['mount_in'], pw[2]), (0, -sg, 0), 2.5)
-    # hub: double-D socket and bolt hole (as v2); the bolt head sits 1 mm below the plate top so the gear can sweep over it
+        yin, yout = sg * PAIR_CASE_OUT, sg * (PAIR_CASE_OUT + WALL_T)
+        wy = sorted((yin, yout))
+        adds.append(box((SH_BEAM_X[1] - 0.01, wy[0], p0), (SH_PINION_X + 24.5 + 0.5, wy[1], H + 11.0)))        # cradle wall, from the beam to the case's front end (+0.5)
+        py = sorted((sg * 4.0, yin))
+        adds.append(box((SH_PINION_X - 9.0, py[0], zt - 0.01), (SH_PINION_X + 24.5 - 12.0, py[1], zt + PAD_H)))   # pad under the case (x -45.4 .. -24)
+    for fr in FR_SH:
+        cuts += horn_clear(fr, +1, WALL_T)
+        cuts += case_screws(fr, +1, WALL_T)
+    for sg in (1, -1):
+        cuts += SHD.cheek_nut_cuts(sg)
+        cuts.append(SHD.beam_groove(sg))
+        # plug / cable notch under the front end of each case (the base's cable channels run right below it, x -23 .. -11)
+        pts = [(sg * 5, zt + 0.5), (sg * 5, p0 - 1), (sg * 25, p0 - 1), (sg * 25, zt + 0.5), (sg * 20, zt + 5.5), (sg * 10, zt + 5.5)]
+        cuts.append(prism_yz(pts, -22.0, -11.9))
+    # hub: double-D socket and bolt hole (as v2); the bolt head stands on the plate (nothing sweeps over it any more)
     dsock = cyl((0, 0, p0 - 0.1), Z, 8.25 / 2, tt['socket_top'] - p0 + 0.1)
     dsock = dsock.intersect(box((-SHAFT['d_flat'] / 2 - 0.1, -6, tt['ring'][0] - 1), (SHAFT['d_flat'] / 2 + 0.1, 6, tt['socket_top'] + 1)))
     cuts.append(dsock)
     fl = SHAFT['d_flat'] / 2 + 0.1
     cuts += [d_prism(8.25 / 2, fl, p0 - 0.1, p0 + 0.2, 0.3), d_prism(8.25 / 2, fl, p0 + 0.19, p0 + 0.4, 0.15)]   # elephant-foot relief on the bed side
     cuts.append(cyl((0, 0, tt['ring'][0] - 1), Z, M3_CLEAR / 2, 20))
-    cuts.append(cyl((0, 0, zt - 1.0), Z, M3_HEAD_CB / 2, 3.0))
     return build(adds, cuts)
 
 
-def shoulder_cap(side):
-    return SHD.bearing_cap(side)
+def shoulder_cheek(side):
+    return SHD.cheek(side)
 
 
 # =====================================================================================
@@ -237,10 +235,10 @@ def yoke_nut(x, s, zz, x_face):
     return cuts
 
 
-def link_plate(side, L, fr_horn, spacer_x, extra_adds=(), extra_cuts=()):
+def link_plate(side, L, fr_horn, spacer_x, extra_adds=(), extra_cuts=(), hub_r=HUB_R):
     y0, y1 = (YOKE_IN, YOKE_OUT) if side > 0 else (-YOKE_OUT, -YOKE_IN)
     xe = L + BLOCK_SCREW_X
-    adds = [slot_plate_xz([(0, 0, HUB_R), (xe, 0, LINK_H / 2)], y0, y1)]
+    adds = [slot_plate_xz([(0, 0, hub_r), (xe, 0, LINK_H / 2)], y0, y1)]
     yo = y1 if side > 0 else y0
     n = (0, side, 0)
     cuts = horn_pattern_csk(fr_horn, +1, YOKE_T) if fr_horn is not None else []
@@ -248,22 +246,16 @@ def link_plate(side, L, fr_horn, spacer_x, extra_adds=(), extra_cuts=()):
         for zz in (5.0, -5.0):
             cuts += m3_cb((xx, yo, zz), n, YOKE_T, cb=0)
     # lightening slots
-    for (a, b) in ((HUB_R + 6, spacer_x - 6), (spacer_x + 16, xe - 9)):
+    for (a, b) in ((hub_r + 6, spacer_x - 6), (spacer_x + 16, xe - 9)):
         if b - a > 10:
             cuts.append(slot_plate_xz([(a, 0, 4.5), (b, 0, 4.5)], y0 - 1, y1 + 1))
     return build(adds + list(extra_adds), cuts + list(extra_cuts))
 
 
 def upper_arm_plate(side):
-    """v3: the plate no longer sits on a horn. A boss on its inner face (r 9, |y| 16.3 .. 29.5) carries a single-D socket that slides over the
-    gear's D end (|y| 14.2 .. 29.6); one M2x6 countersunk from the outer face holds it on. Prints on its OUTER face, boss up."""
-    s = SH_Y
-    ya, yb = sorted((side * s['boss_out'], side * YOKE_IN))
-    boss = SHD.cyl_y(0, 0, 9.0, ya, yb)
-    ys0, ys1 = sorted((side * (s['boss_out'] - 1.0), side * 29.75))
-    sock = SHD.prism_poly_y(SHD._dpoly(SHD.GEAR_D, SHD.END_OVER), ys0, ys1)
-    csk = m2_csk((0, side * YOKE_OUT, 0), (0, side, 0), YOKE_OUT - 29.75)
-    return link_plate(side, L2, None, SPACER_X0, extra_adds=[boss], extra_cuts=[sock] + csk)
+    """v3: the plate no longer sits on a horn. It carries the 32T gear sector (teeth |y| 35..47) and the hub with the plate's 608 bearing pocket
+    (one piece, torque goes tooth -> plate); it turns on the fixed pin of the outer cheek. Prints flat on its INNER face (|y| 29.5), no supports."""
+    return link_plate(side, L2, None, SPACER_X0, extra_adds=SHD.plate_gear_adds(side), extra_cuts=SHD.plate_gear_cuts(side), hub_r=SHD.SH_HUB_R)
 
 
 def forearm_plate(side):
@@ -583,14 +575,7 @@ def fit_coupon():
     pp = PIVOT_PIN
     h1 = box((126, -9, 0), (144, 9, 3.0)).cut(cyl((135, 0, -1), Z, pp['bore'] / 2, 1 + 2.2), bore_chamfer((135, 0, 0), Z, pp['bore'] / 2, 0.4))
     h2 = cyl((135, 30, 0), Z, pp['d'] / 2, 5.0 - 0.4).fuse(cone((135, 30, 5.0 - 0.4), Z, pp['d'] / 2, pp['d'] / 2 - 0.4, 0.4))
-    # I / J: the shoulder's press-fit drive joints. I = block with the hex key socket (gear discs) and the double-D end socket (hubs); J = the matching
-    #        hex rod and double-D rod. Push them together by hand or in a vise: snug, no rocking. Too tight: raise KEY_OVER / END_OVER in shoulder.py; loose: lower.
-    def pxy(poly, cx, cy, z0, z1):
-        return prism_xy([(x + cx, y + cy) for x, y in list(poly.exterior.coords)[:-1]], z0, z1)
-    pin_d = lambda off: SHD.d_poly(SHD.JR, SHD.D_FLAT, 0.0, off=off)
-    blk = box((92, 50, 0), (122, 70, 8)).cut(pxy(SHD.hex_poly(SHD.HEX_AF, SHD.KEY_OVER), 101, 60, -1, 9), pxy(pin_d(SHD.END_OVER), 113, 60, -1, 9))
-    rods = [pxy(SHD.hex_poly(SHD.HEX_AF), 131, 60, 0, 12), pxy(pin_d(0.0), 143, 60, 0, 12)]
-    return build([a, b, c, d, e, fs, fp, g, h1, h2, blk] + rods)
+    return build([a, b, c, d, e, fs, fp, g, h1, h2])
 
 
 PARTS = {
@@ -602,18 +587,12 @@ PARTS = {
     'bearing_spacer': (bearing_spacer, 'yaw', 1),
     'top_washer': (top_washer, 'yaw', 1),
     'turntable': (turntable, 'yaw', 1),
-    'shoulder_cap_L': (lambda: shoulder_cap(+1), 'yaw', 1),
-    'shoulder_cap_R': (lambda: shoulder_cap(-1), 'yaw', 1),
-    'pinion': (SHD.pinion, 'pinion', 1),
-    'pinion_stub_L': (lambda: SHD.pinion_stub(False), 'pinion', 1),
-    'pinion_stub_R': (lambda: SHD.pinion_stub(True), 'pinion', 1),
-    'pinion_hub_L': (lambda: SHD.pinion_hub(False), 'pinion', 1),
-    'pinion_hub_R': (lambda: SHD.pinion_hub(True), 'pinion', 1),
-    'shoulder_coupler_L': (lambda: SHD.horn_coupler_sh(False), 'pinion', 1),
-    'shoulder_coupler_R': (lambda: SHD.horn_coupler_sh(True), 'pinion', 1),
-    'shoulder_gear': (SHD.gear_sector, 'upper', 1),
-    'shoulder_stub_L': (lambda: SHD.gear_stub(False), 'upper', 1),
-    'shoulder_stub_R': (lambda: SHD.gear_stub(True), 'upper', 1),
+    'shoulder_cheek_L': (lambda: shoulder_cheek(+1), 'yaw', 1),
+    'shoulder_cheek_R': (lambda: shoulder_cheek(-1), 'yaw', 1),
+    'pinion_L': (lambda: SHD.pinion(+1), 'pinion', 1),
+    'pinion_R': (lambda: SHD.pinion(-1), 'pinion', 1),
+    'shoulder_coupler_L': (lambda: SHD.horn_coupler_sh(+1), 'pinion', 1),
+    'shoulder_coupler_R': (lambda: SHD.horn_coupler_sh(-1), 'pinion', 1),
     'upper_arm_plate_L': (lambda: upper_arm_plate(+1), 'upper', 1),
     'upper_arm_plate_R': (lambda: upper_arm_plate(-1), 'upper', 1),
     'upper_arm_spacer': (lambda: link_spacer(SPACER_X0), 'upper', 1),

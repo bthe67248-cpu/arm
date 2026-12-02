@@ -12,8 +12,7 @@ WALL_MM = 1.2                # 3 perimeters x 0.4 mm nozzle (recommended print s
 SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
 SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
-               'pinion': 1.0, 'shoulder_gear': 1.0, 'pinion_stub_L': 1.0, 'pinion_stub_R': 1.0, 'shoulder_stub_L': 1.0, 'shoulder_stub_R': 1.0,
-               'pinion_hub_L': 1.0, 'pinion_hub_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0}   # v3 shoulder drive parts: printed solid (gear teeth, keys, dogs)   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
+               'pinion_L': 1.0, 'pinion_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g; v3 shoulder: the pinions with their teeth, dogs and journals, and the dog couplers)
 
 
 def R_axis(axis, deg):
@@ -24,13 +23,10 @@ def R_axis(axis, deg):
 
 # same print orientations as build.py (kept here so the sim does not need cadquery)
 PRINT_R = {
-    'upper_arm_plate_L': R_axis((1, 0, 0), -90), 'upper_arm_plate_R': R_axis((1, 0, 0), 90),
-    'shoulder_cap_L': R_axis((1, 0, 0), 180), 'shoulder_cap_R': R_axis((1, 0, 0), 180),
-    'pinion': R_axis((1, 0, 0), 90), 'shoulder_gear': R_axis((1, 0, 0), 90), 
-    'pinion_stub_L': R_axis((1, 0, 0), 90), 'pinion_stub_R': R_axis((1, 0, 0), -90),
-    'shoulder_stub_L': R_axis((1, 0, 0), 90), 'shoulder_stub_R': R_axis((1, 0, 0), -90),
-    'pinion_hub_L': R_axis((1, 0, 0), -90), 'pinion_hub_R': R_axis((1, 0, 0), 90),
-    'shoulder_coupler_L': R_axis((1, 0, 0), -90), 'shoulder_coupler_R': R_axis((1, 0, 0), 90),
+    'upper_arm_plate_L': R_axis((1, 0, 0), 90), 'upper_arm_plate_R': R_axis((1, 0, 0), -90),
+    'shoulder_cheek_L': R_axis((1, 0, 0), -90), 'shoulder_cheek_R': R_axis((1, 0, 0), 90),
+    'pinion_L': R_axis((1, 0, 0), 90), 'pinion_R': R_axis((1, 0, 0), -90),
+    'shoulder_coupler_L': R_axis((1, 0, 0), 90), 'shoulder_coupler_R': R_axis((1, 0, 0), -90),
     'forearm_plate_L': R_axis((1, 0, 0), 90), 'forearm_plate_R': R_axis((1, 0, 0), -90),
     'gripper_frame': R_axis((0, 1, 0), -90), 'gripper_cover': np.eye(3),
     'mast_corner': R_axis((1, 0, 0), 135), 'a010_holder': R_axis((1, 0, 0), 135),

@@ -4,7 +4,8 @@ M3x12 socket head: the screw runs from the head seat; the nut slot matching its 
 short of the tip, the tip inside the part (not through the far surface by more than the tube socket allows), and
 the nut slot's entry path (d_open, open_len) must be open (reported)."""
 import json, os, numpy as np
-# v3: holes_v3.json from cad/holes_v3.py (build-guide/holes.py still imports the removed spring_mount)
+# v3: holes_v3.json from cad/holes_v3.py (build-guide/holes.py still imports the removed spring_mount). The shoulder's own screws: 4 x M2x6 csk in each dog coupler (horn engagement, same rule as every horn),
+# 4 M2 case screws per shoulder servo (turntable walls), and 2 vertical M3x12 per cheek into captive nuts in the turntable's rear beam (nut rule below).
 H = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', 'holes_v3.json')))
 bad = 0
 n2 = 0
@@ -13,13 +14,6 @@ for part, recs in H.items():
         if r['kind'] == 'm2_csk':
             n2 += 1
             eng = 6.2 - r['depth']
-            if part.startswith('upper_arm_plate'):      # v3: the plate is held on the gear stub's D end by one M2x6 csk into the 1.75 mm pilot; the stub end face is 0.15 below the plate's pocket roof
-                eng = 6.2 - r['depth'] - 0.15
-                ok = 2.0 <= eng <= 3.0 and r['n'][1] * (1 if part.endswith('L') else -1) > 0.99
-                bad += not ok
-                n2 += 0
-                print(f"{part:18s} M2x6 csk depth {r['depth']:.2f} into the gear stub end {eng:.2f} (pilot 5 deep) {'ok' if ok else 'BAD'}")
-                continue
             if r['depth'] < 3.9:                # case screw: goes into the servo case boss, not the 3 mm horn
                 print(f"{part:18s} M2x6 csk depth {r['depth']:.2f} case screw, into case {eng:.2f} ok")
                 continue

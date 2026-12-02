@@ -1,6 +1,6 @@
 # Robot arm from Feetech HD1910M serial servos (v2)
 
-A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. The v3 shoulder has no spring: both servos drive one printed 16T pinion that meshes with a 32T sector on the upper arm (2:1), see `v3_reports/shoulder.md`. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
+A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. The v3 shoulder has no spring: each servo drives its own printed 16T pinion that meshes with a 32T sector on its own upper-arm plate (2:1), see `v3_reports/shoulder.md`. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
 
 Everything here is parametric Python (CadQuery + MuJoCo). Change `cad/params.py`, then rebuild (see "Rebuild" at the end). The step-by-step build guide is `build-guide/index.html` (see "Build guide").
 
@@ -22,7 +22,7 @@ If anything is tight, change the matching value in `params.py` and rebuild. Do t
 | Joint | Servos | Range (deg) | Notes |
 |---|---|---|---|
 | Yaw | 1 (id 11) | ±115 | Stands on two 608 bearings with an M3×30 shaft bolt, so the servo carries no side load. The limit keeps the forearm clear of the mast. |
-| Shoulder | 2 (21, 22) | −15…100 | Pair, horns inward, both driving one pinion; 2:1 printed reduction (v3, `v3_reports/shoulder.md`). |
+| Shoulder | 2 (21, 22) | −15…100 | Pair at y ±15, horns outward, each servo with its own pinion and plate sector; 2:1 printed reduction (v3, `v3_reports/shoulder.md`). |
 | Elbow | 2 (31, 32) | −128…20 | Pair. The plates collide at −132. The IK only uses elbow-up. |
 | Wrist pitch | 1 (41) | −90…105 | |
 | Wrist roll | 1 (51) | ±95 | Kept off the encoder seam. The gripper is symmetric under a half turn, so ±90 covers every grip angle. |

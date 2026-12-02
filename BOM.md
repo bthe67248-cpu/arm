@@ -16,12 +16,12 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 | Part | Qty | Where |
 |---|---|---|
-| M2×6 countersunk | 78 | Every servo case, horn, plate and camera screw, one kind: turntable 8 (shoulder servo cases), elbow cradle 8, wrist cradle 8, wrist bracket 12, forearm plates 8, gripper frame 8, left finger 4, yaw horn coupler 4, shoulder dog couplers 8, upper arm plates 2 (one each, into the gear stub), yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
-| M3×12 socket head, steel | 18 | Tower to base 4, mast clamp 2, mast corner 4, A010 holder 2, shoulder bearing caps 6 (3 per cap) |
+| M2×6 countersunk | 76 | Every servo case, horn, plate and camera screw, one kind: turntable 8 (shoulder servo cases), elbow cradle 8, wrist cradle 8, wrist bracket 12, forearm plates 8, gripper frame 8, left finger 4, yaw horn coupler 4, shoulder dog couplers 8 (4 per horn coupler), yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
+| M3×12 socket head, steel | 16 | Tower to base 4, mast clamp 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (2 per cheek, vertical, into the beam on the turntable) |
 | M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
-| M3 hex nut | 36 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, shoulder bearing caps 6 (turntable walls, slid in from the outer face) |
+| M3 hex nut | 34 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (turntable rear beam, slid in from the outer side) |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
-| 608ZZ bearing | 6 | Yaw tower 2, shoulder pinion 2, shoulder gear 2 |
+| 608ZZ bearing | 8 | Yaw tower 2, shoulder pinion journals 4 (2 per cheek), upper arm plate hubs 2 (1 per plate) |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
 | Double-sided foam mounting tape, 1 mm thick | 6 | Six pads cut from it, 98 cm² in all (about 0.5 m of 25 mm wide tape, buy 1 m): under the base, see below |
 | Small zip ties | 2 | Camera boards in the gripper tray |
@@ -69,22 +69,18 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 
 | Part | Qty | 30 % infill | 50 % infill |
 |---|---|---|---|
-| fit_coupon (print first) | 1 | 24 g | 26 g |
+| fit_coupon (print first) | 1 | 19 g | 21 g |
 | base_block (print solid, 100 %) | 1 | 510 g | 510 g |
 | tower_upper | 1 | 19 g | 19 g |
 | horn_coupler | 1 | 1 g | 1 g |
 | yaw_shaft (solid) | 1 | 3 g | 3 g |
 | bearing_spacer | 1 | 0.3 g | 0.3 g |
 | top_washer | 1 | 0.1 g | 0.1 g |
-| turntable (bearing walls and servo plates) | 1 | 58 g | 68 g |
-| shoulder_cap_L / _R | 1 each | 7 g each | 7 g each |
-| pinion (16T, flat disc) | 1 | 4 g | 4 g |
-| shoulder_gear (32T sector, flat disc) | 1 | 9.5 g | 9.5 g |
-| pinion_stub_L / _R | 1 each | 1.5 g each | 1.5 g each |
-| shoulder_stub_L / _R | 1 each | 1.9 g each | 1.9 g each |
-| pinion_hub_L / _R | 1 each | 1.6 g each | 1.6 g each |
-| shoulder_coupler_L / _R | 1 each | 1.3 g each | 1.3 g each |
-| upper_arm_plate_L / _R | 1 each | 9 g each | 10 g each |
+| turntable (cradle walls, rear beam, nut slots, key grooves) | 1 | 37 g | 44 g |
+| shoulder_cheek_L / _R (bearing block, pin, flange) | 1 each | 20 g each | 24 g each |
+| pinion_L / _R (16T, shifted +0.3, journal, dog notches) | 1 each | 7.6 g each | 7.6 g each |
+| shoulder_coupler_L / _R (4 dogs) | 1 each | 1.5 g each | 1.5 g each |
+| upper_arm_plate_L / _R (with the 32T sector) | 1 each | 17 g each | 20 g each |
 | upper_arm_spacer | 1 | 6 g | 7 g |
 | elbow_cradle | 1 | 16 g | 18 g |
 | forearm_plate_L / _R | 1 each | 7 g each | 7 g each |
@@ -96,9 +92,9 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 | finger_L / finger_R | 1 each | 6 g each | 6 g each |
 | mast_corner | 1 | 41 g | 50 g |
 | a010_holder | 1 | 32 g | 38 g |
-| **Total (without the coupon)** | | **833 g** | **868 g** |
-| Everything except the base | | 322 g | 357 g |
+| **Total (without the coupon)** | | **846 g** | **888 g** |
+| Everything except the base | | 337 g | 379 g |
 
-Filament: one 1 kg spool is enough. The whole print is about 868 g at 50 % infill (894 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
+Filament: one 1 kg spool is enough. The whole print is about 888 g at 50 % infill (909 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
 
 Print orientation for each part is in `NOTES.md` ("Print settings") and `out/parts_info.json`.

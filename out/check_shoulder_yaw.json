@@ -1,0 +1,357 @@
+{
+ "straight out (0, 0)": {
+  "whole": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "shoulder": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "per_part": {
+   "turntable": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_R": [
+    21.298465854708752,
+    "tube_mast",
+    -115
+   ],
+   "shoulder_cheek_R": [
+    6.884600021307529,
+    "tube_mast",
+    -15
+   ],
+   "pinion_R": [
+    28.374066304259404,
+    "tube_mast",
+    -30
+   ],
+   "shoulder_coupler_R": [
+    44.42191400338222,
+    "tube_mast",
+    -10
+   ],
+   "servo_shoulder_B": [
+    49.645687633753454,
+    "tube_mast",
+    -5
+   ],
+   "servo_shoulder_A": [
+    49.73504463909584,
+    "tube_mast",
+    65
+   ],
+   "shoulder_cheek_L": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "pinion_L": [
+    28.422945973835482,
+    "tube_mast",
+    85
+   ],
+   "shoulder_coupler_L": [
+    44.339181533116154,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_L": [
+    49.49730273761409,
+    "tube_mast",
+    90
+   ]
+  }
+ },
+ "up (100, -20)": {
+  "whole": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "shoulder": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "per_part": {
+   "turntable": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "shoulder_cheek_R": [
+    6.884600021307529,
+    "tube_mast",
+    -15
+   ],
+   "upper_arm_plate_R": [
+    49.609057549105565,
+    "tube_mast",
+    -35
+   ],
+   "pinion_R": [
+    28.371085663743475,
+    "tube_mast",
+    -30
+   ],
+   "shoulder_coupler_R": [
+    45.80515080625594,
+    "tube_mast",
+    -15
+   ],
+   "servo_shoulder_B": [
+    49.645687633753454,
+    "tube_mast",
+    -5
+   ],
+   "servo_shoulder_A": [
+    49.73504463909584,
+    "tube_mast",
+    65
+   ],
+   "shoulder_cheek_L": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "pinion_L": [
+    28.418894853016518,
+    "tube_mast",
+    85
+   ],
+   "shoulder_coupler_L": [
+    45.78007636073978,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_L": [
+    49.50974548701048,
+    "tube_mast",
+    90
+   ]
+  }
+ },
+ "folded back (100, -128, 105)": {
+  "whole": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "shoulder": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "per_part": {
+   "turntable": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "shoulder_cheek_R": [
+    6.884600021307529,
+    "tube_mast",
+    -15
+   ],
+   "upper_arm_plate_R": [
+    49.609057549105565,
+    "tube_mast",
+    -35
+   ],
+   "pinion_R": [
+    28.371085663743475,
+    "tube_mast",
+    -30
+   ],
+   "shoulder_coupler_R": [
+    45.80515080625594,
+    "tube_mast",
+    -15
+   ],
+   "servo_shoulder_B": [
+    49.645687633753454,
+    "tube_mast",
+    -5
+   ],
+   "servo_shoulder_A": [
+    49.73504463909584,
+    "tube_mast",
+    65
+   ],
+   "shoulder_cheek_L": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "pinion_L": [
+    28.418894853016518,
+    "tube_mast",
+    85
+   ],
+   "shoulder_coupler_L": [
+    45.78007636073978,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_L": [
+    49.50974548701048,
+    "tube_mast",
+    90
+   ]
+  }
+ },
+ "low reach (-15, -100, 0)": {
+  "whole": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "shoulder": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "per_part": {
+   "turntable": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_R": [
+    22.438763566207,
+    "tube_mast",
+    -115
+   ],
+   "shoulder_cheek_R": [
+    6.884600021307529,
+    "tube_mast",
+    -15
+   ],
+   "pinion_R": [
+    28.371085663743475,
+    "tube_mast",
+    -30
+   ],
+   "shoulder_coupler_R": [
+    43.59727711475633,
+    "tube_mast",
+    -10
+   ],
+   "servo_shoulder_B": [
+    49.645687633753454,
+    "tube_mast",
+    -5
+   ],
+   "servo_shoulder_A": [
+    49.73504463909584,
+    "tube_mast",
+    65
+   ],
+   "shoulder_cheek_L": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "pinion_L": [
+    28.418894853016518,
+    "tube_mast",
+    85
+   ],
+   "shoulder_coupler_L": [
+    43.56464130844065,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_L": [
+    49.50974548701048,
+    "tube_mast",
+    90
+   ]
+  }
+ },
+ "mid (45, -60, 30)": {
+  "whole": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "shoulder": [
+   6.273702356863265,
+   "shoulder_cheek_L",
+   "tube_mast",
+   70
+  ],
+  "per_part": {
+   "turntable": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_R": [
+    31.310440494448237,
+    "tube_mast",
+    -115
+   ],
+   "shoulder_cheek_R": [
+    6.884600021307529,
+    "tube_mast",
+    -15
+   ],
+   "pinion_R": [
+    28.371085663743475,
+    "tube_mast",
+    -30
+   ],
+   "shoulder_coupler_R": [
+    43.94101319124242,
+    "tube_mast",
+    -10
+   ],
+   "servo_shoulder_B": [
+    49.645687633753454,
+    "tube_mast",
+    -5
+   ],
+   "servo_shoulder_A": [
+    49.73504463909584,
+    "tube_mast",
+    65
+   ],
+   "shoulder_cheek_L": [
+    6.273702356863265,
+    "tube_mast",
+    70
+   ],
+   "pinion_L": [
+    28.418894853016518,
+    "tube_mast",
+    85
+   ],
+   "shoulder_coupler_L": [
+    43.887208019606256,
+    "tube_mast",
+    70
+   ],
+   "upper_arm_plate_L": [
+    49.49730273761409,
+    "tube_mast",
+    90
+   ]
+  }
+ }
+}
