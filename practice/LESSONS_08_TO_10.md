@@ -90,6 +90,8 @@ count = 2048 + sign x degrees x 4096/360 + trim
 partner's count = 2 x 2048 - count
 ```
 
+**The shoulder is geared 2:1** (printed pinion and sector). Its servo turns twice the arm angle, measured from the timing pose at 42.5 deg: `count = 2048 + sign x 2 x (degrees - 42.5) x 4096/360 + trim`. One count is then half a degree-step at the arm, trim counts are half as big, and a trim also preloads the gear lash. Your `my_pair.py` below is for a joint with a servo straight on it; `pairing.deg_to_counts` has `ratio` and `ref_deg` for the shoulder.
+
 **Why it matters:** if the two disagree, they push against each other. Each count of difference is 2π/4096 rad, the servo pushes 8 N·m per radian (its `P` setting decides that, lesson 21), and half lands on the loaded one.
 
 ```powershell
@@ -162,7 +164,7 @@ C:\dev\arm_venv\Scripts\python.exe lesson10_bugs.py
 - listens while it moves, and stops and **holds** when a servo reports a fault or goes quiet;
 - eases a joint back from past its limit;
 - remembers a failed zeroing and refuses to start;
-- stands the arm up in the park pose (shoulder 100, elbow -10; with the shoulder spring a low pose no longer stays put) before switching off (`park_and_off`);
+- stands the arm up in the park pose (shoulder 100, elbow -10; v3 has no spring, so a low pose drops) before switching off (`park_and_off`);
 - uses the right stiffness (`k_servo`).
 
 ```powershell

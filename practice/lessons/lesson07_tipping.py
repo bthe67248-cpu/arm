@@ -11,8 +11,7 @@ info = json.load(open(os.path.join(WORK, "sim", "link_masses.json")))["infill_50
 
 
 def balance_point(payload_g):
-    """Arm straight out along x: where the whole thing balances, by hand (weight x position, added up). The shoulder spring is internal
-    (post on the turntable, fin on the arm), so it adds nothing here except its own 4 g."""
+    """Arm straight out along x: where the whole thing balances, by hand (weight x position, added up). (v3 has no shoulder spring; the 2:1 shoulder gear is internal and adds nothing here.)"""
     start = {"base": 0, "yaw": 0, "upper": 0, "fore": 110, "wrist": 210, "roll": 256, "jaw": 286, "jaw2": 286}
     items = [(info[k]["mass_g"], start[k] + info[k]["com_mm"][0]) for k in start]
     items.append((payload_g, 335))

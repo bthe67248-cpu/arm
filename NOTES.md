@@ -1,5 +1,7 @@
 # Robot arm from Feetech HD1910M serial servos (v2)
 
+> **v3 status.** The shoulder counterbalance spring is gone and the shoulder has a printed 2:1 reduction (`v3_reports/shoulder.md`). The simulation, the servo model, `control/pairing.py` and the practice lessons are on v3; the results are in `v3_reports/sim.md` (rerun everything with `python sim/run_all_checks.py`). **The sections below that give torque, current, power-off, tipping and park numbers are the v2 numbers with the spring** and are kept as the record; `sim/v2_reference/` and `v3_reports/sim.md` have the same checks side by side. The spring text in the CAD, part list and build-guide sections describes the v2 hardware and has not been rewritten (build-guide, cad and BOM are outside the sim/control work). Build guide's cube animation (`build-guide/grasp_anim.json`) is v2 too: regenerate it with `python sim/grasp_cube.py --anim`.
+
 A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. The v3 shoulder has no spring: each servo drives its own printed 16T pinion that meshes with a 32T sector on its own upper-arm plate (2:1), see `v3_reports/shoulder.md`. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
 
 Everything here is parametric Python (CadQuery + MuJoCo). Change `cad/params.py`, then rebuild (see "Rebuild" at the end). The step-by-step build guide is `build-guide/index.html` (see "Build guide").
@@ -199,7 +201,7 @@ Redo it whenever the mast is knocked.
    - Each servo is told what that pose reads in its own direction. Both are read back and must be within 1 count before anything is saved. A servo that doesn't acknowledge stops the save.
 5. Run `check --joint shoulder` and `check --joint elbow` at the zero pose, then again with the joint moved by hand. Each should read 0 or ±1 both times. A direction error only shows away from zero. The single-servo joints have no pair to compare: `watch` should show their zero angle at the zero pose.
 6. Run `home`. This reads every position, sets goal = present, turns torque on (both servos of a pair in one packet), then ramps to the home pose at 50 Hz with gravity feed-forward. It refuses a pair whose two servos disagree by more than 8 counts or have different gains.
-7. When you stop for the day, run `python pairing.py PORT park`. It ramps to the park pose (shoulder 100, elbow -10, wrist 0, gripper 25) with gravity and spring feed-forward and then switches every servo off. Do not cut the power with the arm lowered: it drops onto the desk (sim: about 0.1 to 0.25 s to touch) and folds.
+7. When you stop for the day, run `python pairing.py PORT park`. It ramps to the park pose (shoulder 100, elbow -10, wrist 0, gripper 25) with gravity feed-forward (no spring in v3) and then switches every servo off. Do not cut the power with the arm lowered: it drops onto the desk (sim: about 0.1 to 0.25 s to touch) and folds.
 8. Optional: `trim --joint shoulder` (torque must be on). This nudges B's offset, within ±2 counts, until both servos report similar load. **Check the load sign on the bench first:** pushing the arm down should raise both loads with the same sign. The load format is unverified on this servo.
 
 If any servo reports overload, overheat or a voltage fault, its whole joint's torque goes off and the code raises an error. Both goals of a pair always go out in the same SYNC WRITE. Speed is clamped to 0…32767 because the servo uses sign-magnitude. The servo's own time field is never used.
@@ -360,10 +362,10 @@ The spring cannot be shown as a rigid part going in through two slots that face 
   - `make_renders.py`, `render.py`
 - `out/stl`, `out/step`: printable parts and `assembly_home_pose.step`. `out/renders`: pictures, A010 height maps, wrist-camera views, the base cutaway.
 - `sim/`:
-  - `build_model.py`: writes `arm.xml`, `arm_free_base.xml`, `arm_taped_base.xml`, the `_i30` variants, `arm.urdf` and `control/spring.json`
+  - `build_model.py`: writes `arm.xml`, `arm_free_base.xml`, `arm_taped_base.xml`, the `_i30` variants and `arm.urdf` (v3: with the pinion bodies and the shoulder gear constraint; `control/spring.json` is gone)
   - `servo.py`: servo model and IK
-  - `check_torque.py`, `check_motion.py`, `check_tipping.py`, `check_cameras.py`, `grasp_cube.py`, `check_spring_clearance.py`, `check_poweroff.py` and their `results_*.json`
-  - `study_*.py`: the studies behind the spring and the servo relief measures
+  - `check_torque.py`, `check_motion.py`, `check_tipping.py`, `check_cameras.py`, `grasp_cube.py`, `check_poweroff.py`, `run_all_checks.py` (rebuild and rerun all, one summary table) and their `results_*.json`
+  - `study_*.py`: sensitivity, relief measures and camera-cable studies (the v2 spring studies were removed with the spring)
 - `base_analysis/`: tape and clamp hold-down (`holddown.py`) and base FEA runs.
 - `fea/`: the FEA toolkit and `REPORT.md`.
 - `control/`: `pairing.py` (bus tool, pairing, park) and `test_pairing.py` (runs without hardware).
@@ -377,7 +379,7 @@ source venv/bin/activate        # cadquery, mujoco, trimesh, scipy, manifold3d, 
 cd cad && python -c "import assembly as A; A.load_meshes(rebuild=True)" && python build.py && python joint_ranges.py
 python /path/to/run_capslice.py make_renders.py   # the base cutaway needs a capped slice: see below
 python check_screws.py && python check_print.py && python check_print.py base_block tower_upper
-cd ../sim && python build_model.py && python check_torque.py && python check_motion.py && python check_tipping.py && python check_cameras.py && python grasp_cube.py && python check_spring_clearance.py && python check_poweroff.py
+cd ../sim && python build_model.py && python check_torque.py && python check_motion.py && python check_tipping.py && python check_cameras.py && python grasp_cube.py && python check_poweroff.py   (or all of it, plus a summary table: python run_all_checks.py)
 cd ../control && python test_pairing.py
 cd ../build-guide && python holes.py && python make_assets.py && python verify_guide.py && python check_page.py
 ```

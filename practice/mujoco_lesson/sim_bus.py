@@ -32,11 +32,12 @@ class SimBus:
             for s in self.servos.values():
                 q, qd = self.d.qpos[self.qa[s["j"]]], self.d.qvel[self.da[s["j"]]]
                 if s["torque"]:
-                    goal = s["sgn"]*(s["goal"] - 2048)*2*math.pi/4096
-                    tau = S.servo_torque(goal, q, qd, self.V)
+                    c = self.cfg[P.JOINT_ORDER[s["j"]]]
+                    goal = math.radians(P.counts_to_deg(s["goal"], s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0)))   # the joint angle this servo aims at
+                    tau = S.joint_torque(s["j"], goal, q, qd, self.V)        # shoulder: the servo sees 2x the error and delivers 2x x 0.95 at the arm
                     tau_j[s["j"]] += tau
                     if s["j"] == 1:
-                        peak = max(peak, abs(tau))
+                        peak = max(peak, abs(tau)/(S.R_SH*S.SH_EFF))         # reported as the servo's own torque
             self.d.qfrc_applied[:] = 0
             for k in range(6):
                 self.d.qfrc_applied[self.da[k]] = tau_j[k]
@@ -53,7 +54,8 @@ class SimBus:
 
     # ---------------------------------------------------------------- the servo's side of the wire
     def _pos(self, s):
-        return int(round(2048 + s["sgn"]*self.d.qpos[self.qa[s["j"]]]*4096/(2*math.pi))) % 4096
+        c = self.cfg[P.JOINT_ORDER[s["j"]]]
+        return int(round(P.deg_to_counts(math.degrees(self.d.qpos[self.qa[s["j"]]]), s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0)))) % 4096
 
     def _reply(self, sid, params):
         body = bytes([sid, len(params) + 2, self.servos[sid]["err"]]) + params

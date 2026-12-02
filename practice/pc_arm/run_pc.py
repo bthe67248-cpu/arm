@@ -61,9 +61,8 @@ def W_gold():
 
 
 def park(arm):
-    """Stand the arm up (brain.PARK, shoulder 100, elbow -10) and switch off. The shoulder spring lifts the arm when torque is off, so the old
-    low pose 30 mm above the table does not stay put (the tip dips onto the table, then the arm swings up and folds); upright the spring and the weight balance and
-    the arm stays (MuJoCo torque-off test in v2_reports/spring.md)."""
+    """Stand the arm up (brain.PARK, shoulder 100, elbow -10) and switch off. v3 has no spring: with torque off the arm drops from any low pose
+    (the tip lands on the table), but upright the gear friction holds it (MuJoCo torque-off test, sim/check_poweroff.py, v3_reports/sim.md)."""
     arm.park()
     arm.sv.torque([m[0] for j in P.JOINT_ORDER for m in arm.sv.cfg[j]["motors"]], False)
 

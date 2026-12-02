@@ -209,6 +209,7 @@ PLA_DENSITY = 1.24e-3   # g/mm^3
 # Servo angle = -SH_RATIO * (q2 - SH_Q2_TIMING) + SH_SERVO_MID (the pinion turns the opposite way to the arm; both servos the same way, mirrored sign as for any pair).
 # sim / control code must read these numbers from here, never hard-code them.
 SH_RATIO = 2.0                                    # servo turns per shoulder turn
+SH_EFF = 0.95                                     # efficiency per spur mesh (assumption: printed PLA teeth, bushed/bearing journals); joint torque = SH_RATIO * SH_EFF * servo torque
 SH_GEAR = dict(m=1.5, z_pinion=16, z_gear=32, x_pinion=0.3,    # x_pinion: profile shift of the pinion (no undercut, thicker root); gear unshifted
                face=12.0, backlash=0.15, pa_deg=20.0)
 def _inv(a): return math.tan(a) - a

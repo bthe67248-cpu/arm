@@ -30,18 +30,18 @@
    },
    "parked left, folded": {
     "in_view_pct": 95.8,
-    "visible_pct": 92.8
+    "visible_pct": 92.4
    },
    "parked right, folded": {
     "in_view_pct": 95.8,
-    "visible_pct": 92.8
+    "visible_pct": 92.4
    },
    "parked back, upright": {
     "in_view_pct": 95.8,
     "visible_pct": 92.8
    }
   },
-  "best_park_pose": "parked left, folded",
+  "best_park_pose": "parked back, upright",
   "objects_with_arm_parked": {
    "planar": {
     "single_frame": [
@@ -288,10 +288,10 @@
     "object": "block 40 mm tall",
     "true_height_mm": 40,
     "found": true,
-    "blob_pixels": 973,
-    "measured_height_mm": 169.9,
-    "error_mm": 129.9,
-    "xy_error_mm": 116.8
+    "blob_pixels": 1086,
+    "measured_height_mm": 168.2,
+    "error_mm": 128.2,
+    "xy_error_mm": 121.6
    },
    {
     "object": "box 60 mm tall",
@@ -306,10 +306,10 @@
     "object": "flat part 10 mm",
     "true_height_mm": 10,
     "found": true,
-    "blob_pixels": 973,
-    "measured_height_mm": 169.9,
-    "error_mm": 159.9,
-    "xy_error_mm": 15.3
+    "blob_pixels": 1086,
+    "measured_height_mm": 168.2,
+    "error_mm": 158.2,
+    "xy_error_mm": 14.8
    }
   ]
  },

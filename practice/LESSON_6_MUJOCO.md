@@ -120,12 +120,12 @@ torque = KP x (goal - angle) - KV x speed        KP = 8, KV = 0.13
 
 | Move time | Hardest shoulder servo | Peak current at 6 V |
 |---|---|---|
-| 1.2 s | 0.287 N·m | 0.81 A |
-| 0.8 s | 0.334 N·m | 1.03 A |
-| 0.5 s | 0.449 N·m | 1.62 A |
-| 0.3 s | 0.763 N·m (the motor's limit) | 4.11 A |
+| 1.2 s | 0.219 N·m | 0.77 A |
+| 0.8 s | 0.287 N·m | 1.15 A |
+| 0.5 s | 0.445 N·m | 2.25 A |
+| 0.3 s | 0.700 N·m (the shoulder torque limit) | 4.32 A |
 
-The rating is 0.294 N·m at 6 V, so even 0.8 s goes over it briefly.
+The rating is 0.294 N·m at 6 V, so 0.8 s just reaches it and 0.5 s goes well over it. (Per servo, with the 2:1 shoulder gear and no spring.)
 
 **Watch it.** A window opens for about 8 seconds. Drag with the left mouse button to turn the view, and scroll to zoom:
 

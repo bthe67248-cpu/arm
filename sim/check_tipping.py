@@ -186,11 +186,9 @@ def drive(m, d, wp, seg_T, on_step):
     mirror_fingers(m, d)
     if wp[0][2]:
         set_payload(m, wp[0][2])
+    bank = ServoBank(6.0)
     def step(tgt):
-        q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-        for k in range(8):
-            j = ACT_JOINT[k]
-            d.ctrl[k] = servo_torque(tgt[j], q[j], qd[j], 6.0)
+        bank.ctrl(m, d, tgt, qa, da)
         mujoco.mj_step(m, d); on_step()
     for _ in range(int(0.4 / m.opt.timestep)):
         step(wp[0][1])
@@ -264,12 +262,9 @@ def breakaway(infill, friction=0.3, pose=(0.24, 0.0, 0.025, 70), ramp_Nm_s=1.0):
             d.qpos[a] = q_t[k]
         mirror_fingers(m, d)
         mujoco.mj_forward(m, d)
-        dt = m.opt.timestep; p0 = None; yaw0 = None; t = 0.0; val = None
+        dt = m.opt.timestep; p0 = None; yaw0 = None; t = 0.0; val = None; bank = ServoBank(6.0)
         while t < 6.0:
-            q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-            for k in range(8):
-                j = ACT_JOINT[k]
-                d.ctrl[k] = servo_torque(q_t[j], q[j], qd[j], 6.0)
+            bank.ctrl(m, d, q_t, qa, da)
             load_now = max(0.0, t - 0.5) * (ramp_Nm_s if kind == 'twist' else 10.0)   # N m, or N for the push
             d.xfrc_applied[1][:] = 0
             if kind == 'twist':

@@ -8,7 +8,7 @@ All the parts are parametric Python (CadQuery), and the arm is simulated in MuJo
 
 | Folder / file | What it holds |
 |---|---|
-| `NOTES.md` | Design notes: layout, weights, joint ranges, torque and reach results (v2 numbers, with the spring), staying on the desk, print settings, wiring, cameras, what v2 changed, rebuild steps |
+| `NOTES.md` | Design notes: layout, weights, joint ranges, torque and reach results (v2 numbers, with the spring; v3 numbers are in `v3_reports/sim.md`), staying on the desk, print settings, wiring, cameras, what v2 changed, rebuild steps |
 | `BOM.md` | Parts list: servos, screws, bearings, foam tape, electrical parts, printed parts and filament totals |
 | `out/stl/` | Printable parts. Print `fit_coupon.stl` first |
 | `out/step/` | STEP files of each part and the assembled arm |
@@ -17,7 +17,7 @@ All the parts are parametric Python (CadQuery), and the arm is simulated in MuJo
 | `sim/` | MuJoCo and URDF models, plus the torque, motion, tipping, camera and cube-grab checks and their results |
 | `control/` | Code to drive the paired servos as one joint (`pairing.py`) and its tests |
 | `build-guide/` | Animated 3D step-by-step build guide, with the arm grabbing a cube, and the checker that verifies every step |
-| `v3_reports/` | v3 reports: `shoulder.md` (spring removed, geared shoulder, one pinion per servo) |
+| `v3_reports/` | v3 reports: `shoulder.md` (spring removed, geared shoulder, one pinion per servo), `sim.md` (simulation and control rerun for the geared shoulder). Rerun all checks: `python sim/run_all_checks.py` |
 | `v2_reports/` | The reports behind the v2 redesign: base, fasteners, servo load and spring, build guide |
 | `practice/` | Lessons that use the arm's real numbers |
 | `software-guide/` | Software guide: ROS 2, inverse kinematics, MATLAB, vision and training, with code snippets |

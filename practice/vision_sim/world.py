@@ -112,10 +112,14 @@ class World:
             for s in self.servos.values():
                 if s["torque"]:
                     q, qd = d.qpos[self.qa[s["j"]]], d.qvel[self.da[s["j"]]]
-                    goal = s["sgn"]*(s["goal"] - 2048)*2*math.pi/4096 + self.zero(s["j"])
-                    t = self.err.kp*(goal - q) - S.KV*qd
-                    hi, lo = S.KT/S.RW*(self.V - S.KT*qd), S.KT/S.RW*(-self.V - S.KT*qd)
-                    tau[s["j"]] += min(max(t, lo, -lim), hi, lim)
+                    c = self.cfg[P.JOINT_ORDER[s["j"]]]
+                    goal = math.radians(P.counts_to_deg(s["goal"], s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0))) + self.zero(s["j"])
+                    r = c.get("ratio", 1.0)                       # shoulder: the servo sees 2x the error and 2x the speed, and its torque is 2 x 0.95 at the arm
+                    e, w = r*(goal - q), r*qd
+                    t = self.err.kp*e - S.KV*w
+                    hi, lo = S.KT/S.RW*(self.V - S.KT*w), S.KT/S.RW*(-self.V - S.KT*w)
+                    cap = min(lim, S.TORQUE_LIMIT_SHOULDER_NM) if r > 1 else lim
+                    tau[s["j"]] += min(max(t, lo, -cap), hi, cap)*r*(S.SH_EFF if r > 1 else 1.0)
             for k in range(6):
                 d.qfrc_applied[self.da[k]] = tau[k]
             mujoco.mj_step(m, d)
@@ -131,7 +135,8 @@ class World:
     # ---------------------------------------------------------------- servo bus (what pairing.py talks to)
     def _pos(self, s):
         q = self.d.qpos[self.qa[s["j"]]] - self.zero(s["j"])
-        return int(round(2048 + s["sgn"]*q*4096/(2*math.pi))) % 4096
+        c = self.cfg[P.JOINT_ORDER[s["j"]]]
+        return int(round(P.deg_to_counts(math.degrees(q), s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0)))) % 4096
 
     def _reply(self, sid, params):
         body = bytes([sid, len(params) + 2, self.servos[sid]["err"]]) + params

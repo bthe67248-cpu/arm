@@ -83,9 +83,6 @@ print('finger overlap', fing, flush=True)
 # close picks around the base block: smallest table reach (TCP at z 20 mm) per yaw with no part of the
 # arm touching the block, the mast or the table
 sys.path.insert(0, '../sim')
-import params as _params
-if not hasattr(_params, 'spring_setup'):      # v3: the spring is gone from params; sim/servo.py (the sim pass's file, not merged yet) still imports it. ik_planar does not use it.
-    _params.spring_setup = lambda *a, **k: dict(k=0.0)
 from servo import ik_planar
 base_names = [n for n in M if M[n][0] == 'base']
 close = {}

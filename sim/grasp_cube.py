@@ -107,6 +107,7 @@ def run(pad_mu=0.35, speed=1.0, record=True):
     st = dict(peak_grip_N=0.0, hold_grip_N=[], slip_mm=0.0, lowest_part_mm=1e9, peak_I=0.0, max_lift_mm=0.0,
               tilt_deg=0.0, rel0=None)
     target = wp[0][1].copy(); cmd = target.copy(); t_all = 0.0
+    bank = ServoBank(CM.V, CM.LASH_DEG)      # the motion check's setting: lash on
     q_names = ['yaw', 'shoulder', 'elbow', 'wrist_pitch', 'wrist_roll', 'gripper']
 
     def grip_force():
@@ -126,14 +127,8 @@ def run(pad_mu=0.35, speed=1.0, record=True):
             t = s * dt
             if s % n_hold == 0:
                 target = CM.min_jerk(q0, q1, T, t)
-                cmd = target + gravity_torques(mff, dff, target) / (KP * NPAIR)
-            q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-            I = 0.0
-            for k in range(8):
-                j = ACT_JOINT[k]
-                tau = servo_torque(cmd[j], q[j], qd[j], CM.V)
-                d.ctrl[k] = tau
-                I += supply_current(abs(tau), abs(qd[j]), CM.V)
+                cmd = target + gravity_torques(mff, dff, target) / CM.KJ
+            tau, I, _ = bank.ctrl(m, d, cmd, qa, da)
             st['peak_I'] = max(st['peak_I'], I)
             mujoco.mj_step(m, d); t_all += dt
             if s % 20 == 0:
@@ -226,11 +221,12 @@ if __name__ == '__main__':
         out[f'pad_friction_{mu}_speed_x{sp}'] = r
         print(mu, sp, json.dumps(r), flush=True)
     json.dump(out, open(os.path.join(HERE, 'results_grasp.json'), 'w'), indent=1)
-    gd = os.path.join(HERE, '..', 'build-guide'); os.makedirs(gd, exist_ok=True)
-    anim = dict(fps=FPS, joints=['j1_yaw', 'j2_shoulder', 'j3_elbow', 'j4_wrist_pitch', 'j5_wrist_roll', 'j6_gripper'],
-                units='rad; cube = [x, y, z (m, table at 0), qw, qx, qy, qz]; the arm base stands %.0f mm up on the tape pads' % FOOT_LIFT,
-                base_lift_m=LIFT, cube_edge_m=CUBE, cube_g=round(CUBE_G, 1), events=events, frames=frames,
-                summary=dict(grip_force_per_pad_N=res['grip_force_per_pad_N_while_carried']['mean'], lifted_mm=res['cube_lifted_mm'],
-                             slip_mm=res['cube_slip_in_gripper_mm'], placed_within_mm=res['cube_final_error_mm']))
-    json.dump(anim, open(os.path.join(gd, 'grasp_anim.json'), 'w'), separators=(',', ':'))
-    print('frames', len(frames))
+    if '--anim' in sys.argv:        # the build guide's animation (build-guide/grasp_anim.json): only on request, so run_all_checks does not touch build-guide/
+        gd = os.path.join(HERE, '..', 'build-guide'); os.makedirs(gd, exist_ok=True)
+        anim = dict(fps=FPS, joints=['j1_yaw', 'j2_shoulder', 'j3_elbow', 'j4_wrist_pitch', 'j5_wrist_roll', 'j6_gripper'],
+                    units='rad; cube = [x, y, z (m, table at 0), qw, qx, qy, qz]; the arm base stands %.0f mm up on the tape pads' % FOOT_LIFT,
+                    base_lift_m=LIFT, cube_edge_m=CUBE, cube_g=round(CUBE_G, 1), events=events, frames=frames,
+                    summary=dict(grip_force_per_pad_N=res['grip_force_per_pad_N_while_carried']['mean'], lifted_mm=res['cube_lifted_mm'],
+                                 slip_mm=res['cube_slip_in_gripper_mm'], placed_within_mm=res['cube_final_error_mm']))
+        json.dump(anim, open(os.path.join(gd, 'grasp_anim.json'), 'w'), separators=(',', ':'))
+        print('frames', len(frames))

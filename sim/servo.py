@@ -4,7 +4,7 @@ import numpy as np
 import mujoco
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cad'))
-from params import JOINT_LIMITS, TCP_X, ROLL_FACE_X, spring_setup, H_SHOULDER
+from params import JOINT_LIMITS, TCP_X, ROLL_FACE_X, H_SHOULDER, SH_RATIO, SH_EFF, SH_Q2_TIMING, SH_SERVO_MID
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # bench fit at 6.0 V (duck-servos/sim-6-20): kp, kv, friction, armature; BAM motor constants
@@ -20,27 +20,42 @@ ACTS = ['j1_yaw', 'j2_shoulder_A', 'j2_shoulder_B', 'j3_elbow_A', 'j3_elbow_B', 
 ACT_JOINT = [0, 1, 1, 2, 2, 3, 4, 5]
 
 
-def set_spring(m, on=True):
-    """Switch the shoulder counterbalance spring (tendon 'shoulder_spring', in every model) on or off at run time.
-    Off = stiffness 0, so it contributes no force at all; used for the before/after comparisons."""
-    t = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_TENDON, 'shoulder_spring')
-    m.tendon_stiffness[t] = spring_setup()['k'] * 1e3 if on else 0.0
-    return m
+# ---- shoulder reduction (cad/params.py: SH_RATIO, SH_EFF, SH_Q2_TIMING, SH_SERVO_MID; read there, never hard-code)
+# The shoulder servos turn their own pinion: pinion (= servo) angle theta = -SH_RATIO * (q2 - SH_Q2_TIMING). In MuJoCo the pinion is a driven
+# body (joint 'j2_pinion', tied to 'j2_shoulder' by an equality constraint, see build_model.py); the servo motors act on the pinion joint
+# (gear = SH_EFF, so joint torque = SH_RATIO * SH_EFF * servo torque), the servo's armature / friction sit on the pinion joint and
+# are reflected to the shoulder by the constraint (armature x R^2, friction x R).  All servo position loops run on the SERVO angle.
+R_SH = SH_RATIO
+T_SH = math.radians(SH_Q2_TIMING)
+LASH_DEG = 0.37                 # mesh + dog lash, deg at the shoulder, per side (v3_reports/shoulder.md: about 0.75 deg total at the joint)
+TORQUE_LIMIT_SHOULDER_NM = 0.7  # firmware limit per shoulder servo (about 60 % of the 1.18 N m supplier stall; shoulder.md section 5); same number as control/pairing.py SHOULDER_TORQUE_LIMIT_NM
+ACT_RATIO = np.array([1, R_SH, R_SH, 1, 1, 1, 1, 1], float)    # servo turns per joint turn, per motor
+# joint stiffness (N m/rad of joint error) per KP, for gravity feed-forward: servos in the joint x (ratio^2 x eff at the shoulder), see control/pairing.py gravity_ff
 
 
-def load(free_base=False, payload=0.05, infill=0.5, contact='plate', spring=True):
+KJ = KP * np.array([1, 2 * R_SH ** 2 * SH_EFF, 2, 1, 1, 1])      # N m/rad at the joint per rad of joint error, per joint (servos in it x ratio^2 x eff at the shoulder)
+
+
+def pinion_angle(q2):
+    """Servo (pinion) angle, rad, for shoulder angle q2 (rad), zero at the timing pose."""
+    return -R_SH * (q2 - T_SH)
+
+
+def shoulder_counts(q2_deg):
+    """Nominal servo count for a shoulder angle (both servos mirrored, see control/pairing.py for the per-servo sign)."""
+    return SH_SERVO_MID - R_SH * (q2_deg - SH_Q2_TIMING) * COUNTS / 360.0
+
+
+def load(free_base=False, payload=0.05, infill=0.5, contact='plate'):
     """infill 0.5 = heavy case (arm.xml), 0.3 = light case (arm_i30.xml).
     free_base: the printed base resting on the desk with nothing holding it (contact geoms = a grid of points under the plate;
     set the friction with check_tipping.set_friction). Default fixed base = taped / clamped down hard.
     contact is kept for old callers and ignored: there is only the plate now (no feet).
-    spring: the shoulder counterbalance spring is part of every model (spatial tendon, F = F_base + k L, see cad/params.py SPRING);
-    spring=False switches it off (stiffness 0) for before/after comparisons. gravity_torques() includes it (mj_inverse counts the passive tendon force)."""
+    The shoulder is geared 2:1 (driven pinion body + motors on the pinion joint); there is no counterbalance spring in v3."""
     suf = '' if infill >= 0.4 else '_i30'
     name = 'arm_free_base' if free_base else 'arm'
     m = mujoco.MjModel.from_xml_path(os.path.join(HERE, name + suf + '.xml'))
     set_payload(m, payload)
-    if not spring:
-        set_spring(m, False)
     return m
 
 
@@ -59,19 +74,88 @@ def dadr(m):
     return [m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)] for j in JOINTS]
 
 
-def servo_torque(target, q, qd, V=6.0, tmax_frac=1.0):
-    """Position servo: P-D on its own target, limited by supply voltage and back-EMF."""
+def servo_torque(target, q, qd, V=6.0, tmax_frac=1.0, limit_Nm=None):
+    """Position servo: P-D on its own target, limited by supply voltage and back-EMF. target, q, qd are SERVO-side angle / speed
+    (for the shoulder: the pinion angle, rad and rad/s; for every other joint the joint itself). Returns the servo's output torque (N m, servo shaft).
+    limit_Nm: firmware torque limit (e.g. TORQUE_LIMIT_SHOULDER_NM)."""
     tau = KP * (target - q) - KV * qd
     hi = KT / RW * (V - KT * qd)
     lo = KT / RW * (-V - KT * qd)
     lim = KT / RW * V * tmax_frac
+    if limit_Nm is not None:
+        lim = min(lim, limit_Nm)
     return float(np.clip(tau, max(lo, -lim), min(hi, lim)))
 
 
 def supply_current(tau, qd, V=6.0):
+    """Supply current of one servo (A) from its torque and SERVO shaft speed."""
     i_m = tau / KT
     p = tau * qd + i_m * i_m * RW
     return max(p, 0.0) / V + IDLE_A
+
+
+def joint_torque(j, goal, q, qd, V=6.0, kp_scale=1.0, limit=TORQUE_LIMIT_SHOULDER_NM):
+    """One servo's contribution (N m AT THE JOINT) when it is told to aim at joint angle `goal` and the joint is at q (rad) moving at qd (rad/s).
+    For code that applies torques with qfrc_applied on the joint (the practice buses) instead of the motors: the shoulder servo (j == 1) sees
+    SH_RATIO x the error, is limited at the servo's shaft, and delivers SH_RATIO x SH_EFF x its torque at the arm. kp_scale scales the P gain."""
+    if j != 1:
+        t = KP * kp_scale * (goal - q) - KV * qd
+        return float(np.clip(t, max(KT / RW * (-V - KT * qd), -KT / RW * V), min(KT / RW * (V - KT * qd), KT / RW * V)))
+    e, w = R_SH * (goal - q), R_SH * qd
+    t = KP * kp_scale * e - KV * w
+    lim = min(KT / RW * V, limit if limit else 1e9)
+    t = float(np.clip(t, max(KT / RW * (-V - KT * w), -lim), min(KT / RW * (V - KT * w), lim)))
+    return R_SH * SH_EFF * t
+
+
+def pinion_adr(m):
+    return (m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, 'j2_pinion')],
+            m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, 'j2_pinion')])
+
+
+class ServoBank:
+    """The 8 servos of the arm on the MuJoCo model: position loops on the servo angle, supply and back-EMF limits, the firmware torque limit
+    of the shoulder servos, optional gear lash, optional per-servo count offsets (pair trim).
+      lash_deg > 0: mesh lash as a dead band (backlash operator) of +-lash_deg at the shoulder per side on what each shoulder servo's encoder
+        sees: the pinion lags the arm by up to the lash on the side it last drove, so the servo loop sees the arm's angle shifted by up to +-lash.
+        It does not model the arm freewheeling inside the gap (the torque is still transmitted), so it is a position-sensing dead band, not an impact model.
+      off_counts: 8 values (servo counts, in the joint-positive direction of each motor, as before: the B servo of a pair carries the trim).
+    ctrl(m, d, cmd) writes d.ctrl, returns (tau[8] servo N m, I_supply A, saturated[8])."""
+    def __init__(self, V=6.0, lash_deg=0.0, off_counts=None, limit_shoulder=TORQUE_LIMIT_SHOULDER_NM):
+        self.V = V; self.lash = math.radians(lash_deg)
+        self.off = np.zeros(8) if off_counts is None else np.asarray(off_counts, float) * 2 * math.pi / COUNTS
+        self.limit = [None, limit_shoulder, limit_shoulder, None, None, None, None, None]
+        self.s = None
+
+    def ctrl(self, m, d, cmd, qa=None, da=None):
+        qa = qa if qa is not None else qadr(m); da = da if da is not None else dadr(m)
+        qp, dp = pinion_adr(m)
+        q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
+        tau = np.zeros(8); sat = np.zeros(8, bool); I = 0.0
+        if self.s is None:
+            self.s = [q[1], q[1]]
+        for k in range(8):
+            j = ACT_JOINT[k]
+            if j == 1:
+                qq = q[1]
+                if self.lash > 0:                       # backlash operator on the arm angle seen by the pinion (joint rad)
+                    s = self.s[k - 1]
+                    if qq - s > self.lash: s = qq - self.lash
+                    elif qq - s < -self.lash: s = qq + self.lash
+                    self.s[k - 1] = s; qq = s
+                th = pinion_angle(qq); w = d.qvel[dp]
+                tgt = pinion_angle(cmd[1]) + self.off[k]       # trim = counts of the servo itself (half the joint angle)
+                lim = self.limit[k]
+            else:
+                th, w, tgt, lim = q[j], qd[j], cmd[j] + self.off[k], self.limit[k]
+            t = servo_torque(tgt, th, w, self.V, 1.0, lim)
+            cap = KT / RW * (self.V - KT * w) if t > 0 else -KT / RW * (self.V + KT * w)
+            cap = min(abs(cap), KT / RW * self.V, lim if lim else 1e9)
+            sat[k] = abs(abs(t) - cap) < 1e-9
+            tau[k] = t
+            d.ctrl[k] = t
+            I += supply_current(abs(t), abs(w), self.V)
+        return tau, I, sat
 
 
 def gravity_torques(m, d, q):
@@ -86,7 +170,10 @@ def gravity_torques(m, d, q):
 
 
 def mirror_fingers(m, d):
-    """The right finger is geared to the left one (same angle): copy it so static poses satisfy the gear constraint."""
+    """Make a posed qpos satisfy the model's gear constraints: the right finger copies the left one, and the shoulder pinion
+    follows the arm (theta = -SH_RATIO (q2 - SH_Q2_TIMING)). Call it after setting qpos."""
+    qp, _ = pinion_adr(m)
+    d.qpos[qp] = pinion_angle(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, 'j2_shoulder')]])
     a = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, 'j6_gripper')]
     b = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, 'j6_gripper_mirror')]
     d.qpos[b] = d.qpos[a]

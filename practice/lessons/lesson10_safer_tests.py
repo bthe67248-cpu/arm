@@ -96,7 +96,7 @@ def main():
         print(f"   {name}: {r}; took {bus.t:.1f} s, ends {bus.deg('shoulder') - 90:+.2f} deg from home")
 
     print("\n6. Switching off: pulling the power, or park_and_off to the upright park pose (shoulder 100, elbow -10)")
-    print("   (the shoulder spring lifts a switched-off arm, so the old low pose 30 mm above the table no longer stays put)")
+    print("   (v3 has no spring: a switched-off arm drops from any low pose, so only the upright park pose stays put)")
     park = dict(yaw=0, shoulder=100, elbow=-10, wrist_pitch=0, wrist_roll=0, gripper=25)
     for name in ("pull the power", "park_and_off"):
         bus, sv = arm(Safer, dict(P.HOME))

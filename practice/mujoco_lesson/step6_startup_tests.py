@@ -130,7 +130,7 @@ def test_faults():
     park = dict(zip(P.JOINT_ORDER, np.degrees(S.ik_planar(0.15, 0, 0.026, 80)[0])))
     park["wrist_roll"], park["gripper"] = 0, 25
     upright = dict(yaw=0, shoulder=100, elbow=-10, wrist_pitch=0, wrist_roll=0, gripper=25)     # brain.PARK: the pose that stays put with torque off
-    print("   (the shoulder spring lifts the arm when the servos let go: low poses still drop for a moment, then swing up and fold; only the upright park stays)")
+    print("   (v3 has no spring: low poses drop onto the table when the servos let go; only the upright park stays)")
     for name, pose in {**POSES, "parked low, 30 mm up": park, "parked upright (PARK)": upright}.items():
         bus = SimBus(pose, held_until=0.02)
         sv = connect(bus)
