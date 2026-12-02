@@ -1,0 +1,48 @@
+<mujoco model="hd1910m_arm">
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <option timestep="0.0005" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset><mesh name="base_part" file="base_part.stl"/>
+<mesh name="yaw_part" file="yaw_part.stl"/>
+<mesh name="upper_part" file="upper_part.stl"/>
+<mesh name="fore_part" file="fore_part.stl"/>
+<mesh name="wrist_part" file="wrist_part.stl"/>
+<mesh name="roll_part" file="roll_part.stl"/>
+<mesh name="jaw_part" file="jaw_part.stl"/>
+<mesh name="jaw2_part" file="jaw2_part.stl"/>
+<mesh name="base_servo" file="base_servo.stl"/>
+<mesh name="yaw_servo" file="yaw_servo.stl"/>
+<mesh name="upper_servo" file="upper_servo.stl"/>
+<mesh name="fore_servo" file="fore_servo.stl"/>
+<mesh name="wrist_servo" file="wrist_servo.stl"/>
+<mesh name="roll_servo" file="roll_servo.stl"/>
+<mesh name="base_bought" file="base_bought.stl"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .84 .8" rgb2=".78 .77 .73" width="300" height="300"/>
+    <material name="grid" texture="grid" texrepeat="8 8"/>
+  </asset>
+  <worldbody>
+    <light pos="0.3 -0.5 1.2" dir="-0.2 0.4 -1"/>
+    <geom name="table" type="plane" size="1 1 0.01" material="grid" friction="0.6"/>
+    <camera name="a010" pos="0.12 0.0 0.425" xyaxes="0 -1 0 1 0 0" fovy="60"/>
+    <body name="base" pos="0 0 0.0000"><joint name="tape_x" type="slide" axis="1 0 0" stiffness="1756200.0" damping="416.970"/><joint name="tape_y" type="slide" axis="0 1 0" stiffness="1756200.0" damping="416.970"/><joint name="tape_z" type="slide" axis="0 0 1" stiffness="5854000.0" damping="761.279"/><joint name="tape_rx" type="hinge" axis="1 0 0" pos="-0.0386 -0.0097 0" stiffness="14241.38" damping="3.9218"/><joint name="tape_ry" type="hinge" axis="0 1 0" pos="-0.0386 -0.0097 0" stiffness="19138.01" damping="4.5463"/><joint name="tape_rz" type="hinge" axis="0 0 1" pos="-0.0386 -0.0097 0" stiffness="10013.82" damping="3.2886"/><inertial pos="-0.038858 -0.022678 0.132830" mass="0.906154" fullinertia="3.042e-02 3.291e-02 5.664e-03 -3.960e-04 -2.600e-03 3.232e-03"/><geom type="mesh" mesh="base_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="base_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="base_bought" rgba="0.7 0.72 0.75 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="yaw" pos="0.00000 0.00000 0.00000"><joint name="j1_yaw" type="hinge" axis="0 0 1" range="-115 115" armature="0.00180" frictionloss="0.0200" damping="0.002"/><inertial pos="-0.005905 -0.000000 0.080289" mass="0.075598" fullinertia="2.984e-05 1.880e-05 2.779e-05 1.579e-09 1.894e-06 -5.593e-11"/><geom type="mesh" mesh="yaw_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="yaw_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="upper" pos="0.00000 0.00000 0.08650"><joint name="j2_shoulder" type="hinge" axis="0 -1 0" range="-15 100" armature="0.00360" frictionloss="0.0400" damping="0.002"/><inertial pos="0.079701 0.000000 -0.000476" mass="0.097095" fullinertia="4.205e-05 9.233e-05 1.269e-04 -5.082e-21 9.168e-07 -2.426e-13"/><geom type="mesh" mesh="upper_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="upper_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="fore" pos="0.11000 0.00000 0.00000"><joint name="j3_elbow" type="hinge" axis="0 -1 0" range="-128 20" armature="0.00360" frictionloss="0.0400" damping="0.002"/><inertial pos="0.065900 0.000000 -0.000335" mass="0.070305" fullinertia="2.604e-05 5.698e-05 7.763e-05 2.196e-20 3.523e-07 -2.426e-13"/><geom type="mesh" mesh="fore_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="fore_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="wrist" pos="0.10000 0.00000 0.00000"><joint name="j4_wrist_pitch" type="hinge" axis="0 -1 0" range="-90 105" armature="0.00180" frictionloss="0.0200" damping="0.002"/><inertial pos="0.023779 -0.000000 -0.006256" mass="0.038778" fullinertia="7.607e-06 9.115e-06 8.951e-06 -7.477e-22 7.699e-07 -6.378e-23"/><geom type="mesh" mesh="wrist_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="wrist_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="roll" pos="0.04600 0.00000 0.00000"><joint name="j5_wrist_roll" type="hinge" axis="1 0 0" range="-95 95" armature="0.00180" frictionloss="0.0200" damping="0.002"/><inertial pos="0.021423 -0.004561 -0.006307" mass="0.083250" fullinertia="3.173e-05 3.306e-05 2.428e-05 -2.543e-07 -2.801e-06 -4.905e-06"/><geom type="mesh" mesh="roll_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/>
+<geom type="mesh" mesh="roll_servo" rgba="0.15 0.15 0.18 1" contype="0" conaffinity="0" group="1" mass="0"/><body name="payload" pos="0.079 0 0"><inertial pos="0 0 0" mass="0.05" diaginertia="1e-6 1e-6 1e-6"/><site name="tcp" size="0.004" rgba="1 0 0 1"/></body><camera name="wrist_cam" pos="0.0553 0.0000 0.0137" xyaxes="0 -1 0 0.2079 0.0 0.9781" fovy="39"/><body name="jaw" pos="0.03000 -0.01200 0.00000"><joint name="j6_gripper" type="hinge" axis="0 0 -1" range="0 32" armature="0.00180" frictionloss="0.0200" damping="0.002"/><inertial pos="0.024553 0.002622 -0.003522" mass="0.006939" fullinertia="3.333e-07 3.732e-06 3.739e-06 -4.231e-07 -4.514e-07 -5.487e-08"/><geom type="mesh" mesh="jaw_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/><geom name="pad_jaw" type="box" size="0.0150 0.0030 0.0090" pos="0.04813 0.00554 0.00000" euler="0 0 13.6770" contype="2" conaffinity="0" condim="4" friction="0.35 0.005 0.0001" solref="0.004 1" solimp="0.95 0.99 0.0005" rgba="0.2 0.6 1 0" mass="0"/></body><body name="jaw2" pos="0.03000 0.01200 0.00000"><joint name="j6_gripper_mirror" type="hinge" axis="0 0 1" range="0 32" armature="0.00027" frictionloss="0.0030" damping="0.002"/><inertial pos="0.027044 -0.002874 -0.003262" mass="0.006129" fullinertia="3.019e-07 3.198e-06 3.193e-06 3.688e-07 -3.957e-07 4.902e-08"/><geom type="mesh" mesh="jaw2_part" rgba="0.93 0.55 0.16 1" contype="0" conaffinity="0" group="1" mass="0"/><geom name="pad_jaw2" type="box" size="0.0150 0.0030 0.0090" pos="0.04813 -0.00554 0.00000" euler="0 0 -13.6770" contype="2" conaffinity="0" condim="4" friction="0.35 0.005 0.0001" solref="0.004 1" solimp="0.95 0.99 0.0005" rgba="0.2 0.6 1 0" mass="0"/></body></body></body></body></body></body></body>
+  </worldbody>
+  <equality>
+    <joint name="finger_gears" joint1="j6_gripper_mirror" joint2="j6_gripper" polycoef="0 1 0 0 0" solref="0.002 1"/>
+  </equality>
+  <actuator>
+    <motor name="j1_yaw" joint="j1_yaw" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j2_shoulder_A" joint="j2_shoulder" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j2_shoulder_B" joint="j2_shoulder" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j3_elbow_A" joint="j3_elbow" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j3_elbow_B" joint="j3_elbow" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j4_wrist_pitch" joint="j4_wrist_pitch" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j5_wrist_roll" joint="j5_wrist_roll" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+<motor name="j6_gripper" joint="j6_gripper" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+  </actuator>
+</mujoco>

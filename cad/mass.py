@@ -11,7 +11,7 @@ PLA_DENSITY = 1.24e-3        # g/mm^3, PLA
 WALL_MM = 1.2                # 3 perimeters x 0.4 mm nozzle (recommended print setting)
 SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
-SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0}   # printed solid on purpose (block: weight, so it stands without screws)
+SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
 
 
 def R_axis(axis, deg):

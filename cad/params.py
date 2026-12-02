@@ -7,6 +7,7 @@ Frames
   servo local  : origin on the output axis at the case mid-plane, Z = output axis (horn at +Z),
                  Y = toward the end of the case nearest the horn, X = Y x Z.
 """
+import math
 
 # ---------------- HD1910M servo (Feetech HD-1910-C001) ----------------
 # 34 x 20 x 23 mm case. Horn axis 9.5 mm from the near case end is DERIVED from XGO-Duck parts
@@ -39,7 +40,7 @@ M3_NUT_AF = 5.7     # nut trap across flats (M3 nut is 5.5)
 M3_NUT_SLOT_AF = 5.8   # side-entry captive-nut slot: width across the nut's flats (M3 nut 5.5 AF, sags a little when bridged)
 M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 # captive nuts in the base-side parts (they replace the heat-set inserts there)
-TOWER_NUT_DEPTH = 8.4  # tower_upper screws: nut centre under the block top (M3x16 from the 4 mm flange, tip at top - 12)
+TOWER_NUT_DEPTH = 6.0  # tower_upper screws: nut centre under the base top (M3x12 socket head on the 4 mm flange: tip at top - 8, 0.8 mm past the nut's far face)
 MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
 MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
 CORNER_NUT_IN = 3.6    # mast_corner / a010_holder: nut centre this far in from the outer face of the 6 mm wall (2.2 mm outer wall takes the clamp load, 1.0 mm inner)
@@ -69,7 +70,7 @@ TOWER = dict(
     cav_x=(-25.0, 10.0), cav_y=10.5,
     wall=3.0,
     cols=[(-29.0, 15.0), (-29.0, -15.0), (14.0, 15.0), (14.0, -15.0)], col_d=9.0,
-    housing_d=32.0,
+    housing_d=34.0,                # was 32: +35 % bending stiffness of the housing wall; 0.8 mm left to the M3 screw heads at (14, 15)
     lower_bearing=(42.0, 49.0), lip=(49.0, 53.0), upper_bearing=(53.0, 60.0),
 )
 YAW_SERVO_MID = rel(TOWER['floor_t'] + HALF_T)       # 21.0 abs
@@ -139,18 +140,51 @@ A010_Y = 0.0                         # cradle hangs on an arm from the boom (boo
 MAST_LEN = 436.0                     # cut lengths of the 20x20 tube
 BOOM_LEN = 250.0
 
-# ---------------- base block (one solid print: replaces the plate and the lower tower) ----------------
-# Holds the yaw servo in a pocket and the mast in a socket. Mostly behind the yaw axis, where the arm never
-# reaches (yaw is limited to +-115). Its sides do cost close picks beside the base (closest table pick
-# 140-150 mm at yaw +-75..115, 80 mm straight ahead; out/joint_ranges.json). Printed solid so it is heavy
-# enough to stand without screws or clamps, on four stick-on rubber feet.
-BLOCK = dict(x=(-125.0, 40.0), y=(-100.0, 100.0), r=10.0, top=46.0)   # top = rel(TOWER top): tower_upper sits on it
-FEET = dict(d=20.0, h=5.0, recess_d=21.0, recess=1.0, inset=18.0)   # 4 stick-on rubber/silicone feet, 20 mm x ~5 mm, in 1 mm recesses
-BLOCK_INFILL = 1.0                   # printed solid (100 % infill); see NOTES for lighter options
-FOOT_XY = [(x, y) for x in (BLOCK['x'][0] + FEET['inset'], BLOCK['x'][1] - FEET['inset'])
-           for y in (BLOCK['y'][0] + FEET['inset'], BLOCK['y'][1] - FEET['inset'])]
-FOOT_LIFT = FEET['h'] - FEET['recess']   # the block stands this far above the table on its feet
-BASE = dict(x=BLOCK['x'], y=BLOCK['y'], r=BLOCK['r'])   # footprint used by the tipping check
+# ---------------- base (v2): thin plate + tower core + mast column, taped or clamped to the desk ----------------
+# One print, flat on its bottom face, no supports, 100 % infill. A 5 mm plate carries a solid core around the yaw servo
+# pocket (the tower, 46 mm high) and a column around the mast socket. In front the plate is a disc segment of radius NOSE_R
+# around the yaw axis over the arm's yaw range (+-NOSE_ARC_DEG): the arm picks down to 80 mm reach and the object stands on the
+# desk, not on the plate, so the disc stops 12 mm short of that. Behind the yaw range the plate is a wide, thicker bar
+# (+-100 mm, REAR_T) that carries the mast, gives tape or clamps a long lever and works as a counterweight. It is NOT meant
+# to stand free for fast moves: stick double-sided foam tape under it or clamp / screw it down. Free-standing limits: v2_reports/base.md.
+TAPE_T = 1.0                         # double-sided foam tape under the plate: the base stands this far above the desk
+FOOT_LIFT = TAPE_T                   # (name kept: the sim, guide and joint_ranges lift the base by this much)
+PLATE_T = 5.0
+REAR_T = 12.0                                                   # thickness of the rear bar (behind the arm's reach): ballast + stiffness
+NOSE_R = 68.0                                                   # front disc radius around the yaw axis
+NOSE_ARC_DEG = 115.0                                            # the disc spans +-this angle (the yaw limit)
+BAR = dict(x=(-125.0, -62.0), y=(-100.0, 100.0), r=8.0)         # rear bar
+CORE = dict(x=(-42.0, 28.0), y=(-34.0, 34.0), r=6.0)            # tower core around the yaw pocket (full height); FEA: wider core = stiffer tower
+NOSE_END = (NOSE_R * math.cos(math.radians(NOSE_ARC_DEG)), NOSE_R * math.sin(math.radians(NOSE_ARC_DEG)))   # (-28.7, 61.6): arc end
+
+
+def _outline(step_deg=3.0):
+    """Plate outline (x, y) mm, counter-clockwise (bar corners not rounded here: <= 2.3 mm effect)."""
+    x0, x1 = BAR['x']; y0, y1 = BAR['y']
+    ex, ey = NOSE_END
+    pts = [(x0, y0), (x1, y0), (x1, -ey), (ex, -ey)]
+    n = int(2 * NOSE_ARC_DEG / step_deg)
+    for i in range(1, n):
+        a = math.radians(-NOSE_ARC_DEG + i * 2 * NOSE_ARC_DEG / n)
+        pts.append((NOSE_R * math.cos(a), NOSE_R * math.sin(a)))
+    pts += [(ex, ey), (x1, ey), (x1, y1), (x0, y1)]
+    return pts
+
+
+BASE_OUTLINE = _outline()
+MAST_COL = dict(x=(-121.0, -78.0), y=(-82.0, -38.0), r=4.0)   # column around the mast socket (full height); 12 mm walls: FEA, boom tip moves 0.1 mm per 5 N bump instead of 0.25
+GUSSET = dict(t=3.0, L=30.0, H=30.0, y=(-16.0, 16.0))            # 3 mm webs behind the core: core rear face -> plate
+CLAMP_HOLES = [(-112.0, 86.0), (-112.0, -92.0), (-70.0, 86.0), (-70.0, -92.0), (30.0, 41.0), (30.0, -41.0)]   # M4 / No.6 wood screws into the desk
+CLAMP_HOLE_D, CLAMP_HEAD_D, CLAMP_HEAD_DEPTH = 4.5, 9.0, 2.2
+BLOCK = dict(x=(-125.0, NOSE_R), y=(-100.0, 100.0), r=BAR['r'], top=46.0)   # bounding box of the printed base; top = rel(TOWER top): tower_upper sits on it
+BLOCK_INFILL = 1.0                   # printed solid (100 % infill)
+FOOT_XY = []                         # no rubber feet any more (kept so older scripts still import)
+BASE = dict(x=BLOCK['x'], y=BLOCK['y'], r=BLOCK['r'])   # bounding box, only used by old scripts: see BASE_OUTLINE for the footprint
+# Double-sided foam mounting tape under the plate. The strengths and moduli are ASSUMED generic household values (no datasheet):
+# tension = pull-off strength normal to the tape, shear = in-plane. Tape is a foam layer: E, G are its moduli.
+TAPE = dict(t_mm=TAPE_T, tension_N_cm2=5.0, shear_N_cm2=10.0, E_MPa=0.5, G_MPa=0.15, safety=3.0)
+TAPE_PADS = [(-122, -82, 58, 97), (-122, -82, -97, -58), (-38, 28, -30, 30), (8, 46, 8, 44), (8, 46, -44, -8),
+             (-121, -78, -82, -38)]   # recommended tape rectangles (x0, x1, y0, y1) mm under the plate: ~ 110 cm2, see v2_reports/base.md
 SLOT_CLEAR = 0.15                    # per side, single-servo slots (printed slots come out undersize)
 
 # ---------------- joint limits (deg), used by the sim, IK and control config ----------------

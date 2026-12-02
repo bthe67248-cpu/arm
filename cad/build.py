@@ -20,7 +20,7 @@ def R_axis(axis, deg):
 # rotation applied before laying the part on the bed
 FLAT_Y_POS = R_axis((1, 0, 0), -90)   # +y face -> down? (y -> -z)
 PRINT_ROT = {
-    'base_block': (np.eye(3), 'flat on its bottom face, 100% infill (or 50% gyroid with the rubber feet, see NOTES)'),
+    'base_block': (np.eye(3), 'flat on its bottom face (the plate), 100% infill, no supports'),
     'tower_upper': (np.eye(3), 'flange down'),
     'horn_coupler': (np.eye(3), 'disc down, dogs up'),
     'yaw_shaft': (np.eye(3), 'standing, wide end down, 100% infill or 6 walls'),
