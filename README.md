@@ -19,7 +19,7 @@ All the parts are parametric Python (CadQuery), and the arm is simulated in MuJo
 | `build-guide/` | Animated 3D step-by-step build guide, with the arm grabbing a cube, and the checker that verifies every step |
 | `v3_reports/` | v3 reports: `shoulder.md` (spring removed, geared shoulder, one pinion per servo), `sim.md` (simulation and control rerun for the geared shoulder). Rerun all checks: `python sim/run_all_checks.py` |
 | `v2_reports/` | The reports behind the v2 redesign: base, fasteners, servo load and spring, build guide |
-| `practice/` | Lessons that use the arm's real numbers |
+| `practice/` | Lessons that use the arm's real numbers. `practice/SERVO_TEST_STAND.md`: test one servo before you build (printed stand in `cad/test_stand.py`, tests in `practice/pc_arm/bench.py`) |
 | `software-guide/` | Software guide: ROS 2, inverse kinematics, MATLAB, vision and training, with code snippets |
 
 ## Viewing the build guide

@@ -1,0 +1,296 @@
+{
+ "fit": {
+  "servo_in_base_overlap_mm3": 0.0,
+  "screw_probes_clear_of_8": 8,
+  "screw_probes_blocked": [],
+  "case_screw_depth_into_case_mm": 3.35,
+  "lever_horn_screw_engagement_mm": 2.2,
+  "lever_vs_base_overlap_mm3_by_deg": {
+   "-15": 0.0,
+   "-10": 0.0,
+   "-5": 0.0,
+   "0": 0.0,
+   "5": 0.0,
+   "10": 0.0,
+   "15": 0.0,
+   "20": 0.0,
+   "25": 0.0,
+   "30": 0.0,
+   "35": 0.0,
+   "40": 0.0
+  },
+  "lever_vs_servo_overlap_mm3": 0.0,
+  "lever_tip_z_at_min_travel_mm": 12.7,
+  "foot_tip_z_at_min_travel_mm": 5.4,
+  "scale_platform_height_mm": {
+   "10": {
+    "contact_deg": -12.2,
+    "arm_mm": 95.8,
+    "in_travel": true
+   },
+   "15": {
+    "contact_deg": -9.3,
+    "arm_mm": 97.2,
+    "in_travel": true
+   },
+   "20": {
+    "contact_deg": -6.3,
+    "arm_mm": 98.4,
+    "in_travel": true
+   },
+   "25": {
+    "contact_deg": -3.4,
+    "arm_mm": 99.3,
+    "in_travel": true
+   },
+   "30": {
+    "contact_deg": -0.6,
+    "arm_mm": 99.9,
+    "in_travel": true
+   },
+   "35": {
+    "contact_deg": 2.3,
+    "arm_mm": 100.3,
+    "in_travel": true
+   }
+  },
+  "gauge_overlap_mm3_by_horn_offset_mm": {
+   "0.0": {
+    "along_case": 0.0,
+    "across_case": 0.0,
+    "along_case_neg": 0.0
+   },
+   "0.1": {
+    "along_case": 0.0,
+    "across_case": 0.0,
+    "along_case_neg": 0.0
+   },
+   "0.2": {
+    "along_case": 0.0,
+    "across_case": 0.0,
+    "along_case_neg": 0.0
+   },
+   "0.25": {
+    "along_case": 0.0,
+    "across_case": 0.0,
+    "along_case_neg": 0.0
+   },
+   "0.3": {
+    "along_case": 0.0,
+    "across_case": 0.0,
+    "along_case_neg": 0.0
+   },
+   "0.35": {
+    "along_case": 0.59,
+    "across_case": 0.59,
+    "along_case_neg": 0.59
+   },
+   "0.4": {
+    "along_case": 1.59,
+    "across_case": 1.59,
+    "along_case_neg": 1.59
+   },
+   "0.6": {
+    "along_case": 7.1,
+    "across_case": 7.1,
+    "along_case_neg": 6.88
+   }
+  },
+  "gauge_radial_play_mm": 0.3,
+  "gauge_on_case_overlap_mm3": 0.0
+ },
+ "mass": {
+  "stand_base": {
+   "g30": 26.3,
+   "g50": 26.3,
+   "solid_cc": 21.2,
+   "bbox": [
+    118.0,
+    64.0,
+    52.7
+   ]
+  },
+  "stand_lever": {
+   "g30": 7.5,
+   "g50": 8.1,
+   "solid_cc": 7.81,
+   "bbox": [
+    154.0,
+    24.0,
+    4.0
+   ]
+  },
+  "stand_gauge": {
+   "g30": 1.7,
+   "g50": 1.7,
+   "solid_cc": 1.36,
+   "bbox": [
+    24.3,
+    26.0,
+    5.5
+   ]
+  },
+  "total_g30": 35.5,
+  "total_g50": 36.1,
+  "print_time_h_30pct": {
+   "stand_base": 1.31,
+   "stand_lever": 0.38,
+   "stand_gauge": 0.08
+  },
+  "print_time_h_total_30pct": 1.77,
+  "print_time_note": "20 g/h rule of thumb (0.4 mm nozzle, 0.2 mm layers, ~60 mm/s); no slicer is installed here"
+ },
+ "lever": {
+  "stall_1.18Nm_foot_F=11.8N": {
+   "max_bending_MPa": 7.14,
+   "at_x_mm": 50.3,
+   "deflection_mm": 0.467
+  },
+  "hang_1kg_100mm_F=9.81N": {
+   "max_bending_MPa": 5.94,
+   "at_x_mm": 50.3,
+   "deflection_mm": 0.388
+  },
+  "note": "beam theory from the horn edge (r 8.6): no hub flexibility, no stress concentration at the hole or notches",
+  "fea": {
+   "stall_1.18Nm_foot": {
+    "F_N": 11.8,
+    "s_in_raw": 7.61,
+    "s_in_far": 5.25,
+    "s_in_sm": 3.44,
+    "SF_in_sm": 13.07,
+    "SF_in_raw": 5.91,
+    "required": 1.5,
+    "deflection_mm": 0.601
+   },
+   "hang_1kg_100mm": {
+    "F_N": 9.81,
+    "s_in_raw": 6.33,
+    "s_in_far": 4.36,
+    "s_in_sm": 2.86,
+    "SF_in_sm": 3.49,
+    "SF_in_raw": 1.58,
+    "required": 1.0,
+    "deflection_mm": 0.499
+   },
+   "stall_1.47Nm_foot_7.4V": {
+    "F_N": 14.7,
+    "s_in_raw": 9.48,
+    "s_in_far": 6.54,
+    "s_in_sm": 4.29,
+    "SF_in_sm": 10.49,
+    "SF_in_raw": 4.75,
+    "required": 1.5,
+    "deflection_mm": 0.749
+   }
+  },
+  "case_screw_shear_N_at_1.18Nm": [
+   9.4,
+   9.4,
+   20.4,
+   20.4
+  ],
+  "case_screw_bearing_MPa_on_2.5mm_wall": 3.4
+ },
+ "tape": {
+  "area_cm2": {
+   "rear": 15.5,
+   "mid": 19.2,
+   "ski": 30.7
+  },
+  "area_total_cm2": 65.4,
+  "centroid_xy_mm": {
+   "rear": [
+    -34.0,
+    -2.1
+   ],
+   "mid": [
+    1.0,
+    -6.0
+   ],
+   "ski": [
+    40.0,
+    -6.0
+   ]
+  },
+  "tape_strip_25mm_wide_cm": 26.0,
+  "capacity_N": {
+   "rear": 78.0,
+   "mid": 96.0,
+   "ski": 154.0
+  },
+  "assumed": "5.0 N/cm2 pull-off and safety 3.0 (BOM tape / params.TAPE)",
+  "weight_N": 0.54,
+  "cg_xy_mm": [
+   7.4,
+   1.3
+  ],
+  "A_hang_1kg_100mm": {
+   "rear_tension_N": 16.4,
+   "rear_capacity_N": 78.0,
+   "SF": 4.74,
+   "needed_SF": 3.0,
+   "ok": true
+  },
+  "A_free_standing_tips_above_g": 6.0,
+  "B_stall_on_scale": {
+   "0.35Nm_scale15mm": {
+    "foot_force_N": 3.6,
+    "arm_mm": 97.2,
+    "peak_tape_tension_N_per_cm2": 0.4,
+    "SF_vs_pulloff": 12.6,
+    "ok": true
+   },
+   "0.35Nm_scale25mm": {
+    "foot_force_N": 3.5,
+    "arm_mm": 99.3,
+    "peak_tape_tension_N_per_cm2": 0.39,
+    "SF_vs_pulloff": 12.7,
+    "ok": true
+   },
+   "0.74Nm_scale15mm": {
+    "foot_force_N": 7.6,
+    "arm_mm": 97.2,
+    "peak_tape_tension_N_per_cm2": 0.85,
+    "SF_vs_pulloff": 5.9,
+    "ok": true
+   },
+   "0.74Nm_scale25mm": {
+    "foot_force_N": 7.5,
+    "arm_mm": 99.3,
+    "peak_tape_tension_N_per_cm2": 0.85,
+    "SF_vs_pulloff": 5.9,
+    "ok": true
+   },
+   "1.18Nm_scale15mm": {
+    "foot_force_N": 12.1,
+    "arm_mm": 97.2,
+    "peak_tape_tension_N_per_cm2": 1.36,
+    "SF_vs_pulloff": 3.7,
+    "ok": true
+   },
+   "1.18Nm_scale25mm": {
+    "foot_force_N": 11.9,
+    "arm_mm": 99.3,
+    "peak_tape_tension_N_per_cm2": 1.35,
+    "SF_vs_pulloff": 3.7,
+    "ok": true
+   },
+   "1.47Nm_scale15mm": {
+    "foot_force_N": 15.1,
+    "arm_mm": 97.2,
+    "peak_tape_tension_N_per_cm2": 1.7,
+    "SF_vs_pulloff": 2.9,
+    "ok": false
+   },
+   "1.47Nm_scale25mm": {
+    "foot_force_N": 14.8,
+    "arm_mm": 99.3,
+    "peak_tape_tension_N_per_cm2": 1.69,
+    "SF_vs_pulloff": 3.0,
+    "ok": false
+   }
+  },
+  "B_max_stall_torque_Nm_tape_SF3_scale20mm": 1.56
+ }
+}
