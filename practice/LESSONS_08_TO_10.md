@@ -162,7 +162,7 @@ C:\dev\arm_venv\Scripts\python.exe lesson10_bugs.py
 - listens while it moves, and stops and **holds** when a servo reports a fault or goes quiet;
 - eases a joint back from past its limit;
 - remembers a failed zeroing and refuses to start;
-- lowers the arm before switching off (`park_and_off`);
+- stands the arm up in the park pose (shoulder 100, elbow -10; with the shoulder spring a low pose no longer stays put) before switching off (`park_and_off`);
 - uses the right stiffness (`k_servo`).
 
 ```powershell

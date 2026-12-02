@@ -161,6 +161,37 @@ def test_safe_home():
     print('safe home ok: goal = present before torque on, pairs switch on together, software ramp')
 
 
+def test_spring_numbers():
+    sp = P.load_spring()
+    for key in ('k', 'F_base', 'A', 'B'):
+        assert sp[key] == P.SPRING_DEFAULT[key] or (key in ('k', 'F_base') and abs(sp[key] - P.SPRING_DEFAULT[key]) < 1e-9), ('control/spring.json and pairing.SPRING_DEFAULT differ: run sim/build_model.py, copy the numbers', key, sp[key], P.SPRING_DEFAULT[key])
+    try:
+        sys.path.insert(0, os.path.join(P.HERE, '..', 'cad'))
+        import params
+    except ImportError:
+        print('spring numbers ok (spring.json = pairing defaults; cadquery not needed so params.py not compared)'); return
+    st = params.spring_setup()
+    assert abs(st['k'] - sp['k']) < 1e-9 and abs(st['F_base'] - sp['F_base']) < 1e-9 and st['A'] == sp['A'] and st['B'] == sp['B'], 'spring.json is stale: run sim/build_model.py'
+    print('spring numbers ok: params.SPRING = control/spring.json = pairing.SPRING_DEFAULT')
+
+
+def test_park():
+    sv, bus, shaft_of, cfg = make_arm(7)
+    for j in cfg:
+        sv.calibrate_joint_zero(j, settle_s=0)
+    sv.home(seconds=0.05)
+    n0 = len(bus.events)
+    sv.park_and_off(seconds=0.05)
+    ev = bus.events[n0:]
+    offs = [e for e in ev if e[0] == 'torque' and e[2] == 0]
+    assert {e[1] for e in offs} == set(bus.sv), 'every servo is switched off'
+    last_goal = max(k for k, e in enumerate(ev) if e[0] == 'goal'); first_off = min(k for k, e in enumerate(ev) if e[0] == 'torque' and e[2] == 0)
+    assert last_goal < first_off, 'torque goes off after the last goal'
+    q = sv.read_joints()
+    assert abs(q['shoulder'] - P.PARK['shoulder']) < 1.5 and abs(q['elbow'] - P.PARK['elbow']) < 1.5, q
+    print('park ok: ramps to shoulder 100 / elbow -10, then every servo off')
+
+
 def test_faults():
     sv, bus, shaft_of, cfg = make_arm(7)
     a, b = shaft_of['shoulder']
@@ -203,19 +234,31 @@ def test_gravity_ff():
         print('gravity ff: mujoco not installed, skipped'); return
     sys.path.insert(0, os.path.join(P.HERE, '..', 'sim'))
     import servo as S
-    m = S.load(False, 0.05, 0.5); d = mujoco.MjData(m)
+    m = S.load(False, 0.05, 0.5); d = mujoco.MjData(m)      # spring ON (default): gravity_torques() = mj_inverse includes the tendon
     worst = 0
+    reach = []
     for (x, y, z, pitch) in [(0.15, 0, 0.025, 90), (0.24, 0, 0.025, 70), (0.30, 0, 0.025, 40), (0.25, 0, 0.12, 0)]:
         q, ok, _ = S.ik_planar(x, y, z, pitch)
         assert ok, (x, y, z, pitch)
+        reach.append(list(q))
+    folded = [[0, math.radians(a), math.radians(b), math.radians(c), 0, 0] for (a, b, c) in ((10, -128, 60), (0, -128, 90))]     # arm folded up, nothing out: the spring wins
+    for q, is_folded in [(q, False) for q in reach] + [(q, True) for q in folded]:
         g = S.gravity_torques(m, d, q)
+        S.set_spring(m, False); g_off = S.gravity_torques(m, d, q); S.set_spring(m, True)
+        lift = P.spring_lift(math.degrees(q[1]))
+        assert abs((g_off[1] - g[1]) - lift) < 0.005, ('spring lift', g_off[1] - g[1], lift)       # 5 mN m of 0.2 to 0.4
         qd = {'shoulder': math.degrees(q[1]), 'elbow': math.degrees(q[2]), 'wrist_pitch': math.degrees(q[3])}
         _, (ts, te, tw) = P.gravity_ff(qd, 0.05)
+        _, (ts0, _, _) = P.gravity_ff(qd, 0.05, spring=False)
+        assert abs((ts0 - ts) - lift) < 1e-9
+        if is_folded:
+            assert g[1] < -0.03 and ts < -0.03, ('folded pose: the spring should win (servo torque negative)', g[1], ts)   # servos must push DOWN against the spring
+            assert ts0 > 0.0                                                                                               # ... which gravity alone would not ask for
         for a, b in ((ts, g[1]), (te, g[2]), (tw, g[3])):
             worst = max(worst, abs(a - b) / max(abs(b), 0.02))
     assert worst < 0.10, worst
-    print(f'gravity ff ok: planar model within {worst:.1%} of MuJoCo')
+    print(f'gravity ff ok: planar model within {worst:.1%} of MuJoCo (spring on; 4 reach poses + 2 folded poses where the spring wins; lift within 5 mN m)')
 
 
 if __name__ == '__main__':
-    test_packets(); test_pair_calibration(); test_pair_calibration(echo=True); test_safe_home(); test_faults(); test_gravity_ff()
+    test_packets(); test_pair_calibration(); test_pair_calibration(echo=True); test_spring_numbers(); test_safe_home(); test_park(); test_faults(); test_gravity_ff()

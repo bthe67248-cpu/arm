@@ -35,16 +35,19 @@ class Arm:
 
     def __init__(self, spring=None, payload=0.0, infill=0.5, extra_mass=None):
         suf = '' if infill >= 0.4 else '_i30'
-        spec = mujoco.MjSpec.from_file(os.path.join(HERE, 'arm' + suf + '.xml'))
+        spec = mujoco.MjSpec.from_file(os.path.join(HERE, 'arm' + suf + '.xml'))      # the model already carries the default spring (sites spA, spB, tendon)
         self.spring = spring
-        if spring:
-            y = spring.get('y', 0.0) * 1e-3
-            spec.body('yaw').add_site(name='spA', pos=[spring['A'][0] * 1e-3, y, H_SHOULDER * 1e-3 + spring['A'][1] * 1e-3], size=[0.002] * 3)
-            spec.body('upper').add_site(name='spB', pos=[spring['B'][0] * 1e-3, y, spring['B'][1] * 1e-3], size=[0.002] * 3)
-            Lq = -spring['F_base'] / (spring['k'] * 1e3)           # MuJoCo: F = -k (L - springlength)  (units N, m)
-            t = spec.add_tendon(name='spring', stiffness=[spring['k'] * 1e3], springlength=[Lq, Lq])
-            t.wrap_site('spA'); t.wrap_site('spB')
         self.m = spec.compile()
+        tid = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_TENDON, 'shoulder_spring')
+        if spring is None:
+            self.m.tendon_stiffness[tid] = 0.0                 # no spring: stiffness 0
+        else:                                                  # another spring: move the two sites and rewrite the law
+            y = spring.get('y', 0.0) * 1e-3
+            sa = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SITE, 'spA'); sb = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SITE, 'spB')
+            self.m.site_pos[sa] = [spring['A'][0] * 1e-3, y, H_SHOULDER * 1e-3 + spring['A'][1] * 1e-3]
+            self.m.site_pos[sb] = [spring['B'][0] * 1e-3, y, spring['B'][1] * 1e-3]
+            self.m.tendon_stiffness[tid] = spring['k'] * 1e3
+            self.m.tendon_lengthspring[tid] = [-spring['F_base'] / (spring['k'] * 1e3)] * 2
         for (body, g, x_mm, z_mm) in (extra_mass or []):      # point masses (g) at (x, z) mm of a body frame: tab, spring share
             b = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, body)
             M0, c0 = self.m.body_mass[b], self.m.body_ipos[b].copy()

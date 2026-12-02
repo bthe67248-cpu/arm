@@ -2,6 +2,7 @@
 from base import *
 import mujoco
 import servo as S
+import pairing as P
 
 NS = np.array([1, 2, 2, 1, 1, 1])                # servos per joint
 LIMITS = {"6.0 V": 0.294, "7.4 V": 0.363}        # supplier's rated torque, N m per servo
@@ -28,12 +29,13 @@ def most_grams(q, limit):
     return 1000*best
 
 
-print("by hand, arm straight out: 0.559 N m from the arm, plus 9.81 x 0.335 x kg from the payload, shared by 2 servos")
+lift = P.spring_lift(0.0)
+print(f"by hand, arm straight out: 0.556 N m from the arm, plus 9.81 x 0.335 x kg from the payload, minus {lift:.3f} N m lift of the shoulder spring (pin distance -> force -> lever arm, pairing.spring_lift), shared by 2 servos")
 for grams in (0, 25, 50, 100):
-    hand = (0.5590 + 9.81*0.335*grams/1000)/2
+    hand = (0.5559 + 9.81*0.335*grams/1000 - lift)/2
     S.set_payload(m, grams/1000)
     sim = S.gravity_torques(m, d, [0]*6)[1]/2
-    print(f"  {grams:3} g: hand {hand:.3f}, MuJoCo {sim:.3f} N m = {100*sim/0.294:.0f} % of the 6 V rating")
+    print(f"  {grams:3} g: hand {hand:.3f}, MuJoCo (spring on) {sim:.3f} N m = {100*sim/0.294:.0f} % of the 6 V rating")
 
 print("\nlifting from 25 mm above the base's bottom face, gripper as steep as the arm allows, pairs 2 counts apart:")
 print("  reach   pitch   max at 6 V   max at 7.4 V")

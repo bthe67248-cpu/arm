@@ -72,10 +72,10 @@ def waypoints():
     at('close the fingers', PICK, z_grip, G, 0.6, True)
     at('lift', PICK, 0.060, G, 0.7, True)
     at('carry', MID, 0.085, G, 0.8, True, pitch=78)
-    at('over the drop spot', PLACE, 0.060, G, 0.8, True)
+    at('over the drop spot', PLACE, 0.055, G, 0.8, True)
     at('set it down', PLACE, z_grip + 0.001, G, 0.8, True)
     at('open the fingers', PLACE, z_grip + 0.001, OPEN, 0.5, False)
-    at('back off', PLACE, 0.060, OPEN, 0.6, False)
+    at('back off', PLACE, 0.055, OPEN, 0.6, False)
     wp.append(('home', home, 1.2, False))
     return wp
 

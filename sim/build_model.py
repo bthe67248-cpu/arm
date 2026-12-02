@@ -19,11 +19,15 @@ _M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_nut'), _g('servo_lea
 _M3L = _g('m3x12_16_screw') + _g('m3_nut')   # steel M3x16 tower screws, each with its captive nut
 _M3A = _g('m3x12_alu_screw') + _g('m3_nut')  # 7075 aluminium M3x12 arm plate screws, each with a steel captive nut
 _CAB = _g('cam_power_pair_per_m') / 1000.0   # g per mm of the camera power pair
+_SP = spring_setup()                          # the spring (params.SPRING); one set of numbers for the sim, the checks and control/spring.json
+_SPG = _g('shoulder_spring') / 2 + _g('m3x12_16_screw') + _g('m3_nut')   # half the spring + one steel M3x12 pin screw with its nut, at each end
 CAM_STACK_G = _g('grove_vision_ai_v2') + _g('xiao_esp32s3') + _g('xiao_antenna') + _g('ov5647_62') + _g('ov5647_ffc_mount')
 EXTRA = {   # grams
-    'yaw':   [('screws_leads', 12 * _M2 + _g('m3x30_screw_nut') + 2 * _LEAD + 1.0, (0, 0, 80), (15, 15, 10))],
+    'yaw':   [('screws_leads', 12 * _M2 + _g('m3x30_screw_nut') + 2 * _LEAD + 1.0, (0, 0, 80), (15, 15, 10)),
+              ('spring_end_A', _SPG, (_SP['A'][0], 0, H_SHOULDER + _SP['A'][1]), (5, 5, 5))],
     'upper': [('screws_leads', 16 * _M2 + 8 * _M3A + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
-              ('cam_power_pair', 160 * _CAB, (55, 0, 0), (55, 5, 5))],
+              ('cam_power_pair', 160 * _CAB, (55, 0, 0), (55, 5, 5)),
+              ('spring_end_B', _SPG, (_SP['B'][0], 0, _SP['B'][1]), (5, 5, 5))],
     'fore':  [('screws_leads', 16 * _M2 + 8 * _M3A + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
               ('cam_power_pair', 140 * _CAB, (50, 0, 0), (50, 5, 5))],
     'wrist': [('screws_lead', 12 * _M2 + _LEAD, (18, 0, 0), (8, 15, 10)),
@@ -215,6 +219,10 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='plate', mu=None,
                f'<joint name="{JNAME[link]}" type="hinge" axis="{ax[0]} {ax[1]} {ax[2]}" range="{lo} {hi}" '
                f'armature="{arm:.5f}" frictionloss="{fr:.4f}" damping="0.002"/>',
                inertial(link), geoms(link)]
+        if link == 'yaw':
+            out.append(f'<site name="spA" pos="{_SP["A"][0]*S:.5f} 0 {(H_SHOULDER+_SP["A"][1])*S:.5f}" size="0.002" rgba="0.2 0.8 0.2 1"/>')
+        if link == 'upper':
+            out.append(f'<site name="spB" pos="{_SP["B"][0]*S:.5f} 0 {_SP["B"][1]*S:.5f}" size="0.002" rgba="0.2 0.8 0.2 1"/>')
         if link in ('jaw', 'jaw2'):
             out.append(pad_geom(link))
         if link == 'roll':
@@ -234,7 +242,10 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='plate', mu=None,
         return out
     b += body('yaw')
     b.append('</body>')
-    tendon = ''
+    # shoulder counterbalance spring: F = -stiffness (L - springlength) in N, m; F = F_base + k L  ->  springlength = -F_base / k
+    kN = _SP['k'] * 1e3
+    tendon = (f'<tendon><spatial name="shoulder_spring" stiffness="{kN:.4f}" springlength="{-_SP["F_base"] / kN:.6f}" '
+              f'width="0.0015" rgba="0.1 0.7 0.1 1"><site site="spA"/><site site="spB"/></spatial></tendon>')
     acts = []
     for link in A.LINKS[1:]:
         names = {0: [], 1: [''], 2: ['_A', '_B']}[NSERVO[link]]
@@ -253,6 +264,7 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='plate', mu=None,
     <camera name="a010" pos="{A010_X*S} {A010_Y*S} {A010_LENS_Z*S}" xyaxes="0 -1 0 1 0 0" fovy="60"/>
     {''.join(b)}
   </worldbody>
+  {tendon}
   <equality>
     <joint name="finger_gears" joint1="j6_gripper_mirror" joint2="j6_gripper" polycoef="0 1 0 0 0" solref="0.002 1"/>
   </equality>
@@ -318,6 +330,10 @@ if __name__ == '__main__':
         out[f'infill_{int(infill*100)}'] = info
         print(f'infill {infill:.0%}: nq', m.nq, 'nu', m.nu, {l: v['mass_g'] for l, v in info.items() if isinstance(v, dict)},
               'moving', info['moving_arm_g'], 'total', info['total_g'])
+    sp = dict(_SP, note='written by sim/build_model.py from cad/params.py SPRING; mm, N. F = F_base + k L for L (pin centre distance) >= L_slack. '
+                        'A = anchor on the turntable (yaw frame, x forward / z up from the shoulder axis), B = anchor on the upper arm (arm frame, shoulder axis origin).',
+              spring_mass_g=round(_g('shoulder_spring'), 2))
+    json.dump(sp, open(os.path.join(HERE, '..', 'control', 'spring.json'), 'w'), indent=1)
     import tape as TP
     st = TP.layout_stiffness()
     xml4, _ = mjcf(True, infill=0.5, tape=dict(centre=st['centre'], k_trans=st['k_trans'], k_rot=st['k_rot']))

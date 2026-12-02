@@ -5,11 +5,11 @@
 <visual><geometry><mesh filename="meshes/base_servo.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_bought.stl"/></geometry></visual>
 </link>
-<link name="yaw"><inertial><origin xyz="-0.00581 -0.00000 0.08033"/><mass value="0.07513"/><inertia ixx="2.969e-05" iyy="1.860e-05" izz="2.750e-05" ixy="1.578e-09" ixz="1.922e-06" iyz="-4.733e-11"/></inertial>
+<link name="yaw"><inertial><origin xyz="-0.00952 0.00006 0.08516"/><mass value="0.08887"/><inertia ixx="4.403e-05" iyy="3.886e-05" izz="3.425e-05" ixy="1.020e-07" ixz="9.398e-06" iyz="-1.648e-07"/></inertial>
 <visual><geometry><mesh filename="meshes/yaw_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/yaw_servo.stl"/></geometry></visual>
 </link>
-<link name="upper"><inertial><origin xyz="0.07969 -0.00000 -0.00048"/><mass value="0.09707"/><inertia ixx="4.203e-05" iyy="9.244e-05" izz="1.269e-04" ixy="-1.624e-20" ixz="9.172e-07" iyz="-2.426e-13"/></inertial>
+<link name="upper"><inertial><origin xyz="0.08049 0.00006 0.00295"/><mass value="0.10763"/><inertia ixx="5.505e-05" iyy="1.062e-04" izz="1.280e-04" ixy="-4.630e-08" ixz="-1.872e-06" iyz="-1.998e-07"/></inertial>
 <visual><geometry><mesh filename="meshes/upper_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/upper_servo.stl"/></geometry></visual>
 </link>

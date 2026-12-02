@@ -143,7 +143,7 @@ class RealWorld(W.World):
         a, ph = self.wob[j]                                            # (zeroed by eye, so the wobble is 0 at the zero pose)
         out = a*(math.sin(q + ph) - math.sin(ph))
         if self.flex[j]:
-            out -= math.radians(self.flex[j])*float(self.d.qfrc_bias[self.da[j]])
+            out -= math.radians(self.flex[j])*float(self.d.qfrc_bias[self.da[j]] - self.d.qfrc_spring[self.da[j]])   # servo torque = gravity minus the shoulder spring (tendon force is in qfrc_spring)
         return out
 
     def _pos(self, s):

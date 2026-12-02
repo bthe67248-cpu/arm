@@ -24,7 +24,9 @@ How pairing works
     count) to the more loaded one. Keep |trim| <= 2: at 2 counts the loaded servo carries 0.012 N m extra.
   * Optional: trim_pair() nudges B's trim until both report similar load (load sign format unverified).
   * gravity_ff() adds tau_gravity / stiffness to the targets so the arm doesn't sag 1-2 deg (5-18 mm at
-    the tip). It needs to know whether the gripper holds something: a 50 g mismatch costs about 5 mm at 300 mm.
+    the tip). The shoulder counterbalance spring lifts the arm (about 0.4 N m at level) and is subtracted (spring.json).
+    It needs to know whether the gripper holds something: a 50 g mismatch costs about 5 mm at 300 mm.
+  * With torque OFF the spring raises the arm: see PARK and park_and_off() below.
   * Startup (`home`): read every position, write goal = present, torque on (pairs together), then ramp
     in software at 50 Hz. The servo's own time field is never used (its meaning on this servo is unknown).
 """
@@ -69,6 +71,10 @@ POSITIVE = {'yaw': 'counter-clockwise seen from above', 'shoulder': 'upper arm s
             'wrist_roll': 'clockwise seen from behind the gripper, looking along it',
             'gripper': 'fingers open (0 = fingertips touching)'}
 HOME = {'yaw': 0, 'shoulder': 90, 'elbow': -90, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
+# Where to switch the torque off (v2_reports/spring.md, sim/check_poweroff.py): arm upright, leaning back about 10 deg, forearm up. With the torque off the arm
+# stays put there (gravity pushes it back 0.04 N m, friction holds it or it leans against the post at 104 deg). From any lower pose the arm drops, the
+# shoulder spring lifts the shoulder back up to about 55 deg with the elbow folded: it does not stay where it was, whatever the spring does.
+PARK = {'yaw': 0, 'shoulder': 100, 'elbow': -10, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
 # where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 33).
 # The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out.
 ZERO_POSE_DEG = {'yaw': 0, 'shoulder': 90, 'elbow': 0, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 0}
@@ -347,6 +353,11 @@ class Servos:
         ff = lambda q: gravity_ff(q, payload_kg)[0]
         self.ramp(q0, dict(target), seconds, ff)
 
+    def park_and_off(self, pose=None, seconds=3.0, payload_kg=0.0):
+        """Ramp (gravity and spring feed-forward) to the PARK pose, then torque off on every servo. Use this instead of switching a raised arm off."""
+        self.ramp(self.read_joints(), dict(PARK if pose is None else pose), seconds, lambda q: gravity_ff(q, payload_kg)[0])
+        self.torque([m[0] for j in JOINT_ORDER for m in self.cfg[j]['motors']], False)
+
     # ------------------------------------------------ pairing
     def calibrate_joint_zero(self, joint, settle_s=0.3, at_deg=None):
         """Hold the joint at its zero pose (ZERO_POSE_DEG, or at_deg) with torque off. Each motor is told
@@ -406,11 +417,37 @@ L2, L3, H_SH = 0.110, 0.100, 0.0865
 ROLL_X0, FINGER_PIVOT_X, TCP = 0.046, 0.030, 0.079   # wrist-pitch axis -> roll horn face; finger pivots and TCP along the tool axis
 
 
-def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0):
+# The shoulder counterbalance spring (extension spring from a post on the turntable to a fin on the upper arm). Written by sim/build_model.py
+# from cad/params.py into spring.json next to this file; the numbers below are the same ones, used when the file is missing.
+SPRING_DEFAULT = {'k': 0.13, 'F_base': -3.75, 'A': [-24.8, 40.0], 'B': [88.0, 38.0]}     # k N/mm, F = F_base + k L (N, L = pin distance mm); A on the turntable, B on the upper arm (x, z mm from the shoulder axis)
+
+
+def load_spring():
+    p = os.path.join(HERE, 'spring.json')
+    return json.load(open(p)) if os.path.exists(p) else dict(SPRING_DEFAULT)
+
+
+def spring_lift(q_shoulder_deg, spring=None):
+    """Torque (N m, total for the shoulder pair, + = lifts the arm) of the counterbalance spring at shoulder angle q (deg). spring=False: none.
+    The spring pulls its upper-arm pin B toward the turntable pin A with F = F_base + k L; the lift is B x F about the shoulder axis."""
+    if spring is False:
+        return 0.0
+    sp = spring or load_spring()
+    a = math.radians(q_shoulder_deg); c, s = math.cos(a), math.sin(a)
+    bx, bz = sp['B'][0] * c - sp['B'][1] * s, sp['B'][0] * s + sp['B'][1] * c
+    vx, vz = sp['A'][0] - bx, sp['A'][1] - bz                      # pin B -> pin A (mm)
+    L = math.hypot(vx, vz)
+    F = sp['F_base'] + sp['k'] * L
+    return (bx * F * vz / L - bz * F * vx / L) * 1e-3
+
+
+def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0, spring=None):
     """Extra target (deg) per joint so the P-only servos end up where asked instead of sagging.
     q_deg: dict with shoulder, elbow, wrist_pitch (deg, zero = arm straight out, positive = tip up).
-    Planar statics with link masses/CoMs from sim/link_masses.json (50 % infill). k_servo: N m/rad per
-    servo (bench fit of the HD1910M; measure yours by hanging a known weight)."""
+    Planar statics with link masses/CoMs from sim/link_masses.json (50 % infill), minus the lift of the shoulder counterbalance spring
+    (spring.json; spring=False for an arm without it, or a dict like spring.json). k_servo: N m/rad per
+    servo (bench fit of the HD1910M; measure yours by hanging a known weight).
+    Returns (targets, (shoulder, elbow, wrist torque the servos must supply, N m, total per joint, the spring already taken off the shoulder))."""
     if masses is None:
         p = os.path.join(HERE, '..', 'sim', 'link_masses.json')
         masses = json.load(open(p))['infill_50']
@@ -438,7 +475,7 @@ def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0):
     pts.append((payload_kg, roll_x0 + TCP * math.cos(a3)))
     def tau(about_x, start):
         return sum(m * g * (x - about_x) for m, x in pts[start:])
-    t_sh, t_el, t_wr = tau(0.0, 0), tau(pe[0], 1), tau(pw[0], 2)
+    t_sh, t_el, t_wr = tau(0.0, 0) - spring_lift(q_deg['shoulder'], spring), tau(pe[0], 1), tau(pw[0], 2)
     return {'shoulder': math.degrees(t_sh / (2 * k_servo)), 'elbow': math.degrees(t_el / (2 * k_servo)),
             'wrist_pitch': math.degrees(t_wr / k_servo)}, (t_sh, t_el, t_wr)
 
@@ -457,7 +494,7 @@ def save_config(cfg):
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description='HD1910M arm bus tool')
-    ap.add_argument('port'); ap.add_argument('cmd', choices=['scan', 'watch', 'zero', 'check', 'trim', 'home', 'off'])
+    ap.add_argument('port'); ap.add_argument('cmd', choices=['scan', 'watch', 'zero', 'check', 'trim', 'home', 'park', 'off'])
     ap.add_argument('--joint', default='shoulder')
     ap.add_argument('--echo', action='store_true', help='adapter echoes what it sends')
     a = ap.parse_args()
@@ -493,5 +530,7 @@ if __name__ == '__main__':
         print('trim:', sv.trim_pair(a.joint, hold_deg=30))
     elif a.cmd == 'home':
         sv.home()
+    elif a.cmd == 'park':
+        sv.park_and_off()
     elif a.cmd == 'off':
         sv.torque([m[0] for j in JOINT_ORDER for m in sv.cfg[j]['motors']], False)

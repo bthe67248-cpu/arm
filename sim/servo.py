@@ -4,7 +4,7 @@ import numpy as np
 import mujoco
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cad'))
-from params import JOINT_LIMITS, TCP_X, ROLL_FACE_X
+from params import JOINT_LIMITS, TCP_X, ROLL_FACE_X, spring_setup, H_SHOULDER
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # bench fit at 6.0 V (duck-servos/sim-6-20): kp, kv, friction, armature; BAM motor constants
@@ -20,15 +20,27 @@ ACTS = ['j1_yaw', 'j2_shoulder_A', 'j2_shoulder_B', 'j3_elbow_A', 'j3_elbow_B', 
 ACT_JOINT = [0, 1, 1, 2, 2, 3, 4, 5]
 
 
-def load(free_base=False, payload=0.05, infill=0.5, contact='plate'):
+def set_spring(m, on=True):
+    """Switch the shoulder counterbalance spring (tendon 'shoulder_spring', in every model) on or off at run time.
+    Off = stiffness 0, so it contributes no force at all; used for the before/after comparisons."""
+    t = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_TENDON, 'shoulder_spring')
+    m.tendon_stiffness[t] = spring_setup()['k'] * 1e3 if on else 0.0
+    return m
+
+
+def load(free_base=False, payload=0.05, infill=0.5, contact='plate', spring=True):
     """infill 0.5 = heavy case (arm.xml), 0.3 = light case (arm_i30.xml).
     free_base: the printed base resting on the desk with nothing holding it (contact geoms = a grid of points under the plate;
     set the friction with check_tipping.set_friction). Default fixed base = taped / clamped down hard.
-    contact is kept for old callers and ignored: there is only the plate now (the rubber feet are gone)."""
+    contact is kept for old callers and ignored: there is only the plate now (the rubber feet are gone).
+    spring: the shoulder counterbalance spring is part of every model (spatial tendon, F = F_base + k L, see cad/params.py SPRING);
+    spring=False switches it off (stiffness 0) for before/after comparisons. gravity_torques() includes it (mj_inverse counts the passive tendon force)."""
     suf = '' if infill >= 0.4 else '_i30'
     name = 'arm_free_base' if free_base else 'arm'
     m = mujoco.MjModel.from_xml_path(os.path.join(HERE, name + suf + '.xml'))
     set_payload(m, payload)
+    if not spring:
+        set_spring(m, False)
     return m
 
 
