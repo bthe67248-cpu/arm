@@ -180,7 +180,7 @@ B0 = (83, 46) is the shortest lever and lowest force; B2 = (92, 28) the longest 
 - PLA creep of the post and the fin under 2.6 to 12 N held for hours (FEA is linear and short-term), and the interlaminar strength across layers (an allowable, not a measurement). A pull test of the printed post with 25 N is the check.
 - The 1.3 to 2.3 mm gap between the Ø15 body and the turntable relies on the OD staying at 15 mm and on printed-part accuracy.
 - Spring against cables (modelled as a box to z' +12), and the real routing of the servo leads past the fin.
-- Not run: `test_teach.py`, `test_podium_pc.py` and the `vision_sim` scripts (rendering, Windows rig); `pc_arm/test_pc.py` 11 of 17 as at the base commit (OpenGL tests fail here). `build-guide` scripts (verify_guide, make_assets, make_renders, check_cameras) were not run, as instructed, and the build guide does not mention the spring, the three pin holes or the new PARK yet; `build-guide/holes.py` runs.
+- Not run: `test_teach.py`, `test_podium_pc.py` and the `vision_sim` scripts (rendering, Windows rig); `pc_arm/test_pc.py` 11 of 17 as at the base commit (OpenGL tests fail here). `build-guide` scripts (verify_guide, make_assets, make_renders, check_cameras) were not run, as instructed, and the build guide does not mention the spring, the three pin holes or the new PARK yet; `build-guide/holes.py` runs. (Done afterwards in the guide pass: step 16 fits the spring, and the guide, renders and checks were rerun; see `v2_reports/guide.md`.)
 - The elbow stays the limit after the spring (about 213 g at 7.4 V): the study's elbow numbers are unchanged.
 
 **Open questions for the owner**
