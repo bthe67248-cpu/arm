@@ -469,7 +469,7 @@ say('\n2  Fastener totals against the parts list')
 # BOM.md counts the yaw shaft's nut and the finger axle's nyloc in their own rows, not in the slot nuts' row
 BOM_ROWS = [(r'M2×6 countersunk', ['M2x6 countersunk']),
             (r'M2×5 countersunk', ['M2x5 countersunk']), (r'M2×5 pan head', ['M2x5 pan head']),
-            (r'M3×8 socket head', ['M3x8 socket head']), (r'M3×12 socket head', ['M3x12 socket head']),
+            (r'M3×8 socket head', ['M3x8 socket head']), (r'M3×12 socket head, aluminium', ['M3x12 socket head, aluminium']),
             (r'M3×16 socket head', ['M3x16 socket head']), (r'M3 hex nut', ['M3 hex nut']),
             (r'M3×30 socket head \+ M3 nut', ['M3x30 socket head', 'M3 nut (shaft bolt)']),
             (r'M3×16 countersunk \+ M3 nyloc', ['M3x16 countersunk', 'M3 nyloc nut']),

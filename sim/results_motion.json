@@ -17,7 +17,7 @@
      "lowest_part_mm": 10.2
     },
     "place": {
-     "tcp_z_mm": 45.5,
+     "tcp_z_mm": 45.4,
      "lowest_part_mm": 24.9
     },
     "release": {
@@ -43,10 +43,10 @@
    },
    "peak_torque_Nm": {
     "j1_yaw": 0.11,
-    "j2_shoulder_A": 0.295,
-    "j2_shoulder_B": 0.295,
-    "j3_elbow_A": 0.214,
-    "j3_elbow_B": 0.214,
+    "j2_shoulder_A": 0.29,
+    "j2_shoulder_B": 0.29,
+    "j3_elbow_A": 0.212,
+    "j3_elbow_B": 0.212,
     "j4_wrist_pitch": 0.151,
     "j5_wrist_roll": 0.087,
     "j6_gripper": 0.039
@@ -61,8 +61,8 @@
     "j5_wrist_roll": 0.0,
     "j6_gripper": 0.0
    },
-   "peak_bus_current_A": 0.81,
-   "mean_bus_current_A": 0.58
+   "peak_bus_current_A": 0.8,
+   "mean_bus_current_A": 0.57
   },
   "0.8s_per_move": {
    "segment_s": 0.8,
@@ -103,11 +103,11 @@
     "j6_gripper": 0.0
    },
    "peak_torque_Nm": {
-    "j1_yaw": 0.183,
-    "j2_shoulder_A": 0.332,
-    "j2_shoulder_B": 0.332,
-    "j3_elbow_A": 0.248,
-    "j3_elbow_B": 0.248,
+    "j1_yaw": 0.182,
+    "j2_shoulder_A": 0.327,
+    "j2_shoulder_B": 0.327,
+    "j3_elbow_A": 0.247,
+    "j3_elbow_B": 0.247,
     "j4_wrist_pitch": 0.173,
     "j5_wrist_roll": 0.122,
     "j6_gripper": 0.047
@@ -122,8 +122,8 @@
     "j5_wrist_roll": 0.0,
     "j6_gripper": 0.0
    },
-   "peak_bus_current_A": 1.02,
-   "mean_bus_current_A": 0.6
+   "peak_bus_current_A": 1.0,
+   "mean_bus_current_A": 0.59
   },
   "0.5s_per_move": {
    "segment_s": 0.5,
@@ -157,18 +157,18 @@
    },
    "final_err_deg": {
     "j1_yaw": 0.1,
-    "j2_shoulder": 0.08,
+    "j2_shoulder": 0.07,
     "j3_elbow": 0.03,
     "j4_wrist_pitch": 0.02,
     "j5_wrist_roll": 0.03,
     "j6_gripper": 0.0
    },
    "peak_torque_Nm": {
-    "j1_yaw": 0.458,
-    "j2_shoulder_A": 0.444,
-    "j2_shoulder_B": 0.444,
-    "j3_elbow_A": 0.317,
-    "j3_elbow_B": 0.317,
+    "j1_yaw": 0.454,
+    "j2_shoulder_A": 0.437,
+    "j2_shoulder_B": 0.437,
+    "j3_elbow_A": 0.316,
+    "j3_elbow_B": 0.316,
     "j4_wrist_pitch": 0.229,
     "j5_wrist_roll": 0.191,
     "j6_gripper": 0.064
@@ -183,80 +183,80 @@
     "j5_wrist_roll": 0.0,
     "j6_gripper": 0.0
    },
-   "peak_bus_current_A": 1.79,
-   "mean_bus_current_A": 0.65
+   "peak_bus_current_A": 1.77,
+   "mean_bus_current_A": 0.64
   }
  },
  "pair_fight_hold_240mm": [
   {
    "delta_counts": 0,
    "delta_deg": 0.0,
-   "shoulder_A": 0.292,
-   "shoulder_B": 0.292,
-   "elbow_A": 0.131,
-   "elbow_B": 0.131,
-   "worst_servo_pct_rated6V": 99,
-   "bus_current_A": 0.67
+   "shoulder_A": 0.286,
+   "shoulder_B": 0.286,
+   "elbow_A": 0.13,
+   "elbow_B": 0.13,
+   "worst_servo_pct_rated6V": 97,
+   "bus_current_A": 0.66
   },
   {
    "delta_counts": 1,
    "delta_deg": 0.09,
-   "shoulder_A": 0.286,
-   "shoulder_B": 0.299,
-   "elbow_A": 0.125,
-   "elbow_B": 0.137,
-   "worst_servo_pct_rated6V": 102,
-   "bus_current_A": 0.67
+   "shoulder_A": 0.281,
+   "shoulder_B": 0.293,
+   "elbow_A": 0.124,
+   "elbow_B": 0.136,
+   "worst_servo_pct_rated6V": 100,
+   "bus_current_A": 0.66
   },
   {
    "delta_counts": 2,
    "delta_deg": 0.18,
-   "shoulder_A": 0.28,
-   "shoulder_B": 0.305,
-   "elbow_A": 0.119,
-   "elbow_B": 0.144,
-   "worst_servo_pct_rated6V": 104,
-   "bus_current_A": 0.68
+   "shoulder_A": 0.275,
+   "shoulder_B": 0.299,
+   "elbow_A": 0.118,
+   "elbow_B": 0.142,
+   "worst_servo_pct_rated6V": 102,
+   "bus_current_A": 0.66
   },
   {
    "delta_counts": 5,
    "delta_deg": 0.44,
-   "shoulder_A": 0.263,
-   "shoulder_B": 0.324,
-   "elbow_A": 0.101,
-   "elbow_B": 0.162,
-   "worst_servo_pct_rated6V": 110,
-   "bus_current_A": 0.68
+   "shoulder_A": 0.257,
+   "shoulder_B": 0.318,
+   "elbow_A": 0.1,
+   "elbow_B": 0.161,
+   "worst_servo_pct_rated6V": 108,
+   "bus_current_A": 0.67
   },
   {
    "delta_counts": 10,
    "delta_deg": 0.88,
-   "shoulder_A": 0.233,
-   "shoulder_B": 0.356,
-   "elbow_A": 0.071,
-   "elbow_B": 0.194,
-   "worst_servo_pct_rated6V": 121,
-   "bus_current_A": 0.71
+   "shoulder_A": 0.227,
+   "shoulder_B": 0.35,
+   "elbow_A": 0.069,
+   "elbow_B": 0.192,
+   "worst_servo_pct_rated6V": 119,
+   "bus_current_A": 0.7
   },
   {
    "delta_counts": 20,
    "delta_deg": 1.76,
-   "shoulder_A": 0.174,
-   "shoulder_B": 0.419,
-   "elbow_A": 0.011,
-   "elbow_B": 0.256,
-   "worst_servo_pct_rated6V": 143,
-   "bus_current_A": 0.81
+   "shoulder_A": 0.168,
+   "shoulder_B": 0.413,
+   "elbow_A": 0.009,
+   "elbow_B": 0.254,
+   "worst_servo_pct_rated6V": 141,
+   "bus_current_A": 0.8
   },
   {
    "delta_counts": 40,
    "delta_deg": 3.52,
-   "shoulder_A": 0.049,
-   "shoulder_B": 0.54,
-   "elbow_A": -0.11,
-   "elbow_B": 0.38,
-   "worst_servo_pct_rated6V": 184,
-   "bus_current_A": 1.19
+   "shoulder_A": 0.043,
+   "shoulder_B": 0.534,
+   "elbow_A": -0.112,
+   "elbow_B": 0.379,
+   "worst_servo_pct_rated6V": 182,
+   "bus_current_A": 1.18
   }
  ],
  "gravity_sag": [
@@ -268,11 +268,11 @@
    "real_stiffness_vs_model": 1.0,
    "joint_err_deg": [
     -0.0,
-    -1.41,
-    -0.73,
+    -1.38,
+    -0.72,
     0.09
    ],
-   "tcp_err_mm": 5.9
+   "tcp_err_mm": 5.8
   },
   {
    "pose": "150,0,25 mm pitch 90",
@@ -296,11 +296,11 @@
    "real_stiffness_vs_model": 1.0,
    "joint_err_deg": [
     -0.0,
-    -2.09,
-    -0.94,
+    -2.05,
+    -0.93,
     -0.23
    ],
-   "tcp_err_mm": 12.1
+   "tcp_err_mm": 11.9
   },
   {
    "pose": "240,0,25 mm pitch 70",
@@ -324,11 +324,11 @@
    "real_stiffness_vs_model": 1.0,
    "joint_err_deg": [
     -0.0,
-    -2.38,
-    -1.14,
+    -2.34,
+    -1.13,
     -0.67
    ],
-   "tcp_err_mm": 18.2
+   "tcp_err_mm": 18.0
   },
   {
    "pose": "300,0,25 mm pitch 40",
@@ -382,11 +382,11 @@
    "real_stiffness_vs_model": 0.8,
    "joint_err_deg": [
     -0.0,
-    -0.6,
+    -0.59,
     -0.28,
     -0.16
    ],
-   "tcp_err_mm": 4.6
+   "tcp_err_mm": 4.5
   },
   {
    "pose": "240,0,25 mm pitch 70",
@@ -396,7 +396,7 @@
    "real_stiffness_vs_model": 0.8,
    "joint_err_deg": [
     -0.0,
-    -0.52,
+    -0.51,
     -0.23,
     -0.05
    ],
@@ -404,23 +404,23 @@
   }
  ],
  "pick_place_0.8s_without_feedforward": {
-  "lowest_part_above_table_mm": 0.2,
+  "lowest_part_above_table_mm": 0.3,
   "settled": {
    "pick": {
-    "tcp_z_mm": 22.5,
-    "lowest_part_mm": 2.1
+    "tcp_z_mm": 22.6,
+    "lowest_part_mm": 2.3
    },
    "grip": {
-    "tcp_z_mm": 20.2,
-    "lowest_part_mm": 0.8
+    "tcp_z_mm": 20.4,
+    "lowest_part_mm": 0.9
    },
    "place": {
-    "tcp_z_mm": 30.2,
-    "lowest_part_mm": 9.7
+    "tcp_z_mm": 30.4,
+    "lowest_part_mm": 9.9
    },
    "release": {
-    "tcp_z_mm": 33.7,
-    "lowest_part_mm": 10.4
+    "tcp_z_mm": 33.9,
+    "lowest_part_mm": 10.7
    }
   }
  }

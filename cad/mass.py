@@ -57,6 +57,7 @@ BOUGHT = {
     'm3_screw':             (0.8, 'steel M3x8..10 socket head, calculated'),
     'm3x30_screw_nut':      (2.3, 'steel M3x30 + nut, calculated'),
     'm3x12_16_screw':       (1.1, 'steel M3x12..16 socket head, calculated'),
+    'm3x12_alu_screw':      (0.37, '7075 aluminium M3x12 socket head, calculated (2.81 g/cm3, about a third of steel)'),
     'm3_nut':               (0.4, 'steel M3 hex nut DIN 934, 5.5 AF x 2.4, calculated'),
     'servo_lead_150mm':     (2.0, 'estimate: 3 x 26 AWG x 150 mm + two 2.0 mm housings'),
     'cam_power_pair_per_m': (12.0, 'two 22 AWG silicone wires, ~6 g/m each (typical listings); 5 V feed to the camera stack'),

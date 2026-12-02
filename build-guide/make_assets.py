@@ -174,11 +174,11 @@ NAMES = {
     'vai_board': 'Grove Vision AI V2', 'xiao': 'XIAO ESP32', 'ov5647': 'OV5647-62 camera', 'a010': 'MaixSense A010',
 }
 PROTO_NAME = {'m2x6_flat': 'M2x6 countersunk', 'm2x5_flat': 'M2x5 countersunk',
-              'm2x5_pan': 'M2x5 pan head', 'm3x8_socket': 'M3x8 socket head', 'm3x12_socket': 'M3x12 socket head',
+              'm2x5_pan': 'M2x5 pan head', 'm3x8_socket': 'M3x8 socket head', 'm3x12_socket': 'M3x12 socket head, aluminium',
               'm3x16_socket': 'M3x16 socket head', 'm3x30_socket': 'M3x30 socket head',
               'm3x16_flat': 'M3x16 countersunk', 'm3_nut': 'M3 hex nut', 'm3_shaft_nut': 'M3 nut (shaft bolt)',
               'm3_nyloc': 'M3 nyloc nut', 'foot': 'Rubber foot 20 x 5'}
-PROTO_KIND = {'foot': 'rubber'}
+PROTO_KIND = {'foot': 'rubber', 'm3x12_socket': 'metal'}   # the arm plate screws are 7075 aluminium
 
 ITEMS = OrderedDict()
 
@@ -590,7 +590,7 @@ s.screws(F['elbow_case'], stagger=0.16)
 # 13
 s = S('Left upper-arm plate',
       ['Plate on from the left side: its small end goes over the elbow cradle\'s back block, the round hub end over nothing yet.',
-       '4 M3x12 socket heads into the nuts in the cradle and spacer.'],
+       '4 aluminium M3x12 socket heads into the nuts in the cradle and spacer. Snug them by hand on a short key: aluminium threads strip if you lean on them.'],
       cam=dict(az=60, el=35, dist=360))
 s.put(['upper_arm_plate_L'], [(0, 45, 0), (0, 0, 0)], frame='link', dur=0.9).screws(F['upL_m3'])
 
@@ -604,7 +604,7 @@ s.mount('upper_sub', [((0, 150, 150), True), ((0, 140, 0), False)], dur=2.6).scr
 # 15
 s = S('Right upper-arm plate',
       ['Right plate on from the right side, over the right shoulder horn, the spacer and the cradle.',
-       '4 M2x5 pan heads into the horn (servo 22) and 4 M3x12 socket heads into the nuts. The tape can come off now.'],
+       '4 M2x5 pan heads into the horn (servo 22) and 4 aluminium M3x12 socket heads into the nuts. The tape can come off now.'],
       cam=dict(az=-55, el=18, dist=480, target=(0, -20, 140)))
 s.put(['upper_arm_plate_R'], [(0, -45, 0), (0, 0, 0)], dur=0.9).screws(F['upR_horn']).screws(F['upR_m3'])
 
@@ -626,7 +626,7 @@ s.put(['horn_wrist_out'], [(0, 30, 0), (0, 0, 0)], frame='link', dur=0.7).put(['
 
 # 18
 s = S('Left forearm plate',
-      ['Same as the upper arm: left plate on, 4 M3x12 socket heads into the nuts in the wrist cradle and spacer.'],
+      ['Same as the upper arm: left plate on, 4 aluminium M3x12 socket heads into the nuts in the wrist cradle and spacer.'],
       cam=dict(az=60, el=35, dist=340))
 s.put(['forearm_plate_L'], [(0, 45, 0), (0, 0, 0)], frame='link', dur=0.9).screws(F['foL_m3'])
 
@@ -639,7 +639,7 @@ s.mount('fore_sub', [((0, 140, 0), True)], dur=2.0).screws(F['foL_horn'])
 
 # 20
 s = S('Right forearm plate',
-      ['Right plate on: 4 M2x5 pan heads into the right elbow horn (servo 32), 4 M3x12 socket heads into the nuts.'],
+      ['Right plate on: 4 M2x5 pan heads into the right elbow horn (servo 32), 4 aluminium M3x12 socket heads into the nuts.'],
       cam=dict(az=-60, el=22, dist=480, target=(50, -20, 196)))
 s.put(['forearm_plate_R'], [(0, -45, 0), (0, 0, 0)], dur=0.9).screws(F['foR_horn']).screws(F['foR_m3'])
 

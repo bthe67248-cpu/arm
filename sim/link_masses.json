@@ -17,17 +17,17 @@
    ]
   },
   "upper": {
-   "mass_g": 102.9,
+   "mass_g": 97.1,
    "com_mm": [
-    78.6,
+    79.7,
     0.0,
-    -0.4
+    -0.5
    ]
   },
   "fore": {
-   "mass_g": 76.1,
+   "mass_g": 70.3,
    "com_mm": [
-    65.1,
+    65.9,
     0.0,
     -0.3
    ]
@@ -64,8 +64,8 @@
     -3.3
    ]
   },
-  "moving_arm_g": 389.7,
-  "total_g": 2547.5
+  "moving_arm_g": 378.1,
+  "total_g": 2535.9
  },
  "infill_30": {
   "base": {
@@ -85,17 +85,17 @@
    ]
   },
   "upper": {
-   "mass_g": 100.2,
+   "mass_g": 94.4,
    "com_mm": [
-    79.0,
+    80.2,
     -0.0,
-    -0.4
+    -0.5
    ]
   },
   "fore": {
-   "mass_g": 73.7,
+   "mass_g": 67.8,
    "com_mm": [
-    65.4,
+    66.3,
     0.0,
     -0.3
    ]
@@ -132,8 +132,8 @@
     -3.3
    ]
   },
-  "moving_arm_g": 379.9,
-  "total_g": 2524.2
+  "moving_arm_g": 368.2,
+  "total_g": 2512.5
  },
  "note": "printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%",
  "items": [
@@ -411,8 +411,8 @@
    "item": "screws_leads",
    "link": "upper",
    "kind": "bought",
-   "g30": 19.4,
-   "g50": 19.4
+   "g30": 13.6,
+   "g50": 13.6
   },
   {
    "item": "cam_power_pair",
@@ -425,8 +425,8 @@
    "item": "screws_leads",
    "link": "fore",
    "kind": "bought",
-   "g30": 17.4,
-   "g50": 17.4
+   "g30": 11.6,
+   "g50": 11.6
   },
   {
    "item": "cam_power_pair",

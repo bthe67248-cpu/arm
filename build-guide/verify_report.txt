@@ -23,7 +23,7 @@ Build guide check (verify_guide.py)
    30 x M3 hex nut
     1 x M3 nut (shaft bolt)
     1 x M3 nyloc nut
-   16 x M3x12 socket head
+   16 x M3x12 socket head, aluminium
     1 x M3x16 countersunk
     6 x M3x16 socket head
     1 x M3x30 socket head

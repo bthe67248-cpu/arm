@@ -20,13 +20,13 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 | M2×5 countersunk | 4 | Horn coupler |
 | M2×5 pan head | 36 | Upper arm plates 8, forearm plates 8, wrist bracket 8, roll horn 4, left finger 4, OV5647 4 (self-tappers also fine for the camera) |
 | M3×8 socket head | 8 | Gripper cover 2, mast corner 4, A010 holder 2 |
-| M3×12 socket head | 16 | Upper arm plates 8, forearm plates 8 |
+| M3×12 socket head, aluminium (7075) | 16 | Upper arm plates 8, forearm plates 8. Aluminium saves about 6 g on the moving arm; snug them gently, as aluminium threads strip under a long key. Every other M3 screw stays steel |
 | M3×16 socket head | 6 | Tower to block 4, mast clamp 2 |
 | M3 hex nut | 30 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2 |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
 | M3×16 countersunk + M3 nyloc nut | 1 | Finger axle |
 | 608ZZ bearing | 2 | Yaw tower |
-| 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom |
+| 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
 | Stick-on rubber or silicone feet, about Ø20×5 mm | 4 | Under the block |
 | Small zip ties | 2 | Camera boards in the gripper tray |
 

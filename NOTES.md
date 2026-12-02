@@ -40,9 +40,9 @@ Printed parts are modelled with 3 walls (1.2 mm) and 4 top/bottom layers (0.8 mm
 | | 30 % infill | 50 % infill |
 |---|---|---|
 | Printed parts, total | 2004 g | 2027 g |
-| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable | 380 g | 390 g |
+| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable | 368 g | 378 g |
 | Base side (block, tower, mast, boom, A010, yaw servo, bearings) | 2144 g | 2158 g |
-| Whole thing | 2524 g | 2548 g |
+| Whole thing | 2513 g | 2536 g |
 
 The block is 1767 g of that. At 50 % gyroid it would be about 953 g, at 30 % about 627 g (see "Staying on the table" for what that costs).
 
@@ -67,12 +67,12 @@ The supplier rating is 0.294 N·m per servo at 6 V and 0.363 at 7.4 V. Values ar
 
 | 50 g held up to | 6 V | 7.4 V |
 |---|---|---|
-| Pair matched to 0 counts | 220 mm (240 mm at 30 % infill) | 320 mm, the full table reach |
-| Pair trimmed to 2 counts | 200 mm (220 mm at 30 %) | 300 mm (320 mm at 30 %) |
+| Pair matched to 0 counts | 240 mm | 320 mm, the full table reach |
+| Pair trimmed to 2 counts | 220 mm | 320 mm |
 
-At 50 % infill, with 30 % in brackets where it differs.
+The same at 30 % and 50 % infill.
 
-- **Run the servos at 7.2–7.4 V.** At 6 V the shoulder is already at 96 % of rated holding the empty arm straight out (94 % at 30 % infill).
+- **Run the servos at 7.2–7.4 V.** At 6 V the shoulder is already at 94 % of rated holding the empty arm straight out (92 % at 30 % infill).
 - **Pair mismatch:** 2 counts loads one servo of the pair with 0.012 N·m extra. The pairing code refuses more than 8 counts at start-up and trims within ±2.
 
 ### Motion
@@ -80,30 +80,30 @@ Pick-and-place with 50 g at 6 V, servo P-D model limited by voltage and back-EMF
 
 | Move time | Max tracking error | Peak bus current | Mean bus current | Peak yaw torque |
 |---|---|---|---|---|
-| 1.2 s per move | 2.8° | 0.8 A | 0.58 A | 0.11 N·m |
-| 0.8 s per move | 4.2° | 1.0 A | 0.60 A | 0.18 N·m |
-| 0.5 s per move | 6.6° | 1.8 A | 0.65 A | 0.46 N·m |
+| 1.2 s per move | 2.8° | 0.8 A | 0.57 A | 0.11 N·m |
+| 0.8 s per move | 4.2° | 1.0 A | 0.59 A | 0.18 N·m |
+| 0.5 s per move | 6.6° | 1.8 A | 0.64 A | 0.45 N·m |
 
-- **Gravity feed-forward is needed.** The servos are P-only. With it, the lowest part of the arm stays 8.6–9.2 mm above the table through the pick. Without it the arm sags to 0.2 mm off the table.
+- **Gravity feed-forward is needed.** The servos are P-only. With it, the lowest part of the arm stays 8.6–9.2 mm above the table through the pick. Without it the arm sags to 0.3 mm off the table.
 - **Feed-forward depends on the model being right.** A 50 g mismatch costs about 5 mm at 300 mm reach, so the controller must know when it is holding something.
 
 ### Staying on the table
 Static checks use the centre of pressure with 50 g in the gripper. The free-standing runs put the block on the table with no screws or clamps, and model the four feet as separate contacts (`sim/results_tipping.json`).
 
-**Holding still:** the solid block stays down at the full 320 mm reach in every direction. The worst margin is 45.2 mm (52 mm with nothing in the gripper). With the block at 30 % infill it drops to 15.5 mm.
+**Holding still:** the solid block stays down at the full 320 mm reach in every direction. The worst margin is 45.8 mm (52.5 mm with nothing in the gripper). With the block at 30 % infill it drops to 16.2 mm.
 
-**Moving:** the centre of pressure stays 38–50 mm inside the footprint in every move with the solid block. With the block at 30 %, the 0.8 s swing leaves only 3.5 mm and needs 130 g more.
+**Moving:** the centre of pressure stays 39–50 mm inside the footprint in every move with the solid block. With the block at 30 %, the 0.8 s swing leaves only 4.5 mm and needs 110 g more.
 
 **Free-standing runs:**
 
 | Block, contact (friction) | Pick-and-place, 0.5 s per move | ±90° swing at 300 mm in 0.8 s |
 |---|---|---|
 | Solid, rubber feet (0.6) | Stays put | 0.1 mm slide, 0.04° twist |
-| Solid, slick table under the feet (0.4) | | Slides 1.1 to 2 mm, twists 0.8 to 1.2° |
-| Solid, bare PLA on the table (0.3) | Stays put | Slides 10 mm, twists 11 to 12° |
-| 50 %, rubber feet | Stays put | Slides 1 to 1.3 mm, twists 0.8 to 0.95° |
-| 50 %, bare PLA | | Slides 23 to 24 mm, twists 20 to 23° |
-| 30 %, rubber feet | | Slides 14 mm, twists 12°, lifts 0.7 to 0.8° |
+| Solid, slick table under the feet (0.4) | | Slides 0.6 to 1 mm, twists 0.55 to 1° |
+| Solid, bare PLA on the table (0.3) | Stays put | Slides 9.5 to 10 mm, twists 11° |
+| 50 %, rubber feet | Stays put | Slides 1.2 to 1.5 mm, twists 0.86 to 1.1° |
+| 50 %, bare PLA | | Slides 24 to 25 mm, twists 21 to 23° |
+| 30 %, rubber feet | | Slides 13 to 14 mm, twists 11 to 12°, lifts 0.5 to 0.6° |
 
 The 50 % block on feet passes the 300 mm swing at 1.0 s and 1.2 s and the 240 mm swing at 1.0 s.
 
@@ -112,11 +112,11 @@ The 50 % block on feet passes the 300 mm swing at 1.0 s and 1.2 s and the 240 mm
 | Block, contact | Twist | Push |
 |---|---|---|
 | Solid, feet | 1.18 to 1.19 N·m | 12.5 N |
-| Solid, bare PLA | 0.62 to 0.74 N·m | 8.5 to 8.7 N |
+| Solid, bare PLA | 0.62 to 0.7 N·m | 8.5 N |
 | 50 %, feet | 0.83 N·m | 6.7 N |
-| 50 %, bare PLA | 0.51 to 0.52 N·m | 6 to 6.2 N |
+| 50 %, bare PLA | 0.46 to 0.49 N·m | 6 to 6.1 N |
 | 30 %, feet | 0.66 N·m | 4.8 N |
-| 30 %, bare PLA | 0.38 N·m | 5.9 N |
+| 30 %, bare PLA | 0.37 N·m | 5.9 N |
 
 For comparison, the yaw servo stalls at 0.74 N·m (bench-fit motor model), 1.18 N·m (supplier, 6 V) or 1.47 N·m (7.4 V). So on bare PLA a hard yaw stall can turn the block; on feet it can't.
 
@@ -221,7 +221,7 @@ Stall is about 2 A per servo, so don't send all the current down the stock daisy
 Follow the 35 steps of the build guide (`build-guide/index.html`). It only goes together in that order. The points that are easy to get wrong:
 1. **Fit coupon first.** Then slide the two rear tower nuts into the block from inside the yaw servo pocket. They must go in before the yaw servo.
 2. **Yaw servo:** drop it into the block's pocket, then **stand the block on its front face** (the long side away from the mast socket) to drive the 4 M2×6 countersunk screws up through the floor into the case. Standing that way, the servo rests against the front wall of its pocket, where its holes line up; the 8 mm spare for the plug is then at the top. Stick the 4 feet on while it's standing, then set it down on them. Slide the two front tower nuts in from the front face once the block is back on its feet, before `tower_upper` goes on. A 2.5 mm hex key or a spare M3 screw pushes them the last bit down the 26 mm slots. `tower_upper` takes 4 M3×16 socket head screws.
-3. **Shoulder and elbow pairs:** fit every servo's case screws before its plates go on (some end up under the plates). The middle idler horns come off the pairs, because the plates sit there. Also before the plates go on, slide 4 nuts into each spacer and into the back block of each cradle (elbow and wrist), from their rear faces. The plates take M3×12 socket head screws.
+3. **Shoulder and elbow pairs:** fit every servo's case screws before its plates go on (some end up under the plates). The middle idler horns come off the pairs, because the plates sit there. Also before the plates go on, slide 4 nuts into each spacer and into the back block of each cradle (elbow and wrist), from their rear faces. The plates take 7075 aluminium M3×12 socket head screws; snug them gently, as aluminium threads strip under a long key.
 4. **Wrist:** the wrist servo goes into its cradle bare; its horns are pressed on afterwards. Screw the roll servo to `wrist_bracket` before the bracket goes on the arm.
 5. **Gripper:** first a nut into each of the frame's two cover posts from the front (the right-hand one can't come out again once the fingers are on), then the frame onto the roll horn, the gripper servo into the frame, then the fingers with the gears meshed and the tips touching on the centre line. Looking out along the arm from behind, `finger_L` is on the right (on the servo horn) and `finger_R` on the left (on the bushing): the file names count left and right facing the gripper.
 6. **Camera:** screw the OV5647 to the cover on the bench, off the arm. Then the cover goes on with its 2 M3×8 screws into the post nuts, then the finger axle and nyloc, and only then the XIAO and Vision AI V2 go into the tray (the axle head needs the room). Two zip ties hold the boards.
@@ -293,10 +293,10 @@ An interactive 3D page that places every part, screw and nut one step at a time,
 - **Why:** no heat-set inserts and no grub screws, so the build needs no soldering iron and is easier as a first build. Every M3 screw now goes into a hex nut.
 - **Captive nuts:** each former insert is now an M3 nut in a slot printed into the part. The nut slides in on its flats and stops centred on the screw, so it needs no holding.
 - **Block:** `tower_upper` takes 4 M3×16 socket head screws (were M3×8 into inserts). The rear two nuts go in from inside the yaw servo pocket, before the servo; the front two from the front face. The mast clamp is 2 M3×16 socket head screws from the back face, 4 mm either side of the mast's centre line, with nuts dropped in from the top face (were 2 grub screws).
-- **Arm and gripper:** the upper arm and forearm plates take M3×12 socket head screws (were M3×8). Their nuts slide into the spacers and the cradles' back blocks from the rear, before the plates go on. The gripper cover keeps its 2 M3×8, with a nut in each frame post from the front.
+- **Arm and gripper:** the upper arm and forearm plates take M3×12 socket head screws in 7075 aluminium (were steel M3×8 into inserts). Their nuts slide into the spacers and the cradles' back blocks from the rear, before the plates go on. The gripper cover keeps its 2 M3×8, with a nut in each frame post from the front.
 - **Mast and yaw servo:** the mast corner (4) and A010 holder (2) take M3×8 socket head screws instead of grub screws, with nuts from the −y side face. The yaw servo case takes 4 M2×6 countersunk screws (were M2×8 flat heads), the same screw as the turntable and cradles.
 - **Small fixes:** the yaw shaft's nut trap is 1.5 mm higher, so the M3×30 bolt shows past its nut. Both 608 bores have a 0.4 mm entry chamfer for elephant's foot. The idler-horn recess under the yaw servo has a deeper Ø8 centre for a horn screw head. Fit coupon piece E now tests one side-entry and one top-entry nut slot.
-- **Unchanged:** link frames, lengths and joint limits. The sim was rerun: the longer M3×12 screws and their nuts add about 3 g to each of the upper arm and forearm (moving arm 380 g at 30 % infill, was 373 g), so the shoulder's worst-case torque rises about 1 %. Tracking, grasp and the recommended base setups are unchanged; a few borderline free-standing cells moved (tables above). The camera check is unchanged.
+- **Unchanged:** link frames, lengths and joint limits. The sim was rerun: steel M3×12 screws with their nuts would have added about 3 g to each of the upper arm and forearm, so the 16 plate screws are 7075 aluminium, which makes each link about 3 g lighter than the original instead (moving arm 368 g at 30 % infill, was 373 g) and the shoulder's worst-case torque about 1 % lower. Tracking, grasp and the recommended base setups are unchanged; a few borderline free-standing cells moved (tables above). The camera check is unchanged.
 
 ## Not verified (check on the bench)
 

@@ -16,14 +16,15 @@ S = 0.001   # mm -> m
 import mass as MS
 _g = lambda k: MS.BOUGHT[k][0]
 _M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_nut'), _g('servo_lead_150mm')
-_M3L = _g('m3x12_16_screw') + _g('m3_nut')   # M3x12 arm plate screws, M3x16 tower screws, each with its captive nut
+_M3L = _g('m3x12_16_screw') + _g('m3_nut')   # steel M3x16 tower screws, each with its captive nut
+_M3A = _g('m3x12_alu_screw') + _g('m3_nut')  # 7075 aluminium M3x12 arm plate screws, each with a steel captive nut
 _CAB = _g('cam_power_pair_per_m') / 1000.0   # g per mm of the camera power pair
 CAM_STACK_G = _g('grove_vision_ai_v2') + _g('xiao_esp32s3') + _g('xiao_antenna') + _g('ov5647_62') + _g('ov5647_ffc_mount')
 EXTRA = {   # grams
     'yaw':   [('screws_leads', 12 * _M2 + _g('m3x30_screw_nut') + 2 * _LEAD + 1.0, (0, 0, 80), (15, 15, 10))],
-    'upper': [('screws_leads', 16 * _M2 + 8 * _M3L + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
+    'upper': [('screws_leads', 16 * _M2 + 8 * _M3A + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
               ('cam_power_pair', 160 * _CAB, (55, 0, 0), (55, 5, 5))],
-    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3L + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
+    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3A + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
               ('cam_power_pair', 140 * _CAB, (50, 0, 0), (50, 5, 5))],
     'wrist': [('screws_lead', 12 * _M2 + _LEAD, (18, 0, 0), (8, 15, 10)),
               ('cam_power_pair', 60 * _CAB, (20, 0, 0), (15, 5, 5))],
