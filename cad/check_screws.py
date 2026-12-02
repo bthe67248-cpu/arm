@@ -20,7 +20,7 @@ for part, recs in H.items():
             print(f"{part:18s} M2x6 csk depth {r['depth']:.2f} horn engagement {eng:.2f} {'ok' if ok else 'BAD'}")
 tot = 0
 for part, recs in H.items():
-    for s in [x for x in recs if x['kind'] == 'm3_nut_slot' and part != 'base_block']:   # base_block belongs to the base agent
+    for s in [x for x in recs if x['kind'] == 'm3_nut_slot']:
         p = np.array(s['p']); n = np.array(s['n'])
         head = None
         for op, hs in H.items():

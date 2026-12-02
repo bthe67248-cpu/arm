@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot name="hd1910m_arm">
-<link name="base"><inertial><origin xyz="-0.04091 -0.00742 0.07058"/><mass value="2.15647"/><inertia ixx="4.194e-02" iyy="4.167e-02" izz="1.366e-02" ixy="-6.711e-05" ixz="-2.407e-03" iyz="4.791e-03"/></inertial>
+<link name="base"><inertial><origin xyz="-0.03969 -0.02293 0.13255"/><mass value="0.90478"/><inertia ixx="3.041e-02" iyy="3.278e-02" izz="5.548e-03" ixy="-3.709e-04" ixz="-2.384e-03" iyz="3.308e-03"/></inertial>
 <visual><geometry><mesh filename="meshes/base_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_servo.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_bought.stl"/></geometry></visual>

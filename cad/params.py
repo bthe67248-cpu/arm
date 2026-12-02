@@ -40,7 +40,7 @@ M3_NUT_AF = 5.7     # nut trap across flats (M3 nut is 5.5)
 M3_NUT_SLOT_AF = 5.8   # side-entry captive-nut slot: width across the nut's flats (M3 nut 5.5 AF, sags a little when bridged)
 M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 # captive nuts in the base-side parts (they replace the heat-set inserts there)
-TOWER_NUT_DEPTH = 6.0  # tower_upper screws: nut centre under the base top (M3x12 socket head on the 4 mm flange: tip at top - 8, 0.8 mm past the nut's far face)
+TOWER_NUT_DEPTH = 5.6  # tower_upper screws: nut centre under the base top (M3x12 socket head on the 4 mm flange: tip at top - 8, 1.2 mm past the nut, 4.2 mm of plastic over the slot)
 MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
 MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
 CLAMP_WALL = 11.5      # mast_corner / a010_holder tube clamps: M3x12 head seat -> tube socket face (tip ends 0.5 mm inside the socket, pressing the tube)

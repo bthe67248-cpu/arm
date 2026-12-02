@@ -50,7 +50,6 @@ def d_prism(r, flat, z0, z1, off=0.0):
 def _plate_outline(z0, z1):
     """Plate: nose disc segment (BASE_OUTLINE with its rear end pulled in to overlap the bar) z0..z1, fused with the thick rear bar."""
     xr = BAR['x'][1] - 2.0
-    pts = [(max(x, xr) if x > BAR['x'][0] + 1 and x < xr else x, y) for (x, y) in BASE_OUTLINE]
     pts = [(xr, y) if x < xr else (x, y) for (x, y) in BASE_OUTLINE]
     ded = []
     for p in pts:
