@@ -105,7 +105,7 @@ ROLL_FACE_X = ROLL_MID_X + HORN_FACE  # 46.0 roll horn face = roll frame origin
 
 # ---------------- two-finger gripper (roll frame: x = tool axis, z = camera side, y = closing direction) ----------------
 # Two fingers on 16-tooth gears that mesh, so they close together. The servo drives the left finger
-# (y < 0) through its horn; the right finger turns on a printed bushing around an M3 screw.
+# (y < 0) through its horn; the right finger turns on a pin printed into it, in a blind bore in the cover.
 GEAR = dict(m=1.5, z=16, backlash=0.25)          # pitch radius 12 -> finger pivots 24 mm apart
 GEAR_R = GEAR['m'] * GEAR['z'] / 2               # 12
 PIVOT_X = 30.0
@@ -119,7 +119,7 @@ FLOOR_Z = (GRIP_SERVO_Z + HALF_T, FINGER_Z[0] - 0.15)   # (-12.0, -9.15) floor u
 COVER_Z = (FINGER_Z[1] + 0.15, FINGER_Z[1] + 3.15)      # (-3.85, -0.85) cover over the fingers, carries the camera
 GRIP_Y = (-31.0, 21.0)                           # frame / cover width
 GRIP_FRONT_X = 44.0                              # frame floor and cover end here; the tall finger parts start past it
-GRIP_POSTS = [(11.0, -27.0), (11.0, 17.0)]       # cover screws (M3x8 into captive nuts)
+GRIP_POSTS = [(11.0, -27.0), (11.0, 17.0)]       # cover screws (M3x12 into captive nuts)
 GRIP_POST_NUT_Z = -7.6                           # nut centre in the posts (slot z -9.0..-6.2, just above the floor, slides in from the post's +x face)
 PIVOT_PIN = dict(d=6.9, bore=7.2, top_gap=0.3)    # right finger turns on its own printed pin, which stands up into a blind bore in the cover
 POST_BOSS = 2.0                                  # cover screw heads sit on 2 mm bosses so the M3x12 tips end inside the floor, not under it

@@ -32,7 +32,7 @@ def load(free_base=False, payload=0.05, infill=0.5, contact='plate', spring=True
     """infill 0.5 = heavy case (arm.xml), 0.3 = light case (arm_i30.xml).
     free_base: the printed base resting on the desk with nothing holding it (contact geoms = a grid of points under the plate;
     set the friction with check_tipping.set_friction). Default fixed base = taped / clamped down hard.
-    contact is kept for old callers and ignored: there is only the plate now (the rubber feet are gone).
+    contact is kept for old callers and ignored: there is only the plate now (no feet).
     spring: the shoulder counterbalance spring is part of every model (spatial tendon, F = F_base + k L, see cad/params.py SPRING);
     spring=False switches it off (stiffness 0) for before/after comparisons. gravity_torques() includes it (mj_inverse counts the passive tendon force)."""
     suf = '' if infill >= 0.4 else '_i30'

@@ -75,7 +75,7 @@ HOME = {'yaw': 0, 'shoulder': 90, 'elbow': -90, 'wrist_pitch': 0, 'wrist_roll': 
 # stays put there (gravity pushes it back 0.04 N m, friction holds it or it leans against the post at 104 deg). From any lower pose the arm drops, the
 # shoulder spring lifts the shoulder back up to about 55 deg with the elbow folded: it does not stay where it was, whatever the spring does.
 PARK = {'yaw': 0, 'shoulder': 100, 'elbow': -10, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
-# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 33).
+# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 35).
 # The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out.
 ZERO_POSE_DEG = {'yaw': 0, 'shoulder': 90, 'elbow': 0, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 0}
 

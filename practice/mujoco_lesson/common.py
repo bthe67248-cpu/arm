@@ -13,7 +13,7 @@ import numpy as np
 import mujoco
 import servo as S                               # Duet's servo model and IK
 
-LIFT = 4.0                                      # mm, rubber feet: Duet's model measures from under the base
+LIFT = 1.0                                      # mm, foam tape under the base: Duet's model measures from under the base
 
 
 def set_pose(m, d, q):

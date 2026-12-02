@@ -39,6 +39,7 @@ The yaw shaft nut is counted in its own row, not in the 32 hex nuts. The right f
 | Small screwdrivers or hex keys | M2 screws |
 | Tweezers or needle-nose pliers | Putting the nuts into their slots |
 | A square | Zeroing the joints |
+| Two stacks of books or boxes about 70 mm high | Lifting the base for the yaw servo screws (guide step 3) |
 
 A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slot. The base's front tower slots are 26 mm long.
 
@@ -87,10 +88,10 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 | gripper_frame | 1 | 17 g | 18 g |
 | gripper_cover | 1 | 13 g | 14 g |
 | finger_L / finger_R | 1 each | 6 g each | 6 g each |
-| mast_corner | 1 | 42 g | 51 g |
+| mast_corner | 1 | 41 g | 50 g |
 | a010_holder | 1 | 32 g | 38 g |
-| **Total (without the coupon)** | | **764 g** | **791 g** |
-| Everything except the base | | 254 g | 282 g |
+| **Total (without the coupon)** | | **763 g** | **790 g** |
+| Everything except the base | | 253 g | 281 g |
 
 Filament: one 1 kg spool is enough. The whole print is about 790 g at 50 % infill (810 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
 

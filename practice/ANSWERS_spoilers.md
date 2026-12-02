@@ -50,7 +50,7 @@ Box: shell 1600 x 0.8 + 1200 x 1.2 = 2720 mm3; mass 0.00124 x (2720 + 0.5 x 5280
 ## Lesson 7
 
 - 7a: 50 g straight out is (0.559 + 0.164)/2 = 0.362 N m = 123 %.
-- 7b: the 30 % block twists because the yaw servo turns the arm by pushing on the block. Friction has to resist that twist, and friction depends on weight. Standing still needs none of it.
+- 7b: the base twists on the mat because the yaw servo turns the arm by pushing on the block. Friction has to resist that twist, and friction depends on weight. Standing still needs none of it.
 - 7c: 601 mm wide, 6.0 mm per pixel.
 
 ## Lesson 8

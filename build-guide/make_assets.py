@@ -225,7 +225,7 @@ KIND.update({n: 'servo' for n in SERVO_MESH}); KIND.update(horn_wrist_out='horn'
             vai_board='pcb', xiao='pcb2', ov5647='pcb', a010='dark', spring='metal')
 KIND.update({f'tape_pad_{_n}': 'tape' for _n in range(len(TAPE_PADS))})
 NAMES = {
-    'base_block': 'Base block', 'tower_upper': 'Bearing tower', 'horn_coupler': 'Horn coupler', 'yaw_shaft': 'Yaw shaft',
+    'base_block': 'Base', 'tower_upper': 'Bearing tower', 'horn_coupler': 'Horn coupler', 'yaw_shaft': 'Yaw shaft',
     'bearing_spacer': 'Bearing spacer', 'top_washer': 'Top washer', 'turntable': 'Turntable',
     'upper_arm_plate_L': 'Upper-arm plate, left', 'upper_arm_plate_R': 'Upper-arm plate, right', 'upper_arm_spacer': 'Upper-arm spacer',
     'elbow_cradle': 'Elbow cradle', 'forearm_plate_L': 'Forearm plate, left', 'forearm_plate_R': 'Forearm plate, right',
@@ -854,7 +854,7 @@ S('Check directions',
 # 33
 S('Zero each joint',
   ['Hold the joint in its zero pose with the torque off and run  python pairing.py PORT zero --joint NAME , where NAME is yaw, shoulder, elbow, wrist_pitch, wrist_roll or gripper.',
-   'yaw: arm plates square to the base\'s front. shoulder: upper arm straight up (a square standing on the block). elbow: forearm in line with the upper arm, and wrist_pitch: gripper in line with the forearm (a straight edge along the plates). wrist_roll: camera facing back toward the mast, cover square across the forearm plates. gripper: fingertips touching.',
+   'yaw: arm plates square to the base\'s front. shoulder: upper arm straight up (a square standing on the base). elbow: forearm in line with the upper arm, and wrist_pitch: gripper in line with the forearm (a straight edge along the plates). wrist_roll: camera facing back toward the mast, cover square across the forearm plates. gripper: fingertips touching.',
    'For the two pairs, run  check --joint shoulder  and  check --joint elbow  at the zero pose and again moved by hand: 0 or 1 count both times. For the others, run  watch : each reads its zero angle (shoulder 90, the rest 0).'],
   q=ZERO, q_from=HOME, cam=dict(az=-60, el=12, dist=760, target=(0, 0, 230)))
 

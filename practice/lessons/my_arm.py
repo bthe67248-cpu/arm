@@ -15,8 +15,8 @@ import arm_kinematics as ak
 import joint_map as jm
 import pairing as P
 
-# lengths in meters, heights from the real table (the arm stands 4 mm up on its feet)
-ak.D1, ak.L1, ak.L2, ak.L3 = 0.0905, 0.110, 0.100, 0.125
+# lengths in meters, heights from the real table (the base stands 1 mm up on the foam tape)
+ak.D1, ak.L1, ak.L2, ak.L3 = 0.0875, 0.110, 0.100, 0.125
 
 # servo numbers, directions and limits, taken from pairing.py so they cannot disagree
 NAMES = {"yaw": "base_yaw"}

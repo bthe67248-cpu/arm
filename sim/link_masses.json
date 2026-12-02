@@ -1,11 +1,11 @@
 {
  "infill_50": {
   "base": {
-   "mass_g": 904.8,
+   "mass_g": 904.0,
    "com_mm": [
     -39.7,
     -22.9,
-    132.6
+    132.2
    ]
   },
   "yaw": {
@@ -65,15 +65,15 @@
    ]
   },
   "moving_arm_g": 399.8,
-  "total_g": 1304.6
+  "total_g": 1303.8
  },
  "infill_30": {
   "base": {
-   "mass_g": 889.5,
+   "mass_g": 888.8,
    "com_mm": [
     -40.3,
     -22.4,
-    127.1
+    126.9
    ]
   },
   "yaw": {
@@ -133,7 +133,7 @@
    ]
   },
   "moving_arm_g": 387.5,
-  "total_g": 1277.0
+  "total_g": 1276.3
  },
  "note": "printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%; the base block and tower_upper are always solid",
  "items": [
@@ -321,19 +321,19 @@
    "item": "mast_corner",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 41.7,
-   "g50": 50.9,
+   "g30": 41.4,
+   "g50": 50.4,
    "solid_frac": 0.38,
-   "volume_cc": 59.52
+   "volume_cc": 58.9
   },
   {
    "item": "a010_holder",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 32.0,
-   "g50": 38.2,
-   "solid_frac": 0.42,
-   "volume_cc": 43.22
+   "g30": 31.7,
+   "g50": 37.8,
+   "solid_frac": 0.43,
+   "volume_cc": 42.79
   },
   {
    "item": "servo_yaw",

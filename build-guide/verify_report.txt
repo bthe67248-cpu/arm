@@ -25,7 +25,7 @@ Build guide check (verify_guide.py)
    14 x M3x12 socket head, steel
     1 x M3x30 socket head
     1 x Shoulder spring
-  other items: Base block, Bearing tower, Horn coupler, Yaw shaft, Bearing spacer, Top washer, Turntable, Upper-arm plate, left, Upper-arm plate, right, Upper-arm spacer, Elbow cradle, Forearm plate, left, Forearm plate, right, Forearm spacer, Wrist cradle, Wrist bracket, Gripper frame, Gripper cover, Finger, left (on the servo), Finger, right, Mast corner, A010 holder, 20 x 20 tube, 436 mm (mast), 20 x 20 tube, 250 mm (boom), 2 x 608 bearing, Servo 11, yaw, Servo 21, shoulder left, Servo 22, shoulder right, Servo 31, elbow left, Servo 32, elbow right, Servo 41, wrist pitch, Servo 51, wrist roll, Servo 61, gripper, Servo 41 horn, Servo 41 back horn, Grove Vision AI V2, XIAO ESP32, OV5647-62 camera, MaixSense A010, 6 x Foam tape pad, Shoulder spring
+  other items: Base, Bearing tower, Horn coupler, Yaw shaft, Bearing spacer, Top washer, Turntable, Upper-arm plate, left, Upper-arm plate, right, Upper-arm spacer, Elbow cradle, Forearm plate, left, Forearm plate, right, Forearm spacer, Wrist cradle, Wrist bracket, Gripper frame, Gripper cover, Finger, left (on the servo), Finger, right, Mast corner, A010 holder, 20 x 20 tube, 436 mm (mast), 20 x 20 tube, 250 mm (boom), 2 x 608 bearing, Servo 11, yaw, Servo 21, shoulder left, Servo 22, shoulder right, Servo 31, elbow left, Servo 32, elbow right, Servo 41, wrist pitch, Servo 51, wrist roll, Servo 61, gripper, Servo 41 horn, Servo 41 back horn, Grove Vision AI V2, XIAO ESP32, OV5647-62 camera, MaixSense A010, 6 x Foam tape pad, Shoulder spring
   step parts lists: 189 entries for 189 items, each item listed once
 
 3  Nothing passes through anything

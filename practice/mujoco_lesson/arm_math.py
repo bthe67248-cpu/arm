@@ -1,7 +1,7 @@
 """The FK and IK from lesson 5, unchanged. mm and degrees, heights from the table."""
 import math
 
-H, L2, L3, TOOL = 90.5, 110.0, 100.0, 125.0
+H, L2, L3, TOOL = 87.5, 110.0, 100.0, 125.0
 LIMITS = {"yaw": (-115, 115), "shoulder": (-15, 100),
           "elbow": (-128, 20), "wrist": (-90, 105)}
 

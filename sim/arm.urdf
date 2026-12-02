@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot name="hd1910m_arm">
-<link name="base"><inertial><origin xyz="-0.03969 -0.02293 0.13255"/><mass value="0.90478"/><inertia ixx="3.041e-02" iyy="3.278e-02" izz="5.548e-03" ixy="-3.709e-04" ixz="-2.384e-03" iyz="3.308e-03"/></inertial>
+<link name="base"><inertial><origin xyz="-0.03972 -0.02290 0.13225"/><mass value="0.90396"/><inertia ixx="3.031e-02" iyy="3.267e-02" izz="5.537e-03" ixy="-3.721e-04" ixz="-2.374e-03" iyz="3.297e-03"/></inertial>
 <visual><geometry><mesh filename="meshes/base_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_servo.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_bought.stl"/></geometry></visual>
@@ -21,7 +21,7 @@
 <visual><geometry><mesh filename="meshes/wrist_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/wrist_servo.stl"/></geometry></visual>
 </link>
-<link name="roll"><inertial><origin xyz="0.02134 -0.00469 -0.00601"/><mass value="0.08100"/><inertia ixx="3.143e-05" iyy="3.271e-05" izz="2.403e-05" ixy="-2.427e-07" ixz="-2.774e-06" iyz="-5.070e-06"/></inertial>
+<link name="roll"><inertial><origin xyz="0.02134 -0.00469 -0.00601"/><mass value="0.08100"/><inertia ixx="3.143e-05" iyy="3.271e-05" izz="2.403e-05" ixy="-2.426e-07" ixz="-2.774e-06" iyz="-5.070e-06"/></inertial>
 <visual><geometry><mesh filename="meshes/roll_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/roll_servo.stl"/></geometry></visual>
 </link>

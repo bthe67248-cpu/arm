@@ -26,17 +26,17 @@ These use the *rated* torque, which the servo can hold for long. It can push har
 
 ## 7b: Tipping and sliding
 
-**By hand:** the balance point is (weight × position, added up) ÷ total weight. The arm tips when the balance point passes the front edge of the block, at x = 40 mm.
+**By hand:** the balance point is (weight × position, added up) ÷ total weight. The arm tips when the balance point passes the front edge of the base plate, at x = 68 mm.
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe lesson07_tipping.py
 ```
 
-**You should see** the hand sum and MuJoCo agree within 0.1 mm, and 45.5 mm to spare with the solid block and 50 g.
+**You should see** the hand sum and MuJoCo agree within 0.1 mm, and 40.9 mm to spare with 50 g (52.7 mm with nothing in the gripper).
 
-**Then it tries to knock the arm over** with a fast swing. Compare the four blocks. The rows marked `NOT ok` slide over 1 mm, twist over 0.3° or tilt over 0.2°.
+**Then it tries to knock the arm over** with a fast swing. Compare the rubber mat and the bare plastic. The rows marked `NOT ok` slide over 1 mm, twist over 0.3° or tilt over 0.2°. Both fail at 0.8 s, which is why the base is taped down.
 
-**Think about:** holding still, even the 30 % block has 15.8 mm to spare. So why does it twist 12.7° in the swing? (What does the yaw servo push against?)
+**Think about:** holding still, the base has 41 mm to spare. So why does it twist 14° on the mat in the swing? (What does the yaw servo push against?)
 
 ## 7c: The depth camera
 

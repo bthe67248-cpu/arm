@@ -817,10 +817,11 @@ elif PICTURES:
             m = MESH[ITEMS[i]['mesh']].copy(); m.apply_transform(X)
             new = (ITEMS[i]['step'] == k or (ITEMS[i]['group'] and GROUPS[ITEMS[i]['group']]['step'] == k)) and not STEPS[k]['overview']
             ms.append((m, NEW if new else COL.get(ITEMS[i]['kind'], (0.6, 0.6, 0.6))))
-        tb = trimesh.creation.box((900, 900, 1)); tb.apply_translation((0, 0, TABLE_Z - 0.5)); ms.append((tb, (0.93, 0.93, 0.9)))
         az, el = math.radians(cam['az']), math.radians(cam['el'])
         tg = np.array(cam['target']); d = cam['dist']
         eye = tg + d * np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)])
+        if eye[2] > TABLE_Z:       # the page's table is a one-sided plane: from underneath you see through it (steps 3 and 4 look up at the base)
+            tb = trimesh.creation.box((900, 900, 1)); tb.apply_translation((0, 0, TABLE_Z - 0.5)); ms.append((tb, (0.93, 0.93, 0.9)))
         _, f, r, u = look_at(eye, tg)
         img, depth = cast(ms, eye, f, r, u, W, H, 35)
         return edges_overlay(img, depth)

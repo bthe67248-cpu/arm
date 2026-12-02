@@ -19,7 +19,7 @@ CUBE_G = PLA_DENSITY * 27000.0                 # solid PLA, 27 cc (density in g/
 PICK = (0.130, 0.075)
 PLACE = (0.125, -0.085)
 MID = (0.150, -0.005)                          # carried over this point, higher up
-LIFT = FOOT_LIFT / 1000.0                       # the arm stands on its rubber feet; the table is z = 0
+LIFT = FOOT_LIFT / 1000.0                       # the base stands on the 1 mm foam tape pads; the table is z = 0
 BETA = math.degrees(P.pad_beta())               # pads square to each other (30 mm apart)
 SQUEEZE_DEG = 3.0                               # gripper told to close this far past touching the cube
 TIP_ABOVE_TABLE = 0.006                         # fingertips this far above the table when gripping
@@ -228,7 +228,7 @@ if __name__ == '__main__':
     json.dump(out, open(os.path.join(HERE, 'results_grasp.json'), 'w'), indent=1)
     gd = os.path.join(HERE, '..', 'build-guide'); os.makedirs(gd, exist_ok=True)
     anim = dict(fps=FPS, joints=['j1_yaw', 'j2_shoulder', 'j3_elbow', 'j4_wrist_pitch', 'j5_wrist_roll', 'j6_gripper'],
-                units='rad; cube = [x, y, z (m, table at 0), qw, qx, qy, qz]; the arm base stands %.0f mm up on its feet' % FOOT_LIFT,
+                units='rad; cube = [x, y, z (m, table at 0), qw, qx, qy, qz]; the arm base stands %.0f mm up on the tape pads' % FOOT_LIFT,
                 base_lift_m=LIFT, cube_edge_m=CUBE, cube_g=round(CUBE_G, 1), events=events, frames=frames,
                 summary=dict(grip_force_per_pad_N=res['grip_force_per_pad_N_while_carried']['mean'], lifted_mm=res['cube_lifted_mm'],
                              slip_mm=res['cube_slip_in_gripper_mm'], placed_within_mm=res['cube_final_error_mm']))
