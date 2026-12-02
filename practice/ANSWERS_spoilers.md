@@ -64,7 +64,7 @@ Box: shell 1600 x 0.8 + 1200 x 1.2 = 2720 mm3; mass 0.00124 x (2720 + 0.5 x 5280
 ## Lesson 10
 
 - Bug 1: the error is twice the yaw, and a square grip looks the same after 90 deg, so 0, 45 and 90 hide it. Test odd angles.
-- Stiffness (the arm weighs itself now, this is for understanding): reading 7 gives 9.1 and 9 gives 7.1 N m/rad. Use a heavier weight (within the 0.294 N m rating), a longer arm, several readings, and go from above and below so friction cancels.
+- Stiffness (the arm weighs itself now, this is for understanding): reading 7 gives 9.1 and 9 gives 7.1 N m/rad. Use a heavier weight (within the 0.294 N m rating; at the geared shoulder the servo sees the torque divided by 3.8, so the weight can be heavier), a longer arm, several readings, and go from above and below so friction cancels.
 - A fault during a move: no perfect answer. Holding may cook a servo or keep pressing on something, dropping hits the table.
 
 ## Lesson 11

@@ -44,7 +44,7 @@ Your chat of 28 November: DPS-150 at **6.0 V**, **0.6 A per servo**, **5.0 A** f
 | Limit, holding a 28 g trophy | What happens |
 |---|---|
 | 0.6 A everywhere | reaches down, then **can't get back up** from farther out |
-| 0.8 A shoulder, 0.75 A elbow, 0.6 A the rest | works, in the whole working area |
+| 0.8 A shoulder, 0.75 A elbow, 0.6 A the rest | worked with the v2 arm (spring, no gear). v3 has the 2:1 shoulder and no spring: its limit is the 0.7 N m torque limit, 1.12 A in the sim, not re-trained or confirmed on the real servos |
 
 In the simulation the supply never gave more than **2.1 A**: at part power a servo takes less from the supply than flows in its motor. One thing nobody has published is whether this servo *obeys* the limit register, so test that on one servo first (`bench.py`, in FIRST_POWER_UP). As a second layer the program reads every servo's current and stops if it's too high.
 

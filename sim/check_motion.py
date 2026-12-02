@@ -1,5 +1,6 @@
-"""Pick-and-place with the servo model (P-D, voltage and back-EMF limited), 50 g picked up mid-way,
-then paired-servo fighting vs. count offset between the two servos of a pair."""
+"""Pick-and-place with the servo model (P-D on the SERVO angle, voltage and back-EMF limited, shoulder servos on the 2:1 pinion with the
+firmware torque limit and, by default, +-0.37 deg mesh lash as a dead band), 50 g picked up mid-way, at 6.0 and 7.2 V; then paired-servo fighting vs.
+count offset between the two servos of a pair, static droop, and the joint-speed demand against what a geared shoulder can do."""
 import math, json, os
 import numpy as np
 import mujoco
@@ -11,6 +12,7 @@ import assembly as A
 MESH = A.load_meshes()
 MOVING = ('upper', 'fore', 'wrist', 'roll', 'jaw', 'jaw2')
 NPAIR = np.array([1, 2, 2, 1, 1, 1])
+SUPPLY_LIMIT_A = 5.0
 
 
 def lowest_point_mm(q):
@@ -54,7 +56,7 @@ def waypoints():
     return wp
 
 
-def run(seg_T, infill=0.5, offsets_counts=(0, 0), ff=True):
+def run(seg_T, infill=0.5, offsets_counts=(0, 0), ff=True, V=V, lash_deg=LASH_DEG):
     """ff=True: gravity feed-forward on the targets, using the payload the controller knows it holds."""
     m = load(False, 0.0, infill); d = mujoco.MjData(m); dg = mujoco.MjData(m)
     qa, da = qadr(m), dadr(m)
@@ -64,9 +66,10 @@ def run(seg_T, infill=0.5, offsets_counts=(0, 0), ff=True):
     mirror_fingers(m, d)
     mujoco.mj_forward(m, d)
     dt = m.opt.timestep; n_hold = int(round(1 / (CTRL_HZ * dt)))
-    # per-motor offset (counts) on the B servo of each pair
-    off = np.zeros(8); off[2] = offsets_counts[0] * CNT; off[4] = offsets_counts[1] * CNT
-    stats = dict(max_track_err_deg=np.zeros(6), peak_tau=np.zeros(8), peak_I=0.0, sat_frac=np.zeros(8),
+    # per-motor offset (SERVO counts) on the B servo of each pair
+    off = np.zeros(8); off[2] = offsets_counts[0]; off[4] = offsets_counts[1]
+    bank = ServoBank(V, lash_deg, off)
+    stats = dict(max_track_err_deg=np.zeros(6), peak_tau=np.zeros(8), peak_I=0.0, peak_sh_joint_Nm=0.0, sat_frac=np.zeros(8),
                  lowest_part_mm=1e9, settle={})
     Isum = []; nsteps = 0
     target = wp[0][1].copy()
@@ -80,20 +83,14 @@ def run(seg_T, infill=0.5, offsets_counts=(0, 0), ff=True):
             t = s * dt
             if s % n_hold == 0:
                 target = min_jerk(q0, q1, T, t)
-                cmd = target + (gravity_torques(m, dg, target) / (KP * NPAIR) if ff else 0.0)
+                cmd = target + (gravity_torques(m, dg, target) / KJ if ff else 0.0)
             if s % 20 == 0:
                 stats['lowest_part_mm'] = min(stats['lowest_part_mm'], lowest_point_mm([d.qpos[a] for a in qa]))
-            q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-            I = 0.0
-            for k in range(8):
-                j = ACT_JOINT[k]
-                tau = servo_torque(cmd[j] + off[k], q[j], qd[j], V)
-                lim = min(KT / RW * (V - KT * qd[j]), KT / RW * V) if tau > 0 else max(KT / RW * (-V - KT * qd[j]), -KT / RW * V)
-                if abs(tau - lim) < 1e-9:
-                    stats['sat_frac'][k] += 1
-                d.ctrl[k] = tau
-                stats['peak_tau'][k] = max(stats['peak_tau'][k], abs(tau))
-                I += supply_current(abs(tau), abs(qd[j]), V)
+            q = np.array([d.qpos[a] for a in qa])
+            tau, I, sat = bank.ctrl(m, d, cmd, qa, da)
+            stats['sat_frac'] += sat
+            stats['peak_tau'] = np.maximum(stats['peak_tau'], np.abs(tau))
+            stats['peak_sh_joint_Nm'] = max(stats['peak_sh_joint_Nm'], abs(tau[1] + tau[2]) * R_SH * SH_EFF)
             Isum.append(I); stats['peak_I'] = max(stats['peak_I'], I)
             mujoco.mj_step(m, d); nsteps += 1
             err = np.degrees(np.abs(target - q))
@@ -109,8 +106,8 @@ def run(seg_T, infill=0.5, offsets_counts=(0, 0), ff=True):
     return stats
 
 
-def fight(delta_counts, infill=0.5, payload=0.05):
-    """Hold a far pose; B servos of both pairs offset by delta counts. Returns steady torques."""
+def fight(delta_counts, infill=0.5, payload=0.05, V=V):
+    """Hold a far pose; B servos of both pairs offset by delta SERVO counts (at the shoulder that is delta/2 joint counts). Returns steady servo torques."""
     m = load(False, payload, infill); d = mujoco.MjData(m)
     qa, da = qadr(m), dadr(m)
     q_t, ok, _ = ik_planar(0.24, 0.0, 0.025, 70)
@@ -118,17 +115,13 @@ def fight(delta_counts, infill=0.5, payload=0.05):
     for k, a in enumerate(qa):
         d.qpos[a] = q_t[k]
     mirror_fingers(m, d)
-    off = np.zeros(8); off[2] = off[4] = delta_counts * CNT
-    taus = np.zeros(8)
+    off = np.zeros(8); off[2] = off[4] = delta_counts
+    bank = ServoBank(V, 0.0, off)
     for s in range(int(1.5 / m.opt.timestep)):
-        q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-        for k in range(8):
-            j = ACT_JOINT[k]
-            taus[k] = servo_torque(q_t[j] + off[k], q[j], qd[j], V)
-            d.ctrl[k] = taus[k]
+        taus, I, _ = bank.ctrl(m, d, q_t, qa, da)
         mujoco.mj_step(m, d)
     I = sum(supply_current(abs(t), 0, V) for t in taus)
-    return dict(delta_counts=delta_counts, delta_deg=round(delta_counts * 360 / COUNTS, 2),
+    return dict(delta_counts=delta_counts, delta_deg_servo=round(delta_counts * 360 / COUNTS, 2), delta_deg_shoulder_joint=round(delta_counts * 360 / COUNTS / R_SH, 2),
                 shoulder_A=round(taus[1], 3), shoulder_B=round(taus[2], 3),
                 elbow_A=round(taus[3], 3), elbow_B=round(taus[4], 3),
                 worst_servo_pct_rated6V=round(max(abs(taus[1:5])) / RATED[V] * 100),
@@ -146,15 +139,14 @@ def droop(x, y, z, pitch, payload=0.05, infill=0.5, ff=False, ff_payload=None, k
         set_payload(m, payload if ff_payload is None else ff_payload)
         g = gravity_torques(m, d2, q_t)
         set_payload(m, payload)
-        cmd = q_t + g / (KP * np.array([1, 2, 2, 1, 1, 1]))
+        cmd = q_t + g / KJ
     for k, a in enumerate(qa):
         d.qpos[a] = q_t[k]
     mirror_fingers(m, d)
+    bank = ServoBank(V, 0.0)
     for s in range(int(1.5 / m.opt.timestep)):
-        q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-        for k in range(8):
-            j = ACT_JOINT[k]
-            d.ctrl[k] = servo_torque(q[j] + kp_scale * (cmd[j] - q[j]), q[j], qd[j], V)   # kp_scale: real stiffness / model
+        q = np.array([d.qpos[a] for a in qa])
+        bank.ctrl(m, d, q + kp_scale * (cmd - q), qa, da)      # kp_scale: real stiffness / model
         mujoco.mj_step(m, d)
     mujoco.mj_forward(m, d)
     q = np.array([d.qpos[a] for a in qa])
@@ -165,19 +157,45 @@ def droop(x, y, z, pitch, payload=0.05, infill=0.5, ff=False, ff_payload=None, k
                 tcp_err_mm=round(float(np.linalg.norm(d.site_xpos[sid] - [x, y, z])) * 1000, 1))
 
 
+def speed_demand(T):
+    """Peak commanded joint speed of the min-jerk waypoints (1.875 x dq / T) per segment, against the servo's no-load speed (V / KT, servo shaft)
+    divided by the ratio (shoulder: half). Returns rows per segment with the joints that exceed 60 % of the no-load joint speed at 6 V."""
+    wp = waypoints(); rows = []
+    for i in range(1, len(wp)):
+        dq = np.degrees(np.abs(wp[i][1] - wp[i - 1][1])); v = 1.875 * dq / T
+        lim = np.degrees(6.0 / KT) / np.array([1, R_SH, 1, 1, 1, 1])      # no-load joint speed, deg/s, at 6 V
+        rows.append(dict(segment=f'{wp[i-1][0]} -> {wp[i][0]}', peak_deg_s=dict(zip(JOINTS, np.round(v, 0).tolist())),
+                         frac_of_noload_6V=dict(zip(JOINTS, np.round(v / lim, 2).tolist()))))
+    return rows
+
+
+def summary(s, T, V, lash):
+    return dict(segment_s=T, supply_V=V, lash_deg_per_side=lash, gravity_feedforward=True, lowest_part_above_table_mm=round(s['lowest_part_mm'], 1), settled=s['settle'],
+                max_tracking_err_deg=dict(zip(JOINTS, np.round(s['max_track_err_deg'], 1).tolist())),
+                final_err_deg=dict(zip(JOINTS, np.round(s['final_err_deg'], 2).tolist())),
+                peak_servo_torque_Nm=dict(zip(ACTS, np.round(s['peak_tau'], 3).tolist())),
+                shoulder_peak_joint_torque_Nm=round(s['peak_sh_joint_Nm'], 3),
+                shoulder_peak_torque_per_servo_Nm=round(float(max(s['peak_tau'][1:3])), 3),
+                time_at_voltage_or_torque_limit_pct=dict(zip(ACTS, np.round(100 * s['sat_frac'], 1).tolist())),
+                peak_bus_current_A=round(s['peak_I'], 2), mean_bus_current_A=round(s['mean_I'], 2),
+                bus_over_5A_supply=bool(s['peak_I'] > SUPPLY_LIMIT_A))
+
+
 if __name__ == '__main__':
-    out = {'bus_rate_hz': CTRL_HZ, 'supply_V': V, 'payload_g': 50}
+    out = {'bus_rate_hz': CTRL_HZ, 'payload_g': 50, 'supply_limit_A': SUPPLY_LIMIT_A, 'lash_deg_per_side_default': LASH_DEG,
+           'shoulder_torque_limit_Nm_per_servo': TORQUE_LIMIT_SHOULDER_NM}
     out['pick_place'] = {}
-    for T in (1.2, 0.8, 0.5):
-        s = run(T)
-        r = dict(segment_s=T, gravity_feedforward=True, lowest_part_above_table_mm=round(s['lowest_part_mm'], 1), settled=s['settle'],
-                 max_tracking_err_deg=dict(zip(JOINTS, np.round(s['max_track_err_deg'], 1).tolist())),
-                 final_err_deg=dict(zip(JOINTS, np.round(s['final_err_deg'], 2).tolist())),
-                 peak_torque_Nm=dict(zip(ACTS, np.round(s['peak_tau'], 3).tolist())),
-                 time_at_voltage_limit_pct=dict(zip(ACTS, np.round(100 * s['sat_frac'], 1).tolist())),
-                 peak_bus_current_A=round(s['peak_I'], 2), mean_bus_current_A=round(s['mean_I'], 2))
-        out['pick_place'][f'{T}s_per_move'] = r
-        print(json.dumps(r))
+    for Vs in (6.0, 7.2):
+        for T in (1.2, 0.8, 0.5):
+            s = run(T, V=Vs)
+            r = summary(s, T, Vs, LASH_DEG)
+            out['pick_place'][f'{Vs}V_{T}s_per_move'] = r
+            print(json.dumps(r))
+    for T in (1.2, 0.8, 0.5):                    # same without lash, to see what the dead band costs
+        s = run(T, lash_deg=0.0)
+        out['pick_place'][f'6.0V_{T}s_per_move_no_lash'] = summary(s, T, 6.0, 0.0)
+    out['joint_speed_demand'] = {f'{T}s': speed_demand(T) for T in (1.2, 0.8, 0.5)}
+    out['noload_joint_speed_deg_s_6V'] = dict(zip(JOINTS, np.round(np.degrees(6.0 / KT) / np.array([1, R_SH, 1, 1, 1, 1]), 0).tolist()))
     out['pair_fight_hold_240mm'] = [fight(dc) for dc in (0, 1, 2, 5, 10, 20, 40)]
     for r in out['pair_fight_hold_240mm']:
         print(r)
@@ -192,4 +210,8 @@ if __name__ == '__main__':
     for r in out['gravity_sag'] + out['gravity_sag_ff_errors']:
         print(r)
     print('no ff:', out['pick_place_0.8s_without_feedforward'])
+    try:
+        out['v2_spring_reference_pick_place'] = json.load(open(os.path.join(HERE, 'v2_reference', 'results_motion.json')))['pick_place']
+    except OSError:
+        pass
     json.dump(out, open(os.path.join(HERE, 'results_motion.json'), 'w'), indent=1)

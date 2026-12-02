@@ -2,6 +2,11 @@
 
 A paired joint has two servos facing each other, so one of them turns the
 "wrong" way. Each servo gets its own sign and zero offset, found by calibration.
+
+A GEARED joint (the shoulder, printed 2:1 reduction) has a ratio: the servo turns
+`ratio` times the joint angle, so ticks = zero + sign * ratio * angle / RAD_PER_TICK.
+One joint tick is then worth only 1/ratio of a joint angle step - finer, but the
+joint also turns at most half as fast as the servo.
 """
 import math
 from dataclasses import dataclass
@@ -17,12 +22,14 @@ class ServoCfg:
     zero_ticks: int    # tick reading when the joint is at 0 rad
     min_ticks: int = 0
     max_ticks: int = 4095
+    ratio: float = 1.0  # servo turns per joint turn (2.0 for the geared shoulder)
 
 
 # Example layout: 8 servos, shoulder and elbow are paired.
 JOINTS = {
     "base_yaw":    [ServoCfg(1, +1, 2048)],
-    "shoulder":    [ServoCfg(2, +1, 2048), ServoCfg(3, -1, 2048)],
+    # 2:1 reduction; joint 0 rad is the 42.5 deg park pose offset: 2048 -/+ 2*42.5 deg
+    "shoulder":    [ServoCfg(2, +1, 1081, ratio=2.0), ServoCfg(3, -1, 3015, ratio=2.0)],
     "elbow":       [ServoCfg(4, +1, 2048), ServoCfg(5, -1, 2048)],
     "wrist_pitch": [ServoCfg(6, +1, 2048)],
     "wrist_roll":  [ServoCfg(7, +1, 2048)],
@@ -31,12 +38,12 @@ JOINTS = {
 
 
 def rad_to_ticks(cfg: ServoCfg, q: float) -> int:
-    t = round(cfg.zero_ticks + cfg.sign * q / RAD_PER_TICK)
+    t = round(cfg.zero_ticks + cfg.sign * cfg.ratio * q / RAD_PER_TICK)
     return max(cfg.min_ticks, min(cfg.max_ticks, t))     # never leave the safe range
 
 
 def ticks_to_rad(cfg: ServoCfg, ticks: int) -> float:
-    return cfg.sign * (ticks - cfg.zero_ticks) * RAD_PER_TICK
+    return cfg.sign * (ticks - cfg.zero_ticks) * RAD_PER_TICK / cfg.ratio
 
 
 def joint_range(name: str) -> tuple:
@@ -69,5 +76,5 @@ def joint_angle_from_ticks(name: str, ticks_by_id: dict) -> float:
 
 if __name__ == "__main__":
     t = joints_to_targets({"shoulder": math.radians(30)})
-    print(t)                                    # {2: 2389, 3: 1707}
+    print(t)                                    # {2: 1764, 3: 2332}
     print(math.degrees(joint_angle_from_ticks("shoulder", t)))   # ~30

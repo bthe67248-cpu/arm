@@ -31,8 +31,9 @@ for name, sent in (("bug  ", None), ("fixed", ask)):
     print(f"   {name}: position {par[0] | par[1] << 8}, error byte {err} {'(it read our own question: ' + par.hex(' ') + ')' if sent is None else ''}")
 
 print("\n3. Torque on before goal = present: the servo's old goal is still 2048 (worked out, not simulated)")
+print("   2048 means 0 deg at most joints, but at the geared shoulder it means 42.5 deg (the pinion is at its timing mark)")
 for start in (30, 60, 90):
-    print(f"   shoulder at {start} deg: bug jumps {-start} deg as fast as it can, fixed jumps 0 deg")
+    print(f"   shoulder at {start} deg: bug jumps {P.SHOULDER_REF_DEG - start:+.1f} deg as fast as it can, fixed jumps 0 deg")
 
 print("\n4. The fast swing: no limit on how hard the yaw is asked to turn")
 import check_tipping as T

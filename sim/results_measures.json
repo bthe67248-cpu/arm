@@ -60,64 +60,64 @@
    "note": "FFC reliability risk (see report)"
   },
   {
-   "measure": "moving printed parts: 30 % infill (3 walls, 4 layers) (saves 7.7 g)",
-   "d_shoulder_mNm": 6.4,
-   "d_elbow_mNm": 2.8,
-   "d_wrist_mNm": 1.7,
+   "measure": "moving printed parts: 30 % infill (3 walls, 4 layers) (saves 12.4 g)",
+   "d_shoulder_mNm": 6.6,
+   "d_elbow_mNm": 2.9,
+   "d_wrist_mNm": 1.8,
    "pct_of_7V4_rating": [
     1.8,
     0.8,
     0.5
    ],
    "payload_gain_g_straight": [
-    3.9,
-    2.5,
-    1.4
+    4.0,
+    2.6,
+    1.5
    ],
    "cost": "none (slicer settings), weaker parts",
    "note": "plates/cradles take the servo loads: check stiffness"
   },
   {
-   "measure": "moving printed parts: 2 walls + 3 layers at 20 % infill (saves 39.2 g)",
-   "d_shoulder_mNm": 34.5,
-   "d_elbow_mNm": 16.0,
-   "d_wrist_mNm": 10.0,
+   "measure": "moving printed parts: 2 walls + 3 layers at 20 % infill (saves 49.4 g)",
+   "d_shoulder_mNm": 34.6,
+   "d_elbow_mNm": 16.2,
+   "d_wrist_mNm": 10.1,
    "pct_of_7V4_rating": [
     9.5,
-    4.4,
+    4.5,
     2.8
    ],
    "payload_gain_g_straight": [
-    21.0,
-    14.5,
-    8.2
+    21.1,
+    14.7,
+    8.3
    ],
    "cost": "none (slicer settings), weaker parts",
    "note": "plates/cradles take the servo loads: check stiffness"
   },
   {
-   "measure": "moving printed parts: 2 walls + 3 layers at 10 % infill (saves 46.5 g)",
-   "d_shoulder_mNm": 40.8,
-   "d_elbow_mNm": 18.9,
-   "d_wrist_mNm": 11.8,
+   "measure": "moving printed parts: 2 walls + 3 layers at 10 % infill (saves 59.5 g)",
+   "d_shoulder_mNm": 41.0,
+   "d_elbow_mNm": 19.1,
+   "d_wrist_mNm": 12.0,
    "pct_of_7V4_rating": [
-    11.2,
-    5.2,
+    11.3,
+    5.3,
     3.3
    ],
    "payload_gain_g_straight": [
-    24.8,
-    17.1,
-    9.6
+    25.0,
+    17.3,
+    9.8
    ],
    "cost": "none (slicer settings), weaker parts",
    "note": "plates/cradles take the servo loads: check stiffness"
   },
   {
    "measure": "gripper frame + cover pocketed -35 % (-11 g total)",
-   "d_shoulder_mNm": 14.9,
+   "d_shoulder_mNm": 14.8,
    "d_elbow_mNm": 8.9,
-   "d_wrist_mNm": 7.1,
+   "d_wrist_mNm": 7.0,
    "pct_of_7V4_rating": [
     4.1,
     2.5,
@@ -126,7 +126,7 @@
    "payload_gain_g_straight": [
     9.0,
     8.1,
-    5.8
+    5.7
    ],
    "cost": "CAD edit (pockets), print time",
    "note": "pockets must not weaken the cover posts / horn bosses"

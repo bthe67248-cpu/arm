@@ -8,7 +8,7 @@ In each part, **do the hand sum before you run it.**
 
 ## 7a: Lifting
 
-**By hand:** straight out, the arm alone needs 0.559 N·m at the shoulder. A payload adds 9.81 × 0.335 × kg. Two servos share it. Work out 50 g, as a percentage of 0.294.
+**By hand:** straight out, the arm alone needs 0.559 N·m at the shoulder. A payload adds 9.81 × 0.335 × kg. Two servos share it, and the 2:1 shoulder gear (95 % per mesh) divides it by 2 × 0.95 for each servo. There is no spring in v3. Work out 50 g per servo, as a percentage of 0.294.
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe lesson07_torque.py
@@ -16,9 +16,9 @@ C:\dev\arm_venv\Scripts\python.exe lesson07_torque.py
 
 | Reach (gripper as steep as possible) | Most it can lift at 6 V | At 7.4 V |
 |---|---|---|
-| 140 mm | 200 g | 301 g |
-| 220 mm | 50 g | 113 g |
-| 300 mm | 14 g | 61 g |
+| 140 mm | 206 g | 307 g |
+| 220 mm | 55 g | 119 g |
+| 300 mm | 19 g | 66 g |
 
 **Why does reach matter so much?** Two reasons: the payload's lever gets longer, and the arm uses up more of the servos carrying itself.
 

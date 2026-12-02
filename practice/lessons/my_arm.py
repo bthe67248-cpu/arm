@@ -27,9 +27,13 @@ def build_joints():
     for j, c in P.DEFAULT.items():
         lo, hi = c["limits_deg"]
         servos = []
+        geared = j == "shoulder"
+        R = P.SHOULDER_RATIO if geared else 1.0         # servo turns per joint turn
+        ref = P.SHOULDER_REF_DEG if geared else 0.0     # joint angle at which the servo reads 2048
         for sid, sign in c["motors"]:
-            ends = [2048 + sign*v*4096/360 for v in (lo, hi)]
-            servos.append(jm.ServoCfg(sid, sign, 2048, math.ceil(min(ends)), math.floor(max(ends))))
+            zero = round(2048 - sign*R*ref*4096/360)
+            ends = [zero + sign*R*v*4096/360 for v in (lo, hi)]
+            servos.append(jm.ServoCfg(sid, sign, zero, max(0, math.ceil(min(ends))), min(4095, math.floor(max(ends))), ratio=R))
         joints[NAMES.get(j, j)] = servos
     return joints
 

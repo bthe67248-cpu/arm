@@ -55,3 +55,4 @@ for counts in (1, 2, 8, 40):
            "KP 8 x the angle in radians (counts x 2 pi / 4096), shared: half goes on the loaded servo")
 print("extra_torque: right")
 print("Your pair math matches Duet's.")
+print("Note: this is the maths for a joint with a servo straight on it. The shoulder has a 2:1 gear: its count is 2048 + sign*2*(deg - 42.5)*4096/360 + trim, and trim counts are half a degree-step there (pairing.deg_to_counts takes ratio and ref_deg).")

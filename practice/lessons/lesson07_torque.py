@@ -29,13 +29,12 @@ def most_grams(q, limit):
     return 1000*best
 
 
-lift = P.spring_lift(0.0)
-print(f"by hand, arm straight out: 0.556 N m from the arm, plus 9.81 x 0.335 x kg from the payload, minus {lift:.3f} N m lift of the shoulder spring (pin distance -> force -> lever arm, pairing.spring_lift), shared by 2 servos")
+print(f"by hand, arm straight out: 0.556 N m from the arm, plus 9.81 x 0.335 x kg from the payload (v3 has no spring), shared by 2 servos and divided by the 2:1 gear (x 0.95 per mesh): each servo carries joint torque / 3.8")
 for grams in (0, 25, 50, 100):
-    hand = (0.5559 + 9.81*0.335*grams/1000 - lift)/2
+    hand = (0.5559 + 9.81*0.335*grams/1000)/(2*P.SHOULDER_RATIO*P.SHOULDER_EFF)
     S.set_payload(m, grams/1000)
-    sim = S.gravity_torques(m, d, [0]*6)[1]/2
-    print(f"  {grams:3} g: hand {hand:.3f}, MuJoCo (spring on) {sim:.3f} N m = {100*sim/0.294:.0f} % of the 6 V rating")
+    sim = S.gravity_torques(m, d, [0]*6)[1]/(2*P.SHOULDER_RATIO*P.SHOULDER_EFF)
+    print(f"  {grams:3} g: hand {hand:.3f}, MuJoCo, per servo {sim:.3f} N m = {100*sim/0.294:.0f} % of the 6 V rating")
 
 print("\nlifting from 25 mm above the base's bottom face, gripper as steep as the arm allows, pairs 2 counts apart:")
 print("  reach   pitch   max at 6 V   max at 7.4 V")

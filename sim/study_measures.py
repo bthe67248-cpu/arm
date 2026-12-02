@@ -115,7 +115,7 @@ for g_, x_ in ((60, -50), (100, -60)):
     gg = gain([(-g_, 'yaw', (x_, 0, 0), None, None)], 'cw')
     # a counterweight on the yaw link: torque about the shoulder axis = m g x cos q; compute directly
     tau = g_ * 1e-3 * G * (-x_) * 1e-3 / 2 * 1e3          # mN m per servo at q2 = 0 (reduction)
-    add(f'counterweight {g_} g steel at x = {x_} mm on the turntable', np.array([tau, 0, 0]), f'+{g_} g, +BOM row, yaw inertia up, mast clearance', 'cos-shaped like the spring, no overcompensation at 90 deg')
+    add(f'counterweight {g_} g steel at x = {x_} mm on the turntable', np.array([tau, 0, 0]), f'+{g_} g, +BOM row, yaw inertia up, mast clearance', 'cos-shaped, no overcompensation at 90 deg')
 # --- pair trim and voltage
 add('pair trim 2 -> 0 counts (software, tighter calibration / load equalising)', np.array([12.3, 12.3, 0.0]), 'software + a calibration routine', 'only at the pair joints: raises the loaded servo capacity')
 add('supply 7.2 V -> 7.4 V (rating 0.353 -> 0.363 N m)', np.array([10.0, 10.0, 10.0]), 'none if the PSU allows 7.4 V', 'servo max is 7.4 V nominal, margin is on the rated limit not the demand')

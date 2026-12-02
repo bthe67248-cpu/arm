@@ -5,13 +5,18 @@
 <visual><geometry><mesh filename="meshes/base_servo.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/base_bought.stl"/></geometry></visual>
 </link>
-<link name="yaw"><inertial><origin xyz="-0.00952 0.00006 0.08516"/><mass value="0.08887"/><inertia ixx="4.403e-05" iyy="3.886e-05" izz="3.425e-05" ixy="1.020e-07" ixz="9.398e-06" iyz="-1.648e-07"/></inertial>
+<link name="yaw"><inertial><origin xyz="-0.02941 -0.00000 0.08095"/><mass value="0.14761"/><inertia ixx="2.248e-04" iyy="1.008e-04" izz="2.890e-04" ixy="1.607e-09" ixz="3.431e-06" iyz="-4.811e-11"/></inertial>
 <visual><geometry><mesh filename="meshes/yaw_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/yaw_servo.stl"/></geometry></visual>
+<visual><geometry><mesh filename="meshes/yaw_bought.stl"/></geometry></visual>
 </link>
-<link name="upper"><inertial><origin xyz="0.08049 0.00006 0.00295"/><mass value="0.10763"/><inertia ixx="5.505e-05" iyy="1.062e-04" izz="1.280e-04" ixy="-4.630e-08" ixz="-1.872e-06" iyz="-1.998e-07"/></inertial>
+<link name="pinion"><inertial><origin xyz="-0.00001 -0.00000 0.00000"/><mass value="0.01822"/><inertia ixx="3.269e-05" iyy="1.216e-06" izz="3.269e-05" ixy="-5.375e-22" ixz="-1.197e-23" iyz="-1.453e-22"/></inertial>
+<visual><geometry><mesh filename="meshes/pinion_part.stl"/></geometry></visual>
+</link>
+<link name="upper"><inertial><origin xyz="0.06222 0.00000 0.00074"/><mass value="0.12125"/><inertia ixx="8.164e-05" iyy="2.430e-04" izz="3.105e-04" ixy="7.243e-20" ixz="1.066e-05" iyz="-2.426e-13"/></inertial>
 <visual><geometry><mesh filename="meshes/upper_part.stl"/></geometry></visual>
 <visual><geometry><mesh filename="meshes/upper_servo.stl"/></geometry></visual>
+<visual><geometry><mesh filename="meshes/upper_bought.stl"/></geometry></visual>
 </link>
 <link name="fore"><inertial><origin xyz="0.06589 0.00000 -0.00033"/><mass value="0.07028"/><inertia ixx="2.601e-05" iyy="5.706e-05" izz="7.769e-05" ixy="9.295e-21" ixz="3.525e-07" iyz="-2.426e-13"/></inertial>
 <visual><geometry><mesh filename="meshes/fore_part.stl"/></geometry></visual>
@@ -31,11 +36,12 @@
 <link name="jaw2"><inertial><origin xyz="0.02583 -0.00275 -0.00336"/><mass value="0.00629"/><inertia ixx="3.014e-07" iyy="3.333e-06" izz="3.329e-06" ixy="3.822e-07" ixz="-4.043e-07" iyz="4.979e-08"/></inertial>
 <visual><geometry><mesh filename="meshes/jaw2_part.stl"/></geometry></visual>
 </link>
-<joint name="j1_yaw" type="revolute"><parent link="base"/><child link="yaw"/><origin xyz="0.00000 0.00000 0.00000"/><axis xyz="0 0 1"/><limit lower="-2.0071" upper="2.0071" effort="0.74" velocity="9.6"/></joint>
-<joint name="j2_shoulder" type="revolute"><parent link="yaw"/><child link="upper"/><origin xyz="0.00000 0.00000 0.08650"/><axis xyz="0 -1 0"/><limit lower="-0.2618" upper="1.7453" effort="1.48" velocity="9.6"/></joint>
-<joint name="j3_elbow" type="revolute"><parent link="upper"/><child link="fore"/><origin xyz="0.11000 0.00000 0.00000"/><axis xyz="0 -1 0"/><limit lower="-2.2340" upper="0.3491" effort="1.48" velocity="9.6"/></joint>
-<joint name="j4_wrist_pitch" type="revolute"><parent link="fore"/><child link="wrist"/><origin xyz="0.10000 0.00000 0.00000"/><axis xyz="0 -1 0"/><limit lower="-1.5708" upper="1.8326" effort="0.74" velocity="9.6"/></joint>
-<joint name="j5_wrist_roll" type="revolute"><parent link="wrist"/><child link="roll"/><origin xyz="0.04600 0.00000 0.00000"/><axis xyz="1 0 0"/><limit lower="-1.6581" upper="1.6581" effort="0.74" velocity="9.6"/></joint>
-<joint name="j6_gripper" type="revolute"><parent link="roll"/><child link="jaw"/><origin xyz="0.03000 -0.01200 0.00000"/><axis xyz="0 0 -1"/><limit lower="0.0000" upper="0.5585" effort="0.74" velocity="9.6"/></joint>
-<joint name="j6_gripper_mirror" type="revolute"><parent link="roll"/><child link="jaw2"/><origin xyz="0.03000 0.01200 0.00000"/><axis xyz="0 0 1"/><limit lower="0.0000" upper="0.5585" effort="0.74" velocity="9.6"/><mimic joint="j6_gripper" multiplier="1" offset="0"/></joint>
+<joint name="j1_yaw" type="revolute"><parent link="base"/><child link="yaw"/><origin xyz="0.00000 0.00000 0.00000"/><axis xyz="0 0 1"/><limit lower="-2.0071" upper="2.0071" effort="0.74" velocity="9.60"/></joint>
+<joint name="j2_pinion" type="revolute"><parent link="yaw"/><child link="pinion"/><origin xyz="-0.03643 0.00000 0.08650"/><axis xyz="0 -1 0"/><limit lower="-2.0071" upper="2.0071" effort="1.48" velocity="4.80"/><mimic joint="j2_shoulder" multiplier="-2.0" offset="1.483530"/></joint>
+<joint name="j2_shoulder" type="revolute"><parent link="yaw"/><child link="upper"/><origin xyz="0.00000 0.00000 0.08650"/><axis xyz="0 -1 0"/><limit lower="-0.2618" upper="1.7453" effort="2.81" velocity="4.80"/></joint>
+<joint name="j3_elbow" type="revolute"><parent link="upper"/><child link="fore"/><origin xyz="0.11000 0.00000 0.00000"/><axis xyz="0 -1 0"/><limit lower="-2.2340" upper="0.3491" effort="1.48" velocity="9.60"/></joint>
+<joint name="j4_wrist_pitch" type="revolute"><parent link="fore"/><child link="wrist"/><origin xyz="0.10000 0.00000 0.00000"/><axis xyz="0 -1 0"/><limit lower="-1.5708" upper="1.8326" effort="0.74" velocity="9.60"/></joint>
+<joint name="j5_wrist_roll" type="revolute"><parent link="wrist"/><child link="roll"/><origin xyz="0.04600 0.00000 0.00000"/><axis xyz="1 0 0"/><limit lower="-1.6581" upper="1.6581" effort="0.74" velocity="9.60"/></joint>
+<joint name="j6_gripper" type="revolute"><parent link="roll"/><child link="jaw"/><origin xyz="0.03000 -0.01200 0.00000"/><axis xyz="0 0 -1"/><limit lower="0.0000" upper="0.5585" effort="0.74" velocity="9.60"/></joint>
+<joint name="j6_gripper_mirror" type="revolute"><parent link="roll"/><child link="jaw2"/><origin xyz="0.03000 0.01200 0.00000"/><axis xyz="0 0 1"/><limit lower="0.0000" upper="0.5585" effort="0.74" velocity="9.60"/><mimic joint="j6_gripper" multiplier="1" offset="0"/></joint>
 </robot>

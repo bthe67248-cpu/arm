@@ -12,6 +12,7 @@ What is new compared with world.py:
 import math
 
 import world as W
+S = W.S
 
 FITS = (dict(kt=0.6237611235, R=4.9101915642, ratio=1.3217387017, J=0.0017819050, delay=0.0060052660, base=0.0158033653, strib=0.0095900589,
              lm=0.0685134446, le=0.1582218602, lms=0.1220253940, les=0.0786254294, lmq=0.0019679821, leq=0.0008854092, ws=0.9464656925,
@@ -22,6 +23,7 @@ FITS = (dict(kt=0.6237611235, R=4.9101915642, ratio=1.3217387017, J=0.0017819050
 ERROR_GAIN, MAX_PWM = 0.166, 0.97                         # BAM: P x radians x this = part of full voltage
 K_GEAR, C_GEAR = 60.0, 0.05                               # how stiff the gears are once the play is used up (not measured: just stiff)
 COUNT = 2*math.pi/4096
+P_JOINTS = W.P.JOINT_ORDER
 
 
 def stiffness(P, volts=7.2, fit=0):
@@ -30,7 +32,11 @@ def stiffness(P, volts=7.2, fit=0):
     return f["kt"]/f["R"]*volts*P*ERROR_GAIN*f["ratio"]
 
 
-LIMITS = {21: 0.8, 22: 0.8, 31: 0.75, 32: 0.75, 0: 0.6}      # A, motor current. 0 = all the others (lesson 21)
+# v3: the shoulder servos (21, 22) are limited to SHOULDER_TORQUE_LIMIT_NM (0.7 N m, about 60 % of the supplier's 1.18 N m stall: the printed pinion journal is the weak point,
+# v3_reports/shoulder.md), as a motor current through the torque constant. The constant lives in control/pairing.py; it is NOT written to a real servo by the arm programs yet
+# (pc_arm/bench.py writes register 48 for one bare servo only, with a number you give it): TODO write it for ids 21 and 22 once bench.py has shown how the HD1910 obeys register 48.
+SHOULDER_LIMIT_A = W.P.SHOULDER_TORQUE_LIMIT_NM/0.6237611235                  # N m / (N m per A, the fit's kt) = 1.12 A
+LIMITS = {21: SHOULDER_LIMIT_A, 22: SHOULDER_LIMIT_A, 31: 0.75, 32: 0.75, 0: 0.6}      # A, motor current. 0 = all the others (lesson 21)
 
 
 class Servo:
@@ -54,6 +60,8 @@ class RealWorld(W.World):
         super().__init__(blocks, seed, level, radial, start, V)
         import numpy as np
         rng = np.random.default_rng(seed + 900001)
+        self.ratio = [self.cfg[j].get("ratio", 1.0) for j in P_JOINTS]      # servo turns per joint turn (shoulder 2)
+        self.ref = [math.radians(self.cfg[j].get("ref_deg", 0.0)) for j in P_JOINTS]
         self.motors = {sid: Servo(rng, level, play) for sid in self.servos}
         self.V = V*(1 + float(rng.normal(0, 0.015))*min(level, 1))
         # limits (chat of 28 November): DPS-150 at 6.0 V and 5.0 A, 0.6 A per servo. amps = motor current limit (register 44, or the servo's own
@@ -67,7 +75,7 @@ class RealWorld(W.World):
         self.load = 0.0
         for sid, s in self.servos.items():
             m, q = self.motors[sid], self.d.qpos[self.qa[s["j"]]]
-            m.th = q
+            m.th = self.ratio[s["j"]]*q                                # the rotor angle, on the SERVO's shaft (shoulder: 2x the arm)
             s["P"], s["cap"] = P, self.cap
             m.target = s["goal"]
             if "friction" in ideal:
@@ -76,6 +84,8 @@ class RealWorld(W.World):
                 m.play = 0.0
             if "spread" in ideal:
                 m.gain = 1.0
+        pq, pv = S.pinion_adr(self.m)                                  # the shoulder's servo side: Servo (below) carries the rotors' inertia and friction itself
+        self.m.dof_armature[pv] = self.m.dof_frictionloss[pv] = self.m.dof_damping[pv] = 0.0
         for k in range(6):                                             # the motors' own inertia is in Servo now
             self.m.dof_armature[self.da[k]] = 0.0002
             # the bearing on the arm's side of the play: nobody publishes it. With none at all, yaw swings in its play forever
@@ -143,12 +153,13 @@ class RealWorld(W.World):
         a, ph = self.wob[j]                                            # (zeroed by eye, so the wobble is 0 at the zero pose)
         out = a*(math.sin(q + ph) - math.sin(ph))
         if self.flex[j]:
-            out -= math.radians(self.flex[j])*float(self.d.qfrc_bias[self.da[j]] - self.d.qfrc_spring[self.da[j]])   # servo torque = gravity minus the shoulder spring (tendon force is in qfrc_spring)
+            out -= math.radians(self.flex[j])*float(self.d.qfrc_bias[self.da[j]])   # servo torque = gravity (there is no shoulder spring in v3)
         return out
 
     def _pos(self, s):
         q = float(self.d.qpos[self.qa[s["j"]]])
-        return int(round(2048 + s["sgn"]*(q - self.zero(s["j"]) - (self.wobble(s["j"], q) if hasattr(self, "wob") else 0.0))/COUNT)) % 4096
+        j = s["j"]
+        return int(round(2048 + s["sgn"]*self.ratio[j]*(q - self.zero(j) - self.ref[j] - (self.wobble(j, q) if hasattr(self, "wob") else 0.0))/COUNT)) % 4096
 
     def picture(self, cam, w, h, depth=False):
         img = super().picture(cam, w, h, depth)
@@ -173,7 +184,7 @@ class RealWorld(W.World):
         sid_of = {id(s): sid for sid, s in self.servos.items()}
         if self.first:
             for s, mo, a, v, z in servos:
-                mo.th = float(qpos[a])
+                mo.th = self.ratio[s["j"]]*float(qpos[a])
             self.first = False
         for _ in range(max(1, int(round(seconds/dt)))):
             tau = [0.0]*6
@@ -183,13 +194,14 @@ class RealWorld(W.World):
             drawn = 0.0
             fresh = self.n % 2 == 0                                    # the servo looks at its sensor 1000 times a second
             for s, mo, a, v, z in servos:
-                f, q, qd = mo.f, float(qpos[a]), float(qvel[v])
+                r = self.ratio[s["j"]]
+                f, qj, q, qd = mo.f, float(qpos[a]), r*float(qpos[a]), r*float(qvel[v])      # q, qd: on the servo's own shaft (the shoulder turns twice per arm turn)
                 if s["goal"] != (mo.line[-1][1] if mo.line else mo.target):
                     mo.line.append((self.t + mo.delay, s["goal"]))
                 while mo.line and mo.line[0][0] <= self.t:
                     mo.target = mo.line.pop(0)[1]
                 if fresh:
-                    pos = round(2048 + s["sgn"]*(q - z - self.wobble(s["j"], q))/COUNT)
+                    pos = round(2048 + s["sgn"]*r*(qj - z - self.ref[s["j"]] - self.wobble(s["j"], qj))/COUNT)
                     e = mo.target - pos
                     if abs(e) <= 1:
                         e = 0
@@ -227,7 +239,7 @@ class RealWorld(W.World):
                 mo.w = w + dt/f["J"]*(free + min(max(stop, -hold), hold))
                 mo.th += dt*mo.w
                 mo.motor = motor
-                tau[s["j"]] += push
+                tau[s["j"]] += push*r*(S.SH_EFF if r > 1 else 1.0)           # the arm gets r x eff x the shaft torque
                 total += abs(motor)
             self.load = total
             self.total_now = drawn

@@ -298,7 +298,7 @@ def take_over(arm, plain_start):
             q = {}
             for j in P.JOINT_ORDER:
                 (sid, sgn), trim = sv.cfg[j]["motors"][0], sv.cfg[j].get("trim", [0])[0]
-                q[j] = (goals[sid] - P.CENTER - trim)*360.0/P.COUNTS_PER_REV*sgn
+                q[j] = P.counts_to_deg(goals[sid], sgn, trim, sv.cfg[j].get('ratio', 1.0), sv.cfg[j].get('ref_deg', 0.0))
             ff = P.gravity_ff(q, 0.0)[0]
             arm.goal = {j: q[j] - ff.get(j, 0.0) for j in q}
             if hasattr(arm, "cal"):                       # the servos' goals are in the servos' own angles
