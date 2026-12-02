@@ -2,16 +2,16 @@
  "base_block": {
   "link": "base",
   "qty": 1,
-  "print": "flat on its bottom face, 100% infill (or 50% gyroid with the rubber feet, see NOTES)",
+  "print": "flat on its bottom face (the plate), 100% infill, no supports",
   "bbox_mm": [
-   165.0,
+   193.0,
    200.0,
    46.0
   ],
-  "solid_cc": 1425.08,
-  "est_mass_g_30pct": 1767.1,
-  "est_mass_g_50pct": 1767.1,
-  "solid_fraction": 0.08
+  "solid_cc": 410.92,
+  "est_mass_g_30pct": 509.5,
+  "est_mass_g_50pct": 509.5,
+  "solid_fraction": 0.22
  },
  "tower_upper": {
   "link": "base",
@@ -22,10 +22,10 @@
    39.0,
    20.0
   ],
-  "solid_cc": 13.35,
-  "est_mass_g_30pct": 11.2,
-  "est_mass_g_50pct": 12.7,
-  "solid_fraction": 0.54
+  "solid_cc": 15.01,
+  "est_mass_g_30pct": 18.6,
+  "est_mass_g_50pct": 18.6,
+  "solid_fraction": 0.49
  },
  "horn_coupler": {
   "link": "yaw",

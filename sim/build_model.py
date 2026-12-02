@@ -124,30 +124,61 @@ def pad_geom(link):
             f'condim="4" friction="{PAD_MU} 0.005 0.0001" solref="0.004 1" solimp="0.95 0.99 0.0005" rgba="0.2 0.6 1 0" mass="0"/>')
 
 
+def _hull_pts():
+    """Convex hull (x, y in mm) of the printed base's bottom face: the support polygon for tipping."""
+    from scipy.spatial import ConvexHull
+    m = A.load_meshes()['base_block'][1]
+    v = m.vertices[m.vertices[:, 2] < 0.01][:, :2]
+    h = ConvexHull(v)
+    return v[h.vertices]
+
+
+def _in_poly(p, poly):
+    """point-in-polygon, poly = list of (x, y) in order (outline, may be concave)."""
+    x, y = p; inside = False; n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            inside = not inside
+    return inside
+
+
 def base_contact(contact, mu):
-    """How the printed block meets the table. 'feet': 4 stick-on rubber feet (the block stands FOOT_LIFT mm up);
-    'grid': bare PLA bottom, as a grid of contact points so the pressure spreads like a flat face; 'box': one box."""
-    bx, by = BLOCK['x'], BLOCK['y']
-    box = (f'<geom name="base_block_col" type="box" size="{(bx[1]-bx[0])/2*S:.4f} {(by[1]-by[0])/2*S:.4f} {BLOCK["top"]/2*S:.4f}" '
-           f'pos="{(bx[1]+bx[0])/2*S:.4f} {(by[1]+by[0])/2*S:.4f} {BLOCK["top"]/2*S:.4f}" rgba="0 0 0 0" mass="0" friction="{mu}"'
-           + ('' if contact == 'box' else ' contype="0" conaffinity="0"') + '/>')
-    out = [box]
-    if contact == 'feet':
-        h = FOOT_LIFT
-        for k, (x, y) in enumerate(FOOT_XY):
-            out.append(f'<geom name="foot{k}" type="cylinder" size="{FEET["d"]/2*S:.4f} {h/2*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {-h/2*S:.4f}" '
-                       f'friction="{mu} 0.005 0.0001" condim="4" rgba="0.1 0.1 0.1 1" mass="0"/>')
-    elif contact == 'grid':
-        r = 1.0; k = 0
-        for x in np.linspace(bx[0] + 8, bx[1] - 8, 7):
-            for y in np.linspace(by[0] + 8, by[1] - 8, 7):
+    """How the printed base meets the desk: a grid of small spheres (r 1 mm) under the plate, every 8 mm inside BASE_OUTLINE
+    plus along its edge, so the contact pressure spreads over the plate like a flat face and the support polygon is the
+    plate outline. Bare PLA on a desk has mu about 0.3; set the friction at run time. The fixed (taped) base ignores this."""
+    out = []; k = 0
+    xs = np.arange(BLOCK['x'][0] + 2.0, BLOCK['x'][1] - 1.9, 8.0); ys = np.arange(BLOCK['y'][0] + 2.0, BLOCK['y'][1] - 1.9, 8.0)
+    r = 1.0
+    for x in xs:
+        for y in ys:
+            if _in_poly((x, y), BASE_OUTLINE):
                 out.append(f'<geom name="pla{k}" type="sphere" size="{r*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {r*S:.4f}" '
                            f'friction="{mu} 0.005 0.0001" rgba="0 0 0 0" mass="0"/>'); k += 1
+    hp = _hull_pts(); c = hp.mean(axis=0)                  # the outline's own corner points, 1 mm in, so the support polygon is exact
+    for (x, y) in hp[::2]:
+        u = np.array([c[0] - x, c[1] - y]); u /= np.linalg.norm(u)
+        x, y = np.array([x, y]) + u * 1.0
+        out.append(f'<geom name="pla{k}" type="sphere" size="{r*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {r*S:.4f}" '
+                   f'friction="{mu} 0.005 0.0001" rgba="0 0 0 0" mass="0"/>'); k += 1
     return '\n'.join(out)
 
 
-def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
-    mu = mu if mu is not None else (0.6 if contact == 'feet' else 0.3)
+def tape_joints(tape):
+    """Six spring joints (3 slide + 3 hinge, anchored at the tape centroid on the desk plane) in place of the free joint:
+    a base stuck on foam tape. tape = dict(centre=(x, y) mm, k_trans=(kx, ky, kz) N/m, k_rot=(kx, ky, kz) N m/rad, zeta)."""
+    (xc, yc), (kx, ky, kz), (rx, ry, rz) = tape['centre'], tape['k_trans'], tape['k_rot']
+    z = tape.get('zeta', 0.15); M, I = 1.1, 0.012          # damping from a rough total mass / inertia of the base + arm
+    out = []
+    for nm, ax, k in (('tape_x', '1 0 0', kx), ('tape_y', '0 1 0', ky), ('tape_z', '0 0 1', kz)):
+        out.append(f'<joint name="{nm}" type="slide" axis="{ax}" stiffness="{k:.1f}" damping="{2*z*math.sqrt(k*M):.3f}"/>')
+    for nm, ax, k in (('tape_rx', '1 0 0', rx), ('tape_ry', '0 1 0', ry), ('tape_rz', '0 0 1', rz)):
+        out.append(f'<joint name="{nm}" type="hinge" axis="{ax}" pos="{xc*S:.4f} {yc*S:.4f} 0" stiffness="{k:.2f}" damping="{2*z*math.sqrt(k*I):.4f}"/>')
+    return ''.join(out)
+
+
+def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='plate', mu=None, tape=None):
+    mu = mu if mu is not None else 0.3
     meshes = A.load_meshes()
     files = write_meshes(meshes)
     comps = link_components(meshes, infill)
@@ -168,11 +199,12 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
 
     assets = '\n'.join(f'<mesh name="{fn[:-4]}" file="{fn}"/>' for fn in files.values())
     b = []
-    # fixed base: the base frame is the block's bottom face on z = 0 (on feet the real arm stands FOOT_LIFT mm
-    # higher, so table clearances in the checks are slightly pessimistic); free base: it rests on its contact
-    z0 = FOOT_LIFT * S if (free_base and contact == 'feet') else 0.0
-    base_open = (f'<body name="base" pos="0 0 {z0:.4f}">' + ('<freejoint name="base_free"/>' if free_base else '') +
-                 inertial('base') + geoms('base') + base_contact(contact, mu))
+    # fixed base: the base frame is the plate's bottom face on z = 0 (taped, the real arm stands FOOT_LIFT = 1 mm
+    # higher, so table clearances in the checks are 1 mm pessimistic); free base: it rests on the desk, z = 0
+    z0 = 0.0
+    base_open = (f'<body name="base" pos="0 0 {z0:.4f}">' +
+                 (tape_joints(tape) if tape else '<freejoint name="base_free"/>' if free_base else '') +
+                 inertial('base') + geoms('base') + (base_contact(contact, mu) if not tape else ''))
     b.append(base_open)
     def body(link):
         o, ax = A.JOINTS[link]
@@ -277,10 +309,8 @@ if __name__ == '__main__':
     for infill, suf in ((0.50, ''), (0.30, '_i30')):
         xml, info = mjcf(False, infill=infill)
         open(os.path.join(HERE, f'arm{suf}.xml'), 'w').write(xml)
-        xml2, _ = mjcf(True, infill=infill)                       # on 4 rubber feet
+        xml2, _ = mjcf(True, infill=infill)                       # plate resting on the desk, nothing holding it
         open(os.path.join(HERE, f'arm_free_base{suf}.xml'), 'w').write(xml2)
-        xml3, _ = mjcf(True, infill=infill, contact='grid')       # bare PLA bottom face
-        open(os.path.join(HERE, f'arm_free_base_pla{suf}.xml'), 'w').write(xml3)
         m = mujoco.MjModel.from_xml_path(os.path.join(HERE, f'arm{suf}.xml'))
         moving = sum(v['mass_g'] for l, v in info.items() if l != 'base')
         info['moving_arm_g'] = round(moving, 1)
@@ -288,8 +318,12 @@ if __name__ == '__main__':
         out[f'infill_{int(infill*100)}'] = info
         print(f'infill {infill:.0%}: nq', m.nq, 'nu', m.nu, {l: v['mass_g'] for l, v in info.items() if isinstance(v, dict)},
               'moving', info['moving_arm_g'], 'total', info['total_g'])
+    import tape as TP
+    st = TP.layout_stiffness()
+    xml4, _ = mjcf(True, infill=0.5, tape=dict(centre=st['centre'], k_trans=st['k_trans'], k_rot=st['k_rot']))
+    open(os.path.join(HERE, 'arm_taped_base.xml'), 'w').write(xml4)      # base on its tape pads (TAPE_PADS), springs instead of a fixed joint
     open(os.path.join(HERE, 'arm.urdf'), 'w').write(urdf())
     out['note'] = ('printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; '
-                   'arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%')
+                   'arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%; the base block and tower_upper are always solid')
     out['items'] = weights_table(A.load_meshes())
     json.dump(out, open(os.path.join(HERE, 'link_masses.json'), 'w'), indent=1)

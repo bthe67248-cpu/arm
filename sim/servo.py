@@ -20,11 +20,13 @@ ACTS = ['j1_yaw', 'j2_shoulder_A', 'j2_shoulder_B', 'j3_elbow_A', 'j3_elbow_B', 
 ACT_JOINT = [0, 1, 1, 2, 2, 3, 4, 5]
 
 
-def load(free_base=False, payload=0.05, infill=0.5, contact='feet'):
+def load(free_base=False, payload=0.05, infill=0.5, contact='plate'):
     """infill 0.5 = heavy case (arm.xml), 0.3 = light case (arm_i30.xml).
-    free_base: the block resting on the table, on rubber feet (contact='feet') or bare PLA (contact='pla')."""
+    free_base: the printed base resting on the desk with nothing holding it (contact geoms = a grid of points under the plate;
+    set the friction with check_tipping.set_friction). Default fixed base = taped / clamped down hard.
+    contact is kept for old callers and ignored: there is only the plate now (the rubber feet are gone)."""
     suf = '' if infill >= 0.4 else '_i30'
-    name = ('arm_free_base' + ('_pla' if contact == 'pla' else '')) if free_base else 'arm'
+    name = 'arm_free_base' if free_base else 'arm'
     m = mujoco.MjModel.from_xml_path(os.path.join(HERE, name + suf + '.xml'))
     set_payload(m, payload)
     return m

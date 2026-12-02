@@ -17,10 +17,10 @@ def hits_between(pm, moving_links):
             v = overlap_volume(pm[a][1], pm[b][1])
             if v > 2.0:
                 out.append((a, b, round(v, 1)))
-    # table plane
+    # table plane: the base is taped on 1 mm of foam tape, so the desk is FOOT_LIFT below the base frame
     for a in mov:
         zmin = pm[a][1].bounds[0][2]
-        if zmin < -0.01:
+        if zmin < -FOOT_LIFT - 0.01:
             out.append((a, 'table', round(zmin, 1)))
     return out
 
@@ -104,4 +104,28 @@ for yaw in range(-115, 116, 10):
     close[yaw] = best
 res['closest table pick (r mm, pitch) per yaw, z 20 mm'] = close
 print('close picks', close, flush=True)
+
+
+# the object stands on the desk, not on the plate: smallest reach that puts the TCP 10 mm outside the plate outline
+def outside_dist(x, y, poly):
+    best = 1e9; inside = False; n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            inside = not inside
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - (x0 + t * dx), y - (y0 + t * dy)))
+    return -best if inside else best
+
+
+foot = {}
+for yaw in range(-115, 116, 10):
+    r = 0
+    while outside_dist(r * math.cos(d(yaw)), r * math.sin(d(yaw)), BASE_OUTLINE) < 10.0 or r < 20:
+        r += 1
+    foot[yaw] = r
+res['smallest reach (mm) with the TCP 10 mm outside the plate outline, per yaw'] = foot
+res['closest table pick = max(arm clearance, plate outline), mm per yaw'] = {y: max(foot[y], close[y][0] if close[y] else 999) for y in foot}
+print('footprint-limited', foot, flush=True)
 json.dump(res, open('../out/joint_ranges.json', 'w'), indent=1)

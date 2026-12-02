@@ -1,0 +1,385 @@
+{
+ "mesh": {
+  "nodes": 49233,
+  "tets": 29773,
+  "h_near_mm": 5.120000000000001
+ },
+ "fixed_nodes": 112,
+ "cases": {
+  "static yaw 0, 50 g (M_y 1.45 N m)": {
+   "info": {
+    "F_upper_bearing_N": [
+     131.8,
+     1.7
+    ],
+    "F_lower_bearing_N": [
+     -131.8,
+     -1.7
+    ]
+   },
+   "max_disp_um": 27.45,
+   "seat_translation_um": [
+    6.399,
+    0.057,
+    0.905
+   ],
+   "seat_rotation_urad": [
+    -3.92,
+    373.44,
+    0.43
+   ],
+   "vm_max_MPa": 2.772,
+   "vm_p99_MPa": 1.851,
+   "vm_max_at_mm": [
+    16.0,
+    -0.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 2.772,
+   "vm_max_block_below_46_MPa": 1.32
+  },
+  "static yaw 90, 50 g (M_x 1.33 N m)": {
+   "info": {
+    "F_upper_bearing_N": [
+     13.6,
+     121.2
+    ],
+    "F_lower_bearing_N": [
+     -13.6,
+     -121.2
+    ]
+   },
+   "max_disp_um": 25.319,
+   "seat_translation_um": [
+    0.858,
+    4.226,
+    1.435
+   ],
+   "seat_rotation_urad": [
+    -317.37,
+    105.36,
+    22.32
+   ],
+   "vm_max_MPa": 2.621,
+   "vm_p99_MPa": 1.785,
+   "vm_max_at_mm": [
+    10.1,
+    4.3,
+    60.0
+   ],
+   "vm_max_tower_upper_MPa": 2.621,
+   "vm_max_block_below_46_MPa": 0.846
+  },
+  "swing 300 mm 0.8 s: peak moment": {
+   "info": {
+    "F_upper_bearing_N": [
+     15.1,
+     -144.9
+    ],
+    "F_lower_bearing_N": [
+     -15.1,
+     145.2
+    ]
+   },
+   "max_disp_um": 30.212,
+   "seat_translation_um": [
+    0.975,
+    -5.048,
+    1.693
+   ],
+   "seat_rotation_urad": [
+    380.27,
+    122.11,
+    -26.9
+   ],
+   "vm_max_MPa": 3.124,
+   "vm_p99_MPa": 2.123,
+   "vm_max_at_mm": [
+    -0.0,
+    -16.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 3.124,
+   "vm_max_block_below_46_MPa": 1.037
+  },
+  "swing 300 mm 0.8 s: peak force": {
+   "info": {
+    "F_upper_bearing_N": [
+     43.1,
+     112.1
+    ],
+    "F_lower_bearing_N": [
+     -44.9,
+     -107.7
+    ]
+   },
+   "max_disp_um": 24.915,
+   "seat_translation_um": [
+    2.144,
+    3.949,
+    1.458
+   ],
+   "seat_rotation_urad": [
+    -281.43,
+    185.62,
+    20.12
+   ],
+   "vm_max_MPa": 2.576,
+   "vm_p99_MPa": 1.745,
+   "vm_max_at_mm": [
+    11.0,
+    0.8,
+    59.8
+   ],
+   "vm_max_tower_upper_MPa": 2.576,
+   "vm_max_block_below_46_MPa": 1.11
+  },
+  "envelope: 4.8 N + 1.6 N m + 5.3 N down along x": {
+   "info": {
+    "F_upper_bearing_N": [
+     147.9,
+     -0.0
+    ],
+    "F_lower_bearing_N": [
+     -143.1,
+     0.0
+    ]
+   },
+   "max_disp_um": 31.034,
+   "seat_translation_um": [
+    7.423,
+    0.006,
+    0.998
+   ],
+   "seat_rotation_urad": [
+    -0.07,
+    421.51,
+    0.14
+   ],
+   "vm_max_MPa": 3.108,
+   "vm_p99_MPa": 2.071,
+   "vm_max_at_mm": [
+    16.0,
+    -0.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 3.108,
+   "vm_max_block_below_46_MPa": 1.465
+  },
+  "envelope along y": {
+   "info": {
+    "F_upper_bearing_N": [
+     0.0,
+     147.9
+    ],
+    "F_lower_bearing_N": [
+     0.0,
+     -143.1
+    ]
+   },
+   "max_disp_um": 30.791,
+   "seat_translation_um": [
+    0.292,
+    5.377,
+    1.583
+   ],
+   "seat_rotation_urad": [
+    -392.41,
+    75.29,
+    26.16
+   ],
+   "vm_max_MPa": 3.181,
+   "vm_p99_MPa": 2.138,
+   "vm_max_at_mm": [
+    0.0,
+    16.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 3.181,
+   "vm_max_block_below_46_MPa": 0.964
+  },
+  "unit: M_y 1 N m": {
+   "info": {
+    "F_upper_bearing_N": [
+     90.9,
+     -0.0
+    ],
+    "F_lower_bearing_N": [
+     -90.9,
+     0.0
+    ]
+   },
+   "max_disp_um": 18.971,
+   "seat_translation_um": [
+    4.435,
+    0.003,
+    0.759
+   ],
+   "seat_rotation_urad": [
+    -0.04,
+    259.83,
+    0.08
+   ],
+   "vm_max_MPa": 1.914,
+   "vm_p99_MPa": 1.277,
+   "vm_max_at_mm": [
+    16.0,
+    -0.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 1.914,
+   "vm_max_block_below_46_MPa": 0.93
+  },
+  "unit: M_x 1 N m": {
+   "info": {
+    "F_upper_bearing_N": [
+     0.0,
+     -90.9
+    ],
+    "F_lower_bearing_N": [
+     0.0,
+     90.9
+    ]
+   },
+   "max_disp_um": 18.912,
+   "seat_translation_um": [
+    0.205,
+    -3.209,
+    1.141
+   ],
+   "seat_rotation_urad": [
+    242.29,
+    49.09,
+    -16.75
+   ],
+   "vm_max_MPa": 1.965,
+   "vm_p99_MPa": 1.319,
+   "vm_max_at_mm": [
+    -0.0,
+    -16.0,
+    66.0
+   ],
+   "vm_max_tower_upper_MPa": 1.965,
+   "vm_max_block_below_46_MPa": 0.633
+  },
+  "unit: F_x 5 N at P": {
+   "info": {
+    "F_upper_bearing_N": [
+     2.5,
+     -0.0
+    ],
+    "F_lower_bearing_N": [
+     2.5,
+     0.0
+    ]
+   },
+   "max_disp_um": 0.803,
+   "seat_translation_um": [
+    0.387,
+    0.002,
+    0.037
+   ],
+   "seat_rotation_urad": [
+    -0.0,
+    9.84,
+    0.01
+   ],
+   "vm_max_MPa": 0.066,
+   "vm_p99_MPa": 0.038,
+   "vm_max_at_mm": [
+    -31.8,
+    4.0,
+    46.0
+   ],
+   "vm_max_tower_upper_MPa": 0.054,
+   "vm_max_block_below_46_MPa": 0.026
+  },
+  "yaw stall 1.47 N m at the M2 seats": {
+   "info": {
+    "force_per_screw_N": 21.6
+   },
+   "max_disp_um": 1.591,
+   "seat_translation_um": [
+    -0.002,
+    0.015,
+    -0.002
+   ],
+   "seat_rotation_urad": [
+    3.13,
+    -0.02,
+    1.43
+   ],
+   "vm_max_MPa": 3.249,
+   "vm_p99_MPa": 0.41,
+   "vm_max_at_mm": [
+    -23.5,
+    -8.5,
+    7.7
+   ],
+   "vm_max_tower_upper_MPa": 0.009,
+   "vm_max_block_below_46_MPa": 3.249
+  },
+  "mast: 5 N bump along y at the boom tip + weight": {
+   "info": {
+    "R_top_N": 65.6,
+    "R_bottom_N": 60.6,
+    "torsion_Nmm": 1199,
+    "couple_force_N": 90.8
+   },
+   "max_disp_um": 3.949,
+   "seat_translation_um": [
+    -0.107,
+    0.086,
+    -0.146
+   ],
+   "seat_rotation_urad": [
+    0.75,
+    -1.73,
+    -0.21
+   ],
+   "vm_max_MPa": 1.363,
+   "vm_p99_MPa": 0.271,
+   "vm_max_at_mm": [
+    -110.2,
+    -56.0,
+    37.7
+   ],
+   "vm_max_tower_upper_MPa": 0.031,
+   "vm_max_block_below_46_MPa": 1.363,
+   "top_rim_disp_um": 2.01,
+   "bottom_disp_um": -0.69,
+   "boom_tip_from_socket_mm": 0.0347,
+   "socket_tilt_urad": 79.5
+  },
+  "mast: 5 N bump along x at the boom tip + weight": {
+   "info": {
+    "R_top_N": 71.5,
+    "R_bottom_N": 66.5
+   },
+   "max_disp_um": 3.604,
+   "seat_translation_um": [
+    0.095,
+    -0.041,
+    -0.212
+   ],
+   "seat_rotation_urad": [
+    2.89,
+    -0.57,
+    0.46
+   ],
+   "vm_max_MPa": 0.582,
+   "vm_p99_MPa": 0.153,
+   "vm_max_at_mm": [
+    -87.5,
+    -51.0,
+    46.0
+   ],
+   "vm_max_tower_upper_MPa": 0.039,
+   "vm_max_block_below_46_MPa": 0.508,
+   "top_rim_disp_um": 2.26,
+   "bottom_disp_um": -1.41,
+   "boom_tip_from_socket_mm": 0.0468,
+   "socket_tilt_urad": 108.1
+  }
+ }
+}

@@ -47,44 +47,69 @@ def d_prism(r, flat, z0, z1, off=0.0):
 # =====================================================================================
 # BASE (fixed)
 # =====================================================================================
+def _plate_outline(z0, z1):
+    """Plate: nose disc segment (BASE_OUTLINE with its rear end pulled in to overlap the bar) z0..z1, fused with the thick rear bar."""
+    xr = BAR['x'][1] - 2.0
+    pts = [(max(x, xr) if x > BAR['x'][0] + 1 and x < xr else x, y) for (x, y) in BASE_OUTLINE]
+    pts = [(xr, y) if x < xr else (x, y) for (x, y) in BASE_OUTLINE]
+    ded = []
+    for p in pts:
+        if not ded or p != ded[-1]:
+            ded.append(p)
+    nose = cq.Workplane('XY', origin=(0, 0, z0)).polyline(ded).close().extrude(z1 - z0).val()
+    bar = rrect_xy(BAR['x'][0], BAR['x'][1], BAR['y'][0], BAR['y'][1], z0, z0 + REAR_T, BAR['r'])
+    return nose.fuse(bar).clean()
+
+
 def base_block():
-    """One solid block: footprint for stability, the yaw servo pocket (was tower_lower) and the mast socket."""
-    bk = BLOCK; x0, x1 = bk['x']; y0, y1 = bk['y']; top = bk['top']
-    t = TOWER
-    adds = [rrect_xy(x0, x1, y0, y1, 0, top, bk['r'])]
+    """Base v2: one flat print. 5 mm plate (narrow nose, wide rear bar) + tower core around the yaw servo pocket
+    + column around the mast socket + two rear gussets. Block top (z = 46) is where tower_upper sits."""
+    bk = BLOCK; top = bk['top']
+    t = TOWER; cr = CORE; mc = MAST_COL
     cx0, cx1 = t['cav_x']; cy = t['cav_y']
-    cuts = [box((cx0 - 8.0, -cy, rel(t['floor_t'])), (cx1, cy, top + 1)), # yaw servo pocket (+8 mm behind the case for an end plug)
+    adds = [_plate_outline(0, PLATE_T),
+            rrect_xy(cr['x'][0], cr['x'][1], cr['y'][0], cr['y'][1], 0, top, cr['r']),
+            rrect_xy(mc['x'][0], mc['x'][1], mc['y'][0], mc['y'][1], 0, top, mc['r'])]
+    g = GUSSET                                                        # webs on the core's rear face (x = CORE x0): triangle in x-z
+    for gy in g['y']:
+        x0 = cr['x'][0]
+        adds.append(prism_xz([(x0 + 1.0, PLATE_T - 0.5), (x0 - g['L'], PLATE_T - 0.5), (x0 + 1.0, PLATE_T - 0.5 + g['H'])],
+                             gy - g['t'] / 2, gy + g['t'] / 2))
+    cuts = [box((cx0 - 8.0, -cy, rel(t['floor_t'])), (cx1, cy, top + 1)),   # yaw servo pocket (+8 mm behind the case for an end plug)
             cyl((0, 0, rel(t['floor_t']) - 4.0), Z, 8.5, 5.0),             # recess for the servo's idler horn
             cyl((0, 0, rel(t['floor_t']) - 6.5), Z, 4.0, 2.51)]            # 2.5 mm deeper in its centre: idler-horn screw head
     cuts += case_screws(FR_YAW, -1, YAW_CSK_WALL)   # M2x6 countersunk: seat 2.7 mm under the servo, 3.3 mm into the case
     for (hx, hy) in SERVO['holes']:                 # head bores from the bottom face up to the seats
         ps = FR_YAW.p(hx, hy, -HALF_T - YAW_CSK_WALL)
         cuts.append(cyl((ps[0], ps[1], -1.0), Z, M2_CSK_D / 2, ps[2] + 1.0))
-    f = FEET                                                                # recesses for 4 stick-on rubber feet
-    for fx in (x0 + f['inset'], x1 - f['inset']):
-        for fy in (y0 + f['inset'], y1 - f['inset']):
-            cuts.append(cyl((fx, fy, -1.0), Z, f['recess_d'] / 2, f['recess'] + 1.0))
-    zn = top - TOWER_NUT_DEPTH                                              # tower_upper screws: M3x16 socket head + captive nut
+    zn = top - TOWER_NUT_DEPTH                                              # tower_upper screws: M3x12 socket head + captive nut
+    x1 = cr['x'][1]
     for (px, py) in t['cols']:
-        cuts.append(cyl((px, py, top + 1), NZ, M3_CLEAR / 2, 15.0))         # down to top - 14 (screw tip at top - 12)
+        cuts.append(cyl((px, py, top + 1), NZ, M3_CLEAR / 2, 15.0))         # clearance hole down to top - 14 (screw tip at top - 8)
         if px < 0:      # rear pair: the nut slides in from the servo pocket (behind the case, above it)
             cuts += m3_nut_slot((px, py, zn), NZ, (0, -math.copysign(1, py), 0), abs(py) - cy)
         else:           # front pair: the nut slides in from the front face
             cuts += m3_nut_slot((px, py, zn), NZ, X, x1 - px)
-    # mast socket, 40 mm deep, two M3x16 socket heads from the back face press the tube; captive nuts 1.5 mm from the socket,
+    # mast socket, 40 mm deep. Two M3x12 socket heads from the column's back face press the tube; captive nuts 1.5 mm from the socket,
     # dropped in from the top. The screws sit 4 mm either side of the centre line so the two nut channels don't overlap.
     mx, my = MAST_XY; hw = TUBE_FIT / 2
     cuts.append(box((mx - hw, my - hw, Z0), (mx + hw, my + hw, top + 1)))
     xn = mx - hw - MAST_CLAMP_WALL - M3_NUT_SLOT_T / 2
+    xb = mc['x'][0]                                                         # head seat = column back face; tip ends 1 mm past the tube face
     for zz, dy in ((Z0 + 30, MAST_CLAMP_DY), (Z0 + 12, -MAST_CLAMP_DY)):
-        cuts.append(cyl((x0 - 1, my + dy, zz), X, M3_CLEAR / 2, mx - hw + 1 - (x0 - 1)))
+        cuts.append(cyl((xb - 1, my + dy, zz), X, M3_CLEAR / 2, mx - hw + 1 - (xb - 1)))
         cuts += m3_nut_slot((xn, my + dy, zz), X, Z, top - zz)
-    # cable channels: from the pocket out past the tower flange (open at the top), then a groove to the side edge
+    # cable channels: from the pocket out through the core's side walls (open at the top)
     for sg in (1, -1):
-        ya, yb = sg * (cy - 1.0), sg * 32.0
+        ya, yb = sg * (cy - 1.0), sg * (cr['y'][1] + 1.0)
         cuts.append(box((-23.0, min(ya, yb), rel(6.0)), (-11.0, max(ya, yb), top + 1)))
-        ye = (y1 if sg > 0 else y0) + sg
-        cuts.append(box((-23.0, min(yb, ye), top - 10.0), (-11.0, max(yb, ye), top + 1)))
+        # zip-tie slots in the plate where the cable comes out, for strain relief (a tie runs along x between the pair)
+        for xs in (-24.0, -11.0):
+            cuts.append(box((xs - 0.9, sg * 41.0 - 2.1, -1.0), (xs + 0.9, sg * 41.0 + 2.1, PLATE_T + 1.0)))
+    for (hx, hy) in CLAMP_HOLES:                                            # holes for wood screws into the desk, heads sunk in the plate
+        cuts.append(cyl((hx, hy, -1.0), Z, CLAMP_HOLE_D / 2, REAR_T + 2.0))
+        ht = REAR_T if hx < BAR['x'][1] else PLATE_T
+        cuts.append(cyl((hx, hy, PLATE_T - CLAMP_HEAD_DEPTH), Z, CLAMP_HEAD_D / 2, ht - PLATE_T + CLAMP_HEAD_DEPTH + 1.0))
     return build(adds, cuts)
 
 
@@ -101,7 +126,7 @@ def tower_upper():
     cuts += [cone((0, 0, zf0 - 0.1), Z, rb + ch + 0.1, rb, ch + 0.1),      # 0.4 x 45 deg entry chamfers: lower bore on the bed side,
              cone((0, 0, zt - ch), Z, rb, rb + ch + 0.1, ch + 0.1)]        # upper bore at the top
     for (px, py) in t['cols']:
-        cuts += m3_cb((px, py, zf1), Z, t['flange_t'], cb=0)              # M3x16 socket heads into captive nuts in the block
+        cuts += m3_cb((px, py, zf1), Z, t['flange_t'], cb=0)              # M3x12 socket heads into captive nuts in the base
     cuts.append(box((-33.6, -4, zf0 - 1), (-30.5, 4, zf1 + 1)))   # zip-tie slot for the arm cable loop
     return build(adds, cuts)
 
