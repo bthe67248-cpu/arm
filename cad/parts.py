@@ -4,6 +4,7 @@ import numpy as np
 import cadquery as cq
 from params import *
 from lib import *
+import spring_mount as SM
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 NX, NY, NZ = (-1, 0, 0), (0, -1, 0), (0, 0, -1)
@@ -187,8 +188,10 @@ def turntable():
         adds.append(box((-13.0, min(s * 3.5, s * PAIR_CASE_OUT), zt - 0.01), (9.5, max(s * 3.5, s * PAIR_CASE_OUT), zt + PAD_H)))
         yin, yout = s * PAIR_CASE_OUT, s * (PAIR_CASE_OUT + WALL_T)
         adds.append(box((-27.5, min(yin, yout), p0), (11.5, max(yin, yout), H_SHOULDER + 12.0)))
-    adds.append(box((-27.5, -hw, p0), (-25.0, hw, H_SHOULDER + 3.5)))
-    cuts = []
+    adds.append(box((SM.WALL_REAR, -hw, p0), (-25.0, hw, H_SHOULDER + 3.5)))     # back wall, now to the plate's rear edge: foot of the spring post
+    pa, pc = SM.post()
+    adds += pa
+    cuts = list(pc)
     # hub: double-D socket and bolt hole
     dsock = cyl((0, 0, p0 - 0.1), Z, 8.25 / 2, tt['socket_top'] - p0 + 0.1)
     dsock = dsock.intersect(box((-SHAFT['d_flat'] / 2 - 0.1, -6, tt['ring'][0] - 1), (SHAFT['d_flat'] / 2 + 0.1, 6, tt['socket_top'] + 1)))
@@ -254,7 +257,7 @@ def link_spacer(x0=SPACER_X0):
     return build(adds, cuts)
 
 
-def pair_cradle(L):
+def pair_cradle(L, extra_adds=(), extra_cuts=()):
     """Elbow cradle (holds the elbow pair) in the upper-arm frame."""
     frs = [Frame((L, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]
     adds = []
@@ -272,11 +275,12 @@ def pair_cradle(L):
         for zz in (5, -5):
             cuts += yoke_nut(L + BLOCK_SCREW_X, s, zz, L + BLOCK_X[0])   # nuts slide in from the rear face
     cuts.append(box((L + BLOCK_X[0] - 1, -7, -4), (L + BLOCK_X[1] + 2, 7, 4)))
-    return build(adds, cuts)
+    return build(adds + list(extra_adds), cuts + list(extra_cuts))
 
 
 def elbow_cradle():
-    return pair_cradle(L2)
+    fa, fc = SM.fin()
+    return pair_cradle(L2, extra_adds=fa, extra_cuts=fc)
 
 
 # =====================================================================================

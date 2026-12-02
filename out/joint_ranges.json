@@ -1,12 +1,12 @@
 {
  "upper from pose [0, 0, 0, 0, 0, 0] toward 200": {
-  "last_free_deg": 190,
-  "first_hit_deg": 192,
+  "last_free_deg": 102,
+  "first_hit_deg": 104,
   "hits": [
    [
-    "gripper_cover",
-    "table",
-    -8.0
+    "upper_arm_spacer",
+    "turntable",
+    30.8
    ]
   ]
  },
@@ -74,18 +74,13 @@
   ]
  },
  "fore from pose [0, 90, 0, 0, 0, 0] toward 180": {
-  "last_free_deg": 130,
-  "first_hit_deg": 132,
+  "last_free_deg": 94,
+  "first_hit_deg": 96,
   "hits": [
    [
-    "forearm_plate_L",
-    "upper_arm_plate_L",
-    2.4
-   ],
-   [
-    "forearm_plate_R",
-    "upper_arm_plate_R",
-    2.4
+    "forearm_spacer",
+    "elbow_cradle",
+    81.5
    ]
   ]
  },

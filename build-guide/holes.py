@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'cad'))
 import numpy as np
 import lib
 import parts as P
+import spring_mount as SM
 from params import M3_CLEAR, M3_NUT_SLOT_T, M3_NUT_SLOT_AF
 
 REC = []
@@ -94,8 +95,8 @@ def surface_along(mesh, p, n, s_from):
 
 def record_all():
     for k, f in PATCH.items():
-        setattr(lib, k, f); setattr(P, k, f)
-    P.cyl = cyl_rec
+        setattr(lib, k, f); setattr(P, k, f); setattr(SM, k, f)       # SM: the spring post / fin pins are cut in spring_mount.py
+    P.cyl = cyl_rec; SM.cyl = cyl_rec
     out, cyls = {}, {}
     for name, (fn, link, qty) in P.PARTS.items():
         REC.clear(); CYL.clear()

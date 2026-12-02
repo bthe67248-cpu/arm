@@ -197,3 +197,32 @@ JOINT_LIMITS = {'yaw': (-115, 115),    # forearm clears the mast; less cable win
 # ---------------- mass model ----------------
 PLA_DENSITY = 1.24e-3   # g/mm^3
 # printed-part mass: see mass.py (walls + skins solid, 30-50 % infill)
+
+# ---------------- shoulder counterbalance spring (v2-spring) ----------------
+# Extension spring between a post on the turntable (anchor A, yaw frame, x forward / z up FROM THE SHOULDER AXIS) and a fin on the
+# elbow cradle (anchor B, upper-arm frame). Pins are M3x12 socket head screws along y into captive M3 nuts; the spring hooks sit in a 2.6 mm slot
+# between the two cheeks. Several holes per anchor so a kit spring of unknown k / F0 can be fitted: v2_reports/spring.md has the pick table.
+# Spring law (pin centre to pin centre length L): F = F0 + k (L - Lf - PIN_D), valid for L >= Lf + PIN_D (hooks inside diameter Lf).
+# SPRING = the nominal spring + the hole pair used by default in the sim / control code (sim/spring.json is written from this).
+SPRING_PIN_D = 3.0
+SPRING_A_HOLES = [(-24.8, 40.0)]                                 # post hole (x, z above the shoulder axis); one only: the hook of a second hole would sweep through the first one's boss
+SPRING_B_HOLES = [(83.0, 46.0), (88.0, 38.0), (92.0, 28.0)]     # fin holes (upper-arm frame x along the arm, z up), see v2_reports/spring.md for which one to use
+SPRING = dict(k=0.13, F0=2.1, Lf=42.0, d_wire=0.9, OD=15.0, coils=17.5, hook_len=14.2,   # k N/mm, F0 N, Lf mm (inside the hooks)
+              A=0, B=1,                                                               # default holes (indices into the lists above)
+              )
+SPRING_G = 4.3              # spring mass (g): 17.5 coils of 0.9 mm music wire, OD 15, plus two hooks
+SPRING_SLOT = 2.6           # slot between the two cheeks (0.9-1.2 mm wire hook, loop and transition 2 wires thick)
+SPRING_CHEEK_HEAD = 4.0     # head-side cheek (the M3 head sits on its outer face)
+SPRING_CHEEK_NUT = 6.0      # nut-side cheek: captive nut 2.6 mm from the slot face, tip ends inside, hole runs through
+SPRING_NUT_U = 2.6          # slot face -> nut centre
+
+
+def spring_setup(k=None, F0=None, Lf=None, ia=None, ib=None):
+    """The spring in use as one dict (mm, N): anchors A (yaw frame, from the shoulder axis) and B (upper-arm frame), k N/mm, F0 N, Lf mm, pin diameter,
+    F_base = F0 - k (Lf + PIN_D) so that F = F_base + k L for pin-centre distance L >= Lf + PIN_D.  Defaults = the nominal spring in SPRING."""
+    S = SPRING
+    k = S['k'] if k is None else k; F0 = S['F0'] if F0 is None else F0; Lf = S['Lf'] if Lf is None else Lf
+    ia = S['A'] if ia is None else ia; ib = S['B'] if ib is None else ib
+    return dict(k=k, F0=F0, Lf=Lf, pin_d=SPRING_PIN_D, A=list(SPRING_A_HOLES[ia]), B=list(SPRING_B_HOLES[ib]),
+                F_base=F0 - k * (Lf + SPRING_PIN_D), L_slack=Lf + SPRING_PIN_D, A_holes=[list(h) for h in SPRING_A_HOLES],
+                B_holes=[list(h) for h in SPRING_B_HOLES], A_index=ia, B_index=ib)

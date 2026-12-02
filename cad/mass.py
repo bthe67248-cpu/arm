@@ -59,6 +59,18 @@ BOUGHT = {
     'm3x12_16_screw':       (1.1, 'steel M3x12..16 socket head, calculated'),
     'm3x12_alu_screw':      (0.37, '7075 aluminium M3x12 socket head, calculated (2.81 g/cm3, about a third of steel)'),
     'm3_nut':               (0.4, 'steel M3 hex nut DIN 934, 5.5 AF x 2.4, calculated'),
+    'shoulder_spring':      (None, 'music wire extension spring, computed from the wire length by spring_mass_g() (7.85 g/cm^3)'),
     'servo_lead_150mm':     (2.0, 'estimate: 3 x 26 AWG x 150 mm + two 2.0 mm housings'),
     'cam_power_pair_per_m': (12.0, 'two 22 AWG silicone wires, ~6 g/m each (typical listings); 5 V feed to the camera stack'),
 }
+
+
+def spring_mass_g(d=0.9, OD=15.0, coils=17.5, hook_straight=10.0):
+    """Extension spring from its wire length: pi * D * (active coils + 2 hook turns) + two straight hook legs; steel wire 7.85 g/cm^3."""
+    D = OD - d
+    L = math.pi * D * (coils + 2.0) + 2 * hook_straight          # mm of wire
+    return 7.85e-3 * math.pi * (d / 2) ** 2 * L, L
+
+
+_g, _L = spring_mass_g()
+BOUGHT['shoulder_spring'] = (round(_g, 2), f'computed: {_L:.0f} mm of 0.9 mm music wire (OD 15, 17.5 coils + hooks) x 7.85 g/cm^3')

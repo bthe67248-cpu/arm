@@ -18,9 +18,10 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 |---|---|---|
 | M2×6 countersunk | 72 | All servo case and horn screws, one kind: turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 12, upper arm plates 8, forearm plates 8, gripper frame 8, left finger 4, horn coupler 4, yaw servo case 4 (driven up from under the block) |
 | M2×6 any head (self-tappers fine) | 4 | OV5647 camera board |
-| M3×12 socket head, steel | 12 | Tower to block 4, mast clamp 2, mast corner 4, A010 holder 2 (the tower and clamp pair follow the base redesign) |
+| M3×12 socket head, steel | 14 | Tower to block 4, mast clamp 2, mast corner 4, A010 holder 2 (the tower and clamp pair follow the base redesign), shoulder spring pins 2 (steel, not aluminium: the spring hook turns on the shank) |
 | M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
-| M3 hex nut | 30 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2 |
+| M3 hex nut | 32 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, spring pins 2 (turntable post 1, elbow cradle fin 1) |
+| Shoulder counterbalance spring, extension, music wire | 1 (buy 3 to 5 to choose from) | Ø0.9 wire, Ø15 outside, 42 mm free length inside the hooks, about 17.5 coils, k about 0.13 N/mm, initial tension about 2.1 N. Full spec, the range the three fin holes cover and the trimming steps: `v2_reports/spring.md` |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
 | 608ZZ bearing | 2 | Yaw tower |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
@@ -29,7 +30,7 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 The block needs no screws to the table: it is heavy and sits on the four feet.
 
-The yaw shaft nut is counted in its own row, not in the 30 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
+The yaw shaft nut is counted in its own row, not in the 32 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
 
 ## Tools
 
