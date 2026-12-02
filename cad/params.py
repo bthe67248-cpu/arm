@@ -82,8 +82,8 @@ SHAFT = dict(z_bot=rel(34.0), body_top=rel(40.0), body_d=19.0, notch_h=4.5, notc
 SPACER_608 = dict(od=11.5, id=8.2, L=4.0)   # same as the 4 mm lip, so the bolt clamps the inner races without preload
 TURNTABLE = dict(ring=(rel(60.0), rel(61.0)), plate=(rel(61.0), rel(67.0)),
                  x=(-29.0, 14.0), half_w=29.0, socket_top=rel(64.5))
-PAD_H = 3.5                         # servo pads (clear the M3x30 bolt head)
-H_SHOULDER = TURNTABLE['plate'][1] + PAD_H + SERVO['W'] / 2   # 86.5
+H_SHOULDER = 102.0   # v3: shoulder axis height in the yaw frame (was 86.5 with servos on the turntable). Set by the gear: its teeth sweep straight
+                     # below the axis at q2 = 100, so axis - gear tip radius (25.5) must clear the yaw bolt head (top at z 74) by 1.5 mm (head top 75, 1 mm recess in the turntable)
 
 # ---------------- link lengths ----------------
 L2 = 110.0     # shoulder axis -> elbow axis
@@ -200,41 +200,30 @@ JOINT_LIMITS = {'yaw': (-115, 115),    # forearm clears the mast; less cable win
 PLA_DENSITY = 1.24e-3   # g/mm^3
 # printed-part mass: see mass.py (walls + skins solid, 30-50 % infill)
 
-# ---------------- shoulder counterbalance spring (v2-spring) ----------------
-# Extension spring between a post on the turntable (anchor A, yaw frame, x forward / z up FROM THE SHOULDER AXIS) and a fin on the
-# elbow cradle (anchor B, upper-arm frame). Pins are M3x12 socket head screws along y into captive M3 nuts; the spring hooks sit in a 2.6 mm slot
-# between the two cheeks. Several holes per anchor so a kit spring of unknown k / F0 can be fitted: v2_reports/spring.md has the pick table.
-# Spring law (pin centre to pin centre length L): F = F0 + k (L - Lf - PIN_D), valid for L >= Lf + PIN_D (hooks inside diameter Lf).
-# SPRING = the nominal spring + the hole pair used by default in the sim / control code (sim/spring.json is written from this).
-SPRING_PIN_D = 3.0
-SPRING_A_HOLES = [(-24.8, 40.0)]                                 # post hole (x, z above the shoulder axis); one only: the hook of a second hole would sweep through the first one's boss
-SPRING_B_HOLES = [(83.0, 46.0), (88.0, 38.0), (92.0, 28.0)]     # fin holes (upper-arm frame x along the arm, z up), see v2_reports/spring.md for which one to use
-SPRING = dict(k=0.13, F0=2.1, Lf=42.0, d_wire=0.9, OD=15.0, coils=17.5, hook_len=14.2,   # k N/mm, F0 N, Lf mm (inside the hooks)
-              A=0, B=1,                                                               # default holes (indices into the lists above)
-              )
-SPRING_G = 4.3              # spring mass (g): 17.5 coils of 0.9 mm music wire, OD 15, plus two hooks
-SPRING_SLOT = 2.6           # slot between the two cheeks (0.9-1.2 mm wire hook, loop and transition 2 wires thick)
-SPRING_CHEEK_HEAD = 4.0     # head-side cheek (the M3 head sits on its outer face)
-SPRING_CHEEK_NUT = 6.0      # nut-side cheek: captive nut 2.6 mm from the slot face, tip ends inside, hole runs through
-SPRING_NUT_U = 2.6          # slot face -> nut centre
-
-
-def spring_setup(k=None, F0=None, Lf=None, ia=None, ib=None):
-    """The spring in use as one dict (mm, N): anchors A (yaw frame, from the shoulder axis) and B (upper-arm frame), k N/mm, F0 N, Lf mm, pin diameter,
-    F_base = F0 - k (Lf + PIN_D) so that F = F_base + k L for pin-centre distance L >= Lf + PIN_D.  Defaults = the nominal spring in SPRING."""
-    S = SPRING
-    k = S['k'] if k is None else k; F0 = S['F0'] if F0 is None else F0; Lf = S['Lf'] if Lf is None else Lf
-    ia = S['A'] if ia is None else ia; ib = S['B'] if ib is None else ib
-    return dict(k=k, F0=F0, Lf=Lf, pin_d=SPRING_PIN_D, A=list(SPRING_A_HOLES[ia]), B=list(SPRING_B_HOLES[ib]),
-                F_base=F0 - k * (Lf + SPRING_PIN_D), L_slack=Lf + SPRING_PIN_D, A_holes=[list(h) for h in SPRING_A_HOLES],
-                B_holes=[list(h) for h in SPRING_B_HOLES], A_index=ia, B_index=ib)
-
 # ---------------- shoulder 2:1 spur reduction (v3: replaces the counterbalance spring) ----------------
 # Both shoulder servos drive ONE pinion, one from each end, through torque-only dog couplings (like the yaw horn coupler),
-# so the servo shafts carry no side load. The pinion and the upper-arm gear each turn on two 608 bearings in the turntable.
-# Servo angle = -SH_RATIO * shoulder angle + offset (the pinion turns the opposite way to the gear).
-# The CAD pass owns the numbers below (it may change them); sim / control code must read them from here, never hard-code them.
+# so the servo shafts carry no side load. The pinion and the upper-arm gear each turn on two 608 bearings held in two inner
+# walls of the turntable (|y| 5.5 .. 15.9), clamped by one cap per wall. Servo angle = -SH_RATIO * (q2 - SH_Q2_TIMING) + SH_SERVO_MID
+# (the pinion turns the opposite way to the gear). sim / control code must read these numbers from here, never hard-code them.
 SH_RATIO = 2.0                                    # servo turns per shoulder turn
 SH_GEAR = dict(m=1.5, z_pinion=16, z_gear=32, face=10.0, backlash=0.15, pa_deg=20.0)
 SH_CENTER_DIST = SH_GEAR['m'] * (SH_GEAR['z_pinion'] + SH_GEAR['z_gear']) / 2   # 36 mm, pinion axis behind the shoulder axis
 SH_PINION_X = -SH_CENTER_DIST                     # pinion axis x in the yaw frame (z = H_SHOULDER)
+SH_Q2_TIMING = 42.5                               # deg: the pose at which the marked pinion tooth meets the marked gear gap (middle of -15..100)
+SH_SERVO_MID = 2048                               # servo count at that pose (nominal; the real zero is read once, see v3_reports/shoulder.md)
+SH_GEAR_ARC = (58.75, 216.25)                       # upper-arm gear: teeth span these angles in the upper-arm frame (from +x toward +z); mesh angle = 180 - q2
+# y layout, |y| (mm), same on both sides
+SH_Y = dict(body=5.0,            # pinion / gear face half width (face 10)
+            wall_in=5.5,         # inner face of each bearing wall (0.5 clear of the gear faces)
+            rim_in=7.1,          # bearing pocket starts (rim 5.5..7.1 holds the outer race inboard)
+            brg_out=14.3,        # pocket ends (7.2 wide for a 7.0 bearing)
+            wall_out=15.9,       # outer rim 14.3..15.9, outer face of the bearing wall
+            boss_out=16.3,       # end hub / plate boss starts here (0.4 clear of the wall)
+            collar_in=16.3, collar_out=21.8,    # pinion end hub: 5.5 mm collar, notches on its outer face
+            cpl_in=22.1,         # horn coupler disc inner face (0.3 above the collar), disc 4.0, horn 3.0
+            case_face=29.1,      # servo case horn-side face = outer face of the servo mount plate
+            mount_in=26.6)       # inner face of the servo mount plate (2.5 thick)
+SH_SERVO_C = SH_Y['case_face'] + HALF_T           # 40.6: servo centre |y|
+SH_WALL_X = (-54.0, 18.5)                         # x extent of the bearing walls and caps
+SH_CAP_T = 13.5                                   # cap height above the split plane z = H_SHOULDER
+SH_BOLTS_X = (15.2, -18.0, -50.7)                 # cap screws (M3x12 into captive nuts in the wall)

@@ -27,8 +27,21 @@ PRINT_ROT = {
     'bearing_spacer': (np.eye(3), 'standing'),
     'top_washer': (np.eye(3), 'flat'),
     'turntable': (np.eye(3), 'plate down'),
-    'upper_arm_plate_L': (R_axis((1, 0, 0), 90), 'flat on its inner face'),
-    'upper_arm_plate_R': (R_axis((1, 0, 0), -90), 'flat on its inner face'),
+    'upper_arm_plate_L': (R_axis((1, 0, 0), -90), 'flat on its OUTER face, the round boss with its D socket standing up (no supports)'),
+    'upper_arm_plate_R': (R_axis((1, 0, 0), 90), 'flat on its OUTER face, the round boss with its D socket standing up (no supports)'),
+    'shoulder_cap_L': (R_axis((1, 0, 0), 180), 'upside down: top face (screw heads) on the bed, half-bores open upward'),
+    'shoulder_cap_R': (R_axis((1, 0, 0), 180), 'upside down: top face (screw heads) on the bed, half-bores open upward'),
+    'pinion': (R_axis((1, 0, 0), 90), 'gear disc flat (the face with the timing groove up), no supports'),
+    'pinion_stub_L': (R_axis((1, 0, 0), 90), 'standing on its key end, no supports (print 2: L and R are the same print)'),
+    'pinion_stub_R': (R_axis((1, 0, 0), -90), 'standing on its key end, no supports (same print as _L)'),
+    'pinion_hub_L': (R_axis((1, 0, 0), -90), 'collar (notched face) down on the bed, boss and D socket up (print 2: same print as _R)'),
+    'pinion_hub_R': (R_axis((1, 0, 0), 90), 'collar (notched face) down on the bed, boss and D socket up (same print as _L)'),
+    'shoulder_coupler_L': (R_axis((1, 0, 0), -90), 'disc down, dogs up (print 2: same print as _R)'),
+    'shoulder_coupler_R': (R_axis((1, 0, 0), 90), 'disc down, dogs up (same print as _L)'),
+    'shoulder_gear': (R_axis((1, 0, 0), 90), 'gear sector flat (the face with the timing groove up), no supports'),
+    'shoulder_stub_L': (R_axis((1, 0, 0), 90), 'standing on its key end, no supports (print 2: same print as _R)'),
+    'shoulder_stub_R': (R_axis((1, 0, 0), -90), 'standing on its key end, no supports (same print as _L)'),
+    'sh_spacer': (R_axis((1, 0, 0), 90), 'flat (print 4)'),
     'upper_arm_spacer': (np.eye(3), 'as modelled'),
     'elbow_cradle': (np.eye(3), 'floor down'),
     'forearm_plate_L': (R_axis((1, 0, 0), 90), 'flat on its inner face'),
@@ -74,8 +87,13 @@ def export_all():
     T = A.fk([0, math.radians(90), math.radians(-90), 0, 0, 0])
     asm = cq.Assembly(name='robot_arm_home')
     for name, (fn, link, qty) in P.PARTS.items():
+        if link == 'none':
+            continue
         shp = transform(fn(), T[link][:3, :3], T[link][:3, 3])
         asm.add(shp, name=name, color=cq.Color(0.85, 0.55, 0.15, 1.0))
+    for name, link, xc, y0 in P.SPACERS:
+        shp = transform(P.PARTS['sh_spacer'][0](), np.eye(3), (xc, y0, 0.0))
+        asm.add(transform(shp, T[link][:3, :3], T[link][:3, 3]), name=name, color=cq.Color(0.85, 0.55, 0.15, 1.0))
     for name, (fr, link) in P.SERVOS.items():
         shp = transform(servo_dummy(fr), T[link][:3, :3], T[link][:3, 3])
         asm.add(shp, name='servo_' + name, color=cq.Color(0.15, 0.15, 0.18, 1.0))

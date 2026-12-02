@@ -11,7 +11,9 @@ PLA_DENSITY = 1.24e-3        # g/mm^3, PLA
 WALL_MM = 1.2                # 3 perimeters x 0.4 mm nozzle (recommended print setting)
 SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
-SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
+SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
+               'pinion': 1.0, 'shoulder_gear': 1.0, 'pinion_stub_L': 1.0, 'pinion_stub_R': 1.0, 'shoulder_stub_L': 1.0, 'shoulder_stub_R': 1.0,
+               'pinion_hub_L': 1.0, 'pinion_hub_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0, 'sh_spacer': 1.0}   # v3 shoulder drive parts: printed solid (gear teeth, keys, dogs)   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g)
 
 
 def R_axis(axis, deg):
@@ -22,7 +24,13 @@ def R_axis(axis, deg):
 
 # same print orientations as build.py (kept here so the sim does not need cadquery)
 PRINT_R = {
-    'upper_arm_plate_L': R_axis((1, 0, 0), 90), 'upper_arm_plate_R': R_axis((1, 0, 0), -90),
+    'upper_arm_plate_L': R_axis((1, 0, 0), -90), 'upper_arm_plate_R': R_axis((1, 0, 0), 90),
+    'shoulder_cap_L': R_axis((1, 0, 0), 180), 'shoulder_cap_R': R_axis((1, 0, 0), 180),
+    'pinion': R_axis((1, 0, 0), 90), 'shoulder_gear': R_axis((1, 0, 0), 90), 'sh_spacer': R_axis((1, 0, 0), 90),
+    'pinion_stub_L': R_axis((1, 0, 0), 90), 'pinion_stub_R': R_axis((1, 0, 0), -90),
+    'shoulder_stub_L': R_axis((1, 0, 0), 90), 'shoulder_stub_R': R_axis((1, 0, 0), -90),
+    'pinion_hub_L': R_axis((1, 0, 0), -90), 'pinion_hub_R': R_axis((1, 0, 0), 90),
+    'shoulder_coupler_L': R_axis((1, 0, 0), -90), 'shoulder_coupler_R': R_axis((1, 0, 0), 90),
     'forearm_plate_L': R_axis((1, 0, 0), 90), 'forearm_plate_R': R_axis((1, 0, 0), -90),
     'gripper_frame': R_axis((0, 1, 0), -90), 'gripper_cover': np.eye(3),
     'mast_corner': R_axis((1, 0, 0), 135), 'a010_holder': R_axis((1, 0, 0), 135),
@@ -59,18 +67,6 @@ BOUGHT = {
     'm3x12_16_screw':       (1.1, 'steel M3x12 socket head, calculated (older name, the tower and mast screws are M3x12 now)'),
     'm3x12_alu_screw':      (0.37, '7075 aluminium M3x12 socket head, calculated (2.81 g/cm3, about a third of steel)'),
     'm3_nut':               (0.4, 'steel M3 hex nut DIN 934, 5.5 AF x 2.4, calculated'),
-    'shoulder_spring':      (None, 'music wire extension spring, computed from the wire length by spring_mass_g() (7.85 g/cm^3)'),
     'servo_lead_150mm':     (2.0, 'estimate: 3 x 26 AWG x 150 mm + two 2.0 mm housings'),
     'cam_power_pair_per_m': (12.0, 'two 22 AWG silicone wires, ~6 g/m each (typical listings); 5 V feed to the camera stack'),
 }
-
-
-def spring_mass_g(d=0.9, OD=15.0, coils=17.5, hook_straight=10.0):
-    """Extension spring from its wire length: pi * D * (active coils + 2 hook turns) + two straight hook legs; steel wire 7.85 g/cm^3."""
-    D = OD - d
-    L = math.pi * D * (coils + 2.0) + 2 * hook_straight          # mm of wire
-    return 7.85e-3 * math.pi * (d / 2) ** 2 * L, L
-
-
-_g, _L = spring_mass_g()
-BOUGHT['shoulder_spring'] = (round(_g, 2), f'computed: {_L:.0f} mm of 0.9 mm music wire (OD 15, 17.5 coils + hooks) x 7.85 g/cm^3')

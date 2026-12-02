@@ -88,42 +88,224 @@
   "qty": 1,
   "print": "plate down",
   "bbox_mm": [
-   51.0,
-   58.0,
-   65.5
+   83.0,
+   61.0,
+   47.0
   ],
-  "solid_cc": 31.91,
-  "est_mass_g_30pct": 25.6,
-  "est_mass_g_50pct": 29.6,
-  "solid_fraction": 0.49
+  "solid_cc": 82.58,
+  "est_mass_g_30pct": 59.1,
+  "est_mass_g_50pct": 71.5,
+  "solid_fraction": 0.4
+ },
+ "shoulder_cap_L": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "upside down: top face (screw heads) on the bed, half-bores open upward",
+  "bbox_mm": [
+   72.5,
+   10.4,
+   13.5
+  ],
+  "solid_cc": 6.28,
+  "est_mass_g_30pct": 6.8,
+  "est_mass_g_50pct": 7.1,
+  "solid_fraction": 0.81
+ },
+ "shoulder_cap_R": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "upside down: top face (screw heads) on the bed, half-bores open upward",
+  "bbox_mm": [
+   72.5,
+   10.4,
+   13.5
+  ],
+  "solid_cc": 6.28,
+  "est_mass_g_30pct": 6.8,
+  "est_mass_g_50pct": 7.1,
+  "solid_fraction": 0.81
+ },
+ "pinion": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "gear disc flat (the face with the timing groove up), no supports",
+  "bbox_mm": [
+   27.0,
+   27.0,
+   10.0
+  ],
+  "solid_cc": 3.86,
+  "est_mass_g_30pct": 4.8,
+  "est_mass_g_50pct": 4.8,
+  "solid_fraction": 0.73
+ },
+ "pinion_stub_L": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "standing on its key end, no supports (print 2: L and R are the same print)",
+  "bbox_mm": [
+   8.0,
+   8.0,
+   20.2
+  ],
+  "solid_cc": 0.96,
+  "est_mass_g_30pct": 1.2,
+  "est_mass_g_50pct": 1.2,
+  "solid_fraction": 0.71
+ },
+ "pinion_stub_R": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "standing on its key end, no supports (same print as _L)",
+  "bbox_mm": [
+   8.0,
+   8.0,
+   20.2
+  ],
+  "solid_cc": 0.96,
+  "est_mass_g_30pct": 1.2,
+  "est_mass_g_50pct": 1.2,
+  "solid_fraction": 0.71
+ },
+ "pinion_hub_L": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "collar (notched face) down on the bed, boss and D socket up (print 2: same print as _R)",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   7.6
+  ],
+  "solid_cc": 1.25,
+  "est_mass_g_30pct": 1.5,
+  "est_mass_g_50pct": 1.5,
+  "solid_fraction": 0.94
+ },
+ "pinion_hub_R": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "collar (notched face) down on the bed, boss and D socket up (same print as _L)",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   7.6
+  ],
+  "solid_cc": 1.25,
+  "est_mass_g_30pct": 1.5,
+  "est_mass_g_50pct": 1.5,
+  "solid_fraction": 0.94
+ },
+ "shoulder_coupler_L": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "disc down, dogs up (print 2: same print as _R)",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   8.0
+  ],
+  "solid_cc": 1.02,
+  "est_mass_g_30pct": 1.3,
+  "est_mass_g_50pct": 1.3,
+  "solid_fraction": 1.0
+ },
+ "shoulder_coupler_R": {
+  "link": "pinion",
+  "qty": 1,
+  "print": "disc down, dogs up (same print as _L)",
+  "bbox_mm": [
+   19.0,
+   19.0,
+   8.0
+  ],
+  "solid_cc": 1.02,
+  "est_mass_g_30pct": 1.3,
+  "est_mass_g_50pct": 1.3,
+  "solid_fraction": 1.0
+ },
+ "shoulder_gear": {
+  "link": "upper",
+  "qty": 1,
+  "print": "gear sector flat (the face with the timing groove up), no supports",
+  "bbox_mm": [
+   37.0,
+   38.9,
+   10.0
+  ],
+  "solid_cc": 8.04,
+  "est_mass_g_30pct": 10.0,
+  "est_mass_g_50pct": 10.0,
+  "solid_fraction": 0.5
+ },
+ "shoulder_stub_L": {
+  "link": "upper",
+  "qty": 1,
+  "print": "standing on its key end, no supports (print 2: same print as _R)",
+  "bbox_mm": [
+   8.0,
+   8.0,
+   29.5
+  ],
+  "solid_cc": 1.26,
+  "est_mass_g_30pct": 1.6,
+  "est_mass_g_50pct": 1.6,
+  "solid_fraction": 0.75
+ },
+ "shoulder_stub_R": {
+  "link": "upper",
+  "qty": 1,
+  "print": "standing on its key end, no supports (same print as _L)",
+  "bbox_mm": [
+   8.0,
+   8.0,
+   29.5
+  ],
+  "solid_cc": 1.26,
+  "est_mass_g_30pct": 1.6,
+  "est_mass_g_50pct": 1.6,
+  "solid_fraction": 0.75
+ },
+ "sh_spacer": {
+  "link": "none",
+  "qty": 4,
+  "print": "flat (print 4)",
+  "bbox_mm": [
+   11.0,
+   11.0,
+   2.2
+  ],
+  "solid_cc": 0.09,
+  "est_mass_g_30pct": 0.1,
+  "est_mass_g_50pct": 0.1,
+  "solid_fraction": 1.0
  },
  "upper_arm_plate_L": {
   "link": "upper",
   "qty": 1,
-  "print": "flat on its inner face",
+  "print": "flat on its OUTER face, the round boss with its D socket standing up (no supports)",
   "bbox_mm": [
    102.8,
    24.0,
-   4.0
+   17.2
   ],
-  "solid_cc": 7.61,
-  "est_mass_g_30pct": 7.1,
-  "est_mass_g_50pct": 7.8,
-  "solid_fraction": 0.65
+  "solid_cc": 10.6,
+  "est_mass_g_30pct": 9.2,
+  "est_mass_g_50pct": 10.3,
+  "solid_fraction": 0.58
  },
  "upper_arm_plate_R": {
   "link": "upper",
   "qty": 1,
-  "print": "flat on its inner face",
+  "print": "flat on its OUTER face, the round boss with its D socket standing up (no supports)",
   "bbox_mm": [
    102.8,
    24.0,
-   4.0
+   17.2
   ],
-  "solid_cc": 7.61,
-  "est_mass_g_30pct": 7.1,
-  "est_mass_g_50pct": 7.8,
-  "solid_fraction": 0.65
+  "solid_cc": 10.6,
+  "est_mass_g_30pct": 9.2,
+  "est_mass_g_50pct": 10.3,
+  "solid_fraction": 0.58
  },
  "upper_arm_spacer": {
   "link": "upper",
@@ -146,12 +328,12 @@
   "bbox_mm": [
    46.5,
    59.0,
-   64.0
+   24.0
   ],
-  "solid_cc": 23.06,
-  "est_mass_g_30pct": 22.7,
-  "est_mass_g_50pct": 24.4,
-  "solid_fraction": 0.71
+  "solid_cc": 16.64,
+  "est_mass_g_30pct": 16.3,
+  "est_mass_g_50pct": 17.5,
+  "solid_fraction": 0.7
  },
  "forearm_plate_L": {
   "link": "fore",

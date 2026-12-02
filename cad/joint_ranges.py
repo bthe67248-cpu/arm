@@ -4,7 +4,7 @@ import numpy as np
 from assembly import *
 
 M = load_meshes()
-LINK_ORDER = ['base', 'yaw', 'upper', 'fore', 'wrist', 'roll', 'jaw', 'jaw2']
+LINK_ORDER = ['base', 'yaw', 'pinion', 'upper', 'fore', 'wrist', 'roll', 'jaw', 'jaw2']
 
 
 def hits_between(pm, moving_links):

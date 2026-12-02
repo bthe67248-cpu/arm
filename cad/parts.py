@@ -4,21 +4,20 @@ import numpy as np
 import cadquery as cq
 from params import *
 from lib import *
-import spring_mount as SM
+import shoulder as SHD
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 NX, NY, NZ = (-1, 0, 0), (0, -1, 0), (0, 0, -1)
 
 # ---------------- servo frames (in the frame of the link that HOLDS the servo case) ----------------
 FR_YAW = Frame((0, 0, YAW_SERVO_MID), Y=X, Z=Z)                      # base frame
-FR_SH = [Frame((0, s * PAIR_C, H_SHOULDER), Y=X, Z=(0, s, 0)) for s in (1, -1)]   # yaw-link frame
+FR_SH = [Frame((SH_PINION_X, s * SH_SERVO_C, H_SHOULDER), Y=X, Z=(0, -s, 0)) for s in (1, -1)]   # yaw-link frame: horns face INWARD (toward y = 0), cases behind the pinion axis
 FR_EL = [Frame((L2, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]           # upper-arm frame
 FR_WR = Frame((L3, 0, 0), Y=X, Z=Y)                                   # forearm frame
 FR_ROLL = Frame((ROLL_MID_X, 0, 0), Y=Z, Z=X)                         # wrist frame
 FR_GRIP = Frame((PIVOT_L[0], PIVOT_L[1], GRIP_SERVO_Z), Y=X, Z=Z)    # roll frame: axis up, case toward the roll horn
 
 # same servos seen from the link that is driven by their horns
-FR_SH_U = [Frame((0, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]    # upper-arm frame
 FR_EL_F = [Frame((0, s * PAIR_C, 0), Y=X, Z=(0, s, 0)) for s in (1, -1)]    # forearm frame
 FR_WR_W = Frame((0, 0, 0), Y=X, Z=Y)                                         # wrist frame
 FR_ROLL_R = Frame((-HORN_FACE, 0, 0), Y=Z, Z=X)                              # roll frame
@@ -180,32 +179,46 @@ def top_washer():
 
 
 def turntable():
-    tt = TURNTABLE
-    p0, p1 = tt['plate']; hw = tt['half_w']; x0, x1 = tt['x']
-    zt = p1
-    adds = [rrect_xy(x0, x1, -hw, hw, p0, p1, 4.0)]
-    for s in (1, -1):
-        adds.append(box((-13.0, min(s * 3.5, s * PAIR_CASE_OUT), zt - 0.01), (9.5, max(s * 3.5, s * PAIR_CASE_OUT), zt + PAD_H)))
-        yin, yout = s * PAIR_CASE_OUT, s * (PAIR_CASE_OUT + WALL_T)
-        adds.append(box((-27.5, min(yin, yout), p0), (11.5, max(yin, yout), H_SHOULDER + 12.0)))
-    adds.append(box((SM.WALL_REAR, -hw, p0), (-25.0, hw, H_SHOULDER + 3.5)))     # back wall, now to the plate's rear edge: foot of the spring post
-    pa, pc = SM.post()
-    adds += pa
-    cuts = list(pc)
-    # hub: double-D socket and bolt hole
+    """v3 turntable: plate on the yaw bearing + two bearing walls (|y| 5.5 .. 15.9, half-bores for the pinion and gear bearings, captive nuts for the caps)
+    + two servo mount plates (|y| 26.6 .. 29.1, the shoulder servos hang outside them with their horns pointing inward) + ribs."""
+    tt = TURNTABLE; s = SH_Y; H = H_SHOULDER
+    p0, p1 = tt['plate']; zt = p1
+    xa, xb = SH_WALL_X
+    PX = (-64.0, 19.0); PHW = 30.5
+    adds = [rrect_xy(PX[0], PX[1], -PHW, PHW, p0, p1, 4.0)]
+    cuts = []
+    for sg in (1, -1):
+        wy = sorted((sg * s['wall_in'], sg * s['wall_out']))
+        adds.append(box((xa, wy[0], p0), (xb, wy[1], H)))                                  # bearing wall, top = split plane
+        my = sorted((sg * s['mount_in'], sg * s['case_face']))
+        adds.append(box((-63.0, my[0], p0), (-23.5, my[1], H + 12.0)))                     # servo mount plate
+        ry = sorted((sg * (s['wall_out'] - 0.5), sg * (s['mount_in'] + 0.5)))
+        adds.append(box((-45.0, ry[0], p0), (-41.0, ry[1], H - 11.0)))                     # ribs stay below the hub / coupler discs (r 9.5)
+        adds.append(box((-33.0, ry[0], p0), (-23.5, ry[1], H - 11.0)))                     # low rib under the case screws
+        adds.append(box((-62.0, ry[0], p0), (-52.0, ry[1], H - 11.0)))
+        cuts += SHD.bearing_bores(sg, 0.0) + SHD.bearing_bores(sg, SH_PINION_X)
+        yc = sg * (s['wall_in'] + s['wall_out']) / 2
+        for x in SH_BOLTS_X:                                                               # cap screws: captive nut under the split plane, slides in from the outer face
+            cuts.append(cyl((x, yc, H + 1.0), NZ, M3_CLEAR / 2, 6.5))
+            cuts += m3_nut_slot((x, yc, H - 1.6), NZ, (0, sg, 0), s['wall_out'] - abs(yc))
+        fr = FR_SH[0 if sg > 0 else 1]
+        cuts.append(cyl((SH_PINION_X, sg * (s['mount_in'] - 1.0), H), (0, sg, 0), 17.0 / 2, 2.5 + 2.0))   # horn clearance
+        for (hx, hy) in SERVO['holes']:                                                    # M2x6 countersunk into the case from the inner face
+            pw = fr.p(hx, hy, HALF_T)
+            cuts += m2_csk((pw[0], sg * s['mount_in'], pw[2]), (0, -sg, 0), 2.5)
+    # hub: double-D socket and bolt hole (as v2); the bolt head sits 1 mm below the plate top so the gear can sweep over it
     dsock = cyl((0, 0, p0 - 0.1), Z, 8.25 / 2, tt['socket_top'] - p0 + 0.1)
     dsock = dsock.intersect(box((-SHAFT['d_flat'] / 2 - 0.1, -6, tt['ring'][0] - 1), (SHAFT['d_flat'] / 2 + 0.1, 6, tt['socket_top'] + 1)))
     cuts.append(dsock)
     fl = SHAFT['d_flat'] / 2 + 0.1
     cuts += [d_prism(8.25 / 2, fl, p0 - 0.1, p0 + 0.2, 0.3), d_prism(8.25 / 2, fl, p0 + 0.19, p0 + 0.4, 0.15)]   # elephant-foot relief on the bed side
     cuts.append(cyl((0, 0, tt['ring'][0] - 1), Z, M3_CLEAR / 2, 20))
-    for fr in FR_SH:
-        cuts += horn_clear(fr, +1, WALL_T)
-        cuts += case_screws(fr, +1, WALL_T)
-    for s in (1, -1):     # plug / cable notches under the back of each shoulder servo; the back wall above is arched at 45 deg (10 mm flat) so it needs no bridge
-        pts = [(s * 5, p0 - 1), (s * 25, p0 - 1), (s * 25, zt + 0.5), (s * 20, zt + 5.5), (s * 10, zt + 5.5), (s * 5, zt + 0.5)]
-        cuts.append(prism_yz(pts, x0 - 1, -13.0))
+    cuts.append(cyl((0, 0, zt - 1.0), Z, M3_HEAD_CB / 2, 3.0))
     return build(adds, cuts)
+
+
+def shoulder_cap(side):
+    return SHD.bearing_cap(side)
 
 
 # =====================================================================================
@@ -221,13 +234,13 @@ def yoke_nut(x, s, zz, x_face):
     return cuts
 
 
-def link_plate(side, L, fr_horn, spacer_x):
+def link_plate(side, L, fr_horn, spacer_x, extra_adds=(), extra_cuts=()):
     y0, y1 = (YOKE_IN, YOKE_OUT) if side > 0 else (-YOKE_OUT, -YOKE_IN)
     xe = L + BLOCK_SCREW_X
     adds = [slot_plate_xz([(0, 0, HUB_R), (xe, 0, LINK_H / 2)], y0, y1)]
     yo = y1 if side > 0 else y0
     n = (0, side, 0)
-    cuts = horn_pattern_csk(fr_horn, +1, YOKE_T)
+    cuts = horn_pattern_csk(fr_horn, +1, YOKE_T) if fr_horn is not None else []
     for xx in (xe, spacer_x + 5.0):
         for zz in (5.0, -5.0):
             cuts += m3_cb((xx, yo, zz), n, YOKE_T, cb=0)
@@ -235,11 +248,19 @@ def link_plate(side, L, fr_horn, spacer_x):
     for (a, b) in ((HUB_R + 6, spacer_x - 6), (spacer_x + 16, xe - 9)):
         if b - a > 10:
             cuts.append(slot_plate_xz([(a, 0, 4.5), (b, 0, 4.5)], y0 - 1, y1 + 1))
-    return build(adds, cuts)
+    return build(adds + list(extra_adds), cuts + list(extra_cuts))
 
 
 def upper_arm_plate(side):
-    return link_plate(side, L2, FR_SH_U[0 if side > 0 else 1], SPACER_X0)
+    """v3: the plate no longer sits on a horn. A boss on its inner face (r 9, |y| 16.3 .. 29.5) carries a single-D socket that slides over the
+    gear's D end (|y| 14.2 .. 29.6); one M2x6 countersunk from the outer face holds it on. Prints on its OUTER face, boss up."""
+    s = SH_Y
+    ya, yb = sorted((side * s['boss_out'], side * YOKE_IN))
+    boss = SHD.cyl_y(0, 0, 9.0, ya, yb)
+    ys0, ys1 = sorted((side * (s['boss_out'] - 1.0), side * 29.75))
+    sock = SHD.prism_poly_y(SHD._dpoly(SHD.GEAR_D, 0.15), ys0, ys1)
+    csk = m2_csk((0, side * YOKE_OUT, 0), (0, side, 0), YOKE_OUT - 29.75)
+    return link_plate(side, L2, None, SPACER_X0, extra_adds=[boss], extra_cuts=[sock] + csk)
 
 
 def forearm_plate(side):
@@ -279,8 +300,7 @@ def pair_cradle(L, extra_adds=(), extra_cuts=()):
 
 
 def elbow_cradle():
-    fa, fc = SM.fin()
-    return pair_cradle(L2, extra_adds=fa, extra_cuts=fc)
+    return pair_cradle(L2)
 
 
 # =====================================================================================
@@ -572,6 +592,19 @@ PARTS = {
     'bearing_spacer': (bearing_spacer, 'yaw', 1),
     'top_washer': (top_washer, 'yaw', 1),
     'turntable': (turntable, 'yaw', 1),
+    'shoulder_cap_L': (lambda: shoulder_cap(+1), 'yaw', 1),
+    'shoulder_cap_R': (lambda: shoulder_cap(-1), 'yaw', 1),
+    'pinion': (SHD.pinion, 'pinion', 1),
+    'pinion_stub_L': (lambda: SHD.pinion_stub(False), 'pinion', 1),
+    'pinion_stub_R': (lambda: SHD.pinion_stub(True), 'pinion', 1),
+    'pinion_hub_L': (lambda: SHD.pinion_hub(False), 'pinion', 1),
+    'pinion_hub_R': (lambda: SHD.pinion_hub(True), 'pinion', 1),
+    'shoulder_coupler_L': (lambda: SHD.horn_coupler_sh(False), 'pinion', 1),
+    'shoulder_coupler_R': (lambda: SHD.horn_coupler_sh(True), 'pinion', 1),
+    'shoulder_gear': (SHD.gear_sector, 'upper', 1),
+    'shoulder_stub_L': (lambda: SHD.gear_stub(False), 'upper', 1),
+    'shoulder_stub_R': (lambda: SHD.gear_stub(True), 'upper', 1),
+    'sh_spacer': (SHD.sh_spacer, 'none', 4),       # four identical rings; placed by SPACERS below (the model of the part itself sits at y = 0..2.2)
     'upper_arm_plate_L': (lambda: upper_arm_plate(+1), 'upper', 1),
     'upper_arm_plate_R': (lambda: upper_arm_plate(-1), 'upper', 1),
     'upper_arm_spacer': (lambda: link_spacer(SPACER_X0), 'upper', 1),
@@ -598,3 +631,9 @@ SERVOS = {
     'wrist_roll': (FR_ROLL, 'wrist'),
     'gripper': (FR_GRIP, 'roll'),
 }
+
+
+# the four spacer rings (axis along y): (name, link, centre-x in that link, y0 of the ring). Pinion rings sit between the pinion face (|y| 5.0)
+# and the inner race (7.2); gear rings likewise on the shoulder axis.
+SPACERS = [('sh_spacer_pin_L', 'pinion', 0.0, SH_Y['body']), ('sh_spacer_pin_R', 'pinion', 0.0, -SH_Y['body'] - 2.2),
+           ('sh_spacer_gear_L', 'upper', 0.0, SH_Y['body']), ('sh_spacer_gear_R', 'upper', 0.0, -SH_Y['body'] - 2.2)]
