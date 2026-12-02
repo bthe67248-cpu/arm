@@ -35,4 +35,14 @@ for part, recs in H.items():
         bad += not ok
         tot += 1
         print(f"{part:14s} M3x12 seat->nut centre {seat:.2f}  tip past nut {past:.2f}  slot exit {s['open_len']:.2f} {'ok' if ok else 'BAD'}")
+# OV5647 board: M2x6 countersunk, head on the board side. The 90 deg-ish cone (r 1.9 -> 1.0 over 1.2 mm) seats where it fills the board hole.
+from params import CAM_SCREW as CS
+r_hole = CS['board_hole_d'] / 2
+head_above = 1.2 * (1.9 - r_hole) / 0.9                         # head top above the board face when the cone seats in the hole
+tip_below_board = 6.0 - head_above                              # tip depth under the board's top face
+in_plastic = tip_below_board - CS['board_t']                    # board 1.0, then the boss (3.0), then the plate (3.0)
+plate_left = CS['boss_h'] + CS['plate_t'] - in_plastic
+ok = 2.0 <= in_plastic <= CS['boss_h'] + CS['plate_t'] - 1.0
+bad += not ok
+print(f"OV5647 M2x6 csk x4: head {head_above:.2f} mm proud of the board, tip {in_plastic:.2f} mm into the printed mount, {plate_left:.2f} mm of plastic left under it {'ok' if ok else 'BAD'}")
 print('M2 screws', n2, 'M3 screws with nuts (this file)', tot, 'problems', bad)

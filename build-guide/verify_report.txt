@@ -1,125 +1,124 @@
 Build guide check (verify_guide.py)
-185 items, 35 steps, 53 meshes
+189 items, 37 steps, 53 meshes
 
 1  Every hole has its screw, every nut slot its nut and screw
-  102 screw holes in the CAD, 102 with exactly one screw
-  30 nut slots in the CAD, 30 with exactly one nut seated, flats along the slot, exactly one screw on its axis that goes through the nut and does not bottom out, the nut in first along a free path
-  screw tips past their nuts: 1.45 mm least (M3x8 socket head (m3x8_socket_3) in mast_corner), 2.60 mm most
-    M3x16 socket head (m3x16_socket_5) in base_block presses on 20 x 20 tube, 436 mm (mast): head 1.2 mm proud, tip 0.2 mm from it
-    M3x16 socket head (m3x16_socket_6) in base_block presses on 20 x 20 tube, 436 mm (mast): head 1.2 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_3) in mast_corner presses on 20 x 20 tube, 436 mm (mast): head 2.0 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_4) in mast_corner presses on 20 x 20 tube, 436 mm (mast): head 2.0 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_5) in mast_corner presses on 20 x 20 tube, 250 mm (boom): head 1.9 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_6) in mast_corner presses on 20 x 20 tube, 250 mm (boom): head 1.9 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_7) in a010_holder presses on 20 x 20 tube, 250 mm (boom): head 1.9 mm proud, tip 0.2 mm from it
-    M3x8 socket head (m3x8_socket_8) in a010_holder presses on 20 x 20 tube, 250 mm (boom): head 1.9 mm proud, tip 0.2 mm from it
+  104 screw holes in the CAD, 104 with exactly one screw (plus 2 spare spring-pin holes left empty on purpose)
+  32 nut slots in the CAD, 32 with exactly one nut seated, flats along the slot, exactly one screw on its axis that goes through the nut and does not bottom out, the nut in first along a free path
+  screw tips past their nuts: 1.40 mm least (M3x12 socket head, steel (m3x12_steel_1) in base_block), 2.25 mm most
+    M3x12 socket head, steel (m3x12_steel_7) in base_block presses on 20 x 20 tube, 436 mm (mast): head 1.2 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_8) in base_block presses on 20 x 20 tube, 436 mm (mast): head 1.2 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_9) in mast_corner presses on 20 x 20 tube, 436 mm (mast): head 1.0 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_10) in mast_corner presses on 20 x 20 tube, 436 mm (mast): head 1.0 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_11) in mast_corner presses on 20 x 20 tube, 250 mm (boom): head 0.9 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_12) in mast_corner presses on 20 x 20 tube, 250 mm (boom): head 0.9 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_13) in a010_holder presses on 20 x 20 tube, 250 mm (boom): head 0.9 mm proud, tip 0.2 mm from it
+    M3x12 socket head, steel (m3x12_steel_14) in a010_holder presses on 20 x 20 tube, 250 mm (boom): head 0.9 mm proud, tip 0.2 mm from it
   nut paths: largest overlap on the way in 0.00 mm3 (allowed 0.1)
 
 2  Fastener totals against the parts list
   (counts read from BOM.md, "Mechanical")
-    4 x M2x5 countersunk
-   36 x M2x5 pan head
-   36 x M2x6 countersunk
-   30 x M3 hex nut
+    6 x Foam tape pad
+   76 x M2x6 countersunk
+   32 x M3 hex nut
     1 x M3 nut (shaft bolt)
-    1 x M3 nyloc nut
-   16 x M3x12 socket head, aluminium
-    1 x M3x16 countersunk
-    6 x M3x16 socket head
+   18 x M3x12 socket head, aluminium
+   14 x M3x12 socket head, steel
     1 x M3x30 socket head
-    8 x M3x8 socket head
-    4 x Rubber foot 20 x 5
-  other items: Base block, Bearing tower, Horn coupler, Yaw shaft, Bearing spacer, Top washer, Turntable, Upper-arm plate, left, Upper-arm plate, right, Upper-arm spacer, Elbow cradle, Forearm plate, left, Forearm plate, right, Forearm spacer, Wrist cradle, Wrist bracket, Gripper frame, Gripper cover, Finger bushing, Finger, left (on the servo), Finger, right, Mast corner, A010 holder, 20 x 20 tube, 436 mm (mast), 20 x 20 tube, 250 mm (boom), 2 x 608 bearing, Servo 11, yaw, Servo 21, shoulder left, Servo 22, shoulder right, Servo 31, elbow left, Servo 32, elbow right, Servo 41, wrist pitch, Servo 51, wrist roll, Servo 61, gripper, Servo 41 horn, Servo 41 back horn, Grove Vision AI V2, XIAO ESP32, OV5647-62 camera, MaixSense A010
-  step parts lists: 185 entries for 185 items, each item listed once
+    1 x Shoulder spring
+  other items: Base block, Bearing tower, Horn coupler, Yaw shaft, Bearing spacer, Top washer, Turntable, Upper-arm plate, left, Upper-arm plate, right, Upper-arm spacer, Elbow cradle, Forearm plate, left, Forearm plate, right, Forearm spacer, Wrist cradle, Wrist bracket, Gripper frame, Gripper cover, Finger, left (on the servo), Finger, right, Mast corner, A010 holder, 20 x 20 tube, 436 mm (mast), 20 x 20 tube, 250 mm (boom), 2 x 608 bearing, Servo 11, yaw, Servo 21, shoulder left, Servo 22, shoulder right, Servo 31, elbow left, Servo 32, elbow right, Servo 41, wrist pitch, Servo 51, wrist roll, Servo 61, gripper, Servo 41 horn, Servo 41 back horn, Grove Vision AI V2, XIAO ESP32, OV5647-62 camera, MaixSense A010, 6 x Foam tape pad, Shoulder spring
+  step parts lists: 189 entries for 189 items, each item listed once
 
 3  Nothing passes through anything
-  seated overlaps: 112 pairs touch or overlap once built, 0 of them not a fastener in its own hole, a thread, or a press fit, by more than 1 mm3
-  step  1 Rear tower nuts into the block: 3 moves checked
+  seated overlaps: 113 pairs touch or overlap once built, 0 of them not a fastener in its own hole, a thread, or a press fit, by more than 1 mm3
+  step  1 Tower nuts into the base: 5 moves checked
   step  2 Yaw servo into the pocket: 1 moves checked
   step  3 Screw the yaw servo in from below: 5 moves checked
-  step  4 Rubber feet: 5 moves checked
+  step  4 Foam tape pads on the base: 7 moves checked
   step  5 Horn coupler: 5 moves checked
   step  6 Nut and shaft: 3 moves checked
   step  7 Bearings into the tower: 4 moves checked
-  step  8 Tower over the shaft: 7 moves checked
-  step  9 Turntable and bolt: 3 moves checked
+  step  8 Tower over the shaft: 5 moves checked
+  step  9 Turntable and bolt: 4 moves checked
   step 10 Shoulder servos: 10 moves checked
-  step 11 Upper arm: nuts: 10 moves checked
+  step 11 Upper arm: nuts: 11 moves checked
   step 12 Elbow servos into the cradle: 10 moves checked
   step 13 Left upper-arm plate: 5 moves checked
   step 14 Upper arm onto the shoulder: 5 moves checked
   step 15 Right upper-arm plate: 9 moves checked
-  step 16 Forearm: nuts: 10 moves checked
-  step 17 Wrist pitch servo: 11 moves checked
-  step 18 Left forearm plate: 5 moves checked
-  step 19 Forearm onto the elbow: 5 moves checked
-  step 20 Right forearm plate: 9 moves checked
-  step 21 Roll servo into the wrist bracket: 6 moves checked
-  step 22 Bracket onto the wrist servo: 9 moves checked
-  step 23 Gripper frame onto the roll horn: 8 moves checked
-  step 24 Gripper servo: 5 moves checked
-  step 25 Fingers: 7 moves checked
-  step 26 Camera onto the cover: 6 moves checked
-  step 27 Cover and finger axle: 7 moves checked
-  step 28 Mast: 5 moves checked
-  step 29 Mast corner and boom: 11 moves checked
-  step 30 A010 on the boom: 7 moves checked
-  step 31 Wiring: 0 moves checked
-  step 32 Check directions: 0 moves checked
-  step 33 Zero each joint: 0 moves checked
-  step 34 Home, then watch it work: 0 moves checked
+  step 16 Shoulder spring: 3 moves checked
+  step 17 Forearm: nuts: 10 moves checked
+  step 18 Wrist pitch servo: 11 moves checked
+  step 19 Left forearm plate: 5 moves checked
+  step 20 Forearm onto the elbow: 5 moves checked
+  step 21 Right forearm plate: 9 moves checked
+  step 22 Roll servo into the wrist bracket: 6 moves checked
+  step 23 Bracket onto the wrist servo: 9 moves checked
+  step 24 Gripper frame onto the roll horn: 8 moves checked
+  step 25 Gripper servo: 5 moves checked
+  step 26 Fingers: 6 moves checked
+  step 27 Camera onto the cover: 6 moves checked
+  step 28 Cover: 5 moves checked
+  step 29 Mast: 5 moves checked
+  step 30 Mast corner and boom: 11 moves checked
+  step 31 A010 on the boom: 7 moves checked
+  step 32 Tape the base to the desk: 0 moves checked
+  step 33 Wiring: 0 moves checked
+  step 34 Check directions: 0 moves checked
+  step 35 Zero each joint: 0 moves checked
+  step 36 Home, then watch it work: 0 moves checked
 
 4  Sub-assemblies built beside the arm
-  tower_sub: built in steps 7-7, lowest point +50.0 mm above the table (held in the hand, not resting)
-  shaft_sub: built in steps 6-6, lowest point +113.0 mm above the table (held in the hand, not resting)
+  tower_sub: built in steps 7-7, lowest point +47.0 mm above the table (held in the hand, not resting)
+  shaft_sub: built in steps 6-6, lowest point +111.0 mm above the table (held in the hand, not resting)
   upper_sub: built in steps 11-13, lowest point -0.0 mm above the table
-  fore_sub: built in steps 16-18, lowest point +0.0 mm above the table
-  wrist_sub: built in steps 21-21, lowest point +0.0 mm above the table
-  grip_sub: built in steps 23-23, lowest point +164.5 mm above the table (held in the hand, not resting)
-  cover_sub: built in steps 26-26, lowest point +0.0 mm above the table
-  corner_sub: built in steps 29-29, lowest point +0.0 mm above the table
-  holder_sub: built in steps 30-30, lowest point +0.0 mm above the table
+  fore_sub: built in steps 17-19, lowest point +0.0 mm above the table
+  wrist_sub: built in steps 22-22, lowest point +0.0 mm above the table
+  grip_sub: built in steps 24-24, lowest point +161.5 mm above the table (held in the hand, not resting)
+  cover_sub: built in steps 27-27, lowest point +0.0 mm above the table
+  corner_sub: built in steps 30-30, lowest point +0.0 mm above the table
+  holder_sub: built in steps 31-31, lowest point +0.0 mm above the table
 
 5  Every screw can be reached
-  108 screws; 108 have 25 mm or more of straight-line room for the tool
+  109 screws; 109 have 25 mm or more of straight-line room for the tool
 
 6  Joint moves stay above the table
-  step 32 Check directions: lowest moving point 37.5 mm above the table
-  step 33 Zero each joint: lowest moving point 37.5 mm above the table
-  step 34 Home, then watch it work: lowest moving point 37.5 mm above the table
+  step 34 Check directions: lowest moving point 34.5 mm above the table
+  step 35 Zero each joint: lowest moving point 34.5 mm above the table
+  step 36 Home, then watch it work: lowest moving point 34.5 mm above the table
 
 7  Each step's camera shows its new parts
-  step  1 Rear tower nuts into the block: up to 100 % of the new parts in view (6478 px at t=1.5 s), nearest surface 337 mm
-  step  2 Yaw servo into the pocket: up to 100 % of the new parts in view (490 px at t=0.7 s), nearest surface 233 mm
-  step  3 Screw the yaw servo in from below: up to 100 % of the new parts in view (15 px at t=3.3 s), nearest surface 209 mm
-  step  4 Rubber feet: up to  99 % of the new parts in view (186 px at t=1.9 s), nearest surface 411 mm
-  step  5 Horn coupler: up to  65 % of the new parts in view (235 px at t=2.2 s), nearest surface 148 mm
-  step  6 Nut and shaft: up to 100 % of the new parts in view (228 px at t=1.6 s), nearest surface 178 mm
-  step  7 Bearings into the tower: up to 100 % of the new parts in view (637 px at t=1.9 s), nearest surface 276 mm
-  step  8 Tower over the shaft: up to  98 % of the new parts in view (698 px at t=2.3 s), nearest surface 254 mm
-  step  9 Turntable and bolt: up to 100 % of the new parts in view (919 px at t=2.7 s), nearest surface 260 mm
-  step 10 Shoulder servos: up to 100 % of the new parts in view (584 px at t=2.2 s), nearest surface 297 mm
-  step 11 Upper arm: nuts: up to 100 % of the new parts in view (923 px at t=1.8 s), nearest surface 287 mm
-  step 12 Elbow servos into the cradle: up to 100 % of the new parts in view (597 px at t=2.2 s), nearest surface 286 mm
+  step  1 Tower nuts into the base: up to 100 % of the new parts in view (4639 px at t=2.0 s), nearest surface 336 mm
+  step  2 Yaw servo into the pocket: up to 100 % of the new parts in view (490 px at t=0.7 s), nearest surface 273 mm
+  step  3 Screw the yaw servo in from below: up to  43 % of the new parts in view (14 px at t=2.4 s), nearest surface 227 mm
+  step  4 Foam tape pads on the base: up to 100 % of the new parts in view (789 px at t=1.4 s), nearest surface 432 mm
+  step  5 Horn coupler: up to  67 % of the new parts in view (251 px at t=2.2 s), nearest surface 167 mm
+  step  6 Nut and shaft: up to 100 % of the new parts in view (216 px at t=1.6 s), nearest surface 229 mm
+  step  7 Bearings into the tower: up to 100 % of the new parts in view (651 px at t=1.9 s), nearest surface 276 mm
+  step  8 Tower over the shaft: up to 100 % of the new parts in view (320 px at t=1.8 s), nearest surface 368 mm
+  step  9 Turntable and bolt: up to 100 % of the new parts in view (1317 px at t=1.9 s), nearest surface 280 mm
+  step 10 Shoulder servos: up to 100 % of the new parts in view (632 px at t=2.8 s), nearest surface 301 mm
+  step 11 Upper arm: nuts: up to 100 % of the new parts in view (1011 px at t=1.8 s), nearest surface 306 mm
+  step 12 Elbow servos into the cradle: up to 100 % of the new parts in view (677 px at t=2.8 s), nearest surface 262 mm
   step 13 Left upper-arm plate: up to 100 % of the new parts in view (487 px at t=1.3 s), nearest surface 321 mm
-  step 14 Upper arm onto the shoulder: up to 100 % of the new parts in view (1364 px at t=2.0 s), nearest surface 329 mm
-  step 15 Right upper-arm plate: up to 100 % of the new parts in view (309 px at t=1.9 s), nearest surface 429 mm
-  step 16 Forearm: nuts: up to 100 % of the new parts in view (838 px at t=1.8 s), nearest surface 281 mm
-  step 17 Wrist pitch servo: up to  74 % of the new parts in view (509 px at t=4.0 s), nearest surface 276 mm
-  step 18 Left forearm plate: up to 100 % of the new parts in view (498 px at t=1.3 s), nearest surface 314 mm
-  step 19 Forearm onto the elbow: up to 100 % of the new parts in view (865 px at t=1.7 s), nearest surface 371 mm
-  step 20 Right forearm plate: up to 100 % of the new parts in view (257 px at t=1.9 s), nearest surface 443 mm
-  step 21 Roll servo into the wrist bracket: up to 100 % of the new parts in view (1178 px at t=1.7 s), nearest surface 271 mm
-  step 22 Bracket onto the wrist servo: up to 100 % of the new parts in view (919 px at t=1.9 s), nearest surface 281 mm
-  step 23 Gripper frame onto the roll horn: up to 100 % of the new parts in view (1673 px at t=2.3 s), nearest surface 205 mm
-  step 24 Gripper servo: up to  58 % of the new parts in view (411 px at t=1.3 s), nearest surface 287 mm
-  step 25 Fingers: up to 100 % of the new parts in view (400 px at t=2.0 s), nearest surface 241 mm
-  step 26 Camera onto the cover: up to 100 % of the new parts in view (941 px at t=1.7 s), nearest surface 226 mm
-  step 27 Cover and finger axle: up to 100 % of the new parts in view (577 px at t=3.0 s), nearest surface 296 mm
-  step 28 Mast: up to 100 % of the new parts in view (432 px at t=1.7 s), nearest surface 805 mm
-  step 29 Mast corner and boom: up to 100 % of the new parts in view (449 px at t=3.5 s), nearest surface 548 mm
-  step 30 A010 on the boom: up to 100 % of the new parts in view (496 px at t=3.3 s), nearest surface 440 mm
+  step 14 Upper arm onto the shoulder: up to 100 % of the new parts in view (1407 px at t=2.0 s), nearest surface 330 mm
+  step 15 Right upper-arm plate: up to 100 % of the new parts in view (309 px at t=1.9 s), nearest surface 446 mm
+  step 16 Shoulder spring: up to  96 % of the new parts in view (97 px at t=3.2 s), nearest surface 353 mm
+  step 17 Forearm: nuts: up to 100 % of the new parts in view (838 px at t=1.8 s), nearest surface 332 mm
+  step 18 Wrist pitch servo: up to  74 % of the new parts in view (509 px at t=4.0 s), nearest surface 276 mm
+  step 19 Left forearm plate: up to 100 % of the new parts in view (498 px at t=1.3 s), nearest surface 314 mm
+  step 20 Forearm onto the elbow: up to 100 % of the new parts in view (865 px at t=1.7 s), nearest surface 371 mm
+  step 21 Right forearm plate: up to 100 % of the new parts in view (256 px at t=1.9 s), nearest surface 443 mm
+  step 22 Roll servo into the wrist bracket: up to 100 % of the new parts in view (1178 px at t=1.7 s), nearest surface 271 mm
+  step 23 Bracket onto the wrist servo: up to 100 % of the new parts in view (919 px at t=1.9 s), nearest surface 281 mm
+  step 24 Gripper frame onto the roll horn: up to 100 % of the new parts in view (1673 px at t=2.3 s), nearest surface 205 mm
+  step 25 Gripper servo: up to  58 % of the new parts in view (411 px at t=1.3 s), nearest surface 287 mm
+  step 26 Fingers: up to 100 % of the new parts in view (768 px at t=1.7 s), nearest surface 214 mm
+  step 27 Camera onto the cover: up to 100 % of the new parts in view (942 px at t=1.7 s), nearest surface 226 mm
+  step 28 Cover: up to 100 % of the new parts in view (718 px at t=2.1 s), nearest surface 268 mm
+  step 29 Mast: up to 100 % of the new parts in view (432 px at t=1.7 s), nearest surface 805 mm
+  step 30 Mast corner and boom: up to 100 % of the new parts in view (463 px at t=3.5 s), nearest surface 550 mm
+  step 31 A010 on the boom: up to 100 % of the new parts in view (514 px at t=3.3 s), nearest surface 434 mm
 
-8  Storyboard written to storyboard/step_00.png ... step_34.png
+8  Storyboard written to storyboard/step_00.png ... step_36.png
 
 No problems found.

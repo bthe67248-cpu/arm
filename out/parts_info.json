@@ -232,7 +232,7 @@
    52.0,
    44.0
   ],
-  "solid_cc": 16.32,
+  "solid_cc": 16.31,
   "est_mass_g_30pct": 17.0,
   "est_mass_g_50pct": 17.9,
   "solid_fraction": 0.77
@@ -284,13 +284,13 @@
   "qty": 1,
   "print": "on its chamfered edge (the 10 mm flat on the boom's top / -y edge): the boom tunnel stands as a diamond and the mast socket leans 45 deg, so nothing needs support",
   "bbox_mm": [
-   72.0,
-   71.1,
-   66.1
+   71.5,
+   70.7,
+   65.8
   ],
-  "solid_cc": 59.52,
-  "est_mass_g_30pct": 41.7,
-  "est_mass_g_50pct": 50.9,
+  "solid_cc": 58.9,
+  "est_mass_g_30pct": 41.4,
+  "est_mass_g_50pct": 50.4,
   "solid_fraction": 0.38
  },
  "a010_holder": {
@@ -300,12 +300,12 @@
   "bbox_mm": [
    40.0,
    71.4,
-   103.3
+   103.0
   ],
-  "solid_cc": 43.22,
-  "est_mass_g_30pct": 32.0,
-  "est_mass_g_50pct": 38.2,
-  "solid_fraction": 0.42
+  "solid_cc": 42.79,
+  "est_mass_g_30pct": 31.7,
+  "est_mass_g_50pct": 37.8,
+  "solid_fraction": 0.43
  },
  "fit_coupon": {
   "link": "none",

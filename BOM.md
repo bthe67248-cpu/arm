@@ -1,6 +1,6 @@
 # Bill of materials
 
-Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings and 20×20 aluminium tube. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. Buy a few spares of every screw and nut.
+Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings, 20×20 aluminium tube, one extension spring and a little foam tape. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. There is one M2 screw kind (M2×6 countersunk) and one M3 screw length (M3×12; the M3×30 yaw bolt is the exception). Buy a few spares of every screw and nut.
 
 The build guide (`build-guide/index.html`) places one fastener for every screw hole in the CAD, and `build-guide/verify_guide.py` checks that the guide's totals match this table.
 
@@ -16,19 +16,18 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 | Part | Qty | Where |
 |---|---|---|
-| M2×6 countersunk | 72 | All servo case and horn screws, one kind: turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 12, upper arm plates 8, forearm plates 8, gripper frame 8, left finger 4, horn coupler 4, yaw servo case 4 (driven up from under the block) |
-| M2×6 any head (self-tappers fine) | 4 | OV5647 camera board |
-| M3×12 socket head, steel | 14 | Tower to block 4, mast clamp 2, mast corner 4, A010 holder 2 (the tower and clamp pair follow the base redesign), shoulder spring pins 2 (steel, not aluminium: the spring hook turns on the shank) |
+| M2×6 countersunk | 76 | Every servo case, horn and camera screw, one kind: turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 12, upper arm plates 8, forearm plates 8, gripper frame 8, left finger 4, horn coupler 4, yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
+| M3×12 socket head, steel | 14 | Tower to base 4, mast clamp 2, mast corner 4, A010 holder 2, shoulder spring pins 2 (steel, not aluminium: the spring hook turns on the shank) |
 | M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
-| M3 hex nut | 32 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, spring pins 2 (turntable post 1, elbow cradle fin 1) |
-| Shoulder counterbalance spring, extension, music wire | 1 (buy 3 to 5 to choose from) | Ø0.9 wire, Ø15 outside, 42 mm free length inside the hooks, about 17.5 coils, k about 0.13 N/mm, initial tension about 2.1 N. Full spec, the range the three fin holes cover and the trimming steps: `v2_reports/spring.md` |
+| M3 hex nut | 32 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, spring pins 2 (turntable post 1, elbow cradle fin 1) |
+| Shoulder counterbalance spring, extension, music wire | 1 | Buy 3 to 5 near this spec and measure them: Ø0.9 wire, Ø15 outside, 42 mm free length inside the hooks, about 17.5 coils, k about 0.13 N/mm, initial tension about 2.1 N. Full spec, the range the three fin holes cover and the trimming steps: `v2_reports/spring.md` |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
 | 608ZZ bearing | 2 | Yaw tower |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
-| Stick-on rubber or silicone feet, about Ø20×5 mm | 4 | Under the block |
+| Double-sided foam mounting tape, 1 mm thick | 6 | Six pads cut from it, 98 cm² in all (about 0.5 m of 25 mm wide tape, buy 1 m): under the base, see below |
 | Small zip ties | 2 | Camera boards in the gripper tray |
 
-The block needs no screws to the table: it is heavy and sits on the four feet.
+The base weighs only 510 g, so it is held to the desk by the foam tape (no feet, nothing under it but the pads). Pad sizes and places are in `TAPE_PADS` in `cad/params.py` and in guide step 4: two 40×39 mm at the rear corners, one 46×68 mm under the core, two 38×36 mm at the nose, one 43×20 mm under the mast column. Buy tape that states at least 5 N/cm² pull-off (tension) and 10 N/cm² shear, on a smooth hard desk; the analysis assumed those values and the margin with these pads is about 10×. If no tape states them, test a strip with a luggage scale, or skip the tape and screw the base down through its 6 holes (6 wood screws, M4 or No. 6, long enough for your desk, not in the table) or clamp the rear bar and the nose rim. With no tape, set `TAPE_T = 0` in `params.py` if you rebuild (the shoulder is then 1 mm lower).
 
 The yaw shaft nut is counted in its own row, not in the 32 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
 
@@ -41,7 +40,7 @@ The yaw shaft nut is counted in its own row, not in the 32 hex nuts. The right f
 | Tweezers or needle-nose pliers | Putting the nuts into their slots |
 | A square | Zeroing the joints |
 
-A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slot. The block's front slots are 26 mm long.
+A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slot. The base's front tower slots are 26 mm long.
 
 ## Electrical
 
@@ -70,30 +69,29 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 
 | Part | Qty | 30 % infill | 50 % infill |
 |---|---|---|---|
-| fit_coupon (print first) | 1 | 18 g | 19 g |
-| base_block (print solid, 100 %) | 1 | 1767 g | 1767 g |
-| tower_upper | 1 | 11 g | 13 g |
+| fit_coupon (print first) | 1 | 19 g | 21 g |
+| base_block (print solid, 100 %) | 1 | 510 g | 510 g |
+| tower_upper | 1 | 19 g | 19 g |
 | horn_coupler | 1 | 1 g | 1 g |
 | yaw_shaft (solid) | 1 | 3 g | 3 g |
 | bearing_spacer | 1 | 0.3 g | 0.3 g |
 | top_washer | 1 | 0.1 g | 0.1 g |
-| turntable | 1 | 18 g | 20 g |
+| turntable (with the spring post) | 1 | 26 g | 30 g |
 | upper_arm_plate_L / _R | 1 each | 7 g each | 8 g each |
 | upper_arm_spacer | 1 | 6 g | 7 g |
-| elbow_cradle | 1 | 16 g | 18 g |
+| elbow_cradle (with the spring fin) | 1 | 23 g | 24 g |
 | forearm_plate_L / _R | 1 each | 7 g each | 7 g each |
 | forearm_spacer | 1 | 6 g | 7 g |
-| wrist_cradle | 1 | 14 g | 15 g |
+| wrist_cradle | 1 | 14 g | 16 g |
 | wrist_bracket | 1 | 13 g | 13 g |
 | gripper_frame | 1 | 17 g | 18 g |
-| gripper_cover | 1 | 13 g | 13 g |
+| gripper_cover | 1 | 13 g | 14 g |
 | finger_L / finger_R | 1 each | 6 g each | 6 g each |
-| finger_bushing | 1 | 0.2 g | 0.2 g |
-| mast_corner | 1 | 42 g | 49 g |
-| a010_holder | 1 | 37 g | 41 g |
-| **Total (without the coupon)** | | **2004 g** | **2027 g** |
-| Everything except the block | | 237 g | 260 g |
+| mast_corner | 1 | 42 g | 51 g |
+| a010_holder | 1 | 32 g | 38 g |
+| **Total (without the coupon)** | | **764 g** | **791 g** |
+| Everything except the base | | 254 g | 282 g |
 
-The block alone takes about 1.8 kg of filament, so start it on a full 2 kg spool. The infill columns only change the small parts: the block is printed solid either way. A 50 % gyroid block (about 950 g) also works on the rubber feet if fast 180° swings take at least 1 s; see `NOTES.md`.
+Filament: one 1 kg spool is enough. The whole print is about 790 g at 50 % infill (810 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
 
-Print orientation and supports for each part are in `NOTES.md` ("Print settings") and `out/parts_info.json`.
+Print orientation for each part is in `NOTES.md` ("Print settings") and `out/parts_info.json`.

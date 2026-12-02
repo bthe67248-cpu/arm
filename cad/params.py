@@ -43,7 +43,7 @@ M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 TOWER_NUT_DEPTH = 5.6  # tower_upper screws: nut centre under the base top (M3x12 socket head on the 4 mm flange: tip at top - 8, 1.2 mm past the nut, 4.2 mm of plastic over the slot)
 MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
 MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
-CLAMP_WALL = 11.5      # mast_corner / a010_holder tube clamps: M3x12 head seat -> tube socket face (tip ends 0.5 mm inside the socket, pressing the tube)
+CLAMP_WALL = 11.0      # mast_corner / a010_holder tube clamps: M3x12 head seat -> tube socket face (tip ends 1.0 mm inside the socket: 0.75 mm into a centred 20 mm tube, 0.5 mm into one pushed to the far wall; was 11.5, which left no stroke to press the tube with the head seated)
 CORNER_NUT_IN = CLAMP_WALL - 2.4   # nut centre this far in from the outer face (the nut's far face stays 1.2 mm short of the socket face)
 YAW_CSK_WALL = 2.7     # base_block: M2x6 countersunk yaw case screws, seat this far under the servo (3.3 mm into the case)
 B608 = dict(d=8.0, D=22.0, B=7.0, bore_fit=22.05, inner_race_od=11.5)
@@ -127,6 +127,7 @@ POST_BOSS = 2.0                                  # cover screw heads sit on 2 mm
 VAI = dict(L=40.0, W=20.0, t=1.2)    # Vision AI V2 board (Seeed KiCad outline), XIAO plugs on its back
 XIAO = dict(L=21.0, W=17.8)          # XIAO ESP32S3/C3 footprint
 CAMBOARD = dict(w=25.0, h=24.0, hole_dx=21.0, hole_dz=12.5, lens_from_ribbon=9.6)
+CAM_SCREW = dict(board_t=1.0, board_hole_d=2.2, boss_h=3.0, plate_t=3.0)   # OV5647 board on its 4 bosses: M2x6 countersunk, head on the board (cone seats in the 2.2 mm board hole), self-tapping into the 1.75 mm pilot
 CAM_TILT_DEG = 12.0                  # down from the tool axis: jaw tip just in the bottom of the frame
 
 # ---------------- overhead mast (20 x 20 aluminium tube or 2020 extrusion) ----------------
@@ -184,8 +185,9 @@ BASE = dict(x=BLOCK['x'], y=BLOCK['y'], r=BLOCK['r'])   # bounding box, only use
 # Double-sided foam mounting tape under the plate. The strengths and moduli are ASSUMED generic household values (no datasheet):
 # tension = pull-off strength normal to the tape, shear = in-plane. Tape is a foam layer: E, G are its moduli.
 TAPE = dict(t_mm=TAPE_T, tension_N_cm2=5.0, shear_N_cm2=10.0, E_MPa=0.5, G_MPa=0.15, safety=3.0)
-TAPE_PADS = [(-122, -82, 58, 97), (-122, -82, -97, -58), (-38, 28, -30, 30), (8, 46, 8, 44), (8, 46, -44, -8),
-             (-121, -78, -82, -38)]   # recommended tape rectangles (x0, x1, y0, y1) mm under the plate: ~ 110 cm2, see v2_reports/base.md
+TAPE_PADS = [(-122, -82, 58, 97), (-122, -82, -97, -58), (-38, 8, -34, 34), (8, 46, 8, 44), (8, 46, -44, -8),
+             (-121, -78, -58, -38)]   # recommended tape rectangles (x0, x1, y0, y1) mm under the plate: 98 cm2, see v2_reports/base.md
+             # (base.md had the core pad x -38..28, y +-30 and the mast-column pad y -82..-38: both overlapped other pads, 18 cm2 counted twice; the core pad now stops at x 8, the nose pads' edge, and the column pad starts at the rear pad's edge, y -58)
 SLOT_CLEAR = 0.15                    # per side, single-servo slots (printed slots come out undersize)
 
 # ---------------- joint limits (deg), used by the sim, IK and control config ----------------

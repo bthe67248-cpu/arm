@@ -402,7 +402,7 @@ def gripper_frame():
     zt = COVER_Z[1] + POST_BOSS - 12.0                              # tip of the M3x12 cover screw, head on the 2 mm boss (-10.85, inside the floor)
     for (qx, qy) in GRIP_POSTS:                                     # captive nut, slides in from the post's +x face
         cuts += m3_nut_slot((qx, qy, GRIP_POST_NUT_Z), NZ, X, 3.5)
-        cuts.append(cyl((qx, qy, COVER_Z[0] + 1.0), NZ, M3_CLEAR / 2, COVER_Z[0] + 1.0 - (zt - 0.3)))
+        cuts.append(cyl((qx, qy, COVER_Z[0] + 1.0), NZ, M3_CLEAR / 2, COVER_Z[0] + 1.0 - (zt - 0.55)))   # 0.55 mm of free hole past the tip (floor bottom z -12.0: 0.6 mm left)
     cuts.append(box((7.0, ws - WALL_T - 1, zb + 5), (19.0, ws + 1, f0 - 4)))   # cable window (plug end of the servo)
     return build(adds, cuts)
 
@@ -464,7 +464,7 @@ def mast_corner():
     W = CLAMP_WALL     # head seat -> socket: the M3x12 tips end 0.5 mm inside the socket and press the tube
     adds = [box((mx - hw - 6, my - hw - 5, bz0 - 38), (mx + hw + 5, my + hw + 5, bz1 + 6)),
             box((mx - hw - 6, my - hw - 5, bz0 - 5), (mx + hw + 40, my + hw + 5, bz1 + 6))]
-    # pads lift the screw heads to W = 11.5 mm from the socket; the walls stay 6 mm
+    # pads lift the screw heads to W = CLAMP_WALL from the socket; the walls stay 6 mm
     adds.append(box((mx - hw - W, my - 6, bz0 - 35), (mx - hw - 5.99, my + 6, bz0 - 5)))                       # two mast screws, -x face
     for xx in (mx + 8, mx + hw + 25):
         adds.append(box((xx - 7, my - hw - 5, bz1 + 5.99), (xx + 7, my + hw + 5, bz1 + W)))                     # boom screws, top face (a band across the sleeve: no free ridge when printing)
@@ -501,7 +501,7 @@ def a010_holder():
     adds = [box((ax - 20, by - hw - 5, bz0 - 5), (ax + 20, by + hw + 5, bz1 + 6)),                 # sleeve
             box((ax - 15, by, bz0 - 8), (ax + 15, ay + aw / 2 + 3.3, bz0 - 2.99)),                 # arm
             box((ax - ah / 2 - 3.3, ay - aw / 2 - 3.3, lz - 2.5), (ax + ah / 2 + 3.3, ay + aw / 2 + 3.3, cz1))]   # cradle
-    for xx in (ax - 10, ax + 10):         # 12 mm wide pads lift the screw heads to W = 11.5 mm from the socket (the wall stays 6 mm)
+    for xx in (ax - 10, ax + 10):         # 12 mm wide pads lift the screw heads to W = CLAMP_WALL from the socket (the wall stays 6 mm)
         adds.append(box((xx - 7, by - hw - 5, bz1 + 5.99), (xx + 7, by + hw + 5, bz1 + W)))   # a band across the sleeve
     for xx in (ax - 15, ax + 12):         # ribs under the arm
         adds.append(prism_yz([(by + hw + 5, bz0 - 7.99), (ay - aw / 2 - 3.3, bz0 - 7.99), (by + hw + 5, lz + 4)], xx, xx + 3))

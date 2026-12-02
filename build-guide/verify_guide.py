@@ -73,10 +73,10 @@ STEPS = G['steps']
 GROUPS = G['groups']
 PRINTED = {'pla'}
 FASTENER_PROTOS = {p for p in (it['proto'] for it in ITEMS.values()) if p}
-SCREW_PROTOS = {'m2x6_flat', 'm2x5_flat', 'm2x5_pan', 'm3x8_socket', 'm3x12_socket', 'm3x16_socket', 'm3x30_socket',
-                'm3x16_flat'}
-SLOT_NUT_PROTOS = {'m3_nut'}           # the M3 hex nuts in printed slots (the shaft nut and the nyloc are not)
-for _p in FASTENER_PROTOS - SCREW_PROTOS - SLOT_NUT_PROTOS - {'m3_shaft_nut', 'm3_nyloc', 'foot'}:
+SCREW_PROTOS = {'m2x6_flat', 'm3x12_socket', 'm3x12_steel', 'm3x30_socket'}
+SLOT_NUT_PROTOS = {'m3_nut'}           # the M3 hex nuts in printed slots (the shaft nut is not)
+SPARE = G.get('spare', [])             # holes and slots that stay empty on purpose (the two fin holes the default spring does not use)
+for _p in FASTENER_PROTOS - SCREW_PROTOS - SLOT_NUT_PROTOS - {'m3_shaft_nut'}:
     raise SystemExit(f'verify_guide.py does not know the fastener prototype {_p}: add it to SCREW_PROTOS or SLOT_NUT_PROTOS')
 
 
@@ -156,7 +156,7 @@ def group_T(g, k, t):
 
 
 def hold_T(k, t):
-    """The step's turn of the whole base (block on its back for the screws and feet underneath)."""
+    """The step's lift of the whole base (onto two stacks of books for the screws and tape pads underneath)."""
     h = STEPS[k].get('hold')
     if not h:
         return np.eye(4)
@@ -278,13 +278,16 @@ if bad_manifold:
 say('\n1  Every hole has its screw, every nut slot its nut and screw')
 SCREW_HOLES = {'m2_csk', 'm2_pan', 'm3_cb', 'm3_clear'}
 JACK_MAX = 3.0                       # a screw that presses a tube may stand this far proud of its hole
-n_holes = 0; n_missing = 0
+n_holes = 0; n_missing = 0; n_spare = 0
 HOST = {}          # fastener id -> the part whose hole or slot it sits in
 HOLE_OF = {}       # screw id -> (part, hole record)
 for part, hl in HOLES.items():
     host_link = ITEMS[part]['link']
     for h in hl:
         if h['kind'] == 'm3_nut_slot':
+            continue
+        if any(sp['part'] == part and sp['kind'] == h['kind'] and np.allclose(sp['p'], h['p'], atol=0.01) for sp in SPARE):
+            n_spare += 1
             continue
         n_holes += 1
         p = np.array(h['p'], float); n = np.array(h['n'], float); n /= np.linalg.norm(n)
@@ -313,7 +316,7 @@ for part, hl in HOLES.items():
 for it in ITEMS.values():          # fasteners placed into pilot holes the hole list doesn't record (camera board)
     if it.get('host'):
         HOST.setdefault(it['id'], it['host'])
-say(f'  {n_holes} screw holes in the CAD, {n_holes - n_missing} with exactly one screw')
+say(f'  {n_holes} screw holes in the CAD, {n_holes - n_missing} with exactly one screw' + (f' (plus {n_spare} spare spring-pin holes left empty on purpose)' if n_spare else ''))
 
 # the build once it is done, arm at home (a build step's pose)
 last = len(STEPS) - 1
@@ -363,6 +366,8 @@ for part, hl in HOLES.items():
     link = ITEMS[part]['link']
     for h in hl:
         if h['kind'] != 'm3_nut_slot':
+            continue
+        if any(sp['part'] == part and sp['kind'] == h['kind'] and np.allclose(sp['p'], h['p'], atol=0.01) for sp in SPARE):
             continue
         n_slots += 1
         p = np.array(h['p'], float); n = np.array(h['n'], float); n /= np.linalg.norm(n)
@@ -466,14 +471,13 @@ if paths:
 
 # ---------------------------------------------------------------- 2 counts
 say('\n2  Fastener totals against the parts list')
-# BOM.md counts the yaw shaft's nut and the finger axle's nyloc in their own rows, not in the slot nuts' row
+# BOM.md counts the yaw shaft's nut in its own row, not in the slot nuts' row
 BOM_ROWS = [(r'M2×6 countersunk', ['M2x6 countersunk']),
-            (r'M2×5 countersunk', ['M2x5 countersunk']), (r'M2×5 pan head', ['M2x5 pan head']),
-            (r'M3×8 socket head', ['M3x8 socket head']), (r'M3×12 socket head, aluminium', ['M3x12 socket head, aluminium']),
-            (r'M3×16 socket head', ['M3x16 socket head']), (r'M3 hex nut', ['M3 hex nut']),
+            (r'M3×12 socket head, steel', ['M3x12 socket head, steel']),
+            (r'M3×12 socket head, aluminium', ['M3x12 socket head, aluminium']), (r'M3 hex nut', ['M3 hex nut']),
             (r'M3×30 socket head \+ M3 nut', ['M3x30 socket head', 'M3 nut (shaft bolt)']),
-            (r'M3×16 countersunk \+ M3 nyloc', ['M3x16 countersunk', 'M3 nyloc nut']),
-            (r'Stick-on rubber', ['Rubber foot 20 x 5'])]
+            (r'Double-sided foam mounting tape', ['Foam tape pad']),
+            (r'Shoulder counterbalance spring', ['Shoulder spring'])]
 EXPECT = {}
 bom_txt = open(os.path.join(HERE, '..', 'BOM.md'), encoding='utf-8').read()
 mech = bom_txt.split('## Mechanical', 1)[1].split('\n## ', 1)[0]
@@ -481,7 +485,7 @@ for line in mech.splitlines():
     cells = [c.strip() for c in line.strip().strip('|').split('|')]
     if len(cells) < 2 or not cells[1].isdigit():
         continue
-    rows = [names for pat, names in BOM_ROWS if re.match(pat + r'(\s|$)', cells[0])]
+    rows = [names for pat, names in BOM_ROWS if re.match(pat + r'(\s|,|$)', cells[0])]
     if len(rows) > 1:
         problem(f'BOM.md row "{cells[0]}" matches {len(rows)} fastener patterns')
     for names in rows[:1]:
@@ -495,7 +499,7 @@ for pat, names in BOM_ROWS:
 say('  (counts read from BOM.md, "Mechanical")')
 cnt = defaultdict(int)
 for it in ITEMS.values():
-    if it['proto']:
+    if it['proto'] or it['name'] in ('Foam tape pad', 'Shoulder spring'):
         cnt[it['name']] += 1
 for nm in sorted(set(cnt) | set(EXPECT)):
     flag = '' if cnt[nm] == EXPECT.get(nm) else '   <- parts list says %s' % EXPECT.get(nm)
@@ -541,7 +545,7 @@ def threads_in(i, j):
     return False
 
 
-OWN = {'m3_shaft_nut': {'yaw_shaft'}, 'foot': {'base_block'}}
+OWN = {'m3_shaft_nut': {'yaw_shaft'}}
 
 
 def by_design(i, j):
@@ -552,7 +556,7 @@ def by_design(i, j):
     if pi or pj:
         f, o = (ki, kj) if pi else (kj, ki)
         if HOST.get(f['id']) == o['id'] or o['id'] in OWN.get(f['proto'], ()) or threads_in(f['id'], o['id']) \
-                or (o['kind'] in ('pcb', 'pcb2') and f['proto'] in ('m2x5_pan',)):    # bought boards are modelled without their holes
+                or (o['kind'] in ('pcb', 'pcb2') and f['proto'] in ('m2x6_flat',)):    # bought boards are modelled without their holes
             return True                # in its own hole, slot, pocket or recess, or cutting its thread into a servo/horn
         return False                   # a fastener in any other part is too long or in the wrong place
     names = {ki['mesh'], kj['mesh']}
@@ -590,7 +594,7 @@ for k, st in enumerate(STEPS):
     hk = (st.get('hold') or {}).get('keys') or []
     if len(hk) > 1:
         held = [i for i, it in ITEMS.items() if it['link'] == 'base' and not it['group'] and it['step'] is not None and it['step'] <= k]
-        movers.append(('turning the base over', held, hk[0]['t'], hk[-1]['t']))
+        movers.append(('lifting or lowering the base', held, hk[0]['t'], hk[-1]['t']))
     for label, mids, t0, t1 in movers:
         worst = {}
         # sample finely enough that nothing can jump a 2 mm wall between two looks
@@ -613,7 +617,7 @@ for k, st in enumerate(STEPS):
                     continue
                 Xm = sc[mi][0]
                 lz = lowest(ITEMS[mi]['mesh'], Xm)
-                if lz < TABLE_Z - 0.5 and not (ITEMS[mi]['proto'] == 'foot' and label != 'turning the base over'):
+                if lz < TABLE_Z - 0.5:
                     under[(k, label)] = max(under[(k, label)], TABLE_Z - lz)
                 for oi, (Xo, _) in sc.items():
                     if oi in mids or threads_in(mi, oi):
@@ -801,7 +805,7 @@ if PICTURES and not RAYS:
 elif PICTURES:
     from PIL import Image, ImageDraw
     COL = {'pla': (0.93, 0.55, 0.16), 'servo': (0.2, 0.2, 0.23), 'horn': (0.85, 0.85, 0.85), 'metal': (0.7, 0.72, 0.75),
-           'steel': (0.55, 0.57, 0.6), 'brass': (0.8, 0.65, 0.3), 'rubber': (0.15, 0.15, 0.15), 'pcb': (0.1, 0.45, 0.25),
+           'steel': (0.55, 0.57, 0.6), 'brass': (0.8, 0.65, 0.3), 'tape': (0.93, 0.9, 0.8), 'rubber': (0.15, 0.15, 0.15), 'pcb': (0.1, 0.45, 0.25),
            'pcb2': (0.15, 0.25, 0.55), 'dark': (0.25, 0.25, 0.25)}
     NEW = (0.1, 0.65, 0.95)
     od = os.path.join(HERE, 'storyboard'); os.makedirs(od, exist_ok=True)
