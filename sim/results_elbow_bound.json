@@ -1,0 +1,17 @@
+{
+ "0g": {
+  "elbow_worst_now_Nm": 0.128,
+  "ideal_function_of_q3_worst_Nm": 0.105,
+  "ideal_function_of_forearm_abs_angle_worst_Nm": 0.039
+ },
+ "50g": {
+  "elbow_worst_now_Nm": 0.183,
+  "ideal_function_of_q3_worst_Nm": 0.154,
+  "ideal_function_of_forearm_abs_angle_worst_Nm": 0.069
+ },
+ "100g": {
+  "elbow_worst_now_Nm": 0.238,
+  "ideal_function_of_q3_worst_Nm": 0.203,
+  "ideal_function_of_forearm_abs_angle_worst_Nm": 0.1
+ }
+}

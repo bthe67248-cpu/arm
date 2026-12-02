@@ -1,0 +1,60 @@
+{
+ "feasible_poses": {
+  "spring": {
+   "min_clearance_mm": 5.3,
+   "nearest": "upper_arm_spacer",
+   "pose_q2_q3_q4_deg": [
+    98,
+    -128,
+    -90
+   ]
+  },
+  "post": {
+   "min_clearance_mm": 7.1,
+   "nearest": "upper_arm_spacer",
+   "pose_q2_q3_q4_deg": [
+    98,
+    -128,
+    -90
+   ]
+  },
+  "fin": {
+   "min_clearance_mm": 24.9,
+   "nearest": "forearm_plate_L",
+   "pose_q2_q3_q4_deg": [
+    15,
+    -128,
+    -90
+   ]
+  }
+ },
+ "all_poses_incl_below_table": {
+  "spring": {
+   "min_clearance_mm": 5.3,
+   "nearest": "upper_arm_spacer",
+   "pose_q2_q3_q4_deg": [
+    98,
+    -128,
+    -90
+   ]
+  },
+  "post": {
+   "min_clearance_mm": 2.2,
+   "nearest": "finger_L",
+   "pose_q2_q3_q4_deg": [
+    -15,
+    -128,
+    -90
+   ]
+  },
+  "fin": {
+   "min_clearance_mm": 24.9,
+   "nearest": "forearm_plate_L",
+   "pose_q2_q3_q4_deg": [
+    7,
+    -128,
+    -90
+   ]
+  }
+ }
+}
