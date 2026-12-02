@@ -28,9 +28,9 @@ EXTRA = {   # grams
               ('cam_power_pair', 140 * _CAB, (50, 0, 0), (50, 5, 5))],
     'wrist': [('screws_lead', 12 * _M2 + _LEAD, (18, 0, 0), (8, 15, 10)),
               ('cam_power_pair', 60 * _CAB, (20, 0, 0), (15, 5, 5))],
-    # roll: 3 x M2 roll horn + 4 x M2 gripper case screws + 4 x M2 finger horn screws (on jaw) ; 2 x M3x8 cover screws
-    # into captive nuts; M3x16 countersunk axle + nyloc nut; gripper servo lead; camera stack in the tray on the cover
-    'roll':  [('screws_lead', 7 * _M2 + 2 * _M3 + _g('m3x30_screw_nut') * 0.7 + _LEAD, (22, 0, -14), (12, 15, 12)),
+    # roll: 3 x M2 roll horn + 4 x M2 gripper case screws + 4 x M2 finger horn screws (on jaw) ; 2 x M3x12 cover screws
+    # into captive nuts (M3x12 aluminium); the finger axle is now a printed pin on finger_R; gripper servo lead; camera stack in the tray on the cover
+    'roll':  [('screws_lead', 7 * _M2 + 2 * _M3A + _LEAD, (22, 0, -14), (12, 15, 12)),
               ('vision_ai_v2_xiao_ov5647', CAM_STACK_G, (24, 0, 9), (18, 12, 8)),
               ('cam_power_pair_5v_buck', 60 * _CAB + 2.0, (15, 0, 15), (15, 5, 5))],
     'jaw':   [('horn_screws', 5 * _M2, (0, 0, -6), (8, 8, 2))],

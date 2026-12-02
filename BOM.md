@@ -16,15 +16,12 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 | Part | Qty | Where |
 |---|---|---|
-| M2×6 countersunk | 36 | Turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 4, gripper frame 4, yaw servo case 4 (driven up from under the block) |
-| M2×5 countersunk | 4 | Horn coupler |
-| M2×5 pan head | 36 | Upper arm plates 8, forearm plates 8, wrist bracket 8, roll horn 4, left finger 4, OV5647 4 (self-tappers also fine for the camera) |
-| M3×8 socket head | 8 | Gripper cover 2, mast corner 4, A010 holder 2 |
-| M3×12 socket head, aluminium (7075) | 16 | Upper arm plates 8, forearm plates 8. Aluminium saves about 6 g on the moving arm; snug them gently, as aluminium threads strip under a long key. Every other M3 screw stays steel |
-| M3×16 socket head | 6 | Tower to block 4, mast clamp 2 |
+| M2×6 countersunk | 72 | All servo case and horn screws, one kind: turntable 8, elbow cradle 8, wrist cradle 8, wrist bracket 12, upper arm plates 8, forearm plates 8, gripper frame 8, left finger 4, horn coupler 4, yaw servo case 4 (driven up from under the block) |
+| M2×6 any head (self-tappers fine) | 4 | OV5647 camera board |
+| M3×12 socket head, steel | 12 | Tower to block 4, mast clamp 2, mast corner 4, A010 holder 2 (the tower and clamp pair follow the base redesign) |
+| M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
 | M3 hex nut | 30 | In printed slots: block 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2 |
 | M3×30 socket head + M3 nut | 1 | Yaw shaft bolt |
-| M3×16 countersunk + M3 nyloc nut | 1 | Finger axle |
 | 608ZZ bearing | 2 | Yaw tower |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
 | Stick-on rubber or silicone feet, about Ø20×5 mm | 4 | Under the block |
@@ -32,14 +29,13 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 The block needs no screws to the table: it is heavy and sits on the four feet.
 
-The yaw shaft nut and the finger axle nyloc are counted in their own rows, not in the 30 hex nuts.
+The yaw shaft nut is counted in its own row, not in the 30 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
 
 ## Tools
 
 | Tool | For |
 |---|---|
 | 2.5 mm hex key | M3 socket head screws |
-| 2 mm hex key | M3 countersunk screw (finger axle) |
 | Small screwdrivers or hex keys | M2 screws |
 | Tweezers or needle-nose pliers | Putting the nuts into their slots |
 | A square | Zeroing the joints |

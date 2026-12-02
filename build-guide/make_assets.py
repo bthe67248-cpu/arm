@@ -164,7 +164,7 @@ NAMES = {
     'upper_arm_plate_L': 'Upper-arm plate, left', 'upper_arm_plate_R': 'Upper-arm plate, right', 'upper_arm_spacer': 'Upper-arm spacer',
     'elbow_cradle': 'Elbow cradle', 'forearm_plate_L': 'Forearm plate, left', 'forearm_plate_R': 'Forearm plate, right',
     'forearm_spacer': 'Forearm spacer', 'wrist_cradle': 'Wrist cradle', 'wrist_bracket': 'Wrist bracket',
-    'gripper_frame': 'Gripper frame', 'gripper_cover': 'Gripper cover', 'finger_bushing': 'Finger bushing',
+    'gripper_frame': 'Gripper frame', 'gripper_cover': 'Gripper cover',
     'finger_L': 'Finger, left (on the servo)', 'finger_R': 'Finger, right', 'mast_corner': 'Mast corner', 'a010_holder': 'A010 holder',
     'servo_yaw': 'Servo 11, yaw', 'servo_shoulder_A': 'Servo 21, shoulder left', 'servo_shoulder_B': 'Servo 22, shoulder right',
     'servo_elbow_A': 'Servo 31, elbow left', 'servo_elbow_B': 'Servo 32, elbow right', 'servo_wrist_pitch': 'Servo 41, wrist pitch',
@@ -205,8 +205,7 @@ for n in MESHES:
         continue
     add_item(n, n, LINK_OF[n], group=GROUP_OF.get(n))
 
-SCREW_FOR = {('horn_coupler', 'm2_csk'): 'm2x5_flat',
-             ('tower_upper', 'm3_cb'): 'm3x16_socket',          # through the 4 mm flange into the block's nuts
+SCREW_FOR = {('tower_upper', 'm3_cb'): 'm3x16_socket',          # through the 4 mm flange into the block's nuts
              ('upper_arm_plate_L', 'm3_cb'): 'm3x12_socket', ('upper_arm_plate_R', 'm3_cb'): 'm3x12_socket',
              ('forearm_plate_L', 'm3_cb'): 'm3x12_socket', ('forearm_plate_R', 'm3_cb'): 'm3x12_socket',
              ('base_block', 'm3_clear'): 'm3x16_socket'}         # mast clamp, from the back face
@@ -215,7 +214,7 @@ SCREW_FOR = {('horn_coupler', 'm2_csk'): 'm2x5_flat',
 def proto_for(part, kind):
     if (part, kind) in SCREW_FOR:
         return SCREW_FOR[(part, kind)]
-    return {'m2_csk': 'm2x6_flat', 'm2_pan': 'm2x5_pan', 'm3_cb': 'm3x8_socket', 'm3_clear': 'm3x8_socket',
+    return {'m2_csk': 'm2x6_flat', 'm2_pan': 'm2x5_pan', 'm3_cb': 'm3x12_socket', 'm3_clear': 'm3x12_socket',
             'm3_nut_slot': 'm3_nut'}[kind]
 
 
@@ -297,8 +296,6 @@ F['roll_horn'] = fasteners('gripper_frame', 'm2_pan', group=None)
 F['grip_case'] = fasteners('gripper_frame', 'm2_csk', group=None)
 F['finger'] = fasteners('finger_L', 'm2_pan')
 F['cover'] = fasteners('gripper_cover', 'm3_cb', group=None)
-F['axle'] = [extra('m3x16_flat', 'roll', FLIP, (PIVOT_R[0], PIVOT_R[1], COVER_Z[1]))]
-F['nyloc'] = [extra('m3_nyloc', 'roll', FLIP, (PIVOT_R[0], PIVOT_R[1], FLOOR_Z[0]))]
 hv = -CAMBOARD['h'] / 2 + CAMBOARD['lens_from_ribbon']
 F['cam_screws'] = [extra('m2x5_pan', 'roll', np.column_stack([cu, -cv, -cw]), cc + Rc @ np.array([sx * CAMBOARD['hole_dx'] / 2, hv + dv, 4.0]), group='cover_sub', host='gripper_cover')
                    for sx in (1, -1) for dv in (0.0, CAMBOARD['hole_dz'])]
@@ -319,11 +316,11 @@ F['mast_nuts'] = fasteners('base_block', 'm3_nut_slot', lambda p, n: n[0] > 0.5)
 F['mast_screws'] = fasteners('base_block', 'm3_clear', origin=jack_to_face(mx - TUBE / 2, 0, SCREW_LEN['m3x16_socket']))
 F['corner_nuts'] = fasteners('mast_corner', 'm3_nut_slot')
 F['corner_screws_mast'] = fasteners('mast_corner', 'm3_clear', lambda p, n: n[0] < -0.5, group=None,
-                                    origin=jack_to_face(mx - TUBE / 2, 0, SCREW_LEN['m3x8_socket']))
+                                    origin=jack_to_face(mx - TUBE / 2, 0, SCREW_LEN['m3x12_socket']))
 F['corner_screws_boom'] = fasteners('mast_corner', 'm3_clear', lambda p, n: n[2] > 0.5, group=None,
-                                    origin=jack_to_face(BOOM_Z + TUBE / 2, 2, SCREW_LEN['m3x8_socket']))
+                                    origin=jack_to_face(BOOM_Z + TUBE / 2, 2, SCREW_LEN['m3x12_socket']))
 F['holder_nuts'] = fasteners('a010_holder', 'm3_nut_slot')
-F['holder_screws'] = fasteners('a010_holder', 'm3_clear', group=None, origin=jack_to_face(BOOM_Z + TUBE / 2, 2, SCREW_LEN['m3x8_socket']))
+F['holder_screws'] = fasteners('a010_holder', 'm3_clear', group=None, origin=jack_to_face(BOOM_Z + TUBE / 2, 2, SCREW_LEN['m3x12_socket']))
 
 # ---------------------------------------------------------------- kinematics
 JOINTS = {k: dict(o=list(map(float, v[0])), axis=list(map(float, v[1])), parent=A.PARENT[k]) for k, v in A.JOINTS.items()}
@@ -486,7 +483,7 @@ S('What you are building',
   ['Print every part in out/stl first, the fit coupon before the rest: an M3 nut should slide into both slots of its piece E by hand and stop over the hole. Print settings and each part\'s orientation are in NOTES.md and out/parts_info.json.',
    'The block is the big print: about 1.8 kg of PLA at 100 % infill, so start it on a full 2 kg spool or plan a spool change. It takes about 1.5 to 2 days on a 0.4 mm nozzle.',
    'Set each servo\'s ID before it goes in (one servo on the bus at a time) and write it on the case: 11 yaw, 21 and 22 shoulder, 31 and 32 elbow, 41 wrist pitch, 51 wrist roll, 61 gripper.',
-   'Tools: a 2.5 mm hex key (M3 socket heads), a 2 mm hex key (the M3 countersunk finger axle), small screwdrivers or hex keys for the M2 screws, tweezers or small pliers for the nuts, zip ties and a square. No soldering iron: there are no heat-set inserts.'],
+   'Tools: a 2.5 mm hex key (M3 socket heads), small screwdrivers or hex keys for the M2 screws, tweezers or small pliers for the nuts, zip ties and a square. No soldering iron: there are no heat-set inserts.'],
   q=HOME_OPEN, overview=True, cam=dict(az=-48, el=22, dist=900, target=(0, -10, 210)))
 
 # 1 ------------------------------------------------------------------------------------------------
@@ -522,7 +519,7 @@ s.hold_at(TIP_POSE).put(F['feet'], [(0, 0, -40), (0, 0, 0)], frame='local', dur=
 
 # 5
 s = S('Horn coupler',
-      ['Dogs up. Turn it until its 4 holes line up with 4 of the horn\'s 8, then 4 M2x5 countersunk screws into the horn.'],
+      ['Dogs up. Turn it until its 4 holes line up with 4 of the horn\'s 8, then 4 M2x6 countersunk screws into the horn.'],
       cam=dict(az=-55, el=48, dist=200, target=(0, 0, 38)))
 s.put(['horn_coupler'], up(50), dur=0.8).screws(F['coupler'])
 
@@ -661,7 +658,7 @@ s.mount('wrist_sub', [((75, 0, 0), False)], dur=2.0).screws(F['bracket_horns'], 
 # 23
 s = S('Gripper frame onto the roll horn',
       ['2 M3 nuts into the frame\'s two posts first, each from the front face of its post. Push both all the way home, over the holes. Do it now: once the fingers are on, the slot in the left-hand post (as you look out along the arm from behind) is closed off by the gear of finger_R, and that nut can neither go in nor come out.',
-       'Then the frame onto the roll horn: back plate on the horn, floor below the tool axis, side wall on the right (left and right in these gripper steps are as you look out along the arm from behind it). 4 M2x5 pan heads, driven from the front, through the back plate into the horn.'],
+       'Then the frame onto the roll horn: back plate on the horn, floor below the tool axis, side wall on the right (left and right in these gripper steps are as you look out along the arm from behind it). 4 M2x6 countersunk screws, driven from the front, through the back plate into the horn.'],
       cam=dict(az=-40, el=28, dist=300, target=(180, 0, 190)))
 s.put(['gripper_frame'], up(40), dur=0.7).nuts(F['grip_nuts'])
 s.mount('grip_sub', [], dur=1.3).screws(F['roll_horn'])
@@ -675,11 +672,11 @@ s.put(['servo_gripper'], [(0, 0, -55), (0, 0, 0)], frame='link', dur=1.0).screws
 
 # 25
 s = S('Fingers',
-      ['Looking out along the arm from behind: the bushing goes on the left-hand hole in the floor, and finger_R over it.',
-       'finger_L goes on servo 61\'s horn, on the right, with the gears meshed and the fingertips touching on the centre line. (The file names count left and right facing the gripper, so they read the other way round from here.) Turn the horn by hand until 4 of its holes line up, then 4 M2x5 pan heads.',
+      ['Looking out along the arm from behind: finger_R goes on the left-hand side of the floor, its printed pin down into the floor hole (no separate bushing).',
+       'finger_L goes on servo 61\'s horn, on the right, with the gears meshed and the fingertips touching on the centre line. (The file names count left and right facing the gripper, so they read the other way round from here.) Turn the horn by hand until 4 of its holes line up, then 4 M2x6 countersunk screws (the recess in the finger takes the heads).',
        'Open them by hand: the pads should come square to each other at about 30 mm apart.'],
       q=HOME, cam=dict(az=-30, el=55, dist=260, target=(225, 0, 190)))
-s.put(['finger_bushing'], up(35), dur=0.6).put(['finger_R'], up(40), dur=0.8).put(['finger_L'], up(40), dur=0.8)
+s.put(['finger_R'], up(40), dur=0.8).put(['finger_L'], up(40), dur=0.8)
 s.screws(F['finger'])
 
 # 26
@@ -691,14 +688,12 @@ s.put(['gripper_cover'], up(40), dur=0.7)
 s.put(['ov5647'], [tuple(cv * 45 + cw * 3), tuple(cw * 3), (0, 0, 0)], frame='link', dur=1.1).screws(F['cam_screws'], back=14)
 
 # 27
-s = S('Cover and finger axle',
-      ['Cover, camera and all, down over the fingers. 2 M3x8 socket heads into the post nuts (pushed home before the fingers went on).',
-       'M3x16 countersunk down through the cover, the bushing and the floor, nyloc nut underneath. Tighten until the right finger has no play but still turns freely.',
+s = S('Cover',
+      ['Cover, camera and all, down over the fingers. 2 M3x12 socket heads down through the cover bosses into the post nuts (pushed home before the fingers went on). The blind pivot bore under the cover closes over the pin on finger_R, so no axle screw is needed.',
        'Then plug the camera\'s ribbon into the Vision AI V2, set it in the tray on top of the cover with the XIAO on its back, and put two zip ties through the slots.'],
       cam=dict(az=-35, el=40, dist=320, target=(205, 0, 200)))
 s.mount('cover_sub', [((SP('cover_sub')[0], SP('cover_sub')[1], 60), False), ((0, 0, 60), False)], dur=2.4)
-s.screws(F['cover']).screws(F['axle'], back=30, dur=0.9)
-s.put(F['nyloc'], [(0, 0, 30), (0, 0, 0)], frame='local', dur=0.7, spin=-3)
+s.screws(F['cover'])
 s.put(['xiao'], up(50), dur=0.7, wait=False).put(['vai_board'], up(50), dur=0.8)
 
 # 28
@@ -712,7 +707,7 @@ s.nuts(F['mast_nuts']).put(['tube_mast'], up(140), dur=1.2).screws(F['mast_screw
 # 29
 s = S('Mast corner and boom',
       ['On the bench: 4 M3 nuts into the mast corner, all from its right-hand side face (the -y side, on your right as you look forward along the arm), each until it sits over its hole. Then push the corner down onto the top of the mast, the boom tunnel pointing forward.',
-       'Slide the 250 mm boom into the tunnel from the front, all the way in. 2 M3x8 socket heads through the back of the corner for the mast and 2 on top for the boom. They press on the tubes, so only just tight enough to hold.'],
+       'Slide the 250 mm boom into the tunnel from the front, all the way in. 4 M3x12 socket heads: 2 through the back of the corner for the mast and 2 on top for the boom. They press on the tubes, so only just tight enough to hold.'],
       cam=dict(az=-120, el=20, dist=700, target=(-40, -60, 430)))
 s.put(['mast_corner'], up(40), dur=0.7).nuts(F['corner_nuts'], stagger=0.15)
 s.mount('corner_sub', [((SP('corner_sub')[0], SP('corner_sub')[1], 70), False), ((0, 0, 70), False)], dur=2.6).put(['tube_boom'], [(160, 0, 0), (0, 0, 0)], dur=1.2)
@@ -720,7 +715,7 @@ s.screws(F['corner_screws_mast'] + F['corner_screws_boom'], back=25, stagger=0.2
 
 # 30
 s = S('A010 on the boom',
-      ['2 M3 nuts into the holder from its right-hand side face. Slide it onto the free end of the boom, arm toward the robot, and set the middle of the A010 pocket 120 mm in front of the yaw axis. 2 M3x8 socket heads on top, just tight enough to hold it.',
+      ['2 M3 nuts into the holder from its right-hand side face. Slide it onto the free end of the boom, arm toward the robot, and set the middle of the A010 pocket 120 mm in front of the yaw axis. 2 M3x12 socket heads on top, just tight enough to hold it.',
        'Slide the A010 into the pocket from the open end, lens down, USB-C at the open end. Zip-tie it in. The small plate with 4 holes beside the pocket is a spare mount; leave it empty.'],
       cam=dict(az=-60, el=12, dist=600, target=(100, -30, 440)))
 s.put(['a010_holder'], up(40), dur=0.7).nuts(F['holder_nuts'])

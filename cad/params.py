@@ -42,7 +42,8 @@ M3_NUT_SLOT_T = 2.8    # slot thickness along the screw (M3 nut 2.4 thick)
 TOWER_NUT_DEPTH = 8.4  # tower_upper screws: nut centre under the block top (M3x16 from the 4 mm flange, tip at top - 12)
 MAST_CLAMP_WALL = 1.5  # base_block mast clamp: plastic left between the nut slots and the mast socket
 MAST_CLAMP_DY = 4.0    # the two clamp screws sit +-4 mm off the mast centre line so their nut channels don't overlap
-CORNER_NUT_IN = 3.6    # mast_corner / a010_holder: nut centre this far in from the outer face of the 6 mm wall (2.2 mm outer wall takes the clamp load, 1.0 mm inner)
+CLAMP_WALL = 11.5      # mast_corner / a010_holder tube clamps: M3x12 head seat -> tube socket face (tip ends 0.5 mm inside the socket, pressing the tube)
+CORNER_NUT_IN = CLAMP_WALL - 2.4   # nut centre this far in from the outer face (the nut's far face stays 1.2 mm short of the socket face)
 YAW_CSK_WALL = 2.7     # base_block: M2x6 countersunk yaw case screws, seat this far under the servo (3.3 mm into the case)
 B608 = dict(d=8.0, D=22.0, B=7.0, bore_fit=22.05, inner_race_od=11.5)
 
@@ -73,8 +74,8 @@ TOWER = dict(
     lower_bearing=(42.0, 49.0), lip=(49.0, 53.0), upper_bearing=(53.0, 60.0),
 )
 YAW_SERVO_MID = rel(TOWER['floor_t'] + HALF_T)       # 21.0 abs
-COUPLER = dict(z0=rel(29.5), t=3.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
-SHAFT = dict(z_bot=rel(33.0), body_top=rel(40.0), body_d=19.0, notch_h=4.5, notch_r=6.4,
+COUPLER = dict(z0=rel(29.5), t=4.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
+SHAFT = dict(z_bot=rel(34.0), body_top=rel(40.0), body_d=19.0, notch_h=4.5, notch_r=6.4,
              notch_half_deg=25.0, collar=(rel(40.0), rel(42.0)), collar_d=11.5,
              top=rel(64.0), d_flat=6.6, nut=(rel(38.5), rel(40.9)), recess_d=7.0)   # nut: the M3x30 bolt ends 1.5 mm past it
 SPACER_608 = dict(od=11.5, id=8.2, L=4.0)   # same as the 4 mm lip, so the bolt clamps the inner races without preload
@@ -118,9 +119,9 @@ COVER_Z = (FINGER_Z[1] + 0.15, FINGER_Z[1] + 3.15)      # (-3.85, -0.85) cover o
 GRIP_Y = (-31.0, 21.0)                           # frame / cover width
 GRIP_FRONT_X = 44.0                              # frame floor and cover end here; the tall finger parts start past it
 GRIP_POSTS = [(11.0, -27.0), (11.0, 17.0)]       # cover screws (M3x8 into captive nuts)
-GRIP_POST_NUT_Z = -6.2                           # nut centre in the posts (slot z -7.6..-4.8, slides in from the post's +x face)
-BUSH = dict(od=7.0, hole=7.2, bore=3.1)         # separate printed bushing for the right finger (finger hole 7.2, bore snug on the M3)
-AXLE_HOLE = 3.2                                  # M3 axle holes in the floor and cover (less play than M3_CLEAR)
+GRIP_POST_NUT_Z = -7.6                           # nut centre in the posts (slot z -9.0..-6.2, just above the floor, slides in from the post's +x face)
+PIVOT_PIN = dict(d=6.9, bore=7.2, top_gap=0.3)    # right finger turns on its own printed pin, which stands up into a blind bore in the cover
+POST_BOSS = 2.0                                  # cover screw heads sit on 2 mm bosses so the M3x12 tips end inside the floor, not under it
 # ---------------- camera on the gripper (Grove Vision AI V2 + XIAO ESP32 + OV5647-62) ----------------
 VAI = dict(L=40.0, W=20.0, t=1.2)    # Vision AI V2 board (Seeed KiCad outline), XIAO plugs on its back
 XIAO = dict(L=21.0, W=17.8)          # XIAO ESP32S3/C3 footprint

@@ -25,7 +25,7 @@ PRINT_R = {
     'upper_arm_plate_L': R_axis((1, 0, 0), 90), 'upper_arm_plate_R': R_axis((1, 0, 0), -90),
     'forearm_plate_L': R_axis((1, 0, 0), 90), 'forearm_plate_R': R_axis((1, 0, 0), -90),
     'gripper_frame': R_axis((0, 1, 0), -90), 'gripper_cover': np.eye(3),
-    'mast_corner': R_axis((1, 0, 0), 180), 'a010_holder': R_axis((0, 1, 0), -90),
+    'mast_corner': R_axis((1, 0, 0), 135), 'a010_holder': R_axis((1, 0, 0), 135),
 }
 
 

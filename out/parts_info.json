@@ -34,11 +34,11 @@
   "bbox_mm": [
    19.0,
    19.0,
-   7.0
+   8.0
   ],
-  "solid_cc": 0.79,
-  "est_mass_g_30pct": 1.0,
-  "est_mass_g_50pct": 1.0,
+  "solid_cc": 1.02,
+  "est_mass_g_30pct": 1.3,
+  "est_mass_g_50pct": 1.3,
   "solid_fraction": 1.0
  },
  "yaw_shaft": {
@@ -48,12 +48,12 @@
   "bbox_mm": [
    19.0,
    19.0,
-   31.0
+   30.0
   ],
-  "solid_cc": 2.6,
-  "est_mass_g_30pct": 3.2,
-  "est_mass_g_50pct": 3.2,
-  "solid_fraction": 0.86
+  "solid_cc": 2.36,
+  "est_mass_g_30pct": 2.9,
+  "est_mass_g_50pct": 2.9,
+  "solid_fraction": 0.9
  },
  "bearing_spacer": {
   "link": "yaw",
@@ -92,10 +92,10 @@
    58.0,
    31.5
   ],
-  "solid_cc": 20.4,
-  "est_mass_g_30pct": 17.9,
-  "est_mass_g_50pct": 20.0,
-  "solid_fraction": 0.58
+  "solid_cc": 20.02,
+  "est_mass_g_30pct": 17.4,
+  "est_mass_g_50pct": 19.5,
+  "solid_fraction": 0.57
  },
  "upper_arm_plate_L": {
   "link": "upper",
@@ -106,10 +106,10 @@
    24.0,
    4.0
   ],
-  "solid_cc": 7.58,
+  "solid_cc": 7.61,
   "est_mass_g_30pct": 7.1,
   "est_mass_g_50pct": 7.8,
-  "solid_fraction": 0.66
+  "solid_fraction": 0.65
  },
  "upper_arm_plate_R": {
   "link": "upper",
@@ -120,10 +120,10 @@
    24.0,
    4.0
   ],
-  "solid_cc": 7.58,
+  "solid_cc": 7.61,
   "est_mass_g_30pct": 7.1,
   "est_mass_g_50pct": 7.8,
-  "solid_fraction": 0.66
+  "solid_fraction": 0.65
  },
  "upper_arm_spacer": {
   "link": "upper",
@@ -162,10 +162,10 @@
    24.0,
    4.0
   ],
-  "solid_cc": 6.84,
+  "solid_cc": 6.87,
   "est_mass_g_30pct": 6.5,
-  "est_mass_g_50pct": 7.1,
-  "solid_fraction": 0.66
+  "est_mass_g_50pct": 7.0,
+  "solid_fraction": 0.65
  },
  "forearm_plate_R": {
   "link": "fore",
@@ -176,10 +176,10 @@
    24.0,
    4.0
   ],
-  "solid_cc": 6.84,
+  "solid_cc": 6.87,
   "est_mass_g_30pct": 6.5,
-  "est_mass_g_50pct": 7.1,
-  "solid_fraction": 0.66
+  "est_mass_g_50pct": 7.0,
+  "solid_fraction": 0.65
  },
  "forearm_spacer": {
   "link": "fore",
@@ -218,10 +218,10 @@
    37.3,
    39.0
   ],
-  "solid_cc": 11.45,
-  "est_mass_g_30pct": 12.9,
-  "est_mass_g_50pct": 13.3,
-  "solid_fraction": 0.87
+  "solid_cc": 11.49,
+  "est_mass_g_30pct": 12.8,
+  "est_mass_g_50pct": 13.2,
+  "solid_fraction": 0.86
  },
  "gripper_frame": {
   "link": "roll",
@@ -232,7 +232,7 @@
    52.0,
    44.0
   ],
-  "solid_cc": 16.29,
+  "solid_cc": 16.32,
   "est_mass_g_30pct": 17.0,
   "est_mass_g_50pct": 17.9,
   "solid_fraction": 0.77
@@ -243,27 +243,13 @@
   "print": "cover plate down, tray walls up",
   "bbox_mm": [
    46.6,
-   52.0,
+   53.0,
    36.3
   ],
-  "solid_cc": 11.5,
-  "est_mass_g_30pct": 13.0,
-  "est_mass_g_50pct": 13.3,
-  "solid_fraction": 0.87
- },
- "finger_bushing": {
-  "link": "roll",
-  "qty": 1,
-  "print": "standing",
-  "bbox_mm": [
-   7.0,
-   7.0,
-   5.3
-  ],
-  "solid_cc": 0.16,
-  "est_mass_g_30pct": 0.2,
-  "est_mass_g_50pct": 0.2,
-  "solid_fraction": 1.0
+  "solid_cc": 11.79,
+  "est_mass_g_30pct": 13.4,
+  "est_mass_g_50pct": 13.8,
+  "solid_fraction": 0.88
  },
  "finger_L": {
   "link": "jaw",
@@ -274,65 +260,65 @@
    27.0,
    18.0
   ],
-  "solid_cc": 5.81,
+  "solid_cc": 5.83,
   "est_mass_g_30pct": 5.8,
   "est_mass_g_50pct": 6.2,
-  "solid_fraction": 0.72
+  "solid_fraction": 0.71
  },
  "finger_R": {
   "link": "jaw2",
   "qty": 1,
-  "print": "flat, gear side down, pad standing up",
+  "print": "flat, gear side down, pad standing up, pivot pin up",
   "bbox_mm": [
    75.7,
    26.6,
    18.0
   ],
-  "solid_cc": 5.92,
-  "est_mass_g_30pct": 5.6,
-  "est_mass_g_50pct": 6.1,
-  "solid_fraction": 0.67
+  "solid_cc": 6.2,
+  "est_mass_g_30pct": 5.7,
+  "est_mass_g_50pct": 6.3,
+  "solid_fraction": 0.64
  },
  "mast_corner": {
   "link": "base",
   "qty": 1,
-  "print": "upside down (mast socket opening up)",
+  "print": "on its chamfered edge (the 10 mm flat on the boom's top / -y edge): the boom tunnel stands as a diamond and the mast socket leans 45 deg, so nothing needs support",
   "bbox_mm": [
-   66.5,
-   30.5,
-   64.5
+   72.0,
+   71.1,
+   66.1
   ],
-  "solid_cc": 53.77,
-  "est_mass_g_30pct": 41.9,
-  "est_mass_g_50pct": 49.0,
-  "solid_fraction": 0.47
+  "solid_cc": 59.52,
+  "est_mass_g_30pct": 41.7,
+  "est_mass_g_50pct": 50.9,
+  "solid_fraction": 0.38
  },
  "a010_holder": {
   "link": "base",
   "qty": 1,
-  "print": "on its end, boom tunnel vertical; supports under the cradle and inside the A010 pocket (pull them out through the open +y end)",
+  "print": "on its chamfered edge (the 10 mm flat on the sleeve's top / -y edge), like the mast corner: boom tunnel a diamond, A010 pocket opening up at 45 deg; no supports",
   "bbox_mm": [
-   48.8,
-   98.9,
-   65.6
+   40.0,
+   71.4,
+   103.3
   ],
-  "solid_cc": 43.32,
-  "est_mass_g_30pct": 36.6,
-  "est_mass_g_50pct": 41.5,
-  "solid_fraction": 0.54
+  "solid_cc": 43.22,
+  "est_mass_g_30pct": 32.0,
+  "est_mass_g_50pct": 38.2,
+  "solid_fraction": 0.42
  },
  "fit_coupon": {
   "link": "none",
   "qty": 1,
   "print": "flat",
   "bbox_mm": [
-   128.0,
+   158.0,
    78.3,
    12.0
   ],
-  "solid_cc": 17.9,
-  "est_mass_g_30pct": 18.0,
-  "est_mass_g_50pct": 19.2,
-  "solid_fraction": 0.73
+  "solid_cc": 18.99,
+  "est_mass_g_30pct": 19.3,
+  "est_mass_g_50pct": 20.5,
+  "solid_fraction": 0.74
  }
 }

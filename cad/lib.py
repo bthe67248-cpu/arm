@@ -152,6 +152,31 @@ def horn_pattern(fr, side, plate_t, cb=0.0, center=True, angles=(0, 90, 180, 270
     return cuts
 
 
+
+def horn_pattern_csk(fr, side, plate_t, recess=0.0, center=True, angles=(0, 90, 180, 270), center_d=None):
+    """Same as horn_pattern, but the four horn screws are M2x6 countersunk (the one M2 screw of the arm).
+    The plate is plate_t thick and lies on the horn; the countersink sits `recess` mm under the plate's outer face (a
+    plain 4.2 mm pocket above it), so the plate under the head is plate_t - recess thick. The screw tip then ends
+    6.2 - (plate_t - recess) mm below the plate's inner face: 2.2 mm into the 3 mm horn for 4 mm of plate."""
+    face_z = side * HORN_FACE
+    n = fr.d(0, 0, side)
+    cuts = []
+    for a in angles:
+        x = SERVO['horn_r'] * math.cos(math.radians(a)); y = SERVO['horn_r'] * math.sin(math.radians(a))
+        p_out = fr.p(x, y, face_z) + n * (plate_t - recess)
+        cuts += m2_csk(p_out, n, plate_t - recess)
+    if center:
+        cuts.append(cyl(fr.p(0, 0, face_z) - n * 1.0, n, (center_d or SERVO['horn_center_d']) / 2, plate_t + 2.0))
+    return cuts
+
+
+def bore_chamfer(p_bed, n_up, r, ch=0.4):
+    """Entry chamfer (ch x 45 deg) for a round bore that opens on the print bed (cancels the elephant foot).
+    p_bed = centre of the bore on the bed face, n_up = direction pointing away from the bed, r = bore radius."""
+    p = np.array(p_bed, float); n = np.array(n_up, float); n /= np.linalg.norm(n)
+    return cone(p - n * 0.01, n, r + ch + 0.01, r, ch + 0.01)
+
+
 def case_screws(fr, side, wall_t, which=(0, 1, 2, 3), gap=0.0):
     """Countersunk M2 holes through a wall lying on a servo case face (side +1 horn face, -1 idler face)."""
     n = fr.d(0, 0, side)

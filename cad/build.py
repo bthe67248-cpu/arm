@@ -38,11 +38,10 @@ PRINT_ROT = {
     'wrist_bracket': (np.eye(3), 'standing on the bottom edges of its plates and cross plate'),
     'gripper_frame': (R_axis((0, 1, 0), -90), 'on its back plate, floor and side wall standing up'),
     'gripper_cover': (np.eye(3), 'cover plate down, tray walls up'),
-    'finger_bushing': (np.eye(3), 'standing'),
     'finger_L': (np.eye(3), 'flat, gear side down, pad standing up'),
-    'finger_R': (np.eye(3), 'flat, gear side down, pad standing up'),
-    'mast_corner': (R_axis((1, 0, 0), 180), 'upside down (mast socket opening up)'),
-    'a010_holder': (R_axis((0, 1, 0), -90), 'on its end, boom tunnel vertical; supports under the cradle and inside the A010 pocket (pull them out through the open +y end)'),
+    'finger_R': (np.eye(3), 'flat, gear side down, pad standing up, pivot pin up'),
+    'mast_corner': (R_axis((1, 0, 0), 135), 'on its chamfered edge (the 10 mm flat on the boom\'s top / -y edge): the boom tunnel stands as a diamond and the mast socket leans 45 deg, so nothing needs support'),
+    'a010_holder': (R_axis((1, 0, 0), 135), 'on its chamfered edge (the 10 mm flat on the sleeve\'s top / -y edge), like the mast corner: boom tunnel a diamond, A010 pocket opening up at 45 deg; no supports'),
     'fit_coupon': (np.eye(3), 'flat'),
 }
 

@@ -1,17 +1,17 @@
 {
  "infill_50": {
   "base": {
-   "mass_g": 2157.8,
+   "mass_g": 2156.5,
    "com_mm": [
-    -40.6,
-    -7.3,
-    70.7
+    -40.9,
+    -7.4,
+    70.6
    ]
   },
   "yaw": {
-   "mass_g": 75.6,
+   "mass_g": 75.1,
    "com_mm": [
-    -5.9,
+    -5.8,
     -0.0,
     80.3
    ]
@@ -20,7 +20,7 @@
    "mass_g": 97.1,
    "com_mm": [
     79.7,
-    0.0,
+    -0.0,
     -0.5
    ]
   },
@@ -37,55 +37,55 @@
    "com_mm": [
     23.8,
     -0.0,
-    -6.3
+    -6.2
    ]
   },
   "roll": {
-   "mass_g": 83.3,
+   "mass_g": 81.0,
    "com_mm": [
-    21.4,
-    -4.6,
-    -6.3
+    21.3,
+    -4.7,
+    -6.0
    ]
   },
   "jaw": {
    "mass_g": 6.9,
    "com_mm": [
-    24.6,
+    24.5,
     2.6,
     -3.5
    ]
   },
   "jaw2": {
-   "mass_g": 6.1,
+   "mass_g": 6.3,
    "com_mm": [
-    27.0,
-    -2.9,
-    -3.3
+    25.8,
+    -2.7,
+    -3.4
    ]
   },
-  "moving_arm_g": 378.1,
-  "total_g": 2535.9
+  "moving_arm_g": 375.5,
+  "total_g": 2532.0
  },
  "infill_30": {
   "base": {
-   "mass_g": 2144.3,
+   "mass_g": 2139.6,
    "com_mm": [
-    -40.8,
+    -41.2,
     -7.1,
-    68.7
+    67.9
    ]
   },
   "yaw": {
-   "mass_g": 73.5,
+   "mass_g": 73.0,
    "com_mm": [
-    -5.9,
+    -5.8,
     -0.0,
-    80.4
+    80.5
    ]
   },
   "upper": {
-   "mass_g": 94.4,
+   "mass_g": 94.3,
    "com_mm": [
     80.2,
     -0.0,
@@ -105,35 +105,35 @@
    "com_mm": [
     23.9,
     -0.0,
-    -6.3
+    -6.2
    ]
   },
   "roll": {
-   "mass_g": 82.0,
+   "mass_g": 79.7,
    "com_mm": [
-    21.5,
-    -4.6,
-    -6.3
+    21.4,
+    -4.7,
+    -6.0
    ]
   },
   "jaw": {
    "mass_g": 6.5,
    "com_mm": [
-    24.4,
+    24.3,
     2.6,
-    -3.5
+    -3.6
    ]
   },
   "jaw2": {
-   "mass_g": 5.6,
+   "mass_g": 5.7,
    "com_mm": [
-    27.0,
-    -2.9,
-    -3.3
+    25.8,
+    -2.7,
+    -3.4
    ]
   },
-  "moving_arm_g": 368.2,
-  "total_g": 2512.5
+  "moving_arm_g": 365.4,
+  "total_g": 2505.0
  },
  "note": "printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%",
  "items": [
@@ -159,19 +159,19 @@
    "item": "horn_coupler",
    "link": "yaw",
    "kind": "printed PLA",
-   "g30": 1.0,
-   "g50": 1.0,
+   "g30": 1.3,
+   "g50": 1.3,
    "solid_frac": 1.0,
-   "volume_cc": 0.79
+   "volume_cc": 1.02
   },
   {
    "item": "yaw_shaft",
    "link": "yaw",
    "kind": "printed PLA",
-   "g30": 3.2,
-   "g50": 3.2,
-   "solid_frac": 0.86,
-   "volume_cc": 2.6
+   "g30": 2.9,
+   "g50": 2.9,
+   "solid_frac": 0.9,
+   "volume_cc": 2.35
   },
   {
    "item": "bearing_spacer",
@@ -195,10 +195,10 @@
    "item": "turntable",
    "link": "yaw",
    "kind": "printed PLA",
-   "g30": 17.9,
-   "g50": 20.0,
-   "solid_frac": 0.58,
-   "volume_cc": 20.4
+   "g30": 17.4,
+   "g50": 19.5,
+   "solid_frac": 0.57,
+   "volume_cc": 20.03
   },
   {
    "item": "upper_arm_plate_L",
@@ -206,8 +206,8 @@
    "kind": "printed PLA",
    "g30": 7.1,
    "g50": 7.8,
-   "solid_frac": 0.66,
-   "volume_cc": 7.58
+   "solid_frac": 0.65,
+   "volume_cc": 7.6
   },
   {
    "item": "upper_arm_plate_R",
@@ -215,8 +215,8 @@
    "kind": "printed PLA",
    "g30": 7.1,
    "g50": 7.8,
-   "solid_frac": 0.66,
-   "volume_cc": 7.58
+   "solid_frac": 0.65,
+   "volume_cc": 7.6
   },
   {
    "item": "upper_arm_spacer",
@@ -241,18 +241,18 @@
    "link": "fore",
    "kind": "printed PLA",
    "g30": 6.5,
-   "g50": 7.1,
-   "solid_frac": 0.66,
-   "volume_cc": 6.84
+   "g50": 7.0,
+   "solid_frac": 0.65,
+   "volume_cc": 6.86
   },
   {
    "item": "forearm_plate_R",
    "link": "fore",
    "kind": "printed PLA",
    "g30": 6.5,
-   "g50": 7.1,
-   "solid_frac": 0.66,
-   "volume_cc": 6.84
+   "g50": 7.0,
+   "solid_frac": 0.65,
+   "volume_cc": 6.86
   },
   {
    "item": "forearm_spacer",
@@ -276,10 +276,10 @@
    "item": "wrist_bracket",
    "link": "wrist",
    "kind": "printed PLA",
-   "g30": 12.9,
-   "g50": 13.3,
-   "solid_frac": 0.87,
-   "volume_cc": 11.45
+   "g30": 12.8,
+   "g50": 13.2,
+   "solid_frac": 0.86,
+   "volume_cc": 11.49
   },
   {
    "item": "gripper_frame",
@@ -288,25 +288,16 @@
    "g30": 17.0,
    "g50": 17.9,
    "solid_frac": 0.77,
-   "volume_cc": 16.3
+   "volume_cc": 16.32
   },
   {
    "item": "gripper_cover",
    "link": "roll",
    "kind": "printed PLA",
-   "g30": 13.0,
-   "g50": 13.3,
-   "solid_frac": 0.87,
-   "volume_cc": 11.5
-  },
-  {
-   "item": "finger_bushing",
-   "link": "roll",
-   "kind": "printed PLA",
-   "g30": 0.2,
-   "g50": 0.2,
-   "solid_frac": 1.0,
-   "volume_cc": 0.16
+   "g30": 13.4,
+   "g50": 13.8,
+   "solid_frac": 0.88,
+   "volume_cc": 11.79
   },
   {
    "item": "finger_L",
@@ -314,35 +305,35 @@
    "kind": "printed PLA",
    "g30": 5.8,
    "g50": 6.2,
-   "solid_frac": 0.72,
-   "volume_cc": 5.81
+   "solid_frac": 0.71,
+   "volume_cc": 5.83
   },
   {
    "item": "finger_R",
    "link": "jaw2",
    "kind": "printed PLA",
-   "g30": 5.6,
-   "g50": 6.1,
-   "solid_frac": 0.67,
-   "volume_cc": 5.92
+   "g30": 5.7,
+   "g50": 6.3,
+   "solid_frac": 0.64,
+   "volume_cc": 6.2
   },
   {
    "item": "mast_corner",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 41.9,
-   "g50": 49.0,
-   "solid_frac": 0.47,
-   "volume_cc": 53.77
+   "g30": 41.7,
+   "g50": 50.9,
+   "solid_frac": 0.38,
+   "volume_cc": 59.52
   },
   {
    "item": "a010_holder",
    "link": "base",
    "kind": "printed PLA",
-   "g30": 36.6,
-   "g50": 41.5,
-   "solid_frac": 0.54,
-   "volume_cc": 43.32
+   "g30": 32.0,
+   "g50": 38.2,
+   "solid_frac": 0.42,
+   "volume_cc": 43.22
   },
   {
    "item": "servo_yaw",
@@ -453,8 +444,8 @@
    "item": "screws_lead",
    "link": "roll",
    "kind": "bought",
-   "g30": 7.1,
-   "g50": 7.1
+   "g30": 4.6,
+   "g50": 4.6
   },
   {
    "item": "vision_ai_v2_xiao_ov5647",
