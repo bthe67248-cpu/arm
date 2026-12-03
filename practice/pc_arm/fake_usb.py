@@ -3,6 +3,8 @@
     python fake_usb.py                        two blocks on the table
     python fake_usb.py podium award 5         the podium table
     add: watch (a window), slow (a USB adapter with 16 ms delay), echo (an adapter that repeats what it is sent)
+    python fake_usb.py bench                  ONE servo on the test stand (cad/test_stand.py): lever, weight, scale, hand. Used by bench.py and test_bench.py.
+                                              options: id=11 seed=3 volts=6.0. Port 7001 is the servo, 7000 is for tests, 7004 is the pretend person (bench.py asks it what the scale reads)
 
 Your PC programs talk to it through 127.0.0.1 exactly as they would through COM ports: real bytes, real delays, real time.
 Nothing outside this PC can reach it. Ports: 7001 servos, 7002 A010, 7003 Vision AI, 7000 for tests (unplug, freeze, truth).
@@ -37,6 +39,8 @@ class Line:
         self.s = socket.socket()
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
             self.s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            self.s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)       # Linux and macOS: the next test may start while the last port is still in TIME_WAIT
         self.s.bind(("127.0.0.1", port))
         self.s.listen(4)
         self.s.setblocking(False)
@@ -48,12 +52,17 @@ class Line:
         self.c, self.inbox, self.later = None, bytearray(), []
 
     def poll(self):
-        if self.c:
+        if self.c and getattr(self, "eof", False):
+            self.eof_polls = getattr(self, "eof_polls", 0) + 1
+            if not self.inbox or self.eof_polls > 20:
+                self.eof, self.eof_polls = False, 0
+                self.drop()                                   # the program has closed the port, and everything it sent before has been handled
+        if self.c and not getattr(self, "eof", False):
             try:
                 while True:
                     b = self.c.recv(65536)
                     if not b:
-                        self.drop()
+                        self.eof = True                   # (do not throw away the last packet: a program that sends "torque off" and closes at once)
                         break
                     self.inbox += b
             except BlockingIOError:
@@ -93,7 +102,83 @@ class Line:
             del self.later[1:-200]
 
 
+def main_bench(argv):
+    """The test stand: one servo, run in real time. Nothing else is simulated."""
+    import bench_world
+    opt = {a.split("=")[0]: a.split("=")[1] for a in argv if "=" in a}
+    w = bench_world.BenchWorld(sid=int(opt.get("id", 11)), seed=int(opt.get("seed", 3)), V=float(opt.get("volts", 6.0)))
+    sv, ctl, usr = Line(BASE_PORT + 1), Line(BASE_PORT), Line(BASE_PORT + 4)
+    delay, state = (0.016 if "slow" in argv else 0.0015), dict(quit=False)
+    print("pretend hardware is on (test stand, one servo): 7001 servo, 7004 pretend person. Ctrl+C to switch off.", flush=True)
+    t0, sim = time.perf_counter(), 0.0
+
+    def servo_bytes(now):
+        while True:
+            k = sv.inbox.find(b"\xff\xff")
+            if k < 0 or len(sv.inbox) < k + 4:
+                return
+            j = k
+            while j + 2 < len(sv.inbox) and sv.inbox[j + 2] == 0xFF:
+                j += 1
+            if len(sv.inbox) < j + 4 or len(sv.inbox) < j + 4 + sv.inbox[j + 3]:
+                return
+            end = j + 4 + sv.inbox[j + 3]
+            pkt = bytes(sv.inbox[j:end])
+            del sv.inbox[:end]
+            w.write(pkt)
+            out, w.out = w.out, b""
+            if out:
+                sv.send(out, now + delay)
+
+    def commands(line):
+        while b"\n" in line.inbox:
+            k = line.inbox.index(b"\n")
+            msg = json.loads(bytes(line.inbox[:k]))
+            del line.inbox[:k + 1]
+            what = msg.get("do")
+            if what == "hang":
+                w.hang(msg["g"], msg["hole"])
+            elif what == "scale":
+                w.scale(msg.get("h"))
+            elif what == "hand":
+                w.hand(msg["tau"])
+            elif what == "dims":
+                w.set_dims(**msg["d"])
+            elif what == "fault":
+                w.servos[w.sid]["err"] = msg["err"]
+            elif what in ("unplug", "plug"):
+                sv.plugged = what == "plug"
+                if not sv.plugged:
+                    sv.drop()
+            elif what == "quit" and line is ctl:
+                state["quit"] = True
+            line.send(json.dumps(w.truth()).encode() + b"\n")
+
+    try:
+        while not state["quit"]:
+            now = time.perf_counter() - t0
+            if now - sim > 0.25:
+                sim = now - 0.02
+            step = min(now - sim, 0.02)
+            if step >= 0.001:
+                w.run(step)
+                sim += step
+            else:
+                time.sleep(0.0005)
+            for line in (sv, ctl, usr):
+                line.poll()
+            servo_bytes(now)
+            commands(ctl)
+            commands(usr)
+            for line in (sv, ctl, usr):
+                line.flush(time.perf_counter() - t0)
+    except KeyboardInterrupt:
+        pass
+
+
 def main(argv):
+    if "bench" in argv:
+        return main_bench(argv)
     jobs = ("award", "fix", "heights", "crowded")
     job = next((a for a in argv if a in jobs), None)
     seed = next((int(a) for a in argv if a.isdigit()), 5)

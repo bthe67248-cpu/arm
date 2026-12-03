@@ -267,3 +267,27 @@ SH_FLANGE_T = 3.0                                 # cheek foot flange (z 80..83)
 SH_FLANGE_X1 = -54.5                              # front end of the cheek foot flange (the beam runs on to SH_BEAM_X[1])
 SH_KEY = dict(x=(-70.0, -55.0), depth=3.0, clear=0.05)   # tongue under the cheek's rear block, in a groove along y in the beam top (open at the beam's outer end): it takes the cheek's moment about z
 SH_CHEEK_BOLTS = ((-69.0, 42.0), (-58.5, 42.0))   # cheek foot screws (x, |y|), vertical, M3 nuts in the beam (slot centre 6.2 under the beam top)
+
+# ---------------- servo test stand (new, does not touch any arm part): cad/test_stand.py, cad/check_test_stand.py, practice/pc_arm/bench.py ----------------
+# Stand frame: x along the lever at 0 deg (forward), y = servo output axis (horn at +y), z up, table top z = 0, output axis at x = y = 0, z = STAND['H_AX'].
+# The servo stands on its end (case long axis vertical, local Y up, local Z = +y), between two 2.5 mm walls exactly like the arm's single-servo cradles
+# (SLOT_CLEAR per side, M2x6 countersunk case screws at SERVO['holes']). The lever lies on the horn like a link plate (4 mm, 4 x M2x6 csk on the 12 mm circle).
+STAND = dict(
+    H_AX=40.0,                       # output axis height above the table: the lever can swing to -15 deg and a kitchen scale 10..30 mm high still fits under the foot
+    FLOOR_T=2.0,
+    WALL_X=13.0, WALL_TOP=52.0,      # wall half width (x) and top (z): covers the case screws at z = H_AX + 7.5 with a 4.5 mm web
+    SHELF=(13.5, 15.5), SHELF_W=4.0, # case end rests on two 4 mm shelves (z 13.5..15.5) so the cable can drop between them: z = H_AX - 24.5 = 15.5 is the case end
+    LIP_H=4.0,                       # side lips on the shelf (x = +-(W/2 + SLOT_CLEAR)): the case width gauge
+    TRAVEL_DEG=(-15.0, 40.0),        # lever travel the stand allows (table / scale below, pointer scale above); the software never goes outside
+    SCALE_DEG=(-15, 42),             # angle scale range
+    SCALE_R=(41.0, 50.0), NEEDLE_R=48.5,   # scale band radii (comb on the outer edge) and needle tip radius
+    LEVER_HOLES=(25.0, 50.0, 75.0, 100.0), LEVER_HOLE_D=3.4,
+    LEVER_R=(12.0, 5.5), LEVER_L=100.0, LEVER_T=YOKE_T,
+    FOOT_R=100.0, FOOT_D=9.0,        # stall foot: a 4 mm radius bump whose lowest point is FOOT_D below the lever centre line, at FOOT_R along it
+    RING=dict(bore=SERVO['horn_d'] + 0.6),   # horn-axis gauge hole: 0.3 mm radial play over the 16 mm horn
+    # stand footprint (x0, x1, y0, y1) mm: the three tape groups under the floor (see check_test_stand.py)
+    FLOOR=dict(rear=(-54.0, -14.0, -38.0, 26.0), rear_window=(-48.0, -20.0, -30.0, 6.0),
+               mid=(-14.0, 16.0, -38.0, 26.0), ski=(16.0, 64.0, -38.0, 26.0)),
+    TAPE_NCM2=5.0, TAPE_SAFETY=3.0,  # the BOM's tape: 5 N/cm2 pull-off, the same safety factor as params.TAPE
+    TABLE_EDGE_X=16.0,               # hanging tests: the table edge runs across the stand at the front of the mid group
+)

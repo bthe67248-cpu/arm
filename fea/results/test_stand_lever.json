@@ -1,0 +1,73 @@
+{
+ "model": "test_stand_lever",
+ "h": 1.2,
+ "mass_fe_g": 9.0,
+ "cases": {
+  "stall_1.18Nm_foot": {
+   "note": "scale pushes up on the foot, x = 100 mm (the stall torque as a force)",
+   "F_N": 11.8,
+   "s_in_raw": 7.61,
+   "s_in_far": 5.25,
+   "s_in_sm": 3.44,
+   "s_n_sm": 0.86,
+   "vm_sm_at": [
+    24.7,
+    16.8,
+    6.9
+   ],
+   "SF_in_sm": 13.07,
+   "SF_n_sm": 23.33,
+   "SF_in_raw": 5.91,
+   "required": 1.5,
+   "allowable_in_MPa": 45.0,
+   "allowable_n_MPa": 20.0,
+   "deflection_mm": 0.601,
+   "flex_mm_per_N": 0.051,
+   "rot_deg_per_Nmm": 0.056798
+  },
+  "hang_1kg_100mm": {
+   "note": "1 kg hanging from the 100 mm hole (sustained load, the 10 MPa creep limit)",
+   "F_N": 9.81,
+   "s_in_raw": 6.33,
+   "s_in_far": 4.36,
+   "s_in_sm": 2.86,
+   "s_n_sm": 0.71,
+   "vm_sm_at": [
+    24.7,
+    16.8,
+    6.9
+   ],
+   "SF_in_sm": 3.49,
+   "SF_n_sm": 6.24,
+   "SF_in_raw": 1.58,
+   "required": 1.0,
+   "allowable_in_MPa": 10.0,
+   "allowable_n_MPa": 4.4,
+   "deflection_mm": 0.499,
+   "flex_mm_per_N": 0.0509,
+   "rot_deg_per_Nmm": 0.056549
+  },
+  "stall_1.47Nm_foot_7.4V": {
+   "note": "the servo at 7.4 V (supplier stall 1.47 N m)",
+   "F_N": 14.7,
+   "s_in_raw": 9.48,
+   "s_in_far": 6.54,
+   "s_in_sm": 4.29,
+   "s_n_sm": 1.07,
+   "vm_sm_at": [
+    24.7,
+    16.8,
+    6.9
+   ],
+   "SF_in_sm": 10.49,
+   "SF_n_sm": 18.73,
+   "SF_in_raw": 4.75,
+   "required": 1.5,
+   "allowable_in_MPa": 45.0,
+   "allowable_n_MPa": 20.0,
+   "deflection_mm": 0.749,
+   "flex_mm_per_N": 0.051,
+   "rot_deg_per_Nmm": 0.056798
+  }
+ }
+}

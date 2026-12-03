@@ -98,3 +98,17 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 Filament: one 1 kg spool is enough. The whole print is about 888 g at 50 % infill (909 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
 
 Print orientation for each part is in `NOTES.md` ("Print settings") and `out/parts_info.json`.
+
+## Servo test stand (optional, one servo, before you build the arm)
+
+Printed in PLA, `out/stl`, about 35.5 g in all at 30 % infill (36.1 g at 50 %), no supports. These parts are NOT in the arm's totals above. Guide: `practice/SERVO_TEST_STAND.md`.
+
+| Part | Qty | 30 % infill | 50 % infill |
+|---|---|---|---|
+| stand_base | 1 | 26.3 g | 26.3 g |
+| stand_lever | 1 | 7.5 g | 8.1 g |
+| stand_gauge (axis check) | 1 | 1.7 g | 1.7 g |
+
+Hardware: only kinds that are already in this list. M2×6 countersunk: 8, or 12 if you use both walls (4 or 8 into the servo's case, 4 into the horn for the lever; take them from the spare ones). Foam mounting tape, 1 mm: about 65 cm² (26 cm of the 25 mm wide tape, from the same 1 m roll as above): three pads under the stand. The servo, its horns and its M2.5 centre screw, the servo power and the USB adapter are the same ones as the arm's.
+
+Not in this BOM and needed only for the test (things most homes have, nothing to buy): a kitchen scale that reads to 1 g, a caliper, a bit of string, a known weight of 100 g to 1 kg (a water bottle works if you weigh it on the scale), a ruler, a pen and the printed measurement sheet.
