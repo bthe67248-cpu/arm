@@ -55,7 +55,7 @@ if __name__ == '__main__':
     Cd = load_C()
     cheek_k = None
     import glob
-    cj = sorted(glob.glob(os.path.join(RES, 'sh_cheek*.json')), key=os.path.getmtime)
+    cj = [os.path.join(RES, 'sh_fin_cheek.json')] if os.path.exists(os.path.join(RES, 'sh_fin_cheek.json')) else sorted(glob.glob(os.path.join(RES, 'sh_cheek*.json')), key=os.path.getmtime)
     if cj:                                                  # cheek FEA: centre-distance change per tooth force (tooth-line stiffness of cheek + pin + journals)
         c = json.load(open(cj[-1]))['cases']['b_stall_+']
         d = abs(c['defl']['centre_dist_change_x']) + abs(c['defl']['vertical_offset_z'])
