@@ -19,6 +19,7 @@ import trimesh
 from params import *
 import assembly as A
 import parts as P
+import timing_rest as TR
 from lib import box, cyl, transform
 
 D = math.radians
@@ -149,6 +150,11 @@ for _n, (_x0, _x1, _y0, _y1) in enumerate(TAPE_PADS):
     MESHES[f'tape_pad_{_n}'] = box_m((_x0, _y0, -TAPE_T), (_x1, _y1, 0.0))
 
 
+# the timing rest (cad/timing_rest.py): two clips in the yaw frame, an assembly aid that comes off again; not an arm part, not in parts_info.json
+MESHES['timing_rest_L'] = tm(TR.clip(+1), 0.05)
+MESHES['timing_rest_R'] = tm(TR.clip(-1), 0.05)
+
+
 def ring_y(x, z, y0, y1, ro=11.0, ri=4.0, sec=48):
     """A 608 bearing as a closed ring around the y axis through (x, z), from y0 to y1 (link frame, mm)."""
     r = trimesh.creation.annulus(r_min=ri, r_max=ro, height=y1 - y0, sections=sec)
@@ -168,6 +174,7 @@ for _sg, _sd in ((1, 'L'), (-1, 'R')):
 # ---------------------------------------------------------------- items
 LINK_OF = {n: CACHE[n][0] for n in CACHE}
 LINK_OF.update({n: v[1] for n, v in SERVO_MESH.items()})
+LINK_OF.update(timing_rest_L='yaw', timing_rest_R='yaw')
 LINK_OF.update(horn_wrist_out='fore', horn_wrist_idler='fore', vai_board='roll', xiao='roll', ov5647='roll', a010='base')
 LINK_OF.update({f'tape_pad_{_n}': 'base' for _n in range(len(TAPE_PADS))})
 for _sd in 'LR':
@@ -179,10 +186,11 @@ for n in MESHES:
 KIND.update({n: 'servo' for n in SERVO_MESH}); KIND.update(horn_wrist_out='horn', horn_wrist_idler='horn',
             vai_board='pcb', xiao='pcb2', ov5647='pcb', a010='dark')
 KIND.update({f'tape_pad_{_n}': 'tape' for _n in range(len(TAPE_PADS))})
+KIND.update(timing_rest_L='aid', timing_rest_R='aid')
 for _sd in 'LR':
     KIND.update({f'bearing_pin_in_{_sd}': 'metal', f'bearing_pin_out_{_sd}': 'metal', f'bearing_arm_{_sd}': 'metal'})
 NAMES = {
-    'base_block': 'Base', 'tower_upper': 'Bearing tower', 'horn_coupler': 'Horn coupler', 'yaw_shaft': 'Yaw shaft',
+    'base_block': 'Base', 'tower_upper': 'Bearing tower', 'horn_coupler': 'Yaw hub', 'yaw_cross': 'Yaw cross disc', 'yaw_shaft': 'Yaw shaft',
     'bearing_spacer': 'Bearing spacer', 'top_washer': 'Top washer', 'turntable': 'Turntable',
     'upper_arm_plate_L': 'Upper-arm plate, left', 'upper_arm_plate_R': 'Upper-arm plate, right', 'upper_arm_spacer': 'Upper-arm spacer',
     'elbow_cradle': 'Elbow cradle', 'forearm_plate_L': 'Forearm plate, left', 'forearm_plate_R': 'Forearm plate, right',
@@ -197,6 +205,7 @@ NAMES = {
     'vai_board': 'Grove Vision AI V2', 'xiao': 'XIAO ESP32', 'ov5647': 'OV5647-62 camera', 'a010': 'MaixSense A010',
 }
 NAMES.update({f'tape_pad_{_n}': 'Foam tape pad' for _n in range(len(TAPE_PADS))})
+NAMES.update(timing_rest_L='Timing rest (left)', timing_rest_R='Timing rest (right)')
 NAMES.update({'shoulder_cheek_L': 'Shoulder cheek, left', 'shoulder_cheek_R': 'Shoulder cheek, right', 'pinion_L': 'Pinion, left', 'pinion_R': 'Pinion, right',
               'shoulder_coupler_L': 'Oldham hub, left', 'shoulder_coupler_R': 'Oldham hub, right',
               'shoulder_oldham_L': 'Oldham disc, left', 'shoulder_oldham_R': 'Oldham disc, right'})
@@ -212,7 +221,7 @@ ITEMS = OrderedDict()
 
 def add_item(iid, mesh, link, name=None, kind=None, M=None, group=None, proto=None):
     ITEMS[iid] = dict(id=iid, mesh=mesh, link=link, name=name or NAMES.get(mesh, mesh), kind=kind or KIND.get(mesh, 'pla'),
-                      M=(np.eye(4) if M is None else M), group=group, proto=proto, step=None)
+                      M=(np.eye(4) if M is None else M), group=group, proto=proto, step=None, gone=None)
     return iid
 
 
@@ -473,6 +482,16 @@ class Step:
             path = [tuple(np.add(path[0], approach))] + path
         return self.put(ids, path, frame='local', dur=dur * (len(path) - 1), stagger=stagger)
 
+    def remove(self, ids, path, dur=1.2, stagger=0.0, wait=True):
+        """Take assembly aids off again: each item slides along `path` (world offsets, from its place) and is gone from the next step on."""
+        k = len(STEPS) - 1
+        for j, i in enumerate(ids):
+            assert ITEMS[i]['step'] is not None and ITEMS[i]['step'] < k and ITEMS[i]['gone'] is None, i
+            ITEMS[i]['gone'] = dict(step=k, t0=round(self.t + stagger * j, 3), dur=dur, path=[list(map(float, p)) for p in path])
+        if wait:
+            self.t += dur + stagger * max(0, len(ids) - 1) + 0.3
+        return self
+
     def hold_at(self, pose):
         """The base (block and everything on its link) starts this step in `pose`."""
         self.hold = [dict(t=0.0, **pose)]
@@ -530,14 +549,14 @@ def along(v):
 
 _info = json.load(open(os.path.join(HERE, '..', 'out', 'parts_info.json')))
 PRINT_G = int(round(sum(v['est_mass_g_50pct'] * v.get('qty', 1) for v in _info.values()), -1))   # whole print incl. the fit coupon, 50 % infill
-TAPE_STEP = 41                                   # index of the "Tape the base to the desk" step (asserted below)
+TAPE_STEP = 43                                   # index of the "Tape the base to the desk" step (asserted below)
 N_PRINTED = sum(v.get('qty', 1) for v in _info.values())            # parts to print, the fit coupon included
 
 S = Step
 # 0 ------------------------------------------------------------------------------------------------
 S('What you are building',
-  ['Print every part in out/stl first, the fit coupon before the rest: an M3 nut should slide into both slots of its piece E by hand and stop over the hole, a 608 bearing should press into its ring C with your thumb, and the Oldham tongue (piece I) should slide along its groove with no play you can feel across it. Print settings and each part\'s orientation are in NOTES.md and out/parts_info.json. Test your servos on the printed test stand before you start (the next step).',
-   'The whole arm is about %d g of PLA at 50 %% infill, so one 1 kg spool is enough. The base is 510 g of that, printed flat with no supports at 100 %% infill. It is a thin plate with a core for the yaw servo and a column for the mast, and it is stuck to the desk with foam tape in step %d (or screwed or clamped down).' % (PRINT_G, TAPE_STEP),
+  ['Print every part in out/stl first, the fit coupon before the rest: an M3 nut should slide into both slots of its piece E by hand and stop over the hole, a 608 bearing should press into its ring C with your thumb, and the Oldham tongue (piece I) should slide along its groove with no play you can feel across it. Print settings and each part\'s orientation are in NOTES.md and out/parts_info.json. Two things to know: the yaw shaft stands on its wide end, so the ceiling of its flange is a 20 mm bridge about 3 mm above the bed (no supports: print that one slowly with the fan on full, bridging settings); and print the two timing rests (timing_rest.stl, 3 g each, no supports): they are a build aid that comes off again, not part of the arm. Test your servos on the printed test stand before you start (the next step).',
+   'The whole arm is about %d g of PLA at 50 %% infill (the two timing rests are 7 g more and are not counted), so one 1 kg spool is enough. The base is 510 g of that, printed flat with no supports at 100 %% infill. It is a thin plate with a core for the yaw servo and a column for the mast, and it is stuck to the desk with foam tape in step %d (or screwed or clamped down).' % (PRINT_G, TAPE_STEP),
    'There is no spring: the shoulder is a printed 2:1 gear reduction. Each of the two shoulder servos turns its own 16-tooth pinion, and the pinion turns a 32-tooth gear sector that is part of an upper-arm plate. Buy the foam tape before you start (BOM.md has the list). Set each servo\'s ID before it goes in (one servo on the bus at a time) and write it on the case: 11 yaw, 21 and 22 shoulder, 31 and 32 elbow, 41 wrist pitch, 51 wrist roll, 61 gripper.',
    'Tools: a 2.5 mm hex key (M3 socket heads), small screwdrivers or hex keys for the M2 screws, tweezers or small pliers for the nuts, zip ties and a square. No soldering iron: there are no heat-set inserts.'],
   q=HOME_OPEN, overview=True, cam=dict(az=-48, el=22, dist=900, target=(0, -10, 210)))
@@ -582,15 +601,26 @@ s = S('Foam tape pads on the base',
 s.hold_at(LIFT_POSE).put(F['tape'], [(0, 0, -40), (0, 0, 0)], frame='world', dur=0.7, stagger=0.15).move_base(IDENT)
 
 # 5
-s = S('Horn coupler',
-      ['Dogs up. Turn it until its 4 holes line up with 4 of the horn\'s 8, then 4 M2x6 countersunk screws into the horn.'],
+s = S('Yaw hub on the horn',
+      ['The yaw drive is a three-piece Oldham coupling: this hub on the servo horn, a loose cross disc in the middle, and the yaw shaft on top. The hub is the round piece with two low U-shaped pockets, one on each side of the centre (each is a pair of short walls, closed at the outer end).',
+       'Flat face on the horn, the pockets up. Turn the hub until its 4 screw holes line up with 4 of the horn\'s 8 holes, then drive 4 M2x6 countersunk screws into the horn.'],
       cam=dict(az=-55, el=48, dist=200, target=(0, 0, 38)))
 s.put(['horn_coupler'], up(50), dur=0.8).screws(F['coupler'])
 
+_ZC = float(MESHES['yaw_cross'].bounds[1][2]) + 1.0
+
 # 6
+s = S('Cross disc into the hub',
+      ['The cross disc is a round disc with four short arms, like a plus sign, and it is loose: no screw, no glue. Drop it into the hub so that two opposite arms lie in the hub\'s two U pockets and the other two arms point sideways, across them. It is the same all four ways round, so you cannot put it in wrong.',
+       'It should sit flat on the hub and slide a little when you push it with a fingertip, without climbing out of the pockets.'],
+      cam=dict(az=-55, el=48, dist=170, target=(0, 0, 36)), labels=[('yaw_cross', (11, 0, _ZC), 'Arm in a pocket'), ('yaw_cross', (0, 11, _ZC), 'Arm across')])
+s.put(['yaw_cross'], up(45), dur=0.9)
+
+# 7
 s = S('Nut and shaft',
       ['Push an M3 nut into the hex pocket in the bottom of the shaft. A dab of glue or a strip of tape stops it dropping out.',
-       'Set the shaft on the coupler so its two notches drop over the two dogs.'],
+       'The shaft has two U pockets on its underside too, like the hub\'s, on opposite sides of the centre. Turn the shaft so its pockets lie across the disc\'s two free arms, a quarter turn from the hub\'s pockets, and lower it: the free arms go into its pockets and the shaft sits down flat on the hub.',
+       'If the shaft stops about 3 mm above the hub, its pockets are over the hub\'s walls: it is a quarter turn out. Lift it, turn it 90 degrees and it drops down. Never push it.'],
       cam=dict(az=-50, el=20, dist=260, target=(0, 0, 70)), labels=[('yaw_shaft', (0, 0, 70), 'Flats at the top')])
 s.put(['yaw_shaft'], up(40), dur=0.8).put(F['nut'], [(0, 0, -45), (0, 0, 0)], dur=0.8)
 s.mount('shaft_sub', [], dur=1.2)
@@ -606,7 +636,7 @@ s.put(['bearing_spacer'], up(45), dur=0.8).put(['bearing_up'], up(45), dur=0.9)
 # 8
 s = S('Tower over the shaft',
       ['Lower the tower over the shaft until the flange sits flat on the top of the core. The shaft goes through both bearings and the spacer.',
-       '4 M3x12 steel socket heads through the flange into the nuts from step 2. Turn the shaft by hand: it should spin freely.'],
+       '4 M3x12 steel socket heads through the flange into the 4 nuts you put in the core earlier ("Tower nuts into the base"). Turn the shaft by hand: it should spin freely.'],
       cam=dict(az=-50, el=30, dist=380, target=(-8, -60, 50)), labels=[('base_block', (40, 0, 37.6), 'Front nuts')])
 s.mount('tower_sub', [((0, -175, 48), True), ((0, 0, 48), True)], dur=2.2).screws(F['tower'])
 
@@ -637,7 +667,7 @@ s.screws(F['shoulder_case'], stagger=0.16)
 
 # 12
 s = S('Oldham hubs on the horns',
-      ['Each shoulder servo drives its pinion through a three-piece Oldham coupling: a hub on the horn, a loose disc in the middle, and the pinion. The hub is the small round piece with two raised blocks (the tongue) on one face.',
+      ['Each shoulder servo drives its pinion through a three-piece Oldham coupling: a hub on the horn, a loose disc in the middle, and the pinion. The hub is the small round piece with two raised blocks (the tongue) on one face and a round hole in the middle that goes over the horn\'s screw head.',
        'Hub flat face on the horn, the tongue pointing outward. Turn it until the line through its two raised blocks runs level, front to back: its two screw holes are then straight above and below the horn centre. Drive 2 M2x6 countersunk screws through the hub into the horn, from the outside.',
        'The horn only sits on the servo\'s spline in steps of 14.4 degrees, and it has 8 holes, so the hub can be put within about 1 degree of level if you pick the right tooth: pull the horn off and press it back one tooth at a time until a pair of its holes is straight above and below the centre. Do not worry about the last degree: the coupling and the gear timing step take it up.'],
       cam=dict(az=-30, el=20, dist=240, target=(-36, 0, 86.5)), q=QT)
@@ -647,8 +677,8 @@ s.screws(F['hub_L'] + F['hub_R'], back=14, stagger=0.2)
 
 # 13
 s = S('Oldham discs onto the hubs',
-      ['The disc is loose: it is not screwed to anything. Its groove (a slot across the whole inner face) slides over the hub\'s tongue. The disc\'s own two raised blocks (on the other face) point outward and run up and down, a quarter turn from the hub\'s.',
-       'Drop each disc on with the groove toward the horn. It should sit flat on the hub and slide a little along the tongue when you push it with a finger. It stays there by itself until the pinion covers it.'],
+      ['The disc is loose: it is not screwed to anything. Its face toward the horn has a thin wider rim (the flange) and a groove across the whole face; the groove slides over the hub\'s tongue. The disc\'s own two raised blocks (on the other face) point outward and run up and down, a quarter turn from the hub\'s.',
+       'Drop each disc on with the groove toward the horn, the groove running front to back like the tongue. It should sit flat on the hub, the flange just clear of the horn, and slide a little along the tongue when you push it with a finger. It stays there by itself until the pinion covers it.'],
       cam=dict(az=-30, el=20, dist=240, target=(-36, 0, 86.5)), q=QT)
 for sd in 'LR':
     s.put(['shoulder_oldham_' + sd], [(0, (1 if sd == 'L' else -1) * 25, 0), (0, 0, 0)], dur=0.9, wait=(sd == 'R'))
@@ -686,11 +716,19 @@ s = S('Upper-arm plates',
       cam=dict(az=60, el=35, dist=380), q=QT)
 s.screws(F['upL_m3'] + F['upR_m3'], stagger=0.2)
 
+# 17b
+s = S('Timing rest on the turntable',
+      ['The upper arm has to stand tilted up 42.5 degrees, the timing pose, while the cheeks go on, and until then it rests on nothing. These two small printed clips (the two timing rests, printed at the start) hold it there on their own, so you do not need a third hand. They are only a build aid: they come off again when you raise the arm, and they are not part of the arm.',
+       'Each clip is a C that slips over the front edge of the turntable, with the lip under the plate and the arm over it, and a leaning post that ends in a V-shaped notch. Slide one on from the front on each side of the yaw shaft, about a finger\'s width (10 to 15 mm) from the centre line, the C open toward the back and the notch at the top. Push each back until its leg touches the plate\'s front edge. They only fit that way round. Put them the same distance from the centre line on both sides, so the arm sits square.',
+       'Do not glue or tape them: they must come off again.'],
+      cam=dict(az=-35, el=28, dist=260, target=(10, 0, 85)), labels=[('timing_rest_L', (30.0, 12.5, 100.0), 'V-notch'), ('timing_rest_L', (21.0, 12.5, 69.0), 'C over the front edge')], q=QT)
+s.put(['timing_rest_L'], [(55, 0, 0), (0, 0, 0)], dur=1.0, wait=False).put(['timing_rest_R'], [(55, 0, 0), (0, 0, 0)], dur=1.0)
+
 # 18
 s = S('Upper arm onto the turntable',
-      ['Hold the upper arm at the shoulder with the plates outside the two cradle walls, plate hubs at the shoulder axis, the gear sectors pointing backward and down. Lower it straight down between the cheeks\' places until the plates sit just outside the servo horns.',
-       'It rests on nothing yet: it is held in place in the next step by the two cheeks. Keep a hand on it. It must be tilted up about 42 degrees, the timing pose (the line through the groove on each gear sector and the shoulder axis runs level, straight back).'],
-      cam=dict(az=55, el=18, dist=480, target=(0, 20, 140)), labels=[('upper_arm_plate_L', (-15.4, 47, 16.6), 'Timing groove')], q=QT)
+      ['Hold the upper arm at the shoulder with the plates outside the two cradle walls, plate hubs at the shoulder axis, the gear sectors pointing backward and down. Lower it straight down until the plates sit just outside the servo horns and the lower rear corner of the spacer (the block between the plates, in front of the plate hubs) drops into the V-notch of each timing rest.',
+       'The two notches take the arm\'s weight: once the corner is in them the arm stays tilted up about 42 degrees by itself, which is the timing pose (the line through the groove on each gear sector and the shoulder axis runs level, straight back). Let go slowly and check that it does not move. If it tips, lift it out and set it down again, and check that both clips are pushed back to the plate\'s front edge.'],
+      cam=dict(az=55, el=18, dist=480, target=(0, 20, 140)), labels=[('upper_arm_plate_L', (-15.4, 47, 16.6), 'Timing groove'), ('upper_arm_spacer', (50.0, 0, -9.0), 'Spacer corner in the notches')], q=QT)
 s.mount('upper_sub', [((0, 0, 140), True), ((0, 0, 70), False)], dur=2.6)
 
 CAMS_CORE = dict(L=dict(az=70, el=35, dist=260, target=(-45, 175, 10)), R=dict(az=-70, el=35, dist=260, target=(-45, -175, 10)))
@@ -721,7 +759,7 @@ s.t += 1.3
 for sd, word in (('L', 'left'), ('R', 'right')):
     sg = 1 if sd == 'L' else -1
     s = S('Pinion screw and nut, ' + word + ' cheek',
-          ['The pinion has a steel M3x30 screw along its axis. It stiffens the journal, which is the thin part. First the nut: put an M3 nut into the pinion from its toothed face, through the narrow channel across the floor of the round slot, flats first, and push it into the hex pocket behind it until it sits on the pocket ceiling.',
+          ['The pinion has a steel M3x30 screw along its axis. It stiffens the journal, which is the thin part. First the nut: put an M3 nut into the pinion from its toothed face. Across the floor of the round slot runs a narrow channel, and in the middle of the channel is a round hole wider than the nut: drop the nut through that hole into the hex pocket behind it. It only goes down flat, with its flats against the pocket walls: turn it with tweezers or the tip of a small screwdriver until it drops in and sits on the pocket ceiling.',
            'Then the screw, from the outside of the cheek: through the hole in the cheek\'s end wall, along the journal, into the nut. Use the 2.5 mm hex key through the hole. Snug, not tight (about 0.15 N m): it only clamps the printed layers of the journal.' + (' Do the other cheek the same way in the next step.' if sd == 'L' else '')],
           cam=CAMS_CORE[sd], q=QT)
     s.put(F['core_nut_' + sd], [(0, -sg * 45, 0), (0, 0, 0)], dur=0.9)
@@ -730,7 +768,7 @@ for sd, word in (('L', 'left'), ('R', 'right')):
 # 21
 s = S('Cheeks onto the turntable: gear timing',
       ['One cheek at a time, with the arm held at its timing pose. Check the marks first: the groove on the pinion and the groove on the gear sector must point at each other along one level line through both axes.',
-       'Slide the cheek in from the side, along the beam: the foot slides on top of the beam and the tongue under the cheek drops in the beam\'s groove; the pin on the cheek goes into the bearing in the plate hub; the two raised blocks of the Oldham disc go into the channel across the floor of the pinion\'s round slot; and the pinion teeth drop into the gear sector\'s teeth at the marked gap. If the teeth stop on each other, lift or lower the arm by a hair until they drop in: the teeth are a single mesh.',
+       'The arm stays on the timing rests meanwhile. Slide the cheek in from the side, along the beam: the foot slides on top of the beam and the tongue under the cheek drops in the beam\'s groove; the pin on the cheek goes into the bearing in the plate hub; the two raised blocks of the Oldham disc go into the channel across the floor of the pinion\'s round slot; and the pinion teeth drop into the gear sector\'s teeth at the marked gap. If the teeth stop on each other, or a pin does not find its bearing, lift the arm by a hair at the elbow end and let it settle back into the notches until they drop in: the clips leave about a millimetre of slack, and the teeth are a single mesh.',
        'Do the other side the same way. Both cheeks in, the arm now sits square, held by its two pins.'],
       cam=dict(az=-65, el=18, dist=420, target=(-25, 0, 90)), labels=[('shoulder_cheek_L', (-36.4, 60, 100), 'Cheek')], q=QT)
 for sd in 'LR':
@@ -739,15 +777,18 @@ for sd in 'LR':
 
 # 22
 s = S('Cheek screws',
-      ['2 M3x12 steel screws per cheek, straight down through the foot flange into the nuts in the rear beam (step 11). Hand-snug with the 2.5 mm key: do not crush the plastic.',
+      ['2 M3x12 steel screws per cheek, straight down through the foot flange into the nuts you put in the rear beam earlier ("Cheek nuts into the rear beam"). Hand-snug with the 2.5 mm key: do not crush the plastic.',
        'Move the upper arm through its whole range by hand (the screws are only the cheek\'s anchor; the tongue takes the twist). It must move smoothly with no tight spot, and it will have a little free play (the gear lash). Servo torque is off.'],
       cam=dict(az=-120, el=40, dist=380, target=(-50, 0, 90)), q=QT)
 s.screws(F['cheek_screws_L'] + F['cheek_screws_R'], back=16, stagger=0.2)
 
 # 23
 s = S('Raise the arm',
-      ['Swing the upper arm up to the upright pose by hand. The pinions turn the opposite way and twice as far as the arm: that is the 2:1 gear. Watch both pinions turn together; if one pinion lags or the teeth skip, stop and look at the timing marks again.'],
+      ['Swing the upper arm up to the upright pose by hand. The pinions turn the opposite way and twice as far as the arm: that is the 2:1 gear. Watch both pinions turn together; if one pinion lags or the teeth skip, stop and look at the timing marks again.',
+       'Then take the two timing rests off: slide each one straight forward off the front edge of the turntable and put them away. They are not part of the arm, and the arm never goes back into them (the timing pose is only for building: if you ever take a cheek off, set the arm in the rests again first).'],
       q=HOME, q_from=QT, cam=dict(az=-65, el=18, dist=500, target=(-20, 0, 110)))
+s.t = 2.7
+s.remove(['timing_rest_L', 'timing_rest_R'], [(0, 0, 0), (80, 0, 0)], dur=1.2)
 
 # 16
 s = S('Forearm: nuts',
@@ -972,7 +1013,8 @@ for k, st in enumerate(STEPS):
         nm = ITEMS[i]['name']; used[nm] = used.get(nm, 0) + 1
     end = max([a['t0'] + a['dur'] + a['stagger'] * max(0, len(a['ids']) - 1) for a in d['acts']] +
               [h['t'] for h in (st.hold or [])] +
-              [G['t0'] + G['dur'] for G in GROUPS.values() if G['step'] == k] + [0.0])
+              [G['t0'] + G['dur'] for G in GROUPS.values() if G['step'] == k] +
+              [it['gone']['t0'] + it['gone']['dur'] for it in ITEMS.values() if it['gone'] and it['gone']['step'] == k] + [0.0])
     qd = [d['q'][n] for n in QN]
     out_steps.append(dict(title=d['title'], text=d['text'], q=qd, q_from=[d['q_from'][n] for n in QN] if d['q_from'] else None,
                           q_t0=0.3, q_dur=2.2, acts=d['acts'], labels=labels, cam=cam, overview=d['overview'],
@@ -1004,7 +1046,7 @@ guide = dict(
     note='Generated by make_assets.py from the CAD. mm, z up, x forward, y left. M = row-major 3x4 transform in the link frame.',
     links=A.LINKS, joints=JOINTS, qnames=QN, table_z=TABLE_Z, meshes=mesh_index,
     items=[dict(id=it['id'], mesh=it['mesh'], link=it['link'], name=it['name'], kind=it['kind'], M=m34(it['M']),
-                group=it['group'], step=it['step'], proto=it['proto'], **({'host': it['host']} if it.get('host') else {}))
+                group=it['group'], step=it['step'], proto=it['proto'], **({'host': it['host']} if it.get('host') else {}), **({'gone': it['gone']} if it.get('gone') else {}))
            for it in ITEMS.values()],
     groups=GROUPS, steps=out_steps, spare=[],
     grasp=dict(src='grasp_anim.json', cube_mm=30.0))

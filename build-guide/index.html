@@ -192,7 +192,7 @@ select.btn { padding: 0 10px; }
     pla: { c: 0xe8892c, m: 0.0, r: 0.62 }, servo: { c: 0x2b2d33, m: 0.1, r: 0.55 }, horn: { c: 0xd4d4d2, m: 0.3, r: 0.4 },
     metal: { c: 0xa9adb3, m: 0.7, r: 0.35 }, steel: { c: 0x8e939a, m: 0.7, r: 0.35 }, brass: { c: 0xc9a54a, m: 0.8, r: 0.3 },
     rubber: { c: 0x202020, m: 0.0, r: 0.9 }, tape: { c: 0xe9e4d4, m: 0.0, r: 0.9 }, pcb: { c: 0x1f7a45, m: 0.1, r: 0.5 }, pcb2: { c: 0x2a4f8f, m: 0.1, r: 0.5 },
-    dark: { c: 0x34363a, m: 0.2, r: 0.5 },
+    dark: { c: 0x34363a, m: 0.2, r: 0.5 }, aid: { c: 0x29b6a8, m: 0.0, r: 0.62 },
   };
   const ACCENT = new THREE.Color(0x2f86ff);
   const MAT = {};
@@ -327,6 +327,14 @@ select.btn { padding: 0 10px; }
     if (st.overview) return T[it.link].clone().multiply(it.M);
     if (it.step > k) return null;
     let ow = null, ol = null, oc = null;
+    if (it.gone) {                        // an assembly aid that comes off again: gone after its step, sliding away during it
+      if (k > it.gone.step) return null;
+      if (k === it.gone.step) {
+        const u = (t - it.gone.t0) / it.gone.dur;
+        if (u >= 1 - 1e-9) return null;
+        if (u > 0) ow = T3(pathAt(it.gone.path, u)[0]);
+      }
+    }
     if (it.step === k) {
       const [, a, j] = ACT_OF[it.id];
       const ti = a.t0 + a.stagger * j;

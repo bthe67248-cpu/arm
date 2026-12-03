@@ -202,6 +202,16 @@ def item_state(i, k, t, T=None):
     if it['step'] > k:
         return False, None, False
     ow = np.eye(4); ol = np.eye(4); oc = np.eye(4); moving = False
+    gn = it.get('gone')
+    if gn:                                   # an assembly aid that comes off again (the timing rest): gone after its step, sliding away during it
+        if k > gn['step']:
+            return False, None, False
+        if k == gn['step']:
+            u = (t - gn['t0']) / gn['dur']
+            if u >= 1 - 1e-9:
+                return False, None, False
+            if u > 0:
+                ow = trans(path_at(gn['path'], u)[0]); moving = u < 1.0
     if it['step'] == k:
         _, a, j = ACT_OF[i]
         ti = a['t0'] + a['stagger'] * j
@@ -607,6 +617,15 @@ for k, st in enumerate(STEPS):
         if Gd['step'] == k:
             mem = [i for i, it in ITEMS.items() if it['group'] == g and it['step'] <= k]
             movers.append(('sub-assembly ' + g, mem, Gd['t0'], Gd['t0'] + Gd['dur']))
+    for i_, it_ in ITEMS.items():          # assembly aids coming off again (the timing rests)
+        gn = it_.get('gone')
+        if gn and gn['step'] == k:
+            movers.append((it_['name'] + ' (' + i_ + ') coming off', [i_], gn['t0'], gn['t0'] + gn['dur']))
+    if st.get('q_from'):                   # the arm swings while an assembly aid is still on it: the aid must clear every part through the whole swing
+        for i_, it_ in ITEMS.items():
+            gn = it_.get('gone')
+            if gn and gn['step'] == k:
+                movers.append((it_['name'] + ' (' + i_ + ') while the arm swings', [i_], st['q_t0'], st['q_t0'] + st['q_dur']))
     hk = (st.get('hold') or {}).get('keys') or []
     if len(hk) > 1:
         held = [i for i, it in ITEMS.items() if it['link'] == 'base' and not it['group'] and it['step'] is not None and it['step'] <= k]
