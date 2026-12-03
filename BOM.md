@@ -102,6 +102,14 @@ Filament: one 1 kg spool is enough. The whole print is about 903 g at 50 % infil
 
 Print orientation for each part is in `NOTES.md` ("Print settings") and `out/parts_info.json`.
 
+## Assembly aid: the timing rest (print two, not part of the arm)
+
+Two identical clips, printed in PLA, `out/stl/timing_rest.stl`, about 3.3 g each at 30 % infill (3.5 g at 50 %), 6.6 g for the pair, no supports (they print on their side). They hold the upper arm at its 42.5 degree timing pose on the turntable while the cheeks go on (guide steps 20 to 26) and come off again in step 27 ("Raise the arm"). They are NOT in the arm's totals above, and nothing in the finished robot uses them. Details: `cad/timing_rest.py`, `out/rest_parts_info.json`, checks in `cad/check_timing_rest.py`. No hardware.
+
+| Part | Qty | 30 % infill | 50 % infill |
+|---|---|---|---|
+| timing_rest (C-clip on the turntable's front edge with a V-notch for the upper-arm spacer's lower rear corner; assembly aid) | 2 | 3.3 g each | 3.5 g each |
+
 ## Servo test stand (optional, one servo, before you build the arm)
 
 Printed in PLA, `out/stl`, about 35.5 g in all at 30 % infill (36.1 g at 50 %), no supports. These parts are NOT in the arm's totals above. Guide: `practice/SERVO_TEST_STAND.md`.

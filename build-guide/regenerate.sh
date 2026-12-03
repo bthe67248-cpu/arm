@@ -8,10 +8,10 @@ set -euo pipefail
 PY="${PY:-python}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-echo "== 1/8 CAD: meshes, STL, STEP, parts_info.json"
-( cd "$ROOT/cad" && "$PY" -c "import assembly as A; A.load_meshes(rebuild=True)" && "$PY" build.py )
-echo "== 2/8 pictures: whole arm, exploded shoulder, servo test stand (out/renders/)"
-( cd "$ROOT/cad" && "$PY" run_capslice.py make_renders.py && "$PY" render_shoulder.py && "$PY" render_test_stand.py )
+echo "== 1/8 CAD: meshes, STL, STEP, parts_info.json (and the timing rest: out/rest_parts_info.json)"
+( cd "$ROOT/cad" && "$PY" -c "import assembly as A; A.load_meshes(rebuild=True)" && "$PY" build.py && "$PY" timing_rest.py )
+echo "== 2/8 pictures: whole arm, exploded shoulder, servo test stand, timing rest in use, yaw coupler exploded (out/renders/)"
+( cd "$ROOT/cad" && "$PY" run_capslice.py make_renders.py && "$PY" render_shoulder.py && "$PY" render_test_stand.py && "$PY" run_capslice.py render_rest.py )
 echo "== 3/8 holes: every screw hole and nut slot in the CAD"
 ( cd "$ROOT/cad" && "$PY" holes_v3.py ) && ( cd "$ROOT/build-guide" && "$PY" holes.py )
 echo "== 4/8 grasp animation for the last panel (MuJoCo)"
@@ -22,6 +22,6 @@ echo "== 6/8 guide checker with the storyboard pictures (about 8 minutes)"
 ( cd "$ROOT/build-guide" && "$PY" verify_guide.py )
 echo "== 7/8 page maths against the checker (needs Node and NODE_PATH, see above)"
 ( cd "$ROOT/build-guide" && NODE_PATH="${NODE_PATH:-/tmp/three/node_modules}" "$PY" check_page.py )
-echo "== 8/8 screws and BOM"
-( cd "$ROOT/cad" && "$PY" check_screws.py )
+echo "== 8/8 screws and BOM, timing rest"
+( cd "$ROOT/cad" && "$PY" check_screws.py && "$PY" check_print.py timing_rest && "$PY" check_timing_rest.py )
 echo "done"

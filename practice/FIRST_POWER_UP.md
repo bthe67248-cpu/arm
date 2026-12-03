@@ -52,7 +52,7 @@ C:\dev\arm_venv\Scripts\python.exe bench.py COM5 11 limit 0.6
 C:\dev\arm_venv\Scripts\python.exe bench.py COM5 11 play
 ```
 
-## After assembly (build guide to step 44, zero each joint)
+## After assembly (build guide to step 46, zero each joint)
 
 ```powershell
 cd "C:\path\to\arm\practice\lessons"
