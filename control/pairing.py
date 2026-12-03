@@ -24,13 +24,13 @@ How pairing works
       - one servo count is half a count of shoulder angle (0.088 deg servo = 0.044 deg at the arm); a shoulder joint speed is half the servo speed, so
         the shoulder is the joint that limits how fast the arm can move (ramp() stretches a move that is too fast for it);
       - the pair trim is in SERVO counts: n counts of trim = n/2 counts at the shoulder. The two servos each have their own mesh, rigidly tied through the arm,
-        so a trim also preloads the two meshes against each other and takes up lash (about 0.75 deg at the shoulder = 1.5 deg at the pinion = 4.3 counts of servo
-        play in all, mesh + dogs). MAX_TRIM 2 closes about half of it. The preload torque is KP*n/2 per servo (0.006 N m per count on the servo shaft, x2 at the
+        so a trim also preloads the two meshes against each other and takes up lash (about 1.9 deg at the shoulder = 3.9 deg at the pinion = 44 counts of servo
+        play in all: tooth backlash 0.35 deg + two Oldham interfaces 1.58 deg at 0.10 mm clearance, fea/results/sh_misalign.json). MAX_TRIM 2 closes only a few per cent of it. The preload torque is KP*n/2 per servo (0.006 N m per count on the servo shaft, x2 at the
         arm), and it only keeps both meshes loaded while the gravity share per servo is below it: at a loaded pose both servos push the same flank and the
         trim just adds KP*n/2 to the more loaded servo. So the trim helps most near the balanced poses (arm upright), not at full reach.
-      - lash also shows when the pair is read with torque off: the two servos may differ by up to about 4 counts (not 0 +-1) unless the arm was pushed the same
+      - lash also shows when the pair is read with torque off: the two servos may differ by up to about 40 counts (not 0 +-1) unless the arm was pushed the same
         way before reading. Zero the shoulder after pressing the arm gently UP against the pose (both meshes then sit on the same flank). The zero is only as good as the lash:
-        +-0.37 deg at the arm (about 1.3 mm at 200 mm) unless the load always comes from the same side (it does: gravity).
+        +-0.97 deg at the arm (about 3.4 mm at 200 mm) unless the load always comes from the same side (it does: gravity).
   * Both goals go out in the same SYNC WRITE packet, so they start together, and torque goes on for both
     in one packet too.
   * Same gains on both (checked) and no integral term (these servos are P-D), so an offset of n counts
@@ -109,7 +109,7 @@ HOME = {'yaw': 0, 'shoulder': 90, 'elbow': -90, 'wrist_pitch': 0, 'wrist_roll': 
 PARK = {'yaw': 0, 'shoulder': 100, 'elbow': -10, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
 # where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 35).
 # The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out. At the geared shoulder 1 deg of setting error is 2 deg at the servos,
-# and the two meshes' lash (up to 0.37 deg per side) shows as a pair mismatch: press the arm gently up against the pose before 'zero' so both pinions sit on the same flank.
+# and the two meshes' lash (up to 0.97 deg per side) shows as a pair mismatch: press the arm gently up against the pose before 'zero' so both pinions sit on the same flank.
 ZERO_POSE_DEG = {'yaw': 0, 'shoulder': 90, 'elbow': 0, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 0}
 
 

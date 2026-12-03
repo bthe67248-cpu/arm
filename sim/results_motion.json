@@ -2,36 +2,36 @@
  "bus_rate_hz": 100,
  "payload_g": 50,
  "supply_limit_A": 5.0,
- "lash_deg_per_side_default": 0.37,
+ "lash_deg_per_side_default": 0.97,
  "shoulder_torque_limit_Nm_per_servo": 0.7,
  "pick_place": {
   "6.0V_1.2s_per_move": {
    "segment_s": 1.2,
    "supply_V": 6.0,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.8,
+   "lowest_part_above_table_mm": 5.6,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 7.9
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 5.7
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.4,
-     "lowest_part_mm": 22.9
+     "tcp_z_mm": 40.5,
+     "lowest_part_mm": 20.0
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
     "j1_yaw": 2.0,
-    "j2_shoulder": 1.3,
+    "j2_shoulder": 1.1,
     "j3_elbow": 2.1,
     "j4_wrist_pitch": 2.8,
     "j5_wrist_roll": 1.9,
@@ -39,24 +39,24 @@
    },
    "final_err_deg": {
     "j1_yaw": 0.1,
-    "j2_shoulder": 0.35,
+    "j2_shoulder": 0.95,
     "j3_elbow": 0.05,
     "j4_wrist_pitch": 0.05,
     "j5_wrist_roll": 0.04,
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.111,
-    "j2_shoulder_A": 0.242,
-    "j2_shoulder_B": 0.242,
-    "j3_elbow_A": 0.211,
-    "j3_elbow_B": 0.211,
-    "j4_wrist_pitch": 0.149,
+    "j1_yaw": 0.112,
+    "j2_shoulder_A": 0.241,
+    "j2_shoulder_B": 0.241,
+    "j3_elbow_A": 0.21,
+    "j3_elbow_B": 0.21,
+    "j4_wrist_pitch": 0.148,
     "j5_wrist_roll": 0.087,
     "j6_gripper": 0.039
    },
-   "shoulder_peak_joint_torque_Nm": 0.919,
-   "shoulder_peak_torque_per_servo_Nm": 0.242,
+   "shoulder_peak_joint_torque_Nm": 0.916,
+   "shoulder_peak_torque_per_servo_Nm": 0.241,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
     "j2_shoulder_A": 0.0,
@@ -74,30 +74,30 @@
   "6.0V_0.8s_per_move": {
    "segment_s": 0.8,
    "supply_V": 6.0,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.8,
+   "lowest_part_above_table_mm": 5.6,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 7.9
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 5.7
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.4,
-     "lowest_part_mm": 22.8
+     "tcp_z_mm": 40.5,
+     "lowest_part_mm": 20.0
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
     "j1_yaw": 3.1,
-    "j2_shoulder": 2.1,
+    "j2_shoulder": 1.5,
     "j3_elbow": 3.0,
     "j4_wrist_pitch": 4.2,
     "j5_wrist_roll": 2.8,
@@ -105,7 +105,7 @@
    },
    "final_err_deg": {
     "j1_yaw": 0.06,
-    "j2_shoulder": 0.35,
+    "j2_shoulder": 0.96,
     "j3_elbow": 0.05,
     "j4_wrist_pitch": 0.04,
     "j5_wrist_roll": 0.04,
@@ -113,16 +113,16 @@
    },
    "peak_servo_torque_Nm": {
     "j1_yaw": 0.189,
-    "j2_shoulder_A": 0.308,
-    "j2_shoulder_B": 0.308,
-    "j3_elbow_A": 0.247,
-    "j3_elbow_B": 0.247,
-    "j4_wrist_pitch": 0.171,
+    "j2_shoulder_A": 0.307,
+    "j2_shoulder_B": 0.307,
+    "j3_elbow_A": 0.249,
+    "j3_elbow_B": 0.249,
+    "j4_wrist_pitch": 0.172,
     "j5_wrist_roll": 0.122,
     "j6_gripper": 0.047
    },
-   "shoulder_peak_joint_torque_Nm": 1.17,
-   "shoulder_peak_torque_per_servo_Nm": 0.308,
+   "shoulder_peak_joint_torque_Nm": 1.168,
+   "shoulder_peak_torque_per_servo_Nm": 0.307,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
     "j2_shoulder_A": 0.0,
@@ -133,62 +133,62 @@
     "j5_wrist_roll": 0.0,
     "j6_gripper": 0.0
    },
-   "peak_bus_current_A": 1.16,
+   "peak_bus_current_A": 1.15,
    "mean_bus_current_A": 0.43,
    "bus_over_5A_supply": false
   },
   "6.0V_0.5s_per_move": {
    "segment_s": 0.5,
    "supply_V": 6.0,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.7,
+   "lowest_part_above_table_mm": 5.5,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.5,
-     "lowest_part_mm": 7.8
+     "tcp_z_mm": 26.2,
+     "lowest_part_mm": 5.6
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 22.7
+     "tcp_z_mm": 40.4,
+     "lowest_part_mm": 19.8
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
-    "j1_yaw": 6.0,
-    "j2_shoulder": 3.7,
+    "j1_yaw": 6.1,
+    "j2_shoulder": 3.1,
     "j3_elbow": 4.7,
     "j4_wrist_pitch": 6.7,
     "j5_wrist_roll": 4.3,
     "j6_gripper": 1.1
    },
    "final_err_deg": {
-    "j1_yaw": 0.13,
-    "j2_shoulder": 0.38,
+    "j1_yaw": 0.12,
+    "j2_shoulder": 0.98,
     "j3_elbow": 0.03,
     "j4_wrist_pitch": 0.02,
     "j5_wrist_roll": 0.03,
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.472,
-    "j2_shoulder_A": 0.434,
-    "j2_shoulder_B": 0.434,
-    "j3_elbow_A": 0.31,
-    "j3_elbow_B": 0.31,
-    "j4_wrist_pitch": 0.226,
+    "j1_yaw": 0.474,
+    "j2_shoulder_A": 0.433,
+    "j2_shoulder_B": 0.433,
+    "j3_elbow_A": 0.328,
+    "j3_elbow_B": 0.328,
+    "j4_wrist_pitch": 0.228,
     "j5_wrist_roll": 0.191,
     "j6_gripper": 0.064
    },
-   "shoulder_peak_joint_torque_Nm": 1.648,
-   "shoulder_peak_torque_per_servo_Nm": 0.434,
+   "shoulder_peak_joint_torque_Nm": 1.646,
+   "shoulder_peak_torque_per_servo_Nm": 0.433,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
     "j2_shoulder_A": 0.5,
@@ -206,30 +206,30 @@
   "7.2V_1.2s_per_move": {
    "segment_s": 1.2,
    "supply_V": 7.2,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.8,
+   "lowest_part_above_table_mm": 5.6,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 7.9
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 5.7
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.4,
-     "lowest_part_mm": 22.9
+     "tcp_z_mm": 40.5,
+     "lowest_part_mm": 20.0
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
     "j1_yaw": 2.0,
-    "j2_shoulder": 1.3,
+    "j2_shoulder": 1.1,
     "j3_elbow": 2.1,
     "j4_wrist_pitch": 2.8,
     "j5_wrist_roll": 1.9,
@@ -237,24 +237,24 @@
    },
    "final_err_deg": {
     "j1_yaw": 0.1,
-    "j2_shoulder": 0.35,
+    "j2_shoulder": 0.95,
     "j3_elbow": 0.05,
     "j4_wrist_pitch": 0.05,
     "j5_wrist_roll": 0.04,
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.111,
-    "j2_shoulder_A": 0.242,
-    "j2_shoulder_B": 0.242,
-    "j3_elbow_A": 0.211,
-    "j3_elbow_B": 0.211,
-    "j4_wrist_pitch": 0.149,
+    "j1_yaw": 0.112,
+    "j2_shoulder_A": 0.241,
+    "j2_shoulder_B": 0.241,
+    "j3_elbow_A": 0.21,
+    "j3_elbow_B": 0.21,
+    "j4_wrist_pitch": 0.148,
     "j5_wrist_roll": 0.087,
     "j6_gripper": 0.039
    },
-   "shoulder_peak_joint_torque_Nm": 0.919,
-   "shoulder_peak_torque_per_servo_Nm": 0.242,
+   "shoulder_peak_joint_torque_Nm": 0.916,
+   "shoulder_peak_torque_per_servo_Nm": 0.241,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
     "j2_shoulder_A": 0.0,
@@ -272,30 +272,30 @@
   "7.2V_0.8s_per_move": {
    "segment_s": 0.8,
    "supply_V": 7.2,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.8,
+   "lowest_part_above_table_mm": 5.6,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 7.9
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 5.7
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.4,
-     "lowest_part_mm": 22.8
+     "tcp_z_mm": 40.5,
+     "lowest_part_mm": 20.0
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
     "j1_yaw": 3.1,
-    "j2_shoulder": 2.1,
+    "j2_shoulder": 1.5,
     "j3_elbow": 3.0,
     "j4_wrist_pitch": 4.2,
     "j5_wrist_roll": 2.8,
@@ -303,7 +303,7 @@
    },
    "final_err_deg": {
     "j1_yaw": 0.06,
-    "j2_shoulder": 0.35,
+    "j2_shoulder": 0.96,
     "j3_elbow": 0.05,
     "j4_wrist_pitch": 0.04,
     "j5_wrist_roll": 0.04,
@@ -311,16 +311,16 @@
    },
    "peak_servo_torque_Nm": {
     "j1_yaw": 0.189,
-    "j2_shoulder_A": 0.308,
-    "j2_shoulder_B": 0.308,
-    "j3_elbow_A": 0.247,
-    "j3_elbow_B": 0.247,
-    "j4_wrist_pitch": 0.171,
+    "j2_shoulder_A": 0.307,
+    "j2_shoulder_B": 0.307,
+    "j3_elbow_A": 0.249,
+    "j3_elbow_B": 0.249,
+    "j4_wrist_pitch": 0.172,
     "j5_wrist_roll": 0.122,
     "j6_gripper": 0.047
    },
-   "shoulder_peak_joint_torque_Nm": 1.17,
-   "shoulder_peak_torque_per_servo_Nm": 0.308,
+   "shoulder_peak_joint_torque_Nm": 1.168,
+   "shoulder_peak_torque_per_servo_Nm": 0.307,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
     "j2_shoulder_A": 0.0,
@@ -338,54 +338,54 @@
   "7.2V_0.5s_per_move": {
    "segment_s": 0.5,
    "supply_V": 7.2,
-   "lash_deg_per_side": 0.37,
+   "lash_deg_per_side": 0.97,
    "gravity_feedforward": true,
-   "lowest_part_above_table_mm": 7.7,
+   "lowest_part_above_table_mm": 5.5,
    "settled": {
     "pick": {
-     "tcp_z_mm": 28.5,
-     "lowest_part_mm": 7.8
+     "tcp_z_mm": 26.2,
+     "lowest_part_mm": 5.6
     },
     "grip": {
-     "tcp_z_mm": 28.6,
-     "lowest_part_mm": 8.8
+     "tcp_z_mm": 26.3,
+     "lowest_part_mm": 6.6
     },
     "place": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 22.7
+     "tcp_z_mm": 40.4,
+     "lowest_part_mm": 19.8
     },
     "release": {
-     "tcp_z_mm": 43.2,
-     "lowest_part_mm": 19.8
+     "tcp_z_mm": 40.3,
+     "lowest_part_mm": 17.0
     }
    },
    "max_tracking_err_deg": {
-    "j1_yaw": 6.0,
-    "j2_shoulder": 3.6,
+    "j1_yaw": 6.1,
+    "j2_shoulder": 3.0,
     "j3_elbow": 4.7,
     "j4_wrist_pitch": 6.7,
     "j5_wrist_roll": 4.3,
     "j6_gripper": 1.1
    },
    "final_err_deg": {
-    "j1_yaw": 0.13,
-    "j2_shoulder": 0.38,
+    "j1_yaw": 0.12,
+    "j2_shoulder": 0.98,
     "j3_elbow": 0.03,
     "j4_wrist_pitch": 0.02,
     "j5_wrist_roll": 0.03,
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.472,
+    "j1_yaw": 0.474,
     "j2_shoulder_A": 0.446,
     "j2_shoulder_B": 0.446,
-    "j3_elbow_A": 0.31,
-    "j3_elbow_B": 0.31,
-    "j4_wrist_pitch": 0.226,
+    "j3_elbow_A": 0.328,
+    "j3_elbow_B": 0.328,
+    "j4_wrist_pitch": 0.228,
     "j5_wrist_roll": 0.191,
     "j6_gripper": 0.064
    },
-   "shoulder_peak_joint_torque_Nm": 1.696,
+   "shoulder_peak_joint_torque_Nm": 1.694,
    "shoulder_peak_torque_per_servo_Nm": 0.446,
    "time_at_voltage_or_torque_limit_pct": {
     "j1_yaw": 0.0,
@@ -397,7 +397,7 @@
     "j5_wrist_roll": 0.0,
     "j6_gripper": 0.0
    },
-   "peak_bus_current_A": 1.97,
+   "peak_bus_current_A": 1.96,
    "mean_bus_current_A": 0.44,
    "bus_over_5A_supply": false
   },
@@ -579,7 +579,7 @@
     "j2_shoulder_B": 0.434,
     "j3_elbow_A": 0.315,
     "j3_elbow_B": 0.315,
-    "j4_wrist_pitch": 0.226,
+    "j4_wrist_pitch": 0.225,
     "j5_wrist_roll": 0.191,
     "j6_gripper": 0.064
    },
@@ -596,7 +596,7 @@
     "j6_gripper": 0.0
    },
    "peak_bus_current_A": 1.99,
-   "mean_bus_current_A": 0.47,
+   "mean_bus_current_A": 0.48,
    "bus_over_5A_supply": false
   }
  },
@@ -1168,10 +1168,10 @@
    "delta_deg_servo": 0.44,
    "delta_deg_shoulder_joint": 0.22,
    "shoulder_A": -0.181,
-   "shoulder_B": -0.119,
+   "shoulder_B": -0.12,
    "elbow_A": 0.1,
    "elbow_B": 0.161,
-   "worst_servo_pct_rated6V": 61,
+   "worst_servo_pct_rated6V": 62,
    "bus_current_A": 0.42
   },
   {
@@ -1200,7 +1200,7 @@
    "delta_counts": 40,
    "delta_deg_servo": 3.52,
    "delta_deg_shoulder_joint": 1.76,
-   "shoulder_A": -0.396,
+   "shoulder_A": -0.397,
    "shoulder_B": 0.094,
    "elbow_A": -0.114,
    "elbow_B": 0.377,
@@ -1353,23 +1353,23 @@
   }
  ],
  "pick_place_0.8s_without_feedforward": {
-  "lowest_part_above_table_mm": 3.7,
+  "lowest_part_above_table_mm": 1.5,
   "settled": {
    "pick": {
-    "tcp_z_mm": 25.2,
-    "lowest_part_mm": 4.7
+    "tcp_z_mm": 22.9,
+    "lowest_part_mm": 2.6
    },
    "grip": {
-    "tcp_z_mm": 23.9,
-    "lowest_part_mm": 4.3
+    "tcp_z_mm": 21.6,
+    "lowest_part_mm": 2.1
    },
    "place": {
-    "tcp_z_mm": 35.9,
-    "lowest_part_mm": 15.4
+    "tcp_z_mm": 33.1,
+    "lowest_part_mm": 12.6
    },
    "release": {
-    "tcp_z_mm": 41.4,
-    "lowest_part_mm": 18.1
+    "tcp_z_mm": 42.4,
+    "lowest_part_mm": 19.0
    }
   }
  },

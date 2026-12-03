@@ -178,7 +178,7 @@ def top_washer():
                   bore_chamfer((0, 0, r0), Z, SPACER_608['id'] / 2, 0.3)])
 
 
-def turntable():
+def turntable(foot_y0=29.0, wall_ext=True, win=(6.0, 22.0), wall_ext_top=None, fil=2.5, deck=(-10.5, 8.0, 4.0), gusset=True):
     """v3 turntable (second layout): the v2 plate on the yaw bearing (z 67..73, half width 29 under the servo walls, 28 in front of them so the arm's gear web,
     which sweeps beside it at |y| >= 29.5, has 1.5 mm), the two shoulder servos behind the hub with their cases extending FORWARD from the horn axis (cradle walls
     |y| 26.5..29 on the horn faces, v2 style), pads under the cases, and a rear beam (x -72..-54, |y| <= 65, z 67..80) that carries the two cheeks'
@@ -190,13 +190,24 @@ def turntable():
             rrect_xy(-12.0, tt['x'][1] + 5.0, -28.0, 28.0, p0, p1, 4.0),                              # hub part (half width 28.0): 19 in front of the yaw axis
             box((SH_BEAM_X[0], -s['cheek_out'], p0), (SH_BEAM_X[1] + 0.01, s['cheek_out'], p1))]               # rear beam (plate thickness across)
     for sg in (1, -1):                                                                                   # raised feet of the beam under the cheeks (|y| 33 .. 65, z to 80)
-        fy = sorted((sg * 33.0, sg * s['cheek_out']))
+        fy = sorted((sg * foot_y0, sg * s['cheek_out']))
         adds.append(box((SH_BEAM_X[0], fy[0], p0), (SH_BEAM_X[1] + 0.01, fy[1], SH_BEAM_TOP)))
+    if deck:                                                                                             # hub deck: the plate between the cradle walls' front ends and the yaw hub, thickened upward (box section with the walls)
+        adds.append(box((deck[0], -PAIR_CASE_OUT - 0.01, p1 - 0.01), (deck[1], PAIR_CASE_OUT + 0.01, p1 + deck[2])))
+        # (the gusset below joins each cradle wall's front end to the deck, so the walls' moment goes into a continuous deep section)
     cuts = []
     for sg in (1, -1):
         yin, yout = sg * PAIR_CASE_OUT, sg * (PAIR_CASE_OUT + WALL_T)
         wy = sorted((yin, yout))
         adds.append(box((SH_BEAM_X[1] - 0.01, wy[0], p0), (SH_PINION_X + 24.5 + 0.5, wy[1], H + 11.0)))        # cradle wall, from the beam to the case's front end (+0.5)
+        if wall_ext:                                                                                        # wall continued rearward over the beam: the cheek's moment goes into the deep wall
+            adds.append(box((SH_BEAM_X[0], wy[0], p0), (SH_BEAM_X[1] + 0.01, wy[1], wall_ext_top or H + 11.0)))
+        if fil > 0:                                                                                         # fillet along the inner root of the wall, in front of the pad (under the case, which starts at z 76.5)
+            adds.append(prism_yz([(sg * (PAIR_CASE_OUT - fil), zt - 0.01), (sg * (PAIR_CASE_OUT + 0.01), zt - 0.01), (sg * (PAIR_CASE_OUT + 0.01), zt + fil)], SH_PINION_X + 24.5 - 12.0 - 0.01, SH_PINION_X + 24.5 + 0.5))
+        if deck and gusset:                                                                                 # sloping continuation of the wall over the deck (no sharp step in the wall's front end)
+            xw = SH_PINION_X + 24.5 + 0.5
+            ya, yb = sorted((sg * (PAIR_CASE_OUT - 0.5), yout))
+            adds.append(prism_xz([(xw - 0.5, H + 11.0), (xw - 0.5, p0), (deck[1], p0), (deck[1], p1 + deck[2]), (xw + 6.0, p1 + deck[2] + 6.0)], ya, yb))
         py = sorted((sg * 4.0, yin))
         adds.append(box((SH_PINION_X - 9.0, py[0], zt - 0.01), (SH_PINION_X + 24.5 - 12.0, py[1], zt + PAD_H)))   # pad under the case (x -45.4 .. -24)
     for fr in FR_SH:
@@ -206,7 +217,8 @@ def turntable():
         cuts += SHD.cheek_nut_cuts(sg)
         cuts.append(SHD.beam_groove(sg))
         # plug / cable notch under the front end of each case (the base's cable channels run right below it, x -23 .. -11)
-        pts = [(sg * 5, zt + 0.5), (sg * 5, p0 - 1), (sg * 25, p0 - 1), (sg * 25, zt + 0.5), (sg * 20, zt + 5.5), (sg * 10, zt + 5.5)]
+        wa, wb = win
+        pts = [(sg * wa, zt + 0.5), (sg * wa, p0 - 1), (sg * wb, p0 - 1), (sg * wb, zt + 0.5), (sg * (wb - 5), zt + 5.5), (sg * (wa + 5), zt + 5.5)]
         cuts.append(prism_yz(pts, -22.0, -11.9))
     # hub: double-D socket and bolt hole (as v2); the bolt head stands on the plate (nothing sweeps over it any more)
     dsock = cyl((0, 0, p0 - 0.1), Z, 8.25 / 2, tt['socket_top'] - p0 + 0.1)
@@ -215,6 +227,8 @@ def turntable():
     fl = SHAFT['d_flat'] / 2 + 0.1
     cuts += [d_prism(8.25 / 2, fl, p0 - 0.1, p0 + 0.2, 0.3), d_prism(8.25 / 2, fl, p0 + 0.19, p0 + 0.4, 0.15)]   # elephant-foot relief on the bed side
     cuts.append(cyl((0, 0, tt['ring'][0] - 1), Z, M3_CLEAR / 2, 20))
+    if deck:
+        cuts.append(cyl((0, 0, p1 - 0.01), Z, 4.4, deck[2] + 1.0))                                         # the bolt head stays on the plate top, in a pocket in the deck
     return build(adds, cuts)
 
 
@@ -575,7 +589,11 @@ def fit_coupon():
     pp = PIVOT_PIN
     h1 = box((126, -9, 0), (144, 9, 3.0)).cut(cyl((135, 0, -1), Z, pp['bore'] / 2, 1 + 2.2), bore_chamfer((135, 0, 0), Z, pp['bore'] / 2, 0.4))
     h2 = cyl((135, 30, 0), Z, pp['d'] / 2, 5.0 - 0.4).fuse(cone((135, 30, 5.0 - 0.4), Z, pp['d'] / 2, pp['d'] / 2 - 0.4, 0.4))
-    return build([a, b, c, d, e, fs, fp, g, h1, h2])
+    # I: Oldham tongue / groove (hub tongue 5.4 x 2.5 into the disc groove 5.4 + 2 x clear wide, 2.65 deep): the tongue should slide along the groove by hand with no play you can feel across it
+    O = SH_OLD
+    i1 = box((96, 44, 0), (110, 53, 2.0)).fuse(box((97, 44 + 1.8, 2.0 - 0.01), (109, 44 + 1.8 + O['tongue_w'], 2.0 + O['tongue_h'])))
+    i2 = box((114, 44, 0), (128, 56, O['groove_depth'] + 2.2)).cut(box((113, 50 - O['tongue_w'] / 2 - O['clear'] + 0.4, 2.2), (129, 50 + O['tongue_w'] / 2 + O['clear'] + 0.4, O['groove_depth'] + 2.3)))
+    return build([a, b, c, d, e, fs, fp, g, h1, h2, i1, i2])
 
 
 PARTS = {
@@ -593,6 +611,8 @@ PARTS = {
     'pinion_R': (lambda: SHD.pinion(-1), 'pinion', 1),
     'shoulder_coupler_L': (lambda: SHD.horn_coupler_sh(+1), 'pinion', 1),
     'shoulder_coupler_R': (lambda: SHD.horn_coupler_sh(-1), 'pinion', 1),
+    'shoulder_oldham_L': (lambda: SHD.oldham_disc(+1), 'pinion', 1),
+    'shoulder_oldham_R': (lambda: SHD.oldham_disc(-1), 'pinion', 1),
     'upper_arm_plate_L': (lambda: upper_arm_plate(+1), 'upper', 1),
     'upper_arm_plate_R': (lambda: upper_arm_plate(-1), 'upper', 1),
     'upper_arm_spacer': (lambda: link_spacer(SPACER_X0), 'upper', 1),

@@ -134,7 +134,7 @@ def yaw():
                     if (n not in best) or dist < best[n][0]:
                         best[n] = (dist, f, yawd)
         grp = lambda names: min((v[0], k, v[1], v[2]) for k, v in best.items() if k in names) if any(k in best for k in names) else None
-        shoulder_parts = ['turntable', 'shoulder_cheek_L', 'shoulder_cheek_R', 'pinion_L', 'pinion_R', 'shoulder_coupler_L', 'shoulder_coupler_R',
+        shoulder_parts = ['turntable', 'shoulder_cheek_L', 'shoulder_cheek_R', 'pinion_L', 'pinion_R', 'shoulder_coupler_L', 'shoulder_coupler_R', 'shoulder_oldham_L', 'shoulder_oldham_R',
                           'upper_arm_plate_L', 'upper_arm_plate_R', 'servo_shoulder_A', 'servo_shoulder_B']
         allmin = min((v[0], k, v[1], v[2]) for k, v in best.items())
         sh = grp(shoulder_parts)
@@ -150,7 +150,7 @@ def clearances():
     M = meshes()
     pairs = [('upper_arm_plate_L', 'turntable'), ('upper_arm_plate_L', 'shoulder_cheek_L'), ('upper_arm_plate_L', 'servo_shoulder_A'),
              ('upper_arm_plate_L', 'shoulder_coupler_L'), ('upper_arm_plate_L', 'pinion_L'), ('pinion_L', 'turntable'), ('pinion_L', 'shoulder_cheek_L'),
-             ('pinion_L', 'servo_shoulder_A'), ('shoulder_coupler_L', 'turntable'), ('shoulder_coupler_L', 'servo_shoulder_A'),
+             ('pinion_L', 'servo_shoulder_A'), ('shoulder_coupler_L', 'turntable'), ('shoulder_coupler_L', 'servo_shoulder_A'), ('shoulder_oldham_L', 'turntable'), ('shoulder_oldham_L', 'upper_arm_plate_L'),
              ('elbow_cradle', 'turntable'), ('upper_arm_spacer', 'turntable'), ('forearm_plate_L', 'turntable'), ('forearm_plate_L', 'shoulder_cheek_L'),
              ('bearing_sh_arm_L', 'shoulder_cheek_L'), ('upper_arm_plate_L', 'bearing_sh_pin_L')]
     worst = {}

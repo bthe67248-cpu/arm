@@ -27,7 +27,7 @@ ACT_JOINT = [0, 1, 1, 2, 2, 3, 4, 5]
 # are reflected to the shoulder by the constraint (armature x R^2, friction x R).  All servo position loops run on the SERVO angle.
 R_SH = SH_RATIO
 T_SH = math.radians(SH_Q2_TIMING)
-LASH_DEG = 0.37                 # mesh + dog lash, deg at the shoulder, per side (v3_reports/shoulder.md: about 0.75 deg total at the joint)
+LASH_DEG = 0.97                 # mesh + Oldham coupler lash, deg at the shoulder, per side (about 1.9 deg total at the joint: tooth backlash 0.35 + two Oldham interfaces at 0.10 mm clearance 1.58; fea/results/sh_misalign.json, v3_reports/fea.md)
 TORQUE_LIMIT_SHOULDER_NM = 0.7  # firmware limit per shoulder servo (about 60 % of the 1.18 N m supplier stall; shoulder.md section 5); same number as control/pairing.py SHOULDER_TORQUE_LIMIT_NM
 ACT_RATIO = np.array([1, R_SH, R_SH, 1, 1, 1, 1, 1], float)    # servo turns per joint turn, per motor
 # joint stiffness (N m/rad of joint error) per KP, for gravity feed-forward: servos in the joint x (ratio^2 x eff at the shoulder), see control/pairing.py gravity_ff

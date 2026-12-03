@@ -1,6 +1,7 @@
 """v3 modal rerun: shoulder is geared 2:1 (pinion on the servo, 32T sector on the arm), so each servo's KP reaches the joint x4, two servos add:
-k_joint = 2 * 4 * KP = 64 N m/rad (v2: 2 * KP = 16), in series with the compliance of the dog couplers, tooth mesh, pinion journals, cheeks and pin
-(joint-referred numbers below). Lash is NOT modelled (linear model; 2 g/r_m at the dogs plus tooth backlash is a few degrees of dead travel at the tip).
+k_joint = 2 * 4 * KP = 64 N m/rad (v2: 2 * KP = 16), in series with the compliance of the Oldham couplers (hub tongue / disc / pinion channel), tooth mesh,
+pinion journals, cheeks and pin (joint-referred numbers below). Lash is NOT modelled (linear model; Oldham clearance + tooth backlash is a few degrees of
+dead travel at the joint, see results/sh_misalign.json).
 Link flexibilities are the v2 FEA ones (results/*.json); only the shoulder joint changes.
 Part A: the beam network of modal.py (straight arm). Part B: rigid-link planar chain with q2/q3 springs, for a mid pose.
     python modal_v3.py     -> results/modal_v3.json
@@ -11,15 +12,15 @@ import fe
 import modal as MO
 from modal import *
 
-K_DOG = 2570.0; RM = 7.5; RG = 24.29                     # N/mm, mm, gear pitch-ish radius at the 32T (contact radius)
+K_DOG = 2570.0; RM = 6.1; RG = 24.29                     # N/mm per contact face (v2 dog test value; the Oldham tongues are the same kind of face), mean radius of a tongue face, gear contact radius at the 32T
 K_TOOTH = 7000.0                                          # N/mm, tooth pair (pinion + sector tooth in series), E 2.9 GPa x 12 mm: estimate (0.4 E b / 2)
 RATIO = 2.0
 
 
-def shoulder_k(cheek_k_Nmm=None, n_dogs=4):
+def shoulder_k(cheek_k_Nmm=None, faces=1.0):
     """joint-referred torsional stiffness (N mm/rad) of the two-servo shoulder with series elements"""
     ks = KP * RATIO ** 2                                   # one servo, referred to the joint
-    k_dog = n_dogs * K_DOG * RM ** 2 * RATIO ** 2          # dogs, servo-shaft stiffness x ratio^2
+    k_dog = faces * K_DOG * RM ** 2 * RATIO ** 2           # Oldham: 2 faces in parallel per interface, 2 interfaces in series = one face's stiffness at RM; faces=0.5: one face only
     k_t = K_TOOTH * RG ** 2                                # tooth mesh at the joint
     inv = 1 / ks + 1 / k_dog + 1 / k_t
     if cheek_k_Nmm:
@@ -44,14 +45,17 @@ def straight(Cd, k_up, payload):
 if __name__ == '__main__':
     Cd = load_C()
     cheek_k = None
-    p = os.path.join(RES, 'sh_cheek.json')
-    if os.path.exists(p):
-        cheek_k = json.load(open(p)).get('k_tooth_line_N_per_mm')
+    import glob
+    cj = sorted(glob.glob(os.path.join(RES, 'sh_cheek*.json')), key=os.path.getmtime)
+    if cj:                                                  # cheek FEA: centre-distance change per tooth force (tooth-line stiffness of cheek + pin + journals)
+        c = json.load(open(cj[-1]))['cases']['b_stall_+']
+        d = abs(c['defl']['centre_dist_change_x']) + abs(c['defl']['vertical_offset_z'])
+        cheek_k = c['Fn_N'] / d if d > 0 else None
     k_v3, parts = shoulder_k(cheek_k)
-    k_v3_1dog, _ = shoulder_k(cheek_k, n_dogs=1)
-    res = dict(k_joint_v2=2 * KP, k_joint_v3=k_v3, k_joint_v3_one_dog=k_v3_1dog, parts_joint_referred=parts, cheek_k_tooth_line=cheek_k, straight={})
+    k_v3_1dog, _ = shoulder_k(cheek_k, faces=0.5)
+    res = dict(k_joint_v2=2 * KP, k_joint_v3=k_v3, k_joint_v3_half_coupler=k_v3_1dog, parts_joint_referred=parts, cheek_k_tooth_line=cheek_k, straight={})
     for payload in (0.0, 50.0):
-        res['straight'][f'{payload:.0f}g'] = dict(v2=straight(Cd, 2 * KP, payload), v3=straight(Cd, k_v3, payload), v3_one_dog=straight(Cd, k_v3_1dog, payload))
+        res['straight'][f'{payload:.0f}g'] = dict(v2=straight(Cd, 2 * KP, payload), v3=straight(Cd, k_v3, payload), v3_half_coupler=straight(Cd, k_v3_1dog, payload))
     json.dump(res, open(os.path.join(RES, 'modal_v3.json'), 'w'), indent=1)
     print(json.dumps(res, indent=1)[:3500])
 

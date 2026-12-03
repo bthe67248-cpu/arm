@@ -113,7 +113,8 @@ def dynamic_series(seg_T=0.5, every=10, ff=True, payload_pick=0.05):
         d.qpos[a] = wp[0][1][k]
     SV.mirror_fingers(m, d); mujoco.mj_forward(m, d)
     dt = m.opt.timestep; n_hold = int(round(1 / (CM.CTRL_HZ * dt)))
-    NP = CM.NPAIR; V = CM.V
+    V = CM.V
+    bank = SV.ServoBank(V, SV.LASH_DEG, np.zeros(8))
     rec = []; ts = []; qs = []
     target = wp[0][1].copy(); step = 0
     for i in range(1, len(wp)):
@@ -126,11 +127,8 @@ def dynamic_series(seg_T=0.5, every=10, ff=True, payload_pick=0.05):
             t = s * dt
             if s % n_hold == 0:
                 target = CM.min_jerk(q0, q1, T, t)
-                cmd = target + (SV.gravity_torques(m, dg, target) / (SV.KP * NP) if ff else 0.0)
-            q = np.array([d.qpos[a] for a in qa]); qd = np.array([d.qvel[a] for a in da])
-            for k in range(8):
-                j = SV.ACT_JOINT[k]
-                d.ctrl[k] = SV.servo_torque(cmd[j], q[j], qd[j], V)
+                cmd = target + (SV.gravity_torques(m, dg, target) / SV.KJ if ff else 0.0)
+            bank.ctrl(m, d, cmd, qa, da)            # sim/servo.py ServoBank: 8 servos, the shoulder pair on its 2:1 pinion with the torque limit and the mesh lash
             mujoco.mj_step(m, d); step += 1
             if step % every == 0:
                 dd = sim.inverse(d.qpos.copy(), d.qvel.copy(), d.qacc.copy(), d=dg)

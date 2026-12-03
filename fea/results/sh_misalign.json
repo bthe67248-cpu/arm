@@ -1,99 +1,63 @@
 {
  "clear_0.1": {
   "clear": 0.1,
-  "g": 0.1,
   "d_abs_mm": {
-   "mean": 0.21644690491057486,
-   "p95": 0.4574522778124261,
-   "p99": 0.5908486855330882,
-   "worst": 1.0671380400776536
+   "mean": 0.2175140202863019,
+   "p95": 0.4611489059839654,
+   "p99": 0.5935677791137394,
+   "p999": 0.7467821053536882,
+   "worst": 1.0854694738714856
   },
+  "dx_max_mm": 0.7948848770180028,
+  "dz_max_mm": 0.9,
+  "frac_beyond_dx": 0.000375,
+  "frac_beyond_dz": 0.0,
+  "frac_beyond_any": 0.000375,
+  "faces_loaded": "2 of 2 on each interface in every build (the faces that bear are the same two pairs, offset or not)",
   "hold": {
-   "fmax_over_even_p50": 3.9999999999997526,
-   "fmax_over_even_p95": 4.000000000000199,
-   "fmax_over_even_p99": 4.000000000000218,
-   "F_radial_N_p50": 58.66666666666303,
-   "F_radial_N_p95": 58.666666666669585,
-   "F_radial_N_p99": 58.66666666666986,
-   "F_radial_N_max": 58.666666666670444,
-   "frac_ndogs_le2": 0.996285,
-   "frac_fmax_gt_2x": 0.999045
+   "face_force_N": 30.3,
+   "radial_friction_N_per_interface_sliding": 18.2
   },
   "stall": {
-   "fmax_over_even_p50": 2.74495005717511,
-   "fmax_over_even_p95": 4.000000000000048,
-   "fmax_over_even_p99": 4.000000000000048,
-   "F_radial_N_p50": 118.56992183702343,
-   "F_radial_N_p95": 157.33333333333522,
-   "F_radial_N_p99": 157.33333333333525,
-   "F_radial_N_max": 157.33333333333712,
-   "frac_ndogs_le2": 0.97598,
-   "frac_fmax_gt_2x": 0.68683
+   "face_force_N": 81.4,
+   "radial_friction_N_per_interface_sliding": 48.8
+  },
+  "lash": {
+   "per_interface_deg_at_pinion": 1.58,
+   "two_interfaces_deg_at_pinion": 3.16,
+   "deg_at_joint": 1.58,
+   "mm_at_tool_335": 9.2
   }
  },
  "clear_0.05": {
   "clear": 0.05,
-  "g": 0.1,
   "d_abs_mm": {
-   "mean": 0.1627097376855855,
-   "p95": 0.3360975913794912,
-   "p99": 0.4414181572680981,
-   "worst": 0.8948363839526272
+   "mean": 0.1630054280461519,
+   "p95": 0.3374509355816949,
+   "p99": 0.444713425614689,
+   "p999": 0.58010632766465,
+   "worst": 0.8853482771828163
   },
+  "dx_max_mm": 0.7948848770180028,
+  "dz_max_mm": 0.9,
+  "frac_beyond_dx": 7.5e-06,
+  "frac_beyond_dz": 0.0,
+  "frac_beyond_any": 7.5e-06,
+  "faces_loaded": "2 of 2 on each interface in every build (the faces that bear are the same two pairs, offset or not)",
   "hold": {
-   "fmax_over_even_p50": 3.999999999999947,
-   "fmax_over_even_p95": 4.000000000000199,
-   "fmax_over_even_p99": 4.00000000000023,
-   "F_radial_N_p50": 58.66666666666589,
-   "F_radial_N_p95": 58.666666666669585,
-   "F_radial_N_p99": 58.66666666667004,
-   "F_radial_N_max": 58.666666666670444,
-   "frac_ndogs_le2": 0.99446,
-   "frac_fmax_gt_2x": 0.998655
+   "face_force_N": 30.3,
+   "radial_friction_N_per_interface_sliding": 18.2
   },
   "stall": {
-   "fmax_over_even_p50": 3.0061912426563833,
-   "fmax_over_even_p95": 4.000000000000048,
-   "fmax_over_even_p99": 4.000000000000056,
-   "F_radial_N_p50": 124.40271246239031,
-   "F_radial_N_p95": 157.33333333333522,
-   "F_radial_N_p99": 157.33333333333553,
-   "F_radial_N_max": 157.33333333333712,
-   "frac_ndogs_le2": 0.96182,
-   "frac_fmax_gt_2x": 0.796735
+   "face_force_N": 81.4,
+   "radial_friction_N_per_interface_sliding": 48.8
+  },
+  "lash": {
+   "per_interface_deg_at_pinion": 0.79,
+   "two_interfaces_deg_at_pinion": 1.58,
+   "deg_at_joint": 0.79,
+   "mm_at_tool_335": 4.6
   }
  },
- "clear_0.05_dogclear_0.20": {
-  "clear": 0.05,
-  "g": 0.2,
-  "d_abs_mm": {
-   "mean": 0.1624694320797587,
-   "p95": 0.3364055919961467,
-   "p99": 0.4425943410590824,
-   "worst": 0.9533470463347877
-  },
-  "hold": {
-   "fmax_over_even_p50": 3.999999999999986,
-   "fmax_over_even_p95": 4.000000000000212,
-   "fmax_over_even_p99": 4.000000000000248,
-   "F_radial_N_p50": 58.666666666666465,
-   "F_radial_N_p95": 58.66666666666977,
-   "F_radial_N_p99": 58.666666666670295,
-   "F_radial_N_max": 58.66666666667044,
-   "frac_ndogs_le2": 0.99444,
-   "frac_fmax_gt_2x": 0.99855
-  },
-  "stall": {
-   "fmax_over_even_p50": 3.9837357393302377,
-   "fmax_over_even_p95": 4.0000000000000675,
-   "fmax_over_even_p99": 4.0000000000000915,
-   "F_radial_N_p50": 156.69491164855322,
-   "F_radial_N_p95": 157.333333333336,
-   "F_radial_N_p99": 157.33333333333692,
-   "F_radial_N_max": 157.33333333333715,
-   "frac_ndogs_le2": 0.96153,
-   "frac_fmax_gt_2x": 0.968595
-  }
- },
- "lever_mm": 25.5
+ "lever_mm": 25.75
 }

@@ -9,7 +9,7 @@
    "end_deg": [
     -15.0,
     -78.5,
-    4.3
+    4.4
    ],
    "settled_s": 1.68,
    "max_joint_speed_dps": 287.0,
@@ -46,13 +46,13 @@
     -24.4
    ],
    "settled_s": 0.54,
-   "max_joint_speed_dps": 246.0,
+   "max_joint_speed_dps": 247.0,
    "max_pinion_speed_dps": 38.0,
    "start_lowest_mm": 61.0,
-   "min_lowest_mm": -4.5,
-   "table_touch_s": 3.84,
+   "min_lowest_mm": -4.4,
+   "table_touch_s": 3.86,
    "speed_at_touch_dps": 1.0,
-   "end_lowest_mm": -4.5,
+   "end_lowest_mm": -4.4,
    "limits_deg": {
     "shoulder": [
      -15,
@@ -85,7 +85,7 @@
    "start_lowest_mm": 61.0,
    "min_lowest_mm": -180.7,
    "table_touch_s": 0.24,
-   "speed_at_touch_dps": 239.0,
+   "speed_at_touch_dps": 240.0,
    "end_lowest_mm": -180.7,
    "limits_deg": {
     "shoulder": [
@@ -216,7 +216,7 @@
    ],
    "end_deg": [
     -15.1,
-    -74.7,
+    -74.8,
     3.4
    ],
    "settled_s": 1.52,
@@ -251,7 +251,7 @@
    "end_deg": [
     66.2,
     -128.0,
-    -50.1
+    -50.0
    ],
    "settled_s": 0.62,
    "max_joint_speed_dps": 76.0,
@@ -259,7 +259,7 @@
    "start_lowest_mm": 11.3,
    "min_lowest_mm": -32.7,
    "table_touch_s": 0.2,
-   "speed_at_touch_dps": 65.0,
+   "speed_at_touch_dps": 66.0,
    "end_lowest_mm": -32.7,
    "limits_deg": {
     "shoulder": [
@@ -285,15 +285,15 @@
    "end_deg": [
     -15.1,
     -76.3,
-    3.6
+    3.7
    ],
    "settled_s": 1.9,
-   "max_joint_speed_dps": 260.0,
+   "max_joint_speed_dps": 261.0,
    "max_pinion_speed_dps": 521.0,
    "start_lowest_mm": 11.3,
    "min_lowest_mm": -180.7,
    "table_touch_s": 0.1,
-   "speed_at_touch_dps": 96.0,
+   "speed_at_touch_dps": 97.0,
    "end_lowest_mm": -180.7,
    "limits_deg": {
     "shoulder": [
@@ -392,8 +392,8 @@
     1.1
    ],
    "settled_s": 2.6,
-   "max_joint_speed_dps": 419.0,
-   "max_pinion_speed_dps": 303.0,
+   "max_joint_speed_dps": 420.0,
+   "max_pinion_speed_dps": 304.0,
    "start_lowest_mm": 48.5,
    "min_lowest_mm": -180.7,
    "table_touch_s": 0.12,
@@ -429,7 +429,7 @@
    ],
    "settled_s": 1.48,
    "max_joint_speed_dps": 253.0,
-   "max_pinion_speed_dps": 496.0,
+   "max_pinion_speed_dps": 497.0,
    "start_lowest_mm": 9.4,
    "min_lowest_mm": -176.8,
    "table_touch_s": 0.06,
@@ -458,12 +458,12 @@
    ],
    "end_deg": [
     -15.1,
-    -49.6,
+    -49.7,
     -62.8
    ],
    "settled_s": null,
    "max_joint_speed_dps": 179.0,
-   "max_pinion_speed_dps": 357.0,
+   "max_pinion_speed_dps": 358.0,
    "start_lowest_mm": 9.4,
    "min_lowest_mm": -147.5,
    "table_touch_s": 0.1,
@@ -492,7 +492,7 @@
    ],
    "end_deg": [
     -15.1,
-    -77.4,
+    -77.3,
     4.8
    ],
    "settled_s": 1.36,
@@ -561,18 +561,18 @@
     -71.5
    ],
    "end_deg": [
-    -10.1,
-    -89.0,
-    -16.0
+    -10.3,
+    -88.9,
+    -15.8
    ],
    "settled_s": null,
    "max_joint_speed_dps": 87.0,
-   "max_pinion_speed_dps": 138.0,
+   "max_pinion_speed_dps": 139.0,
    "start_lowest_mm": 11.6,
-   "min_lowest_mm": -160.4,
+   "min_lowest_mm": -160.9,
    "table_touch_s": 0.18,
-   "speed_at_touch_dps": 46.0,
-   "end_lowest_mm": -160.4,
+   "speed_at_touch_dps": 47.0,
+   "end_lowest_mm": -160.9,
    "limits_deg": {
     "shoulder": [
      -15,
@@ -601,7 +601,7 @@
    ],
    "settled_s": 1.78,
    "max_joint_speed_dps": 349.0,
-   "max_pinion_speed_dps": 570.0,
+   "max_pinion_speed_dps": 571.0,
    "start_lowest_mm": 11.6,
    "min_lowest_mm": -180.4,
    "table_touch_s": 0.1,
@@ -637,7 +637,7 @@
    ],
    "settled_s": 1.6,
    "max_joint_speed_dps": 317.0,
-   "max_pinion_speed_dps": 634.0,
+   "max_pinion_speed_dps": 635.0,
    "start_lowest_mm": 61.7,
    "min_lowest_mm": -180.1,
    "table_touch_s": 0.2,
@@ -667,10 +667,10 @@
    "end_deg": [
     -15.0,
     -90.5,
-    4.0
+    3.9
    ],
-   "settled_s": 5.0,
-   "max_joint_speed_dps": 195.0,
+   "settled_s": 4.98,
+   "max_joint_speed_dps": 196.0,
    "max_pinion_speed_dps": 391.0,
    "start_lowest_mm": 61.7,
    "min_lowest_mm": -175.7,
@@ -704,7 +704,7 @@
     4.1
    ],
    "settled_s": 2.06,
-   "max_joint_speed_dps": 353.0,
+   "max_joint_speed_dps": 354.0,
    "max_pinion_speed_dps": 707.0,
    "start_lowest_mm": 61.7,
    "min_lowest_mm": -180.7,
@@ -805,7 +805,7 @@
    "end_deg": [
     89.7,
     -1.2,
-    -1.9
+    -1.8
    ],
    "settled_s": -0.02,
    "max_joint_speed_dps": 0.0,

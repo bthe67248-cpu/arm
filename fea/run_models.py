@@ -335,12 +335,36 @@ class TorqueSpec(Spec):
         return {'dist': W(M=(0, 0, self.sgn * STALL))}
 
 
+class OneDog(TorqueSpec):
+    """One dog of the yaw coupler carries the whole torque (axis offset larger than the dog clearance): force T / r_m on its loaded wall."""
+    kind = 'coupler'
+
+    def _w(self, T):
+        import math
+        c = COUPLER
+        half = c['dog_half_deg'] if self.kind == 'coupler' else 25.0
+        phi = math.radians(45 + self.sgn * half); rm = 0.5 * (c['dog_r'][0] + c['dog_r'][1])
+        t = np.array([-math.sin(phi), math.cos(phi), 0.0]); f = abs(T) / rm
+        sg = -self.sgn if self.kind == 'coupler' else self.sgn      # the notch pushes the dog back; the dog pushes the notch
+        return {'d1': W(F=sg * f * t)}
+
+    def static(self, lib, idx=None):
+        if idx is None:
+            return {'d1': W()}, np.zeros(3)
+        return self._w(lib['yawjoint'][idx][5]), np.zeros(3)
+
+    def abuse_cases(self):
+        return [(f'yaw_stall_{"+" if self.sgn > 0 else "-"}', self._w(STALL), self.sgn)]
+
+    def push_wrenches(self):
+        return self._w(STALL)
+
+
 MODELS = {
     'upper_arm': (lambda h, **k: models.pair_link('upper', h=h, **k), UpperArm, 2.0, None),
     'forearm': (lambda h, **k: models.pair_link('fore', h=h, **k), Forearm, 2.0, None),
     'wrist_bracket': (lambda h, **k: models.wrist_bracket_model(h=h, **k), WristBracket, 1.5, None),
     'roll_link': (lambda h, **k: models.roll_link_model(h=h, **k), RollLink, 2.0, {'jawL': range(6), 'jawR': range(6)}),
-    'turntable': (lambda h, **k: models.turntable_model(h=h, **k), Turntable, 1.5, None),
     'finger_L': (lambda h, **k: models.finger_model(-1, h=h, **k), FingerL, 2.0, {'tip': range(3), 'gear': range(3)}),
     'finger_R': (lambda h, **k: models.finger_model(+1, h=h, **k), FingerR, 2.0, {'tip': range(3)}),
     'tower_upper': (lambda h, **k: models.tower_upper_model(h=h, **k), TowerSpec, 1.5, {'lo': range(3), 'up': range(3)}),
@@ -348,6 +372,11 @@ MODELS = {
     'horn_coupler_n': (lambda h, **k: models.coupler_model(-1, h=h, **k), type('CN', (TorqueSpec,), dict(sgn=-1)), 0.9, {'dist': [5]}),
     'yaw_shaft_p': (lambda h, **k: models.yaw_shaft_model(+1, h=h, **k), type('SP', (TorqueSpec,), dict(sgn=1)), 0.9, {'dist': [5]}),
     'yaw_shaft_n': (lambda h, **k: models.yaw_shaft_model(-1, h=h, **k), type('SN', (TorqueSpec,), dict(sgn=-1)), 0.9, {'dist': [5]}),
+    # one dog carries all (the v2 coupler has two opposite dogs 1 deg clear per side: an axis offset above 0.14 mm loads only one)
+    'horn_coupler_p1': (lambda h, **k: models.coupler_model(+1, h=h, one=True, **k), type('CP1', (OneDog,), dict(sgn=1, kind='coupler')), 0.9, {'d1': [0, 1]}),
+    'horn_coupler_n1': (lambda h, **k: models.coupler_model(-1, h=h, one=True, **k), type('CN1', (OneDog,), dict(sgn=-1, kind='coupler')), 0.9, {'d1': [0, 1]}),
+    'yaw_shaft_p1': (lambda h, **k: models.yaw_shaft_model(+1, h=h, one=True, **k), type('SP1', (OneDog,), dict(sgn=1, kind='shaft')), 0.9, {'d1': [0, 1]}),
+    'yaw_shaft_n1': (lambda h, **k: models.yaw_shaft_model(-1, h=h, one=True, **k), type('SN1', (OneDog,), dict(sgn=-1, kind='shaft')), 0.9, {'d1': [0, 1]}),
 }
 
 

@@ -114,22 +114,31 @@ def pinion_model(side=+1, R_load=None, h=1.5, tag='pinion', shape=None, screw=No
     selB = lambda Pn: (np.abs(rad(Pn) - JR) <= 0.08) & (Pn[:, 1] >= yb[0] - 1e-6) & (Pn[:, 1] <= yb[1] + 1e-6)
     M.rigid_patch('brgA', (0, sy * (Y['cheek_in'] + 3.5), 0), [(name, selA)], fix=[1, 2, 3])
     M.rigid_patch('brgB', (0, sy * (Y['cheek_in'] + 10.5), 0), [(name, selB)], fix=[1, 3, 5])
-    # notch walls: torque about +y (T_d > 0) pushes the wall at (a0 - half) from the dog; torque_dir > 0 means the flank (side +1) is loaded
-    # force on the pinion at the flank = -n_out*Fn  -> its torque about y has sign: computed in run (T_d = -M_flank_y); the wall angle is chosen for that sign
+    # Oldham channel walls (z axis, 5.6 wide, |y| 37.5 .. 40.2): the disc's tongue bears on the +x wall near its +z end and on the -x wall near its -z end
+    # (a torque about +y needs force +x at +z and -x at -z on the pinion, the other sign swaps the walls). Contact patch: the outer `Lc` of the tongue (z_c .. r_out + stroke).
     Fdir = -n
-    My_f = pc[2] * Fdir[0] - pc[0] * Fdir[1]            # about y: z*Fx - x*Fz   (Fdir = (Fx, Fz))
-    Td_sign = -np.sign(My_f)
-    walls = [wall_sel(math.radians(a0) - Td_sign * math.radians(SH.NOTCH_HALF), SH.NOTCH_R[0] + 0.05, SH.NOTCH_R[1] - 0.05,
-                      *sorted((sy * Y['gear_in'] - 0.01, sy * (Y['gear_in'] + Y['notch_depth'] + 0.01)))) for a0 in SH.DOG_ANGLES]
-    M.rigid_patch('dogs', (0, sy * Y['gear_in'], 0), [(name, any_sel(*walls))])
-    itfs = [Interface('tooth', pc, ['tooth']), Interface('dog', (0, sy * Y['gear_in'], 0), ['dogs'])]
-    comps = {'tooth': [0, 2], 'dog': [4]}
+    My_f = pc[2] * Fdir[0] - pc[0] * Fdir[1]            # about y: z*Fx - x*Fz   (Fdir = (Fx, Fz)): the tooth's torque on the pinion; the Oldham must supply -My_f
+    Td_sign = -np.sign(My_f)                              # sign of the Oldham torque about +y
+    O = SH_OLD
+    wch = O['tongue_w'] / 2 + O['clear']
+    zc0, zc1 = O['r_out'] - O['contact_len'], O['r_out']
+    ya_, yb_ = sorted((sy * (O['pocket_floor'] + O['cham']), sy * (O['disc_y'][1] + O['tongue_h'] - O['tip'])))
+    def chan_sel(zsgn, xsgn):
+        def f(Pn):
+            return (np.abs(Pn[:, 0] - xsgn * wch) <= 0.03) & (zsgn * Pn[:, 2] >= zc0 - 1e-6) & (zsgn * Pn[:, 2] <= zc1 + 1e-6) & (Pn[:, 1] >= ya_ - 1e-6) & (Pn[:, 1] <= yb_ + 1e-6)
+        return f
+    zref = 0.5 * (zc0 + zc1)
+    xs = +1 if Td_sign > 0 else -1                         # wall pushed at +z: the +x wall for a +y torque
+    M.rigid_patch('ch1', (xs * wch, 0.5 * (ya_ + yb_), zref), [(name, chan_sel(+1, xs))])
+    M.rigid_patch('ch2', (-xs * wch, 0.5 * (ya_ + yb_), -zref), [(name, chan_sel(-1, -xs))])
+    itfs = [Interface('tooth', pc, ['tooth']), Interface('ch1', (xs * wch, 0.5 * (ya_ + yb_), zref), ['ch1']), Interface('ch2', (-xs * wch, 0.5 * (ya_ + yb_), -zref), ['ch2'])]
+    comps = {'tooth': [0, 2], 'ch1': [0], 'ch2': [0]}
     if screw:
         M.rigid_patch('head', (0, screw['head_y'], 0), [(name, ring_sel((0, screw['head_y'], 0), (0, 1, 0), screw['r0'], screw['r1']))])
         M.rigid_patch('nut', (0, screw['nut_y'], 0), [(name, ring_sel((0, screw['nut_y'], 0), (0, 1, 0), screw['r0'], screw['r1']))])
         itfs += [Interface('head', (0, screw['head_y'], 0), ['head']), Interface('nut', (0, screw['nut_y'], 0), ['nut'])]
         comps.update(head=[1], nut=[1])
-    extra = dict(pc=pc, th=th, n=Fdir, R=R_load, sy=sy, Td_sign=float(Td_sign), My_f=float(My_f))
+    extra = dict(pc=pc, th=th, n=Fdir, R=R_load, sy=sy, Td_sign=float(Td_sign), My_f=float(My_f), zref=zref)
     return M, itfs, comps, extra
 
 
@@ -249,36 +258,98 @@ def plate_model(side=+1, tooth_k=15, h=2.0, hfine=0.5, tag='plate', shape=None, 
     return M, itfs, comps, dict(pc=pc, th=th, n=n, Rg=Rg, tc=tc, sy=sy)
 
 
-# --------------------------------------------------------------------------- shoulder coupler (dogs, on the horn)
-def coupler_model(side=+1, h=0.9, tag='coupler', shape=None):
+# --------------------------------------------------------------------------- Oldham hub (on the horn) and middle disc
+def _contact_box(xs, y0, y1, zs, tol=0.03):
+    """nodes on a face x = xs (|dx| <= tol), z in zs = (z0, z1), y in (y0, y1)."""
+    return lambda Pn: (np.abs(Pn[:, 0] - xs) <= tol) & (Pn[:, 2] >= zs[0] - 1e-6) & (Pn[:, 2] <= zs[1] + 1e-6) & (Pn[:, 1] >= y0 - 1e-6) & (Pn[:, 1] <= y1 + 1e-6)
+
+
+def hub_model(side=+1, h=0.9, tag='hub', shape=None):
+    """Oldham hub on the horn. Fixed: the two M2x6 holes (rigid patch, as the old coupler's four). Loaded: the disc's groove walls push the outer `contact_len` of each tongue
+    segment (face z = -w/2 of the +x segment and z = +w/2 of the -x segment for a +y torque on the disc). One sign only: the hub is mirror symmetric (z -> -z), so the other sign gives the same stresses."""
     name = 'shoulder_coupler_L' if side > 0 else 'shoulder_coupler_R'
     shp = shape if shape is not None else P.PARTS[name][0]()
     sy = side
+    O = SH_OLD
     b = MD.body(name, shp, h=h, hmin=0.25)
     M = Model(tag, [b])
     y_in = Y['cpl_in']; y_out = Y['cpl_in'] + Y['cpl_t']
-    pts = [(6 * math.cos(math.radians(a)), 6 * math.sin(math.radians(a))) for a in (0, 90, 180, 270)]
-    fl = [cyl_sel((x, sy * y_in, z), (0, sy, 0), 2.6, -0.05, Y['cpl_t'] + 0.05) for x, z in pts]
-    M.rigid_patch('horn', (0, sy * y_in, 0), [(name, any_sel(*fl))], fix='all')
-    ya, yb = sorted((sy * (y_out - 0.01), sy * (y_out + Y['dog_h'])))
-    itfs = []; comps = {}
-    rm = 0.5 * (SH.DOG_R[0] + SH.DOG_R[1])
-    info = []
-    for i, a0 in enumerate(SH.DOG_ANGLES):
-        phi = math.radians(a0) - math.radians(SH.DOG_HALF)          # wall at the lower angle side (torque about +y)
-        M.rigid_patch(f'd{i}', (rm * math.cos(phi), sy * (y_out + 0.5 * Y['dog_h']), rm * math.sin(phi)),
-                      [(name, wall_sel(phi, SH.DOG_R[0] + 0.05, SH.DOG_R[1] - 0.05, ya, yb))])
-        itfs.append(Interface(f'd{i}', (rm * math.cos(phi), sy * (y_out + 0.5 * Y['dog_h']), rm * math.sin(phi)), [f'd{i}']))
-        comps[f'd{i}'] = [0, 2]
-        # direction of the force the notch exerts on this wall face (pointing toward larger angle... the dog is pushed back): tangent at phi, +angle direction
-        info.append(dict(phi=phi, tdir=np.array([-math.sin(phi), math.cos(phi)])))
-    return M, itfs, comps, dict(rm=rm, dogs=info)
+    fl = [cyl_sel((x, sy * y_in, z), (0, sy, 0), 2.6, -0.05, Y['cpl_t'] + 0.05) for (x, z) in O['hub_screws']]
+    # the hub's underside bears on the horn face (flat annulus, centre hole to the rim) and the two M2 screws hold it: all of it is the fixed patch
+    under = lambda Pn: (np.abs(Pn[:, 1] - sy * y_in) <= 0.03) & (np.hypot(Pn[:, 0], Pn[:, 2]) >= SERVO['horn_center_d'] / 2 - 0.05) & (np.hypot(Pn[:, 0], Pn[:, 2]) <= O['hub_r'] + 0.05)
+    M.rigid_patch('horn', (0, sy * y_in, 0), [(name, any_sel(*fl, under))], fix='all')
+    ya, yb = sorted((sy * (y_out + O['fil']), sy * (y_out + O['tongue_h'] - O['tip'])))
+    x0, x1 = O['r_out'] - O['contact_len'], O['r_out']
+    w2 = O['tongue_w'] / 2
+    yc = 0.5 * (ya + yb)
+    xc = 0.5 * (x0 + x1)
+    M.rigid_patch('t1', (xc, yc, -w2), [(name, lambda Pn: (np.abs(Pn[:, 2] + w2) <= 0.03) & (Pn[:, 0] >= x0 - 1e-6) & (Pn[:, 0] <= x1 + 1e-6) & (Pn[:, 1] >= ya - 1e-6) & (Pn[:, 1] <= yb + 1e-6))])
+    M.rigid_patch('t2', (-xc, yc, w2), [(name, lambda Pn: (np.abs(Pn[:, 2] - w2) <= 0.03) & (Pn[:, 0] <= -x0 + 1e-6) & (Pn[:, 0] >= -x1 - 1e-6) & (Pn[:, 1] >= ya - 1e-6) & (Pn[:, 1] <= yb + 1e-6))])
+    itfs = [Interface('t1', (xc, yc, -w2), ['t1']), Interface('t2', (-xc, yc, w2), ['t2'])]
+    comps = {'t1': [2], 't2': [2]}
+    return M, itfs, comps, dict(xc=xc, w2=w2)
+
+
+def disc_model(side=+1, h=0.8, tag='disc', shape=None):
+    """Oldham middle disc, free body: loaded by the hub's tongue on the groove walls (z = -w/2 wall at the +x end: force -z; z = +w/2 wall at the -x end: force +z, a +y torque)
+    and held by the pinion's channel walls on the two tongue faces (x = +w0/2 face of the +z segment and x = -w0/2 of the -z segment), each over the outer `contact_len`.
+    Three single-node rigid supports (3-2-1) remove the rigid-body modes; their reactions are ~0 (checked in the run)."""
+    name = 'shoulder_oldham_L' if side > 0 else 'shoulder_oldham_R'
+    shp = shape if shape is not None else P.PARTS[name][0]()
+    sy = side
+    O = SH_OLD
+    b = MD.body(name, shp, h=h, hmin=0.25)
+    M = Model(tag, [b])
+    w = O['tongue_w'] / 2 + O['clear']                     # groove half width
+    t2 = O['tongue_w'] / 2                                  # tongue half width
+    ya, yb = O['disc_y']
+    # hub side: contact on the groove walls over y (disc bottom .. groove floor, the tongue height) and x = outer contact_len
+    yh0, yh1 = sorted((sy * (ya + O['cham']), sy * (Y['cpl_in'] + Y['cpl_t'] + O['tongue_h'] - O['tip'])))
+    x0, x1 = O['r_out'] - O['contact_len'], O['r_out']
+    xc = 0.5 * (x0 + x1); yhc = 0.5 * (yh0 + yh1)
+    gsel = lambda zw, xs: (lambda Pn: (np.abs(Pn[:, 2] - zw) <= 0.03) & (xs * Pn[:, 0] >= x0 - 1e-6) & (xs * Pn[:, 0] <= x1 + 1e-6) & (Pn[:, 1] >= yh0 - 1e-6) & (Pn[:, 1] <= yh1 + 1e-6))
+    M.rigid_patch('g1', (xc, yhc, -w), [(name, gsel(-w, +1))])
+    M.rigid_patch('g2', (-xc, yhc, w), [(name, gsel(w, -1))])
+    # pinion side: tongue faces
+    yp0, yp1 = sorted((sy * (yb + O['fil']), sy * (yb + O['tongue_h'] - O['tip'])))
+    ypc = 0.5 * (yp0 + yp1)
+    z0, z1 = O['r_out'] - O['contact_len'], O['r_out']
+    zc = 0.5 * (z0 + z1)
+    psel = lambda xs, zs: (lambda Pn: (np.abs(Pn[:, 0] - xs * t2) <= 0.03) & (zs * Pn[:, 2] >= z0 - 1e-6) & (zs * Pn[:, 2] <= z1 + 1e-6) & (Pn[:, 1] >= yp0 - 1e-6) & (Pn[:, 1] <= yp1 + 1e-6))
+    M.rigid_patch('p1', (t2, ypc, zc), [(name, psel(+1, +1))])
+    M.rigid_patch('p2', (-t2, ypc, -zc), [(name, psel(-1, -1))])
+    # 3-2-1 supports on single rim nodes far from the contacts (45 deg positions on the disc rim, mid-height of the groove face region): reaction should come out ~0
+    R_ = O['disc_r']
+    # nearest boundary node to a point (generic single-node selector)
+    def near(pt):
+        pt = np.asarray(pt, float)
+        def f(Pn):
+            bn = np.unique(b.bf_nodes.ravel())
+            d = np.linalg.norm(Pn[bn] - pt, axis=1)
+            sel = np.zeros(len(Pn), bool); sel[bn[np.argmin(d)]] = True
+            return sel
+        return f
+    ymid = sy * 0.5 * (ya + yb)
+    pt1 = (R_ * math.cos(math.radians(45)), ymid, R_ * math.sin(math.radians(45)))
+    pt2 = (R_ * math.cos(math.radians(135)), ymid, R_ * math.sin(math.radians(135)))
+    pt3 = (R_ * math.cos(math.radians(225)), ymid, R_ * math.sin(math.radians(225)))
+    M.rigid_patch('s1', pt1, [(name, near(pt1))], fix=[1, 2, 3])
+    M.rigid_patch('s2', pt2, [(name, near(pt2))], fix=[2, 3])
+    M.rigid_patch('s3', pt3, [(name, near(pt3))], fix=[2])
+    itfs = [Interface('g1', (xc, yhc, -w), ['g1']), Interface('g2', (-xc, yhc, w), ['g2']), Interface('p1', (t2, ypc, zc), ['p1']), Interface('p2', (-t2, ypc, -zc), ['p2'])]
+    comps = {'g1': [2], 'g2': [2], 'p1': [0], 'p2': [0]}
+    return M, itfs, comps, dict(xc=xc, zc=zc)
 
 
 # --------------------------------------------------------------------------- turntable (v3)
-def turntable_model(h=1.7, tag='turntable_v3', shape=None, hfine=0.8):
+def turntable_model(h=1.7, tag='turntable_v3', shape=None, hfine=0.8, ref=None, ref_r=6.0):
     from fe import Body
-    b = MD.body('turntable', shape, h=h, hmin=0.4, refine=[((SH_PINION_X, 0.0, H_SHOULDER), 0.01, h)] if False else [])
+    spots = []
+    if ref:
+        for sg in (1, -1):
+            spots += [((-71.0, sg * 36.5, 79.5), ref_r, ref), ((-11.7, sg * 26.7, 74.0), ref_r, ref), ((-12.9, sg * 22.3, 67.5), ref_r, ref)]
+        spots += [((-6.5, 0.0, 67.5), ref_r, ref)]
+    b = MD.body('turntable', shape, h=h, hmin=0.3 if ref else 0.4, refine=spots)
     M = Model(tag, [b])
     p0, p1 = TURNTABLE['plate']
     M.rigid_patch('hub', (0, 0, p0), [('turntable', any_sel(cyl_sel((0, 0, p0), (0, 0, 1), 5.75, -0.05, 0.05),
@@ -289,15 +360,44 @@ def turntable_model(h=1.7, tag='turntable_v3', shape=None, hfine=0.8):
         M.rigid_patch('case' + ('A' if s > 0 else 'B'), (0, s * PAIR_C, H_SHOULDER), [('turntable', any_sel(*fl))])
     z0 = SH_BEAM_TOP
     k = SH_KEY
-    xr0 = SH_BEAM_X[0]
+    itfs = [Interface('caseA', (0, PAIR_C, H_SHOULDER), ['caseA']), Interface('caseB', (0, -PAIR_C, H_SHOULDER), ['caseB'])]
+    comps = {'caseA': [4], 'caseB': [4]}
     for s in (1, -1):
-        yl = sorted((s * (Y['plate_in'] + 5.5), s * Y['cheek_out']))
+        sd = 'L' if s > 0 else 'R'
         yt = sorted((s * (Y['cheek_in'] - 0.5), s * (Y['cheek_out'] + 1.0)))
-        nm = 'chk' + ('L' if s > 0 else 'R')
-        seat = lambda Pn, yl=yl: (np.abs(Pn[:, 2] - z0) <= 0.05) & (Pn[:, 0] <= SH_BEAM_X[1] + 0.05) & (Pn[:, 0] >= xr0 - 0.05) & (Pn[:, 1] >= yl[0] - 1e-6) & (Pn[:, 1] <= yl[1] + 1e-6)
+        yb = sorted((s * (Y['plate_in'] + 5.5), s * Y['cheek_out']))
+        # (a) the foot screws: the nut bears on its slot ceiling (z 75.2) -- the only way the cheek can pull the beam UP
+        for tag_, (bx, by) in (('nutR', SH_CHEEK_BOLTS[0]), ('nutF', SH_CHEEK_BOLTS[1])):
+            zc = z0 - 6.2 + 1.4
+            sel = lambda Pn, bx=bx, by=by, zc=zc, s=s: (np.abs(Pn[:, 2] - zc) <= 0.05) & (np.abs(Pn[:, 0] - bx) <= 3.0) & (np.abs(Pn[:, 1] - s * by) <= 3.0)
+            M.rigid_patch(tag_ + sd, (bx, s * by, zc), [('turntable', sel)])
+            itfs.append(Interface(tag_ + sd, (bx, s * by, zc), [tag_ + sd])); comps[tag_ + sd] = [2]
+        # (b) the beam top under the cheek's foot and body: unilateral in reality, so only the band at the pressed end carries load
+        for tag_, (x0_, x1_) in (('bandF', (-60.0, SH_BEAM_X[1])), ('bandR', (SH_CHEEK_X0, -66.0))):
+            sel = lambda Pn, x0_=x0_, x1_=x1_, yb=yb: (np.abs(Pn[:, 2] - z0) <= 0.05) & (Pn[:, 0] >= x0_ - 1e-6) & (Pn[:, 0] <= x1_ + 1e-6) & (Pn[:, 1] >= yb[0] - 1e-6) & (Pn[:, 1] <= yb[1] + 1e-6)
+            xc_ = 0.5 * (x0_ + x1_) + (-2.0 if tag_ == 'bandF' else 2.0) * 0.0
+            M.rigid_patch(tag_ + sd, (xc_, s * 50.0, z0), [('turntable', sel)])
+            itfs.append(Interface(tag_ + sd, (xc_, s * 50.0, z0), [tag_ + sd])); comps[tag_ + sd] = [2]
+        # (c) the key (tongue in the groove): its walls take the lateral force and the moment about z
         wall = lambda Pn, yt=yt: ((np.abs(Pn[:, 0] - (k['x'][0] - k['clear'])) <= 0.05) | (np.abs(Pn[:, 0] - (k['x'][1] + k['clear'])) <= 0.05)) & (Pn[:, 2] <= z0 - 0.3) & (Pn[:, 2] >= z0 - k["depth"] - 0.2) & (Pn[:, 1] >= yt[0] - 1e-6) & (Pn[:, 1] <= yt[1] + 1e-6)
-        M.rigid_patch(nm, (-62.0, s * 50.0, z0), [('turntable', any_sel(seat, wall))])
-    itfs = [Interface('caseA', (0, PAIR_C, H_SHOULDER), ['caseA']), Interface('caseB', (0, -PAIR_C, H_SHOULDER), ['caseB']),
-            Interface('chkL', (-62.0, 50.0, z0), ['chkL']), Interface('chkR', (-62.0, -50.0, z0), ['chkR'])]
-    comps = {'caseA': [4], 'caseB': [4], 'chkL': list(range(6)), 'chkR': list(range(6))}
+        M.rigid_patch('kw' + sd, (-62.0, s * 50.0, z0), [('turntable', wall)])
+        itfs.append(Interface('kw' + sd, (-62.0, s * 50.0, z0), ['kw' + sd])); comps['kw' + sd] = [0, 5]
     return M, itfs, comps, dict()
+
+
+def tt_wrench(s_, Ft, Mt):
+    """Split the cheek's reaction wrench on the beam (Ft, Mt about R0 = (-62, s*50, 80)) onto the physical load paths: a vertical couple between the foot screw's nut
+    (pulled up, the screw at the lifting end) and the pressed band (the opposite end), the key walls for Fx and Mz. Returns {patch name: (F, M)}."""
+    sd = 'L' if s_ > 0 else 'R'
+    x0 = -62.0
+    My = Mt[1]
+    if My >= 0:                       # rear lifts: tension at the rear nut, pressure on the front band
+        na, xa = 'nutR', SH_CHEEK_BOLTS[0][0]; nb, xb = 'bandF', 0.5 * (-60.0 + SH_BEAM_X[1])
+    else:
+        na, xa = 'nutF', SH_CHEEK_BOLTS[1][0]; nb, xb = 'bandR', -69.0
+    # Fa + Fb = Fz ; My = -(xa - x0) Fa - (xb - x0) Fb
+    A = np.array([[1.0, 1.0], [-(xa - x0), -(xb - x0)]]); rhs = np.array([Ft[2], My])
+    Fa, Fb = np.linalg.solve(A, rhs)
+    w = {na + sd: (np.array([0, 0, Fa]), np.zeros(3)), nb + sd: (np.array([0, 0, Fb]), np.zeros(3)),
+         'kw' + sd: (np.array([Ft[0], 0, 0]), np.array([0, 0, Mt[2]]))}
+    return w

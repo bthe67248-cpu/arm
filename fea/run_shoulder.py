@@ -88,7 +88,7 @@ def pinion_regions(S, v, cat):
         'teeth': lambda C: (r(C) > 10.2) & (ay(C) >= Y['gear_in'] - 0.01) & (ay(C) <= Y['gear_out'] + 0.01),
         'journal_root': lambda C: (ay(C) >= Y['cheek_in'] - 0.6) & (ay(C) <= Y['cheek_in'] + 3.0),
         'journal': lambda C: (ay(C) >= Y['cheek_in'] - 0.6),
-        'notches': lambda C: (ay(C) <= Y['gear_in'] + Y['notch_depth'] + 0.5) & (r(C) < 10.2),
+        'channel': lambda C: (ay(C) >= SH_OLD['pocket_floor'] - 0.2) & (ay(C) <= SH_OLD['chan_floor'] + 0.2) & (r(C) < 10.2),
         'whole': None}
     out = {}
     for k, f in regs.items():
@@ -117,8 +117,10 @@ def run_pinion(a):
             for P_ in ([0.0] if not scr else [0.0, 150.0, 300.0]):
                 Fn = T / SM.RB1
                 Fv = Fn * ex['n']
-                Md = -(ex['pc'][2] * Fv[0] - ex['pc'][0] * Fv[1])
-                w = {'tooth': (np.array([Fv[0], 0, Fv[1]]), np.zeros(3)), 'dog': (np.zeros(3), np.array([0, Md, 0]))}
+                Md = -(ex['pc'][2] * Fv[0] - ex['pc'][0] * Fv[1])          # Oldham torque (about +y) that balances the tooth
+                fch = abs(Md) / (2 * ex['zref'])                          # force on each channel wall patch (x direction): +x wall at +z, -x wall at -z for a +y torque
+                sg_ = 1.0 if Md > 0 else -1.0
+                w = {'tooth': (np.array([Fv[0], 0, Fv[1]]), np.zeros(3)), 'ch1': (np.array([sg_ * fch, 0, 0]), np.zeros(3)), 'ch2': (np.array([-sg_ * fch, 0, 0]), np.zeros(3))}
                 if scr:
                     w['head'] = (np.array([0, -sy * P_, 0]), np.zeros(3)); w['nut'] = (np.array([0, sy * P_, 0]), np.zeros(3))
                 v = S.vec(w)
@@ -127,8 +129,8 @@ def run_pinion(a):
                 e['Fn_N'] = round(Fn, 1); e['T_Nmm'] = T; e['category'] = cat; e['preload_N'] = P_
                 key = f'{cname}_{load}' + (f'_P{int(P_)}' if scr else '')
                 res['cases'][key] = e
-                t_, j_, jr_, n_ = e['teeth'], e['journal'], e['journal_root'], e['notches']
-                print(f'{key}: teeth SF {t_["SF"]} (in {t_["s_in_sm"]:.1f} sm {t_["s_in_raw"]:.1f} raw); journal root SF {jr_["SF"]} (n {jr_["s_n_sm"]:.1f} sm {jr_["s_n_raw"]:.1f} raw); journal SF {j_["SF"]}; notches SF {n_["SF"]}; whole SF {e["whole"]["SF"]} raw {e["whole"]["SF_raw"]}', flush=True)
+                t_, j_, jr_, n_ = e['teeth'], e['journal'], e['journal_root'], e['channel']
+                print(f'{key}: teeth SF {t_["SF"]} (in {t_["s_in_sm"]:.1f} sm {t_["s_in_raw"]:.1f} raw); journal root SF {jr_["SF"]} (n {jr_["s_n_sm"]:.1f} sm {jr_["s_n_raw"]:.1f} raw); journal SF {j_["SF"]}; channel SF {n_["SF"]}; whole SF {e["whole"]["SF"]} raw {e["whole"]["SF_raw"]}', flush=True)
                 if P_ == 0.0:
                     print('   reactions', e['reactions'], flush=True)
     res['total_s'] = round(time.time() - t0, 1)
@@ -182,8 +184,8 @@ def run_cheek(a):
                              uA=[round(float(x), 4) for x in uA], uB=[round(float(x), 4) for x in uB], upin=[round(float(x), 4) for x in u_of('pin')])
             e['reactions'] = reactions(S, v)
             e['Fn_N'] = round(Fn, 1); e['category'] = cat; e['sgn'] = sg
-            # screw tension: overturning about the beam's front edge x = -54 from the applied z-forces
-            Mz = sum(((ex_x - (-54.0)) * Fz) for ex_x, Fz in ((xp, loads['pA'][0][2] + loads['pB'][0][2]), (0.0, loads['pin'][0][2])))
+            # screw tension: overturning about the beam's front edge from the applied z-forces
+            Mz = sum(((ex_x - SH_BEAM_X[1]) * Fz) for ex_x, Fz in ((xp, loads['pA'][0][2] + loads['pB'][0][2]), (0.0, loads['pin'][0][2])))
             e['lift_moment_Nmm_about_front_edge'] = round(float(Mz), 0)
             key = f'{cname}_{"+" if sg > 0 else "-"}'
             res['cases'][key] = e
@@ -231,55 +233,72 @@ def run_plate(a):
     json.dump(res, open(os.path.join(RES, f'sh_{a.tag}.json'), 'w'), indent=1)
 
 
-# ----------------------------------------------------------------------------- coupler
-def run_coupler(a):
-    sy = +1
-    M, itfs, comps, ex = SM.coupler_model(sy, h=a.h, tag=a.tag)
-    print('coupler', {n: len(b.tets) for n, b in M.bodies.items()}, flush=True)
+# ----------------------------------------------------------------------------- Oldham hub and disc
+def _fe_run(model, a, smr):
+    return solve_model(*model[:3], f'{a.tag}_h{a.h}', smr=smr)
+
+
+def run_hub(a):
+    M, itfs, comps, ex = SM.hub_model(+1, h=a.h, tag=a.tag)
+    print('hub', {n: len(b.tets) for n, b in M.bodies.items()}, flush=True)
     S = solve_model(M, itfs, comps, f'{a.tag}_h{a.h}', smr=0.5)
     print('solved', round(M.solve_s, 1), flush=True)
-    res = dict(model='coupler', h=a.h, cases={}, rm=ex['rm'])
-    # tangential compliance of each dog (mm/N) from the unit case
+    res = dict(model='hub', h=a.h, cases={})
+    O = SH_OLD
     for cname, T, cat in (('a_hold', T_HOLD, 'static'), ('b_stall', T_STALL, 'abuse')):
-        for share_name, dogs in (('4dogs', (0, 1, 2, 3)), ('2dogs_opposite', (0, 2)), ('1dog', (0,))):
-            w = {}
-            for i in dogs:
-                f = T / ex['rm'] / len(dogs)
-                td = ex['dogs'][i]['tdir']
-                w[f'd{i}'] = (np.array([f * td[0], 0, f * td[1]]), np.zeros(3))
-            v = S.vec(w)
-            e = {}
-            for reg, f in (('dogs', lambda C: (np.hypot(C[:, 0], C[:, 2]) >= 5.5) & (np.abs(C[:, 1]) >= Y['cpl_in'] + Y['cpl_t'] - 0.01)),
-                           ('disc', lambda C: (np.abs(C[:, 1]) <= Y['cpl_in'] + Y['cpl_t'] + 0.01)), ('whole', None)):
-                e[reg] = region_metrics(S, v, f, f); e[reg].update(sf_regions(e[reg], cat))
-            e['reactions'] = reactions(S, v)
-            res['cases'][f'{cname}_{share_name}'] = e
-            print(f'{cname}_{share_name}', {k: (e[k]['SF'], round(e[k]['s_in_sm'], 1), round(e[k]['s_n_sm'], 1), 'raw', e[k]['SF_raw']) for k in ('dogs', 'disc', 'whole')}, e['reactions'], flush=True)
-    # dog stiffness: displacement of patch d0 along tdir per 1 N on d0 alone
-    kdog = []
-    for i in range(4):
-        td = ex['dogs'][i]['tdir']
-        w = {f'd{i}': (np.array([10 * td[0], 0, 10 * td[1]]), np.zeros(3))}
+        f = T / (2 * ex['xc'])
+        # +y torque on the disc: the disc's walls push the +x tongue segment toward +z and the -x segment toward -z (reaction of the hub on the disc is -z at +x ...)
+        w = {'t1': (np.array([0, 0, f]), np.zeros(3)), 't2': (np.array([0, 0, -f]), np.zeros(3))}
         v = S.vec(w)
-        tot = np.zeros(3)
-        for kk, c in enumerate(v):
-            if c: tot += c * SM.disp_at(S, kk, f'd{i}')
-        u_t = tot[0] * td[0] + tot[2] * td[1]
-        kdog.append(10.0 / max(u_t, 1e-12))
-    res['k_dog_N_per_mm_tangential_at_patch'] = [round(x, 0) for x in kdog]
-    print('k_dog (N/mm)', res['k_dog_N_per_mm_tangential_at_patch'], flush=True)
+        e = {}
+        for reg, fn in (('tongues', lambda C: (np.abs(C[:, 1]) >= Y['cpl_in'] + Y['cpl_t'] - 0.01)), ('root', lambda C: (np.abs(C[:, 1]) >= Y['cpl_in'] + Y['cpl_t'] - 1.0)), ('disc_part', lambda C: np.abs(C[:, 1]) <= Y['cpl_in'] + Y['cpl_t'] + 0.01), ('whole', None)):
+            e[reg] = region_metrics(S, v, fn, fn); e[reg].update(sf_regions(e[reg], cat))
+        e['reactions'] = reactions(S, v)
+        e['f_contact_N'] = round(f, 1)
+        res['cases'][cname] = e
+        print(cname, 'f', round(f, 1), {k: (e[k]['SF'], round(e[k]['s_in_sm'], 1), round(e[k]['s_n_sm'], 1), 'raw', e[k]['SF_raw']) for k in ('tongues', 'root', 'disc_part', 'whole')}, e['reactions'], flush=True)
+    json.dump(res, open(os.path.join(RES, f'sh_{a.tag}.json'), 'w'), indent=1)
+
+
+def run_disc(a):
+    M, itfs, comps, ex = SM.disc_model(+1, h=a.h, tag=a.tag)
+    print('disc', {n: len(b.tets) for n, b in M.bodies.items()}, flush=True)
+    S = solve_model(M, itfs, comps, f'{a.tag}_h{a.h}', smr=0.5)
+    print('solved', round(M.solve_s, 1), flush=True)
+    res = dict(model='disc', h=a.h, cases={})
+    O = SH_OLD
+    for cname, T, cat in (('a_hold', T_HOLD, 'static'), ('b_stall', T_STALL, 'abuse')):
+        fg = T / (2 * ex['xc']); fp = T / (2 * ex['zc'])
+        w = {'g1': (np.array([0, 0, -fg]), np.zeros(3)), 'g2': (np.array([0, 0, fg]), np.zeros(3)),
+             'p1': (np.array([-fp, 0, 0]), np.zeros(3)), 'p2': (np.array([fp, 0, 0]), np.zeros(3))}
+        v = S.vec(w)
+        e = {}
+        for reg, fn in (('hub_tongues', lambda C: np.abs(C[:, 1]) <= O['disc_y'][0] + O['tongue_h'] + 0.01), ('pin_tongues', lambda C: np.abs(C[:, 1]) >= O['disc_y'][1] - 0.01 - O['tongue_h']), ('web', lambda C: (np.abs(C[:, 1]) > O['disc_y'][0] + O['tongue_h'] + 0.01) & (np.abs(C[:, 1]) < O['disc_y'][1] - O['tongue_h'] - 0.01)), ('whole', None)):
+            e[reg] = region_metrics(S, v, fn, fn); e[reg].update(sf_regions(e[reg], cat))
+        e['reactions'] = reactions(S, v)
+        res['cases'][cname] = e
+        print(cname, 'fg', round(fg, 1), 'fp', round(fp, 1), {k: (e[k]['SF'], round(e[k]['s_in_sm'], 1), round(e[k]['s_n_sm'], 1), 'raw', e[k]['SF_raw']) for k in ('hub_tongues', 'pin_tongues', 'web', 'whole')}, e['reactions'], flush=True)
     json.dump(res, open(os.path.join(RES, f'sh_{a.tag}.json'), 'w'), indent=1)
 
 
 # ----------------------------------------------------------------------------- turntable
 def run_turntable(a):
-    M, itfs, comps, ex = SM.turntable_model(h=a.h, tag=a.tag)
+    shp = None
+    if a.tt:
+        kw = {}
+        for kv in a.tt.split(','):
+            k, v = kv.split('=')
+            kw[k] = tuple(float(x) for x in v.split(':')) if ':' in v else (float(v) if k != 'wall_ext' else bool(int(v)))
+        import parts as P_
+        shp = P_.turntable(**kw)
+        print('turntable options', kw, flush=True)
+    M, itfs, comps, ex = SM.turntable_model(h=a.h, tag=a.tag, shape=shp, ref=a.ttref)
     print('turntable', {n: len(b.tets) for n, b in M.bodies.items()}, flush=True)
     S = solve_model(M, itfs, comps, f'{a.tag}_h{a.h}', smr=1.5)
     print('solved', round(M.solve_s, 1), flush=True)
     z0 = SH_BEAM_TOP
     res = dict(model='turntable', h=a.h, cases={})
-    rows = [('a_hold_both', FN_A, 'static', +1, ('L', 'R')), ('b_stall_L+', FN_B, 'abuse', +1, ('L',)), ('b_stall_L-', FN_B, 'abuse', -1, ('L',))]
+    rows = [('a_hold_both', FN_A, 'static', +1, ('L', 'R')), ('a_hold_L', FN_A, 'static', +1, ('L',)), ('b_stall_L+', FN_B, 'abuse', +1, ('L',)), ('b_stall_L-', FN_B, 'abuse', -1, ('L',))]
     for cname, Fn, cat, sg, sides in rows:
         w = {}
         for sd in sides:
@@ -290,7 +309,7 @@ def run_turntable(a):
             Ft = np.zeros(3); Mt = np.zeros(3)
             for key, (F, _), pos in (('pA', loads['pA'], np.array([SH_PINION_X, yA, H_SHOULDER])), ('pB', loads['pB'], np.array([SH_PINION_X, yB, H_SHOULDER])), ('pin', loads['pin'], np.array([0.0, yP, H_SHOULDER]))):
                 Ft += F; Mt += np.cross(pos - R0, F)
-            w['chk' + sd] = (Ft, Mt)
+            w.update(SM.tt_wrench(s_, Ft, Mt))
             # servo case reaction: the dogs drive the pinion with +T about y (sgn +1) -> the case takes -T
             w['case' + ('A' if s_ > 0 else 'B')] = (np.zeros(3), np.array([0, -sg * Fn * SM.RB1, 0]))
         v = S.vec(w)
@@ -318,10 +337,10 @@ def main():
     ap.add_argument('model'); ap.add_argument('--tag', default=None); ap.add_argument('--h', type=float, default=1.5)
     ap.add_argument('--hfine', type=float, default=0.4)
     ap.add_argument('--screw', action='store_true'); ap.add_argument('--steel', action='store_true'); ap.add_argument('--preload', type=float, default=150.0)
-    ap.add_argument('--tip', action='store_true'); ap.add_argument('--teeth', type=int, nargs='*', default=[15])
+    ap.add_argument('--tip', action='store_true'); ap.add_argument('--ttref', type=float, default=None); ap.add_argument('--tt', default=None); ap.add_argument('--teeth', type=int, nargs='*', default=[15])
     a = ap.parse_args()
     a.tag = a.tag or a.model
-    {'pinion': run_pinion, 'cheek': run_cheek, 'plate': run_plate, 'coupler': run_coupler, 'turntable': run_turntable}[a.model](a)
+    {'pinion': run_pinion, 'cheek': run_cheek, 'plate': run_plate, 'hub': run_hub, 'disc': run_disc, 'turntable': run_turntable}[a.model](a)
 
 
 if __name__ == '__main__':

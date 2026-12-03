@@ -1,5 +1,5 @@
 """Pick-and-place with the servo model (P-D on the SERVO angle, voltage and back-EMF limited, shoulder servos on the 2:1 pinion with the
-firmware torque limit and, by default, +-0.37 deg mesh lash as a dead band), 50 g picked up mid-way, at 6.0 and 7.2 V; then paired-servo fighting vs.
+firmware torque limit and, by default, +-0.97 deg mesh + Oldham lash as a dead band), 50 g picked up mid-way, at 6.0 and 7.2 V; then paired-servo fighting vs.
 count offset between the two servos of a pair, static droop, and the joint-speed demand against what a geared shoulder can do."""
 import math, json, os
 import numpy as np

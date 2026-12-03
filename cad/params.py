@@ -229,18 +229,29 @@ SH_SERVO_MID = 2048                               # servo count at that pose (no
 SH_GEAR_ARC = (58.75, 216.25)                     # upper-arm gear: teeth span these angles in the upper-arm frame (from +x toward +z); mesh angle = 180 - q2
 # y layout, |y| (mm), the same on both sides.  Stack from the servo outward: case face 26.5 / wall 26.5..29.0 / horn 26.5..29.5 / coupler disc 29.5..33.5 + dogs ..38.5
 # / arm plate 29.5..33.5 / sector web ..35 / gear + pinion teeth 35..47 / 2 mm gap / cheek 49..65
-SH_Y = dict(cpl_in=29.5, cpl_t=4.0, dog_h=5.0,   # coupler disc on the horn (29.5..33.5), dogs 33.5..38.5
+SH_Y = dict(cpl_in=29.5, cpl_t=3.5,              # Oldham hub on the horn (29.5..33.0), its tongue segments to 35.5
             plate_in=29.5, plate_out=33.5,       # arm plate (= YOKE_IN / YOKE_OUT)
-            web_out=35.0,                        # gear sector web top = bottom of the teeth layers (pinion inner face, 1.5 above the coupler disc)
+            web_out=35.0,                        # gear sector web top = bottom of the teeth layers (pinion inner face, 2.0 above the hub)
             face=12.0,                           # tooth face width (pinion and gear), 35..47
             gear_in=35.0, gear_out=47.0,
             boss=2.0,                            # pinion boss / pin boss between the gear faces and the cheek (the bearings' stop)
             cheek_in=49.0,                       # inner face of the cheek (2.0 axial gap to the gear and pinion faces)
-            notch_depth=4.0,                     # pinion notches (dogs 5.0 high: 3.5 engaged at the pinion face 35, 0.5 left at the bottom)
             brg_w=7.0,                           # 608 width
             pocket_end=49.0 + 14.2,              # pinion bearing pocket: two 608 against the closed end wall
             cheek_out=65.0,                      # outer face of the cheek (end wall 1.8)
             pl_floor=39.6, pl_recess=38.1)       # arm plate bearing pocket floor, recess under the inner race
+# Oldham coupling between each shoulder servo horn and its pinion (replaces the v3 first-pass 4-dog coupler, whose torque went through one or two dogs under
+# the printed-part axis offset; see fea/REPORT.md).  Three printed pieces, torque on two PAIRS of opposite faces, so an axis offset of any size and direction
+# only slides the middle disc and puts no radial load on the servo shaft:
+#   hub (on the horn, 2 x M2x6)  : two tongue segments on the x axis of the 'pinion' frame, radial 4.2..8.0, 5.4 wide, 2.5 high (hub y 29.5..33.0)
+#   middle disc (loose)          : r 9.2, y 33.1..38.5, groove across its horn-side face (the hub tongue, 2.65 deep), two tongue segments on the z axis on its pinion-side face; prints ON ITS RIM
+#   pinion                       : stadium pocket r 9.4, 0.9 stroke along z (floor y 38.9) for the disc body, channel across the pocket floor (down to y 41.6) for the disc's tongue; M3 nut below the channel
+# The tongue segments leave the centre free (M3x30 tip at |y| 33.1, horn screw head).  Fit clearance 0.10 per side (groove = tongue + 0.20).
+SH_OLD = dict(tongue_w=5.4, clear=0.10, tongue_h=2.5, r_in=4.2, r_out=8.0,
+              hub_r=10.0, hub_screws=((0.0, 6.0), (0.0, -6.0)),        # (x, z) of the two M2x6 (12 mm PCD, 90 deg off the hub tongue: the 45 deg holes would hit it)
+              disc_r=9.2, disc_y=(33.1, 38.5), groove_depth=2.65, hole_d=4.0,
+              pocket_r=9.4, stroke=0.9, pocket_floor=38.9, chan_floor=41.6, chan_half_len=9.0,
+              contact_len=1.5, fil=0.5, cham=0.6, tip=0.4)   # FEA: tongue contact patch length, outer end of each segment (the bound for corner contact; see fea/REPORT.md)   # stroke: axis offset the coupling accepts (misalign.py worst 0.9)
 SH_SCREW = dict(len=30.0, head_h=3.0, head_d=5.5,        # one steel M3x30 socket-head screw along each pinion axis (clamps the printed layers of the journal in compression)
                 nut_af=5.8, nut_t=2.8,                    # hex pocket for the M3 nut in the pinion's inner face (|y| 35 .. 37.8), nut seats on its ceiling
                 hole=3.1, cheek_hole=6.4,                  # 3.1 mm axial hole: printed holes come out 0.1-0.2 undersize, so the shank is a snug fit (it makes the journal a steel-cored composite in bending)
@@ -250,8 +261,9 @@ SH_HUB_R = 14.0                                   # plate hub radius around the 
 SH_WEB_R = 22.0                                   # sector web radius (just under the gear root 22.125)
 SH_PIN_X = 0.0
 SH_CHEEK_X0 = -72.0                               # rear end of the cheeks and of the turntable's rear beam
-SH_BEAM_X = (-72.0, -54.0)                        # rear beam of the turntable (carries the cheek feet)
+SH_BEAM_X = (-76.0, -52.0)                        # rear beam of the turntable (carries the cheek feet)
 SH_BEAM_TOP = 80.0                                # z of the beam top (plate 67..73, beam 67..80)
 SH_FLANGE_T = 3.0                                 # cheek foot flange (z 80..83), the M3x12 heads sit on it
+SH_FLANGE_X1 = -54.5                              # front end of the cheek foot flange (the beam runs on to SH_BEAM_X[1])
 SH_KEY = dict(x=(-70.0, -55.0), depth=3.0, clear=0.05)   # tongue under the cheek's rear block, in a groove along y in the beam top (open at the beam's outer end): it takes the cheek's moment about z
-SH_CHEEK_BOLTS = ((-69.0, 42.0), (-55.5, 42.0))   # cheek foot screws (x, |y|), vertical, M3 nuts in the beam (slot centre 6.2 under the beam top)
+SH_CHEEK_BOLTS = ((-69.0, 42.0), (-58.5, 42.0))   # cheek foot screws (x, |y|), vertical, M3 nuts in the beam (slot centre 6.2 under the beam top)

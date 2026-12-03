@@ -1,6 +1,6 @@
 """v3 shoulder, second layout: one pinion per servo, outboard; the upper-arm plates carry the gear sectors.
 
-Parts made here: pinion (one print: dog notches, teeth, boss, journal), dog coupler (on the horn), cheek (bearing block with the plate's fixed pin),
+Parts made here: pinion (one print: Oldham pocket + channel, teeth, boss, journal), Oldham hub (on the horn) and Oldham middle disc, cheek (bearing block with the plate's fixed pin),
 and the gear / hub pieces that the arm plate adds to itself (see parts.upper_arm_plate).
 
 Frames: 'pinion' link = origin on the pinion axis (x = SH_PINION_X, z = H_SHOULDER in the yaw frame), y absolute, rotates about -y.
@@ -23,13 +23,7 @@ BOSS_R = 5.5                               # boss (inner race is 11.5 across)
 Y = SH_Y
 GEAR_PHASE = 8.125                         # gear tooth centre angle (upper-arm frame): a GAP is centred at 180 - SH_Q2_TIMING = 137.5
 Q_T = SH_Q2_TIMING
-DOG_R = (6.2, 8.8)                         # coupler dogs, radial extent
-DOG_HALF = 22.0                            # dog half angle, deg
-DOG_CLEAR = 0.10                           # clearance per side, mm, at the dogs' mean radius
-NOTCH_R = (5.8, 9.4)                       # pinion notch radial extent (0.4 mm radial clearance each side)
-NOTCH_HALF = DOG_HALF + math.degrees(DOG_CLEAR / (0.5 * (DOG_R[0] + DOG_R[1])))   # 22.76 deg
-DOG_ANGLES = (45.0, 135.0, 225.0, 315.0)   # four dogs, four notches: 90 deg symmetric (the 16T pinion looks the same after a quarter turn)
-CPL_R = 9.5                                # coupler disc radius
+OLD = SH_OLD
 POCKET_R = B['bore_fit'] / 2               # 11.025
 
 
@@ -90,22 +84,86 @@ def pinion(side):
     fl = SH_SCREW['fillet']
     adds.append(cone((0, side * Y['cheek_in'], 0), (0, side, 0), JR + fl, JR, fl))   # 45 deg fillet at the root of the journal (the weakest section, bending across the layers)
     cuts = [mark_groove(side, 0.0, 6.6, R_P - 1.0, Y['gear_out'])]
-    for a in DOG_ANGLES:
-        cuts.append(sector_xz(NOTCH_R[0], NOTCH_R[1], a, NOTCH_HALF, *ys(side, Y['gear_in'] - 1.0, Y['gear_in'] + Y['notch_depth'])))
+    cuts += oldham_pinion_cuts(side)
     cuts += pinion_screw_cuts(side)
     pinion_screw_rec(side)
     return build(adds, cuts)
 
 
+def oldham_pinion_cuts(side):
+    """Pocket (slot r 8.8, +-0.9 long along z, |y| 35 .. 37.5) for the Oldham disc's body and the channel across its floor (|y| 37.5 .. 40.2, along z, 0.1 per side clearance to the disc's tongue)."""
+    O = OLD
+    w = O['tongue_w'] + 2 * O['clear']
+    st = O['stroke']                                                    # the disc follows the hub along z: the pocket is a slot r pocket_r, +-stroke long along z (a tooth is centred on the z axis, so the ends stay thick)
+    pocket = [cyl_ys(side, 0, sz * st, O['pocket_r'], Y['gear_in'] - 1.0, O['pocket_floor']) for sz in (1, -1)]
+    pocket.append(box_ys(side, (-O['pocket_r'], -st), (O['pocket_r'], st), Y['gear_in'] - 1.0, O['pocket_floor']))
+    chan = prism_run_z(side, groove_profile(O['pocket_floor'], O['chan_floor'] - O['pocket_floor'], w, O['fil'], O['cham'], 0.5), -O['chan_half_len'], O['chan_half_len'])
+    return pocket + [chan]
+
+
+def _arc(c, r, a0, a1, n=8):
+    return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+def tongue_profile(y_root, y_top, w, r, c):
+    """2-D profile (u across the width, |y|) of a tongue with root fillets r (flare) and tip chamfers c: u in [-w/2 - r, w/2 + r]."""
+    h = w / 2
+    pts = [(-h - r, y_root)]
+    pts += _arc((-h - r, y_root + r), r, -90, 0)[0:]            # left flare: from (-h-r, y_root) around to (-h, y_root + r)
+    pts += [(-h, y_top - c), (-h + c, y_top), (h - c, y_top), (h, y_top - c), (h, y_root + r)]
+    pts += _arc((h + r, y_root + r), r, 180, 270)    # right flare: from (h, y_root + r) back out to (h + r, y_root)
+    return pts
+
+
+def groove_profile(y_mouth, depth, w, r, cm, y_ext=1.0):
+    """2-D profile (u, |y|) of a groove cut (width w, depth, floor corners r, mouth chamfer cm) opening toward the bed at y_mouth (extended y_ext beyond)."""
+    h = w / 2
+    pts = [(-h - cm, y_mouth - y_ext), (-h - cm, y_mouth), (-h, y_mouth + cm), (-h, y_mouth + depth - r)]
+    pts += _arc((-h + r, y_mouth + depth - r), r, 180, 90)
+    pts += _arc((h - r, y_mouth + depth - r), r, 90, 0)
+    pts += [(h, y_mouth + cm), (h + cm, y_mouth), (h + cm, y_mouth - y_ext)]
+    return pts
+
+
+def _dedupe(pts, tol=1e-6):
+    out = [pts[0]]
+    for p in pts[1:]:
+        if abs(p[0] - out[-1][0]) > tol or abs(p[1] - out[-1][1]) > tol:
+            out.append(p)
+    if abs(out[0][0] - out[-1][0]) <= tol and abs(out[0][1] - out[-1][1]) <= tol:
+        out.pop()
+    return out
+
+
+def prism_run_x(side, prof, x0, x1):
+    """Extrude a (u=z, |y|) profile along x from x0 to x1 (u maps to z, |y| to side*y)."""
+    return prism_yz(_dedupe([(side * yy, u) for (u, yy) in prof]), x0, x1)
+
+
+def prism_run_z(side, prof, z0, z1):
+    """Extrude a (u=x, |y|) profile along z from z0 to z1."""
+    return prism_xy(_dedupe([(u, side * yy) for (u, yy) in prof]), z0, z1)
+
+
+def prism_xy(pts, z0, z1):
+    return cq.Workplane('XY', origin=(0, 0, z0)).polyline(pts).close().extrude(z1 - z0).val()
+
+
+def box_ys(side, xz0, xz1, a, b):
+    """Axis-aligned box over x/z corners xz0, xz1 and |y| a..b on `side`."""
+    y0, y1 = ys(side, a, b)
+    return box((xz0[0], y0, xz0[1]), (xz1[0], y1, xz1[1]))
+
+
 def pinion_screw_cuts(side):
-    """M3x30 along the pinion axis: 3.1 mm hole through the whole pinion, hex pocket for the M3 nut in the inner face (opens to the bed, 2.8 deep; the nut sits on the
-    pocket ceiling at |y| 37.8). The screw head seats on the journal end (|y| 63.1), the tip ends 33.1 (1.9 below the pinion face, inside the coupler's centre hole)."""
+    """M3x30 along the pinion axis: 3.1 mm hole through the whole pinion, hex pocket for the M3 nut below the Oldham channel floor (|y| 40.2 .. 43.0, the nut sits on the
+    pocket ceiling 43.0). The screw head seats on the journal end (|y| 63.1), the tip ends 33.1 (inside the Oldham disc's groove, clear of its tongue segments)."""
     S_ = SH_SCREW
     jb = Y['pocket_end'] - 0.1
     rc = S_['nut_af'] / math.sqrt(3)
-    hexp = [(rc * math.cos(math.radians(60 * i + 30)), rc * math.sin(math.radians(60 * i + 30))) for i in range(6)]
+    hexp = [(rc * math.cos(math.radians(60 * i + 90)), rc * math.sin(math.radians(60 * i + 90))) for i in range(6)]     # flats parallel to the channel walls (x = +-af/2)
     return [cyl_ys(side, 0, 0, S_['hole'] / 2, Y['gear_in'] - 1.0, jb + 1.0),
-            prism_xz(hexp, *ys(side, Y['gear_in'] - 1.0, Y['gear_in'] + S_['nut_t']))]
+            prism_xz(hexp, *ys(side, OLD['chan_floor'] - 0.5, OLD['chan_floor'] + S_['nut_t']))]
 
 
 def pinion_screw_rec(side):
@@ -116,20 +174,38 @@ def pinion_screw_rec(side):
 def screw_patches(side):
     """Face rings where the M3x30 clamps the pinion (for the FEA): head on the journal end, nut on the pocket ceiling (pinion frame, y absolute)."""
     S_ = SH_SCREW
-    return dict(head_y=side * (Y['pocket_end'] - 0.1), nut_y=side * (Y['gear_in'] + S_['nut_t']), r0=S_['hole'] / 2 + 0.02, r1=S_['head_d'] / 2)
+    return dict(head_y=side * (Y['pocket_end'] - 0.1), nut_y=side * (OLD['chan_floor'] + S_['nut_t']), r0=S_['hole'] / 2 + 0.02, r1=S_['head_d'] / 2)
 
 
 def horn_coupler_sh(side):
-    """Dog coupler on a shoulder horn (the horn faces outward): disc 4.0 thick at |y| 29.5..33.5, dogs 5.0 high on its outer face (33.5..38.5),
-    four M2x6 countersunk from the dog face into the horn, 12 mm PCD, heads between the dogs. 'pinion' link frame. Prints disc down, dogs up."""
+    """Oldham hub on a shoulder horn (the horn faces outward): disc r 9.5, |y| 29.5 .. 33.0, centre hole for the horn screw head, two M2x6 countersunk from the outer
+    face into the horn (12 mm PCD, on the z axis), and two tongue segments on the x axis (radial 4.2 .. 7.6, 5.4 wide, up to |y| 35.5). 'pinion' link frame.
+    Prints disc down, tongue up."""
+    O = OLD
     y0, y1 = Y['cpl_in'], Y['cpl_in'] + Y['cpl_t']
-    adds = [cyl_ys(side, 0, 0, CPL_R, y0, y1)]
-    for a in DOG_ANGLES:
-        adds.append(sector_xz(DOG_R[0], DOG_R[1], a, DOG_HALF, *ys(side, y1 - 0.01, y1 + Y['dog_h'])))
-    cuts = [cyl_ys(side, 0, 0, SERVO['horn_center_d'] / 2, y0 - 1, y1 + Y['dog_h'] + 1)]
-    for a in (0, 90, 180, 270):
-        x = 6 * math.cos(math.radians(a)); z = 6 * math.sin(math.radians(a))
-        cuts += m2_csk((x, side * y1, z), (0, side, 0), Y['cpl_t'])      # head on the dog-side face, the screw runs inward into the horn
+    adds = [cyl_ys(side, 0, 0, O['hub_r'], y0, y1)]
+    for sx in (1, -1):
+        xa, xb = sorted((sx * O['r_in'], sx * O['r_out']))
+        adds.append(prism_run_x(side, tongue_profile(y1 - 0.01, y1 + O['tongue_h'], O['tongue_w'], O['fil'] + 0.01, O['tip']), xa, xb))
+    cuts = [cyl_ys(side, 0, 0, SERVO['horn_center_d'] / 2, y0 - 1, y1 + 0.5)]
+    for (x, z) in O['hub_screws']:
+        cuts += m2_csk((x, side * y1, z), (0, side, 0), Y['cpl_t'])       # head on the tongue-side face, the screw runs inward into the horn
+    return build(adds, cuts)
+
+
+def oldham_disc(side):
+    """Oldham middle disc (loose): r 8.6, |y| 33.1 .. 37.1. Horn side: a groove across the whole face (5.6 wide, 2.65 deep) for the hub's tongue; pinion side: two tongue
+    segments on the z axis (radial 4.2 .. 7.6, 5.4 wide, 2.5 high, up to |y| 39.6) for the pinion's channel; 4 mm hole through the web for the M3x30 tip.
+    Prints groove face down (the groove opens to the bed), tongue up: no supports."""
+    O = OLD
+    ya, yb = O['disc_y']
+    w = O['tongue_w'] + 2 * O['clear']
+    adds = [cyl_ys(side, 0, 0, O['disc_r'], ya, yb)]
+    for sz in (1, -1):
+        za, zb = sorted((sz * O['r_in'], sz * O['r_out']))
+        adds.append(prism_run_z(side, tongue_profile(yb - 0.01, yb + O['tongue_h'], O['tongue_w'], O['fil'] + 0.01, O['tip']), za, zb))
+    cuts = [prism_run_x(side, groove_profile(ya, O['groove_depth'], w, O['fil'], O['cham'], 1.0), -O['disc_r'] - 1, O['disc_r'] + 1),
+            cyl_ys(side, 0, 0, O['hole_d'] / 2, ya - 1.0, yb + 1.0)]
     return build(adds, cuts)
 
 
@@ -167,7 +243,7 @@ def cheek(side):
     pin0 = Y['pl_floor'] + 0.2                                                           # inner race inner face 39.8
     adds = [slot_plate_xz([(xp, H, 15.0), (0.0, H, 13.0)], y0, y1),
             box((SH_CHEEK_X0, y0, SH_BEAM_TOP), (xp - 11.5, y1, H + 15.0)),            # rear block
-            box((SH_CHEEK_X0, fy0, SH_BEAM_TOP), (SH_BEAM_X[1] - 0.5, fy1, SH_BEAM_TOP + SH_FLANGE_T)),   # foot flange, 3 thick
+            box((SH_CHEEK_X0, fy0, SH_BEAM_TOP), (SH_FLANGE_X1, fy1, SH_BEAM_TOP + SH_FLANGE_T)),   # foot flange, 3 thick
             box((SH_KEY['x'][0], y0, SH_BEAM_TOP - SH_KEY['depth']), (SH_KEY['x'][1], y1, SH_BEAM_TOP + 0.01)),   # tongue (printed on the cheek's rear block)
             cyl_ys(side, 0.0, H, BOSS_R, Y['gear_out'] - 0.01, Y['cheek_in'] + 0.01),   # pin boss (the plate bearing's stop)
             cyl_ys(side, 0.0, H, JR, pin0 + 0.5, Y['gear_out'] + 0.01),                 # pin: inner race 39.8 .. 46.8

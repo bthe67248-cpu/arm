@@ -12,7 +12,7 @@ WALL_MM = 1.2                # 3 perimeters x 0.4 mm nozzle (recommended print s
 SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
 SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
-               'pinion_L': 1.0, 'pinion_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g; v3 shoulder: the pinions with their teeth, dogs and journals, and the dog couplers)
+               'pinion_L': 1.0, 'pinion_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0, 'shoulder_oldham_L': 1.0, 'shoulder_oldham_R': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g; v3 shoulder: the pinions with their teeth, Oldham pockets and journals, and the Oldham hubs and discs)
 
 
 def R_axis(axis, deg):
@@ -27,6 +27,7 @@ PRINT_R = {
     'shoulder_cheek_L': R_axis((1, 0, 0), -90), 'shoulder_cheek_R': R_axis((1, 0, 0), 90),
     'pinion_L': R_axis((1, 0, 0), 90), 'pinion_R': R_axis((1, 0, 0), -90),
     'shoulder_coupler_L': R_axis((1, 0, 0), 90), 'shoulder_coupler_R': R_axis((1, 0, 0), -90),
+    'shoulder_oldham_L': R_axis((1, 0, 0), 90), 'shoulder_oldham_R': R_axis((1, 0, 0), -90),
     'forearm_plate_L': R_axis((1, 0, 0), 90), 'forearm_plate_R': R_axis((1, 0, 0), -90),
     'gripper_frame': R_axis((0, 1, 0), -90), 'gripper_cover': np.eye(3),
     'mast_corner': R_axis((1, 0, 0), 135), 'a010_holder': R_axis((1, 0, 0), 135),
