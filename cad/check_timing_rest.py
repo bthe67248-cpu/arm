@@ -73,6 +73,19 @@ def sweeps(meshes, cl):
             for c in cl:
                 worst = max(worst, A.overlap_volume(m, c))
     res['lowering_worst_overlap_mm3'] = round(worst, 3)
+    # raising the arm from the timing pose to the home pose (about the shoulder axis, pinions turning with it): the upper link sweeps away from the notches
+    worst3 = 0.0
+    for qd in np.arange(SH_Q2_TIMING, 90.01, 2.5):
+        Tq = A.fk(pose_q(qd))['upper']
+        for n in names:
+            m = meshes[n][1].copy(); m.apply_transform(Tq)
+            for c in cl:
+                if qd > SH_Q2_TIMING:
+                    worst3 = max(worst3, A.overlap_volume(m, c))
+    res['raising_worst_overlap_mm3'] = round(worst3, 3)
+    print('   raising the arm 42.5 -> 90 deg: worst overlap', res['raising_worst_overlap_mm3'], 'mm3')
+    if worst3 > 0.01:
+        ok = False
     # pull-out: clips move +x 0..80 with the arm at the home pose (90 deg), vs the upper link and the turntable / cheeks
     Th = A.fk(pose_q(90.0))
     worst2 = 0.0
@@ -127,7 +140,7 @@ def statics(meshes):
             return ('A', -mg / cA)
         return ('B', mg / -cB)
     lo = -(2.5 / abs(cross(tB, nB) * NB))   # dx at which B is at its 2.5 mm skin limit (behind the corner)
-    lo_strip = -(9.0 / abs(cross(tB, nB) * NB))
+    lo_strip = -(R.REST['b_len'] / abs(cross(tB, nB) * NB))
     hi = 10.0 / cross(tA, nA) / NA * 1.0     # A limit: 10 mm of spacer bottom ahead of the corner
     face, dist = need(d_x)
     res['statics'] = dict(mass_g=round(tot, 1), com_world_mm=[round(float(v), 1) for v in com], corner_x=round(float(corner[0]), 2),

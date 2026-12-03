@@ -9,6 +9,7 @@
   }
  },
  "lowering_worst_overlap_mm3": 0.0,
+ "raising_worst_overlap_mm3": 0.0,
  "pullout_worst_overlap_mm3": 0.0,
  "statics": {
   "mass_g": 131.2,
@@ -22,7 +23,7 @@
   "contact": "B",
   "contact_dist_mm": 0.34,
   "tolerated_dx_mm": [
-   -13.32,
+   -8.88,
    13.6
   ],
   "tolerated_dx_skin_only_mm": -3.7
