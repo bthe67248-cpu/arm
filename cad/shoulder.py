@@ -95,8 +95,12 @@ def oldham_pinion_cuts(side):
     O = OLD
     w = O['tongue_w'] + 2 * O['clear']
     st = O['stroke']                                                    # the disc follows the hub along z: the pocket is a slot r pocket_r, +-stroke long along z (a tooth is centred on the z axis, so the ends stay thick)
-    pocket = [cyl_ys(side, 0, sz * st, O['pocket_r'], Y['gear_in'] - 1.0, O['pocket_floor']) for sz in (1, -1)]
-    pocket.append(box_ys(side, (-O['pocket_r'], -st), (O['pocket_r'], st), Y['gear_in'] - 1.0, O['pocket_floor']))
+    ex = O.get('disc_ex', 0.0)                                          # the disc is a stadium, ex longer each way along x (the hub tongue's direction): more material beyond the groove's ends
+    ya_, yb_ = Y['gear_in'] - 1.0, O['pocket_floor']
+    pocket = [cyl_ys(side, sx * ex, sz * st, O['pocket_r'], ya_, yb_) for sz in (1, -1) for sx in ((1, -1) if ex else (0,))]
+    pocket.append(box_ys(side, (-O['pocket_r'] - ex, -st), (O['pocket_r'] + ex, st), ya_, yb_))
+    if ex:
+        pocket.append(box_ys(side, (-ex, -O['pocket_r'] - st), (ex, O['pocket_r'] + st), ya_, yb_))
     chan = prism_run_z(side, groove_profile(O['pocket_floor'], O['chan_floor'] - O['pocket_floor'], w, O['fil'], O['cham'], 0.5), -O['chan_half_len'], O['chan_half_len'])
     return pocket + [chan]
 
@@ -163,7 +167,8 @@ def pinion_screw_cuts(side):
     rc = S_['nut_af'] / math.sqrt(3)
     hexp = [(rc * math.cos(math.radians(60 * i + 90)), rc * math.sin(math.radians(60 * i + 90))) for i in range(6)]     # flats parallel to the channel walls (x = +-af/2)
     return [cyl_ys(side, 0, 0, S_['hole'] / 2, Y['gear_in'] - 1.0, jb + 1.0),
-            prism_xz(hexp, *ys(side, OLD['chan_floor'] - 0.5, OLD['chan_floor'] + S_['nut_t']))]
+            prism_xz(hexp, *ys(side, OLD['chan_floor'] - 0.5, OLD['chan_floor'] + S_['nut_t'])),
+            cyl_ys(side, 0, 0, OLD['nut_access_r'], OLD['pocket_floor'] - 0.5, OLD['chan_floor'] + 0.01)]      # round access through the channel's centre (|z| < 2.1 it is wider than the channel): the nut (6.4 across corners) drops in from the open pocket in any orientation; the disc's tongues start at r 4.2 and never touch it
 
 
 def pinion_screw_rec(side):
@@ -185,7 +190,7 @@ def horn_coupler_sh(side):
     y0, y1 = Y['cpl_in'], Y['cpl_in'] + Y['cpl_t']
     adds = [cyl_ys(side, 0, 0, O['hub_r'], y0, y1)]
     for sx in (1, -1):
-        xa, xb = sorted((sx * O['r_in'], sx * O['r_out']))
+        xa, xb = sorted((sx * O['r_in'], sx * O.get('hub_rout', O['r_out'])))
         adds.append(prism_run_x(side, tongue_profile(y1 - 0.01, y1 + O['tongue_h'], O['tongue_w'], O['fil'] + 0.01, O['tip']), xa, xb))
     cuts = [cyl_ys(side, 0, 0, SERVO['horn_center_d'] / 2, y0 - 1, y1 + 0.5)]
     for (x, z) in O['hub_screws']:
@@ -200,11 +205,17 @@ def oldham_disc(side):
     O = OLD
     ya, yb = O['disc_y']
     w = O['tongue_w'] + 2 * O['clear']
-    adds = [cyl_ys(side, 0, 0, O['disc_r'], ya, yb)]
+    ex = O.get('disc_ex', 0.0)
+    if ex:
+        adds = [cyl_ys(side, sx * ex, 0, O['disc_r'], ya, yb) for sx in (1, -1)] + [box_ys(side, (-ex, -O['disc_r']), (ex, O['disc_r']), ya, yb)]
+    else:
+        adds = [cyl_ys(side, 0, 0, O['disc_r'], ya, yb)]
+    if O.get('flange_r'):                                               # thin big flange on the horn side: it lies in the 2 mm gap in front of the pinion's inner face (no pinion material there) and carries the hub stage out to hub_rout
+        adds.append(cyl_ys(side, 0, 0, O['flange_r'], ya, ya + O['flange_t']))
     for sz in (1, -1):
         za, zb = sorted((sz * O['r_in'], sz * O['r_out']))
         adds.append(prism_run_z(side, tongue_profile(yb - 0.01, yb + O['tongue_h'], O['tongue_w'], O['fil'] + 0.01, O['tip']), za, zb))
-    cuts = [prism_run_x(side, groove_profile(ya, O['groove_depth'], w, O['fil'], O['cham'], 1.0), -O['disc_r'] - 1, O['disc_r'] + 1),
+    cuts = [prism_run_x(side, groove_profile(ya, O['groove_depth'], w, O.get('gfil', O['fil']), O['cham'], 1.0), -max(O['disc_r'], O.get('flange_r', 0)) - 1, max(O['disc_r'], O.get('flange_r', 0)) + 1),
             cyl_ys(side, 0, 0, O['hole_d'] / 2, ya - 1.0, yb + 1.0)]
     return build(adds, cuts)
 

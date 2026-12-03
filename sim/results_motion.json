@@ -51,7 +51,7 @@
     "j2_shoulder_B": 0.241,
     "j3_elbow_A": 0.21,
     "j3_elbow_B": 0.21,
-    "j4_wrist_pitch": 0.148,
+    "j4_wrist_pitch": 0.149,
     "j5_wrist_roll": 0.087,
     "j6_gripper": 0.039
    },
@@ -112,7 +112,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.189,
+    "j1_yaw": 0.19,
     "j2_shoulder_A": 0.307,
     "j2_shoulder_B": 0.307,
     "j3_elbow_A": 0.249,
@@ -170,7 +170,7 @@
     "j6_gripper": 1.1
    },
    "final_err_deg": {
-    "j1_yaw": 0.12,
+    "j1_yaw": 0.13,
     "j2_shoulder": 0.98,
     "j3_elbow": 0.03,
     "j4_wrist_pitch": 0.02,
@@ -178,7 +178,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.474,
+    "j1_yaw": 0.476,
     "j2_shoulder_A": 0.433,
     "j2_shoulder_B": 0.433,
     "j3_elbow_A": 0.328,
@@ -249,7 +249,7 @@
     "j2_shoulder_B": 0.241,
     "j3_elbow_A": 0.21,
     "j3_elbow_B": 0.21,
-    "j4_wrist_pitch": 0.148,
+    "j4_wrist_pitch": 0.149,
     "j5_wrist_roll": 0.087,
     "j6_gripper": 0.039
    },
@@ -310,7 +310,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.189,
+    "j1_yaw": 0.19,
     "j2_shoulder_A": 0.307,
     "j2_shoulder_B": 0.307,
     "j3_elbow_A": 0.249,
@@ -368,7 +368,7 @@
     "j6_gripper": 1.1
    },
    "final_err_deg": {
-    "j1_yaw": 0.12,
+    "j1_yaw": 0.13,
     "j2_shoulder": 0.98,
     "j3_elbow": 0.03,
     "j4_wrist_pitch": 0.02,
@@ -376,7 +376,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.474,
+    "j1_yaw": 0.476,
     "j2_shoulder_A": 0.446,
     "j2_shoulder_B": 0.446,
     "j3_elbow_A": 0.328,
@@ -442,7 +442,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.111,
+    "j1_yaw": 0.112,
     "j2_shoulder_A": 0.242,
     "j2_shoulder_B": 0.242,
     "j3_elbow_A": 0.211,
@@ -508,7 +508,7 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.188,
+    "j1_yaw": 0.189,
     "j2_shoulder_A": 0.308,
     "j2_shoulder_B": 0.308,
     "j3_elbow_A": 0.246,
@@ -574,12 +574,12 @@
     "j6_gripper": 0.0
    },
    "peak_servo_torque_Nm": {
-    "j1_yaw": 0.47,
+    "j1_yaw": 0.472,
     "j2_shoulder_A": 0.434,
     "j2_shoulder_B": 0.434,
     "j3_elbow_A": 0.315,
     "j3_elbow_B": 0.315,
-    "j4_wrist_pitch": 0.225,
+    "j4_wrist_pitch": 0.226,
     "j5_wrist_roll": 0.191,
     "j6_gripper": 0.064
    },
@@ -1168,10 +1168,10 @@
    "delta_deg_servo": 0.44,
    "delta_deg_shoulder_joint": 0.22,
    "shoulder_A": -0.181,
-   "shoulder_B": -0.12,
+   "shoulder_B": -0.119,
    "elbow_A": 0.1,
    "elbow_B": 0.161,
-   "worst_servo_pct_rated6V": 62,
+   "worst_servo_pct_rated6V": 61,
    "bus_current_A": 0.42
   },
   {
@@ -1200,7 +1200,7 @@
    "delta_counts": 40,
    "delta_deg_servo": 3.52,
    "delta_deg_shoulder_joint": 1.76,
-   "shoulder_A": -0.397,
+   "shoulder_A": -0.396,
    "shoulder_B": 0.094,
    "elbow_A": -0.114,
    "elbow_B": 0.377,

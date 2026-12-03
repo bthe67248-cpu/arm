@@ -1,20 +1,20 @@
 {
  "straight out (0, 0)": {
   "whole": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "shoulder": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "per_part": {
    "turntable": [
-    6.273702356863265,
+    3.0377277286924014,
     "tube_mast",
     70
    ],
@@ -33,10 +33,15 @@
     "tube_mast",
     -30
    ],
-   "shoulder_coupler_R": [
-    43.94101319124241,
+   "shoulder_oldham_R": [
+    42.349456792916506,
     "tube_mast",
-    -10
+    -15
+   ],
+   "shoulder_coupler_R": [
+    44.65102583659582,
+    "tube_mast",
+    -5
    ],
    "servo_shoulder_B": [
     49.645687633753454,
@@ -59,7 +64,12 @@
     85
    ],
    "shoulder_coupler_L": [
-    43.887208019606256,
+    44.737928356061516,
+    "tube_mast",
+    65
+   ],
+   "shoulder_oldham_L": [
+    42.37186347512329,
     "tube_mast",
     70
    ],
@@ -72,20 +82,20 @@
  },
  "up (100, -20)": {
   "whole": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "shoulder": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "per_part": {
    "turntable": [
-    6.273702356863265,
+    3.0377277286924014,
     "tube_mast",
     70
    ],
@@ -104,10 +114,15 @@
     "tube_mast",
     -30
    ],
-   "shoulder_coupler_R": [
-    43.59727711475633,
+   "shoulder_oldham_R": [
+    42.313059812227664,
     "tube_mast",
-    -10
+    -15
+   ],
+   "shoulder_coupler_R": [
+    44.6325428912965,
+    "tube_mast",
+    -5
    ],
    "servo_shoulder_B": [
     49.645687633753454,
@@ -130,7 +145,12 @@
     85
    ],
    "shoulder_coupler_L": [
-    43.56464130844065,
+    44.72045622597749,
+    "tube_mast",
+    65
+   ],
+   "shoulder_oldham_L": [
+    42.3308081018728,
     "tube_mast",
     70
    ],
@@ -143,20 +163,20 @@
  },
  "folded back (100, -128, 105)": {
   "whole": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "shoulder": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "per_part": {
    "turntable": [
-    6.273702356863265,
+    3.0377277286924014,
     "tube_mast",
     70
    ],
@@ -175,10 +195,15 @@
     "tube_mast",
     -30
    ],
-   "shoulder_coupler_R": [
-    43.59727711475633,
+   "shoulder_oldham_R": [
+    42.313059812227664,
     "tube_mast",
-    -10
+    -15
+   ],
+   "shoulder_coupler_R": [
+    44.6325428912965,
+    "tube_mast",
+    -5
    ],
    "servo_shoulder_B": [
     49.645687633753454,
@@ -201,7 +226,12 @@
     85
    ],
    "shoulder_coupler_L": [
-    43.56464130844065,
+    44.72045622597749,
+    "tube_mast",
+    65
+   ],
+   "shoulder_oldham_L": [
+    42.3308081018728,
     "tube_mast",
     70
    ],
@@ -214,20 +244,20 @@
  },
  "low reach (-15, -100, 0)": {
   "whole": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "shoulder": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "per_part": {
    "turntable": [
-    6.273702356863265,
+    3.0377277286924014,
     "tube_mast",
     70
    ],
@@ -246,10 +276,15 @@
     "tube_mast",
     -30
    ],
-   "shoulder_coupler_R": [
-    43.59727711475633,
+   "shoulder_oldham_R": [
+    42.313059812227664,
     "tube_mast",
-    -10
+    -15
+   ],
+   "shoulder_coupler_R": [
+    44.6325428912965,
+    "tube_mast",
+    -5
    ],
    "servo_shoulder_B": [
     49.645687633753454,
@@ -272,7 +307,12 @@
     85
    ],
    "shoulder_coupler_L": [
-    43.56464130844065,
+    44.72045622597749,
+    "tube_mast",
+    65
+   ],
+   "shoulder_oldham_L": [
+    42.3308081018728,
     "tube_mast",
     70
    ],
@@ -285,20 +325,20 @@
  },
  "mid (45, -60, 30)": {
   "whole": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "shoulder": [
-   6.273702356863265,
-   "shoulder_cheek_L",
+   3.0377277286924014,
+   "turntable",
    "tube_mast",
    70
   ],
   "per_part": {
    "turntable": [
-    6.273702356863265,
+    3.0377277286924014,
     "tube_mast",
     70
    ],
@@ -317,10 +357,15 @@
     "tube_mast",
     -30
    ],
-   "shoulder_coupler_R": [
-    43.94101319124242,
+   "shoulder_oldham_R": [
+    43.097826004152985,
     "tube_mast",
     -10
+   ],
+   "shoulder_coupler_R": [
+    44.6325428912965,
+    "tube_mast",
+    -5
    ],
    "servo_shoulder_B": [
     49.645687633753454,
@@ -343,7 +388,12 @@
     85
    ],
    "shoulder_coupler_L": [
-    43.887208019606256,
+    44.72045622597751,
+    "tube_mast",
+    65
+   ],
+   "shoulder_oldham_L": [
+    43.066931163357296,
     "tube_mast",
     70
    ],

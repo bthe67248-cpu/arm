@@ -38,18 +38,18 @@ If anything is tight, change the matching value in `params.py` and rebuild. Do t
 
 ## Weights (online part weights, printed parts at 30–50 % PLA)
 
-Printed parts are modelled with 3 walls (1.2 mm) and 4 top/bottom layers (0.8 mm) solid, and the rest at the infill. The yaw shaft, the base and the tower are printed solid.
+Printed parts are modelled with 3 walls (1.2 mm) and 4 top/bottom layers (0.8 mm) solid, and the rest at the infill. The yaw shaft, the yaw coupler hub and cross disc, the shoulder pinions and Oldham parts, the base and the tower are printed solid.
 
 | | 30 % infill | 50 % infill |
 |---|---|---|
-| Printed parts, total (without the fit coupon) | 763 g | 790 g |
-| Printed parts with the fit coupon | 782 g | 810 g |
-| Of which the base plate (100 %) | 510 g | 510 g |
-| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable, spring post | 388 g | 400 g |
-| Base side (base, tower, mast, boom, A010, yaw servo, bearings) | 889 g | 904 g |
-| Whole thing | 1276 g | 1304 g |
+| Printed parts, total (without the fit coupon) | 859 g | 903 g |
+| Printed parts with the fit coupon | 879 g | 925 g |
+| Of which the base plate (100 %) | 507 g | 507 g |
+| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable | 479 g | 508 g |
+| Base side (base, tower, mast, boom, A010, yaw servo, bearings) | 886 g | 901 g |
+| Whole thing | 1365 g | 1409 g |
 
-The whole print is about 810 g at 50 % infill, so one 1 kg spool is enough. (v1: a 1767 g block, 2027 g of printed parts and 2536 g in all.)
+The whole print is about 925 g at 50 % infill with the fit coupon (903 g without it; the v3 limit was 950 g), so one 1 kg spool is enough but not by much. (v1: a 1767 g block, 2027 g of printed parts and 2536 g in all; v2 810 g.) The v3 shoulder gear train, the Oldham couplings, the reinforced turntable and the yaw coupler add 115 g over v2, of which the yaw coupler's three parts about 4 g.
 
 Bought-part weights, with their sources, are in `cad/mass.py` (`BOUGHT`):
 
@@ -61,7 +61,6 @@ Bought-part weights, with their sources, are in `cad/mass.py` (`BOUGHT`):
 | OV5647 | 3 g | |
 | A010 | 10 g | |
 | 608 bearing | 12 g | NSK / SKF |
-| Shoulder spring | 4.4 g | Computed from the wire length |
 | 20×20×1.5 tube | 0.30 g/mm | |
 
 Per-part masses are in `out/parts_info.json` and per-link masses in `sim/link_masses.json`.
@@ -144,7 +143,7 @@ FEA of the printed parts (`fea/REPORT.md`, `v2_reports/base.md`, `v2_reports/spr
 - **Base:** with the worst load (4.8 N horizontal, 1.6 N·m about y, 5.3 N down) and the yaw stall of 1.47 N·m, the highest stress is 2.8 MPa in `tower_upper` at the flange root, 3.5× below the 10 MPa sustained limit used. The tool centre moves 0.11 mm at 320 mm reach from base rotation, and 0.03 mm more from the tape. The 5 N side bump at the boom tip moves it 0.1 mm.
 - **Arm links:** the plastics are lightly stressed: the smoothed utilisation is at most 0.26 almost everywhere, and 81–100 % of every part's volume is under 10 % utilisation.
 - **Weakest points (raw peaks at screw patches, not resolved by the model):** wrist bracket at the roll-servo screws under a 10 N side push (smoothed factor 1.5), gripper frame back plate at the horn screws, left finger gear tooth at stall, yaw shaft D flat. These need a real test.
-- **Swing:** the arm swings at 3.2 Hz (side, yaw-dominated) and 3.7 Hz (up and down, shoulder and elbow), stretched out with 50 g. Almost all of it is the servo position loop, not the plastic. At the tool centre, 1 N gives 12 mm of servo compliance in z and 14 mm in y, against 0.9 mm and 0.6 mm from all the plastic together. Doubling the servo stiffness raises the first modes by 37 %; doubling the plastic stiffness by 4 %.
+- **Swing (v2 numbers; v3 below):** the arm swings at 3.2 Hz (side, yaw-dominated) and 3.7 Hz (up and down, shoulder and elbow), stretched out with 50 g. With the v3 2:1 shoulder the up-and-down mode moves to MODAL_UP_PLACEHOLDER (`fea/modal_v3.py`, `fea/REPORT.md`); the yaw mode is unchanged. Almost all of it is the servo position loop, not the plastic. At the tool centre, 1 N gives 12 mm of servo compliance in z and 14 mm in y, against 0.9 mm and 0.6 mm from all the plastic together. Doubling the servo stiffness raises the first modes by 37 %; doubling the plastic stiffness by 4 %.
 - **Decision: the links are not lightened.** The prototypes (slots in the plates, pockets in the cradles, windows in the roll link, a flange on the wrist bracket, gussets on the turntable) save only 5.6 g in all (0.2 % of the arm, 1 % of the shoulder torque) because the print is mostly walls, and cost 10–55 % more flexibility in the push direction. Not worth it. The link shapes are unchanged from v1.
 
 ### Grasping a solid cube (`sim/grasp_cube.py`, `sim/results_grasp.json`)

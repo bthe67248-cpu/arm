@@ -22,7 +22,8 @@ FLAT_Y_POS = R_axis((1, 0, 0), -90)   # +y face -> down? (y -> -z)
 PRINT_ROT = {
     'base_block': (np.eye(3), 'flat on its bottom face (the plate), 100% infill, no supports'),
     'tower_upper': (np.eye(3), 'flange down'),
-    'horn_coupler': (np.eye(3), 'disc down, dogs up'),
+    'horn_coupler': (np.eye(3), 'disc down, teeth up (printed solid)'),
+    'yaw_cross': (np.eye(3), 'flat (the cross disc lies on the bed; loads are in the layer plane), 100% infill'),
     'yaw_shaft': (np.eye(3), 'standing, wide end down, 100% infill or 6 walls'),
     'bearing_spacer': (np.eye(3), 'standing'),
     'top_washer': (np.eye(3), 'flat'),

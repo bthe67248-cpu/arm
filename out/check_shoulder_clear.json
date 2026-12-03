@@ -18,7 +18,7 @@
   0
  ],
  "upper_arm_plate_L|shoulder_coupler_L": [
-  2.08,
+  0.71,
   35,
   20,
   0
@@ -30,8 +30,8 @@
   0
  ],
  "pinion_L|turntable": [
-  4.8,
-  100,
+  2.94,
+  75,
   20,
   0
  ],
@@ -42,9 +42,9 @@
   0
  ],
  "pinion_L|servo_shoulder_A": [
-  5.5,
-  -15,
-  -60,
+  5.68,
+  100,
+  20,
   0
  ],
  "shoulder_coupler_L|turntable": [
@@ -55,6 +55,18 @@
  ],
  "shoulder_coupler_L|servo_shoulder_A": [
   0.0,
+  -15,
+  -60,
+  0
+ ],
+ "shoulder_oldham_L|turntable": [
+  3.6,
+  -15,
+  -60,
+  0
+ ],
+ "shoulder_oldham_L|upper_arm_plate_L": [
+  0.6,
   -15,
   -60,
   0

@@ -21,9 +21,11 @@ T_HOLD, T_STALL = 440.0, 1180.0
 MU = 0.3                                                                  # PLA on PLA sliding friction (dry, upper bound)
 LEV = 57.0 - 0.5 * (SH_Y['cpl_in'] + SH_Y['cpl_in'] + SH_Y['cpl_t'])     # tongue mid-length to the coupler plane (mm)
 L_T = 16.0
-RC = O['r_out'] - 0.5 * O['contact_len']                                  # contact radius of the faces (outer end of each tongue segment)
-DX_MAX = math.sqrt(O['disc_r'] ** 2 - (O['tongue_w'] / 2) ** 2) - O['r_out']     # hub tongue end reaches the disc rim
-DZ_MAX = O['stroke']                                                      # pinion pocket slot
+RC_H = O['hub_rout'] - 0.5 * O['contact_len']                             # contact radius, hub tongue on the disc's groove walls (outer end of each segment)
+RC_P = O['r_out'] - 0.5 * O['contact_len']                                # contact radius, disc tongue in the pinion's channel
+RC = RC_P                                                                 # (kept for the old single-stage numbers)
+DX_MAX = math.sqrt(O['flange_r'] ** 2 - (O['tongue_w'] / 2) ** 2) - O['hub_rout']     # hub tongue end reaches the disc flange's rim
+DZ_MAX = min(O['stroke'], (O['hole_d'] - 3.0) / 2)                        # pinion pocket slot, and the M3 shank in the disc's centre hole
 
 
 def sample(clear, n=N):
@@ -49,12 +51,14 @@ def run(clear):
                frac_beyond_any=float(((np.abs(d[:, 0]) > DX_MAX) | (np.abs(d[:, 1]) > DZ_MAX)).mean()),
                faces_loaded='2 of 2 on each interface in every build (the faces that bear are the same two pairs, offset or not)')
     for nm, T in (('hold', T_HOLD), ('stall', T_STALL)):
-        f = T / (2 * RC)
-        out[nm] = dict(face_force_N=round(f, 1), radial_friction_N_per_interface_sliding=round(MU * 2 * f, 1))
+        fh, fp = T / (2 * RC_H), T / (2 * RC_P)
+        out[nm] = dict(face_force_hub_stage_N=round(fh, 1), face_force_pinion_stage_N=round(fp, 1),
+                       radial_friction_N_sliding=round(MU * 2 * (fh + fp), 1))
     c = clear
-    lash = 2 * c / RC                                                   # rad at the pinion per interface (both faces of a pair unload)
-    out['lash'] = dict(per_interface_deg_at_pinion=round(math.degrees(lash), 2), two_interfaces_deg_at_pinion=round(2 * math.degrees(lash), 2),
-                       deg_at_joint=round(math.degrees(lash), 2), mm_at_tool_335=round(math.radians(math.degrees(lash)) * 335, 1))
+    lh, lp = 2 * c / RC_H, 2 * c / RC_P                                  # rad at the pinion per stage (both faces of a pair unload)
+    tot = math.degrees(lh + lp)
+    out['lash'] = dict(hub_stage_deg_at_pinion=round(math.degrees(lh), 2), pinion_stage_deg_at_pinion=round(math.degrees(lp), 2), total_deg_at_pinion=round(tot, 2),
+                       deg_at_joint=round(tot / 2, 2), mm_at_tool_335=round(math.radians(tot / 2) * 335, 1))
     return out
 
 

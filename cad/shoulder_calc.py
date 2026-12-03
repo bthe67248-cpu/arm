@@ -1,4 +1,4 @@
-"""Hand calcs for the v3 shoulder (Lewis, bearings, pin/journal, dogs, cheek). Run: python shoulder_calc.py"""
+"""Hand calcs for the v3 shoulder (Lewis, bearings, pin/journal, Oldham faces, cheek). Run: python shoulder_calc.py"""
 import math
 from params import SH_GEAR, SH_CENTER_DIST
 m = SH_GEAR['m']; b = SH_GEAR['face']
@@ -28,9 +28,9 @@ for name, T in cases.items():
     # fixed pin d8 on the cheek (cantilever, load Fn at gear mid-plane ~12 mm from cheek face)
     Mp = Fn * 6.0; sp = 32 * Mp / (math.pi * 8**3)
     print(f'   plate pin bending {sp:.1f} MPa (pin printed lying in cheek layers), arm bearing load {Fn:.0f} N')
-    # dogs: 4 dogs at rm 7.5, dog 5 x ~3.5 tangential width, root 4 x 3.5
-    F = T * 1000 / 7.5 / 4; Mdog = F * 5.0 / 2; Z = 3.5 * 4.0**2 / 6
-    print(f'   dogs: {F:.0f} N each, root bending {Mdog/Z:.1f} MPa (4 dogs sharing)')
+    # Oldham coupling: two stages in series, each a couple of two loaded faces at the contact radius (hub stage 9.25, pin stage 7.25 mm: the shortest engagement, see fea/misalign.py)
+    for stage, rc in (('hub', 9.25), ('pin', 7.25)):
+        print(f'   Oldham {stage} stage: {T * 1000 / (2 * rc):.1f} N on each of 2 faces (contact radius {rc} mm), no radial load on the servo shaft')
     # cheek couple
     cpl = Wt * (rb1 + rb2) / math.cos(math.radians(aw)) * 0 + Fn * (rb1 + rb2)
     print(f'   cheek tooth-force couple {cpl/1000:.2f} N.m -> flange screw tension ~{cpl / 14.5:.0f} N (couple over a 14.5 mm lever)')

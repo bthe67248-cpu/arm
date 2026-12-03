@@ -278,8 +278,11 @@ def hub_model(side=+1, h=0.9, tag='hub', shape=None):
     # the hub's underside bears on the horn face (flat annulus, centre hole to the rim) and the two M2 screws hold it: all of it is the fixed patch
     under = lambda Pn: (np.abs(Pn[:, 1] - sy * y_in) <= 0.03) & (np.hypot(Pn[:, 0], Pn[:, 2]) >= SERVO['horn_center_d'] / 2 - 0.05) & (np.hypot(Pn[:, 0], Pn[:, 2]) <= O['hub_r'] + 0.05)
     M.rigid_patch('horn', (0, sy * y_in, 0), [(name, any_sel(*fl, under))], fix='all')
-    ya, yb = sorted((sy * (y_out + O['fil']), sy * (y_out + O['tongue_h'] - O['tip'])))
-    x0, x1 = O['r_out'] - O['contact_len'], O['r_out']
+    yt_h = y_out + O['tongue_h'] - O['tip']
+    if O.get('flange_r'):
+        yt_h = min(yt_h, O['disc_y'][0] + O['flange_t'] - 0.05)                       # the disc flange is 1.8 thick: the contact height ends with it
+    ya, yb = sorted((sy * (y_out + O['fil']), sy * yt_h))
+    x0, x1 = O.get('hub_rout', O['r_out']) - O['contact_len'], O.get('hub_rout', O['r_out'])
     w2 = O['tongue_w'] / 2
     yc = 0.5 * (ya + yb)
     xc = 0.5 * (x0 + x1)
@@ -304,8 +307,11 @@ def disc_model(side=+1, h=0.8, tag='disc', shape=None):
     t2 = O['tongue_w'] / 2                                  # tongue half width
     ya, yb = O['disc_y']
     # hub side: contact on the groove walls over y (disc bottom .. groove floor, the tongue height) and x = outer contact_len
-    yh0, yh1 = sorted((sy * (ya + O['cham']), sy * (Y['cpl_in'] + Y['cpl_t'] + O['tongue_h'] - O['tip'])))
-    x0, x1 = O['r_out'] - O['contact_len'], O['r_out']
+    yt_h = Y['cpl_in'] + Y['cpl_t'] + O['tongue_h'] - O['tip']
+    if O.get('flange_r'):
+        yt_h = min(yt_h, ya + O['flange_t'] - 0.05)
+    yh0, yh1 = sorted((sy * (ya + O['cham']), sy * yt_h))
+    x0, x1 = O.get('hub_rout', O['r_out']) - O['contact_len'], O.get('hub_rout', O['r_out'])
     xc = 0.5 * (x0 + x1); yhc = 0.5 * (yh0 + yh1)
     gsel = lambda zw, xs: (lambda Pn: (np.abs(Pn[:, 2] - zw) <= 0.03) & (xs * Pn[:, 0] >= x0 - 1e-6) & (xs * Pn[:, 0] <= x1 + 1e-6) & (Pn[:, 1] >= yh0 - 1e-6) & (Pn[:, 1] <= yh1 + 1e-6))
     M.rigid_patch('g1', (xc, yhc, -w), [(name, gsel(-w, +1))])

@@ -75,6 +75,7 @@ def base_block():
         adds.append(prism_xz([(x0 + 1.0, PLATE_T - 0.5), (x0 - g['L'], PLATE_T - 0.5), (x0 + 1.0, PLATE_T - 0.5 + g['H'])],
                              gy - g['t'] / 2, gy + g['t'] / 2))
     cuts = [box((cx0 - 8.0, -cy, rel(t['floor_t'])), (cx1, cy, top + 1)),   # yaw servo pocket (+8 mm behind the case for an end plug)
+            cyl((0, 0, rel(28.0)), Z, YAWO['cup_r'], top + 1 - rel(28.0)),   # round cup for the yaw coupler (hub teeth, cross disc, shaft flange + offsets)
             cyl((0, 0, rel(t['floor_t']) - 4.0), Z, 8.5, 5.0),             # recess for the servo's idler horn
             cyl((0, 0, rel(t['floor_t']) - 6.5), Z, 4.0, 2.51)]            # 2.5 mm deeper in its centre: idler-horn screw head
     cuts += case_screws(FR_YAW, -1, YAW_CSK_WALL)   # M2x6 countersunk: seat 2.7 mm under the servo, 3.3 mm into the case
@@ -133,12 +134,34 @@ def tower_upper():
 # =====================================================================================
 # YAW LINK
 # =====================================================================================
+def _teeth(xr, yr, er, rmax, z0, z1):
+    """four tooth blocks (x in +-xr, |y| in yr) closed by an end wall (x in +-er, |y| <= yr[1]) at each end, all cut to the circle rmax: two U pockets, one per stub"""
+    out = None
+    for sx in (1, -1):
+        xs = sorted((sx * xr[0], sx * er[1]))
+        yy = yr[1]
+        blk = None
+        for sy in (1, -1):
+            ys = sorted((sy * yr[0], sy * yr[1]))
+            t = box((min(sx * xr[0], sx * er[0]), ys[0], z0), (max(sx * xr[0], sx * er[0]), ys[1], z1))
+            blk = t if blk is None else blk.fuse(t)
+        ew = box((min(sx * er[0], sx * er[1]), -yy, z0), (max(sx * er[0], sx * er[1]), yy, z1))
+        blk = blk.fuse(ew).intersect(cyl((0, 0, z0 - 1), Z, rmax, z1 - z0 + 2))
+        out = blk if out is None else out.fuse(blk)
+    return out
+
+
+def _teeth_y(xr, yr, er, rmax, z0, z1):
+    """the same with x and y swapped (shaft teeth: pairs on the y axis)"""
+    t = _teeth(yr, xr, er, rmax, z0, z1)
+    return t.rotate((0, 0, 0), (0, 0, 1), 90)
+
+
 def horn_coupler():
+    """Hub on the yaw servo horn: disc + two tooth pairs on the x axis (they straddle the cross disc's x stubs)."""
     c = COUPLER
     z0 = c['z0']; z1 = z0 + c['t']
-    adds = [cyl((0, 0, z0), Z, c['d'] / 2, c['t'])]
-    for a in (45, 225):
-        adds.append(sector_xy(c['dog_r'][0], c['dog_r'][1], a, c['dog_half_deg'], z1 - 0.01, z1 + c['dog_h']))
+    adds = [cyl((0, 0, z0), Z, c['d'] / 2, c['t']), _teeth(c['tooth_x'], c['tooth_y'], c['end_x'], c['rmax'], z1 - 0.01, c['tooth_top'])]
     cuts = [cyl((0, 0, z0 - 1), Z, SERVO['horn_center_d'] / 2, c['t'] + 2)]
     for a in (0, 90, 180, 270):
         x = 6 * math.cos(math.radians(a)); y = 6 * math.sin(math.radians(a))
@@ -146,16 +169,25 @@ def horn_coupler():
     return build(adds, cuts)
 
 
+def yaw_cross():
+    """Floating cross disc of the yaw coupler: x stubs in the hub's tooth pairs, y stubs in the shaft's. Prints flat."""
+    o = YAWO; z0, z1 = o['z']
+    d = cyl((0, 0, z0), Z, o['r'], z1 - z0)
+    for ang in (0, 90):
+        st = box((-o['stub_r'], -o['stub_w'] / 2, z0), (o['stub_r'], o['stub_w'] / 2, z1))
+        d = d.fuse(st.rotate((0, 0, 0), (0, 0, 1), ang))
+    return build([d], [])
+
+
 def yaw_shaft():
     s = SHAFT
     adds = [cyl((0, 0, s['z_bot']), Z, s['body_d'] / 2, s['body_top'] - s['z_bot']),
             cyl((0, 0, s['collar'][0] - 0.01), Z, s['collar_d'] / 2, s['collar'][1] - s['collar'][0] + 0.01),
-            cyl((0, 0, s['collar'][1] - 0.01), Z, B608['d'] / 2 - 0.02, s['top'] - s['collar'][1] + 0.01)]
+            cyl((0, 0, s['collar'][1] - 0.01), Z, B608['d'] / 2 - 0.02, s['top'] - s['collar'][1] + 0.01),
+            _teeth_y(s['tooth_x'], s['tooth_y'], s['end_y'], s['rmax'], s['tooth_z0'], s['z_bot'] + 0.01)]
     cuts = [cyl((0, 0, s['z_bot'] - 1), Z, M3_CLEAR / 2, s['top'] - s['z_bot'] + 2),
             cyl((0, 0, s['z_bot'] - 1), Z, s['recess_d'] / 2, s['nut'][0] - s['z_bot'] + 1),
             hex_xy(M3_NUT_AF, s['nut'][0] - 0.01, s['nut'][1])]
-    for a in (45, 225):
-        cuts.append(sector_xy(s['notch_r'], 11.0, a, 23.0, s['z_bot'] - 1, s['z_bot'] + s['notch_h']))
     zt = rel(TOWER['upper_bearing'][1])
     for sx in (1, -1):
         cuts.append(box((sx * s['d_flat'] / 2 if sx > 0 else -10, -10, zt), (10 if sx > 0 else -s['d_flat'] / 2, 10, s['top'] + 1)))
@@ -601,6 +633,7 @@ PARTS = {
     'base_block': (base_block, 'base', 1),
     'tower_upper': (tower_upper, 'base', 1),
     'horn_coupler': (horn_coupler, 'yaw', 1),
+    'yaw_cross': (yaw_cross, 'yaw', 1),
     'yaw_shaft': (yaw_shaft, 'yaw', 1),
     'bearing_spacer': (bearing_spacer, 'yaw', 1),
     'top_washer': (top_washer, 'yaw', 1),

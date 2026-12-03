@@ -1,17 +1,27 @@
 {
  "upper from pose [0, 0, 0, 0, 0, 0] toward 200": {
-  "last_free_deg": 142,
-  "first_hit_deg": 144,
+  "last_free_deg": 136,
+  "first_hit_deg": 138,
   "hits": [
    [
     "upper_arm_plate_L",
     "shoulder_coupler_L",
-    22.0
+    9.0
+   ],
+   [
+    "upper_arm_plate_L",
+    "shoulder_oldham_L",
+    5.9
    ],
    [
     "upper_arm_plate_R",
     "shoulder_coupler_R",
-    22.0
+    9.0
+   ],
+   [
+    "upper_arm_plate_R",
+    "shoulder_oldham_R",
+    5.9
    ]
   ]
  },

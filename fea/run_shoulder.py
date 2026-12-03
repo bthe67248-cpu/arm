@@ -39,6 +39,10 @@ def region_metrics(S, v, mask_el=None, mask_ip=None, body=None):
     rw = stress_metrics(Sr[mi].astype(float), b.layer_n)
     for k in ('vm', 's_in', 's_n', 'tau_n', 'p1'):
         out[k + '_raw'] = float(rw[k].max()) if mi.any() else float('nan')
+    mf = mi & ~S.near_patch                                  # raw, but away from the rigid patches (elements next to a load / clamp patch excluded)
+    rf = stress_metrics(Sr[mf].astype(float), b.layer_n) if mf.any() else None
+    for k in ('vm', 's_in', 's_n'):
+        out[k + '_far'] = float(rf[k].max()) if rf is not None else float('nan')
     # min (most compressive) across-layer stress, smoothed
     out['s_n_min_sm'] = float(sm['s_n'].min()) if ms.any() else float('nan')
     return out
@@ -65,7 +69,8 @@ def sf_regions(sm, cat):
     ain, an, req = ALLOW[cat]
     return dict(SF_in=round(ain / max(sm['s_in_sm'], 1e-9), 2), SF_n=round(an / max(sm['s_n_sm'], 1e-9), 2),
                 SF=round(min(ain / max(sm['s_in_sm'], 1e-9), an / max(sm['s_n_sm'], 1e-9)), 2),
-                SF_raw=round(min(ain / max(sm['s_in_raw'], 1e-9), an / max(sm['s_n_raw'], 1e-9)), 2), required=req)
+                SF_raw=round(min(ain / max(sm['s_in_raw'], 1e-9), an / max(sm['s_n_raw'], 1e-9)), 2),
+                SF_far=round(min(ain / max(sm['s_in_far'], 1e-9), an / max(sm['s_n_far'], 1e-9)), 2) if sm.get('s_in_far') == sm.get('s_in_far') else None, required=req)
 
 
 # ----------------------------------------------------------------------------- pinion
