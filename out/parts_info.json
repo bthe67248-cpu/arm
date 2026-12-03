@@ -142,7 +142,7 @@
  "pinion_L": {
   "link": "pinion",
   "qty": 1,
-  "print": "STANDING on its inner face (the notched face on the bed), journal up, no supports (print 2: same print as _R)",
+  "print": "STANDING on its inner face (the Oldham pocket face on the bed, the pocket and channel open downward), journal up, no supports (print 2: same print as _R)",
   "bbox_mm": [
    27.9,
    27.9,
@@ -156,7 +156,7 @@
  "pinion_R": {
   "link": "pinion",
   "qty": 1,
-  "print": "STANDING on its inner face (the notched face on the bed), journal up, no supports (same print as _L)",
+  "print": "STANDING on its inner face (the Oldham pocket face on the bed, the pocket and channel open downward), journal up, no supports (same print as _L)",
   "bbox_mm": [
    27.9,
    27.9,
