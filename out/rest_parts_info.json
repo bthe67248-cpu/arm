@@ -1,0 +1,16 @@
+{
+ "timing_rest": {
+  "link": "rest",
+  "qty": 2,
+  "print": "on its side (the flat profile on the bed), no supports; 0.2 mm layers, 3 walls, 30 % infill. Print two. Assembly aid, not part of the arm.",
+  "bbox_mm": [
+   34.3,
+   52.3,
+   9.8
+  ],
+  "solid_cc": 3.33,
+  "est_mass_g_30pct": 3.3,
+  "est_mass_g_50pct": 3.5,
+  "solid_fraction": 0.71
+ }
+}

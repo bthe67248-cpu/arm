@@ -31,6 +31,7 @@ PRINT_R = {
     'forearm_plate_L': R_axis((1, 0, 0), 90), 'forearm_plate_R': R_axis((1, 0, 0), -90),
     'gripper_frame': R_axis((0, 1, 0), -90), 'gripper_cover': np.eye(3),
     'mast_corner': R_axis((1, 0, 0), 135), 'a010_holder': R_axis((1, 0, 0), 135),
+    'timing_rest': R_axis((1, 0, 0), 90),                                              # assembly aid (cad/timing_rest.py), NOT in the arm's totals
     'stand_lever': R_axis((1, 0, 0), 90), 'stand_gauge': R_axis((1, 0, 0), 180),      # servo test stand (cad/test_stand.py); NOT in the arm's mass totals
 }
 
