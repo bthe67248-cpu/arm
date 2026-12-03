@@ -142,7 +142,7 @@ For comparison, the yaw servo stalls at 0.74 N·m (bench-fit motor model), 1.18 
 FEA of the printed parts (`fea/REPORT.md`, `v2_reports/base.md`, `v2_reports/spring.md`):
 - **Base:** with the worst load (4.8 N horizontal, 1.6 N·m about y, 5.3 N down) and the yaw stall of 1.47 N·m, the highest stress is 2.8 MPa in `tower_upper` at the flange root, 3.5× below the 10 MPa sustained limit used. The tool centre moves 0.11 mm at 320 mm reach from base rotation, and 0.03 mm more from the tape. The 5 N side bump at the boom tip moves it 0.1 mm.
 - **Arm links:** the plastics are lightly stressed: the smoothed utilisation is at most 0.26 almost everywhere, and 81–100 % of every part's volume is under 10 % utilisation.
-- **Weakest points (raw peaks at screw patches, not resolved by the model):** wrist bracket at the roll-servo screws under a 10 N side push (smoothed factor 1.5), gripper frame back plate at the horn screws, left finger gear tooth at stall, yaw shaft D flat. These need a real test.
+- **Weakest points (raw peaks at screw patches, not resolved by the model):** wrist bracket at the roll-servo screws under a 10 N side push (smoothed factor 1.5), gripper frame back plate at the horn screws, left finger gear tooth at stall. v3 adds the shoulder pinion (hold SF 1.1), the Oldham disc (hold 1.2) and the turntable beam (hold 1.2), and the yaw shaft at stall (1.56 against 1.5): see `fea/REPORT.md`. These need a real test.
 - **Swing (v2 numbers; v3 below):** the arm swings at 3.2 Hz (side, yaw-dominated) and 3.7 Hz (up and down, shoulder and elbow), stretched out with 50 g. With the v3 2:1 shoulder the up-and-down mode rises from 3.7 to 5.0 Hz (50 g, straight; 6.35 Hz with no payload) and the side mode stays at 3.25 Hz (`fea/modal_v3.py`, `fea/REPORT.md`); the yaw mode is unchanged. Almost all of it is the servo position loop, not the plastic. At the tool centre, 1 N gives 12 mm of servo compliance in z and 14 mm in y, against 0.9 mm and 0.6 mm from all the plastic together. Doubling the servo stiffness raises the first modes by 37 %; doubling the plastic stiffness by 4 %.
 - **Decision: the links are not lightened.** The prototypes (slots in the plates, pockets in the cradles, windows in the roll link, a flange on the wrist bracket, gussets on the turntable) save only 5.6 g in all (0.2 % of the arm, 1 % of the shoulder torque) because the print is mostly walls, and cost 10–55 % more flexibility in the push direction. Not worth it. The link shapes are unchanged from v1.
 
@@ -333,8 +333,8 @@ The spring cannot be shown as a rigid part going in through two slots that face 
 - **Stall torque:** the supplier says 1.18 N·m and the measured motor model 0.74 N·m. The sim uses the rated values as limits.
 - **Foam tape:** the strength numbers are assumed (5 N/cm² pull-off, 10 N/cm² shear). Test a strip with a luggage scale, or use screws or clamps.
 - **Friction:** 0.3 (bare PLA) and 0.6 (mat) are assumed. Push the base sideways with a luggage scale: it should take about 5 N on bare PLA.
-- **Spring:** buy 3–5 near the spec and measure them (`v2_reports/spring.md`, section 7). The real spring's outside diameter must be 15.3 mm or less. The load on the shoulder shafts (12 N radial) is not checked against the servo rating. The spring and pins are not fatigue tested.
-- **Spring fitting:** the hooks are slid in from the front and the guide does not model the stretch. Check that it can be done by hand with the real spring and the real print.
+- **Oldham couplers (v3):** the printed shoulder (pinion + disc + hub) and yaw (hub + cross + shaft flange) couplers are FEA-only; the sliding fit at 0.10 mm clearance, the 1 mm groove-floor fillet that comes within 0.04 mm of the hub tongue edge, and creep of loaded PLA teeth need the fit coupon and a loaded test. Lash at the tool: shoulder about 8 mm with the mesh, yaw about 12.4 mm (`fea/results/lash.json`); the pair trim (2 counts of about 40) does not remove the shoulder lash.
+- **Pinion journal and yaw shaft:** hold SF 1.1 (pinion, smoothed) and stall SF 1.56 (yaw shaft, needs 1.5); the shaft flange ceiling is a bridge on the print (`check_print.py` reports it). Firmware torque limit of 0.7 N m per shoulder servo is not implemented yet (`control/test_pairing.py` warns).
 - **Power-off:** the sim stops at the first touch of the desk; what happens next is not simulated. First tests: a hand under the upper arm.
 - **Base print:** the nut slots, the 608 bores and the 70 mm stands are not test-printed. The 810 g total is an estimate; your slicer will say.
 - **FEA:** linear, bonded, homogenised infill, no screw preload; layer strength across layers is 30–50 % lower, which the 3× margins on the base are meant to cover. Raw peaks at the screw patches are listed under "Structure".
@@ -349,9 +349,9 @@ The spring cannot be shown as a rigid part going in through two slots that face 
 - `BOM.md`: everything to buy and print, with quantities.
 - `v2_reports/`: the reports behind v2 (`base.md`, `fasteners.md`, `servo.md`, `spring.md`, `guide.md`).
 - `cad/`:
-  - `params.py`: every dimension, joint limits, A010 position, `SPRING`, `TAPE_PADS`, `TAPE_T`
+  - `params.py`: every dimension, joint limits, A010 position, shoulder gear and Oldham data (`SH_*`, `COUPLER`, `YAWO`, `SHAFT`), `TAPE_PADS`, `TAPE_T`
   - `parts.py`: the parts
-  - `spring_mount.py`: the spring post and fin
+  - `shoulder.py`, `shoulder_calc.py`: the v3 geared shoulder (pinions, cheeks, Oldham hubs and discs, upper-arm sector plates); `check_shoulder.py`, `check_oldham.py` (shoulder and yaw), `holes_v3.py` (hole list for `check_screws.py`)
   - `lib.py`: screw, nut slot and horn helpers
   - `mass.py`: weights and sources
   - `assembly.py`: joint frames and poses
