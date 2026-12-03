@@ -11,7 +11,7 @@
    {
     "payload_g": 0,
     "shoulder": 0.143,
-    "shoulder_nogear": 0.273,
+    "shoulder_nogear": 0.272,
     "shoulder_joint_Nm": 0.545,
     "elbow": 0.126,
     "wrist": 0.076,
@@ -30,10 +30,10 @@
     "payload_g": 50,
     "shoulder": 0.187,
     "shoulder_nogear": 0.355,
-    "shoulder_joint_Nm": 0.71,
+    "shoulder_joint_Nm": 0.709,
     "elbow": 0.181,
     "wrist": 0.137,
-    "shoulder_pct_rated6V": 64
+    "shoulder_pct_rated6V": 63
    },
    {
     "payload_g": 100,
@@ -90,8 +90,8 @@
    "wrist": {
     "Nm": 0.137,
     "q2_q3_q4_deg": [
-     5,
-     -32,
+     -15,
+     -12,
      30
     ]
    }
@@ -112,7 +112,7 @@
     "max_payload_g_rated6V": 505,
     "max_payload_g_rated6V_trim2": 477,
     "max_payload_g_rated7V4": 664,
-    "max_payload_g_rated7V4_trim2": 635,
+    "max_payload_g_rated7V4_trim2": 636,
     "max_payload_g_half_stall6V": 680,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
@@ -132,7 +132,7 @@
     "max_payload_g_rated6V": 504,
     "max_payload_g_rated6V_trim2": 476,
     "max_payload_g_rated7V4": 663,
-    "max_payload_g_rated7V4_trim2": 634,
+    "max_payload_g_rated7V4_trim2": 635,
     "max_payload_g_half_stall6V": 679,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
@@ -208,11 +208,11 @@
      -49,
      -84
     ],
-    "arm_only_shoulder_Nm": 0.101,
-    "max_payload_g_rated6V": 416,
+    "arm_only_shoulder_Nm": 0.1,
+    "max_payload_g_rated6V": 417,
     "max_payload_g_rated6V_trim2": 390,
     "max_payload_g_rated7V4": 565,
-    "max_payload_g_rated7V4_trim2": 538,
+    "max_payload_g_rated7V4_trim2": 539,
     "max_payload_g_half_stall6V": 580,
     "limiting_joint_rated6V": "j2_shoulder",
     "limiting_joint_rated7V4": "j2_shoulder",
@@ -228,15 +228,15 @@
      -37,
      -84
     ],
-    "arm_only_shoulder_Nm": 0.109,
+    "arm_only_shoulder_Nm": 0.108,
     "max_payload_g_rated6V": 359,
-    "max_payload_g_rated6V_trim2": 335,
+    "max_payload_g_rated6V_trim2": 336,
     "max_payload_g_rated7V4": 493,
     "max_payload_g_rated7V4_trim2": 469,
-    "max_payload_g_half_stall6V": 506,
+    "max_payload_g_half_stall6V": 507,
     "limiting_joint_rated6V": "j2_shoulder",
     "limiting_joint_rated7V4": "j2_shoulder",
-    "max_payload_g_rated6V_nogear": 89
+    "max_payload_g_rated6V_nogear": 90
    },
    {
     "tcp_height_mm": 25,
@@ -252,11 +252,11 @@
     "max_payload_g_rated6V": 312,
     "max_payload_g_rated6V_trim2": 290,
     "max_payload_g_rated7V4": 433,
-    "max_payload_g_rated7V4_trim2": 411,
-    "max_payload_g_half_stall6V": 445,
+    "max_payload_g_rated7V4_trim2": 412,
+    "max_payload_g_half_stall6V": 446,
     "limiting_joint_rated6V": "j2_shoulder",
     "limiting_joint_rated7V4": "j2_shoulder",
-    "max_payload_g_rated6V_nogear": 66
+    "max_payload_g_rated6V_nogear": 67
    },
    {
     "tcp_height_mm": 25,
@@ -293,10 +293,10 @@
     "max_payload_g_rated6V_trim2": 224,
     "max_payload_g_rated7V4": 326,
     "max_payload_g_rated7V4_trim2": 310,
-    "max_payload_g_half_stall6V": 334,
+    "max_payload_g_half_stall6V": 335,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 47
+    "max_payload_g_rated6V_nogear": 48
    },
    {
     "tcp_height_mm": 25,
@@ -381,7 +381,7 @@
     "arm_only_shoulder_Nm": 0.044,
     "max_payload_g_rated6V": 432,
     "max_payload_g_rated6V_trim2": 407,
-    "max_payload_g_rated7V4": 573,
+    "max_payload_g_rated7V4": 574,
     "max_payload_g_rated7V4_trim2": 548,
     "max_payload_g_half_stall6V": 588,
     "limiting_joint_rated6V": "j3_elbow",
@@ -400,13 +400,13 @@
     ],
     "arm_only_shoulder_Nm": 0.058,
     "max_payload_g_rated6V": 431,
-    "max_payload_g_rated6V_trim2": 405,
+    "max_payload_g_rated6V_trim2": 406,
     "max_payload_g_rated7V4": 572,
     "max_payload_g_rated7V4_trim2": 547,
     "max_payload_g_half_stall6V": 586,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 311
+    "max_payload_g_rated6V_nogear": 312
    },
    {
     "tcp_height_mm": 60,
@@ -441,7 +441,7 @@
     "arm_only_shoulder_Nm": 0.08,
     "max_payload_g_rated6V": 380,
     "max_payload_g_rated6V_trim2": 357,
-    "max_payload_g_rated7V4": 506,
+    "max_payload_g_rated7V4": 507,
     "max_payload_g_rated7V4_trim2": 484,
     "max_payload_g_half_stall6V": 519,
     "limiting_joint_rated6V": "j3_elbow",
@@ -466,7 +466,7 @@
     "max_payload_g_half_stall6V": 468,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 142
+    "max_payload_g_rated6V_nogear": 143
    },
    {
     "tcp_height_mm": 60,
@@ -629,18 +629,18 @@
   "straight_level_per_servo_Nm": [
    {
     "payload_g": 0,
-    "shoulder": 0.139,
-    "shoulder_nogear": 0.265,
-    "shoulder_joint_Nm": 0.53,
-    "elbow": 0.122,
+    "shoulder": 0.14,
+    "shoulder_nogear": 0.266,
+    "shoulder_joint_Nm": 0.532,
+    "elbow": 0.123,
     "wrist": 0.074,
-    "shoulder_pct_rated6V": 47
+    "shoulder_pct_rated6V": 48
    },
    {
     "payload_g": 25,
-    "shoulder": 0.161,
-    "shoulder_nogear": 0.306,
-    "shoulder_joint_Nm": 0.612,
+    "shoulder": 0.162,
+    "shoulder_nogear": 0.307,
+    "shoulder_joint_Nm": 0.614,
     "elbow": 0.15,
     "wrist": 0.104,
     "shoulder_pct_rated6V": 55
@@ -648,8 +648,8 @@
    {
     "payload_g": 50,
     "shoulder": 0.183,
-    "shoulder_nogear": 0.347,
-    "shoulder_joint_Nm": 0.694,
+    "shoulder_nogear": 0.348,
+    "shoulder_joint_Nm": 0.696,
     "elbow": 0.178,
     "wrist": 0.135,
     "shoulder_pct_rated6V": 62
@@ -657,8 +657,8 @@
    {
     "payload_g": 100,
     "shoulder": 0.226,
-    "shoulder_nogear": 0.429,
-    "shoulder_joint_Nm": 0.858,
+    "shoulder_nogear": 0.43,
+    "shoulder_joint_Nm": 0.86,
     "elbow": 0.233,
     "wrist": 0.196,
     "shoulder_pct_rated6V": 77
@@ -681,11 +681,11 @@
   },
   "straight_level_max_payload_g_nogear": {
    "rated_6V": [
-    18,
+    17,
     "j2_shoulder"
    ],
    "rated_7V4": [
-    60,
+    59,
     "j2_shoulder"
    ]
   },
@@ -709,13 +709,13 @@
    "wrist": {
     "Nm": 0.135,
     "q2_q3_q4_deg": [
-     5,
+     -10,
      -32,
-     30
+     45
     ]
    }
   },
-  "whole_range_worst_50g_shoulder_nogear_Nm": 0.347,
+  "whole_range_worst_50g_shoulder_nogear_Nm": 0.348,
   "table_picking": [
    {
     "tcp_height_mm": 25,
@@ -728,14 +728,14 @@
      -63
     ],
     "arm_only_shoulder_Nm": 0.032,
-    "max_payload_g_rated6V": 510,
+    "max_payload_g_rated6V": 509,
     "max_payload_g_rated6V_trim2": 481,
     "max_payload_g_rated7V4": 668,
-    "max_payload_g_rated7V4_trim2": 640,
+    "max_payload_g_rated7V4_trim2": 639,
     "max_payload_g_half_stall6V": 684,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 510
+    "max_payload_g_rated6V_nogear": 509
    },
    {
     "tcp_height_mm": 25,
@@ -748,14 +748,14 @@
      -63
     ],
     "arm_only_shoulder_Nm": 0.046,
-    "max_payload_g_rated6V": 509,
-    "max_payload_g_rated6V_trim2": 481,
+    "max_payload_g_rated6V": 508,
+    "max_payload_g_rated6V_trim2": 480,
     "max_payload_g_rated7V4": 667,
-    "max_payload_g_rated7V4_trim2": 639,
+    "max_payload_g_rated7V4_trim2": 638,
     "max_payload_g_half_stall6V": 683,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 423
+    "max_payload_g_rated6V_nogear": 422
    },
    {
     "tcp_height_mm": 25,
@@ -768,14 +768,14 @@
      -65
     ],
     "arm_only_shoulder_Nm": 0.059,
-    "max_payload_g_rated6V": 496,
+    "max_payload_g_rated6V": 495,
     "max_payload_g_rated6V_trim2": 468,
     "max_payload_g_rated7V4": 651,
-    "max_payload_g_rated7V4_trim2": 624,
-    "max_payload_g_half_stall6V": 667,
+    "max_payload_g_rated7V4_trim2": 623,
+    "max_payload_g_half_stall6V": 666,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 310
+    "max_payload_g_rated6V_nogear": 309
    },
    {
     "tcp_height_mm": 25,
@@ -790,12 +790,12 @@
     "arm_only_shoulder_Nm": 0.072,
     "max_payload_g_rated6V": 476,
     "max_payload_g_rated6V_trim2": 449,
-    "max_payload_g_rated7V4": 627,
+    "max_payload_g_rated7V4": 626,
     "max_payload_g_rated7V4_trim2": 600,
     "max_payload_g_half_stall6V": 642,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 230
+    "max_payload_g_rated6V_nogear": 229
    },
    {
     "tcp_height_mm": 25,
@@ -808,14 +808,14 @@
      -75
     ],
     "arm_only_shoulder_Nm": 0.085,
-    "max_payload_g_rated6V": 455,
-    "max_payload_g_rated6V_trim2": 429,
+    "max_payload_g_rated6V": 454,
+    "max_payload_g_rated6V_trim2": 428,
     "max_payload_g_rated7V4": 600,
     "max_payload_g_rated7V4_trim2": 574,
     "max_payload_g_half_stall6V": 615,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 170
+    "max_payload_g_rated6V_nogear": 169
    },
    {
     "tcp_height_mm": 25,
@@ -829,13 +829,13 @@
     ],
     "arm_only_shoulder_Nm": 0.098,
     "max_payload_g_rated6V": 422,
-    "max_payload_g_rated6V_trim2": 396,
-    "max_payload_g_rated7V4": 571,
-    "max_payload_g_rated7V4_trim2": 545,
-    "max_payload_g_half_stall6V": 586,
+    "max_payload_g_rated6V_trim2": 395,
+    "max_payload_g_rated7V4": 570,
+    "max_payload_g_rated7V4_trim2": 544,
+    "max_payload_g_half_stall6V": 585,
     "limiting_joint_rated6V": "j2_shoulder",
     "limiting_joint_rated7V4": "j2_shoulder",
-    "max_payload_g_rated6V_nogear": 123
+    "max_payload_g_rated6V_nogear": 122
    },
    {
     "tcp_height_mm": 25,
@@ -847,11 +847,11 @@
      -37,
      -84
     ],
-    "arm_only_shoulder_Nm": 0.105,
-    "max_payload_g_rated6V": 365,
+    "arm_only_shoulder_Nm": 0.106,
+    "max_payload_g_rated6V": 364,
     "max_payload_g_rated6V_trim2": 341,
-    "max_payload_g_rated7V4": 499,
-    "max_payload_g_rated7V4_trim2": 475,
+    "max_payload_g_rated7V4": 498,
+    "max_payload_g_rated7V4_trim2": 474,
     "max_payload_g_half_stall6V": 512,
     "limiting_joint_rated6V": "j2_shoulder",
     "limiting_joint_rated7V4": "j2_shoulder",
@@ -869,8 +869,8 @@
     ],
     "arm_only_shoulder_Nm": 0.114,
     "max_payload_g_rated6V": 317,
-    "max_payload_g_rated6V_trim2": 296,
-    "max_payload_g_rated7V4": 439,
+    "max_payload_g_rated6V_trim2": 295,
+    "max_payload_g_rated7V4": 438,
     "max_payload_g_rated7V4_trim2": 417,
     "max_payload_g_half_stall6V": 451,
     "limiting_joint_rated6V": "j2_shoulder",
@@ -887,12 +887,12 @@
      -25,
      -73
     ],
-    "arm_only_shoulder_Nm": 0.116,
-    "max_payload_g_rated6V": 285,
+    "arm_only_shoulder_Nm": 0.117,
+    "max_payload_g_rated6V": 284,
     "max_payload_g_rated6V_trim2": 267,
-    "max_payload_g_rated7V4": 384,
+    "max_payload_g_rated7V4": 383,
     "max_payload_g_rated7V4_trim2": 366,
-    "max_payload_g_half_stall6V": 394,
+    "max_payload_g_half_stall6V": 393,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
     "max_payload_g_rated6V_nogear": 62
@@ -907,15 +907,15 @@
      -30,
      -58
     ],
-    "arm_only_shoulder_Nm": 0.119,
-    "max_payload_g_rated6V": 243,
+    "arm_only_shoulder_Nm": 0.12,
+    "max_payload_g_rated6V": 242,
     "max_payload_g_rated6V_trim2": 227,
     "max_payload_g_rated7V4": 329,
-    "max_payload_g_rated7V4_trim2": 314,
+    "max_payload_g_rated7V4_trim2": 313,
     "max_payload_g_half_stall6V": 338,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 53
+    "max_payload_g_rated6V_nogear": 52
    },
    {
     "tcp_height_mm": 25,
@@ -930,9 +930,9 @@
     "arm_only_shoulder_Nm": 0.124,
     "max_payload_g_rated6V": 213,
     "max_payload_g_rated6V_trim2": 199,
-    "max_payload_g_rated7V4": 292,
-    "max_payload_g_rated7V4_trim2": 278,
-    "max_payload_g_half_stall6V": 300,
+    "max_payload_g_rated7V4": 291,
+    "max_payload_g_rated7V4_trim2": 277,
+    "max_payload_g_half_stall6V": 299,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
     "max_payload_g_rated6V_nogear": 42
@@ -948,7 +948,7 @@
      -32
     ],
     "arm_only_shoulder_Nm": 0.13,
-    "max_payload_g_rated6V": 192,
+    "max_payload_g_rated6V": 191,
     "max_payload_g_rated6V_trim2": 179,
     "max_payload_g_rated7V4": 264,
     "max_payload_g_rated7V4_trim2": 251,
@@ -967,15 +967,15 @@
      -20,
      -12
     ],
-    "arm_only_shoulder_Nm": 0.135,
-    "max_payload_g_rated6V": 173,
+    "arm_only_shoulder_Nm": 0.136,
+    "max_payload_g_rated6V": 172,
     "max_payload_g_rated6V_trim2": 161,
-    "max_payload_g_rated7V4": 240,
-    "max_payload_g_rated7V4_trim2": 228,
+    "max_payload_g_rated7V4": 239,
+    "max_payload_g_rated7V4_trim2": 227,
     "max_payload_g_half_stall6V": 246,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 24
+    "max_payload_g_rated6V_nogear": 23
    },
    {
     "tcp_height_mm": 25,
@@ -1000,8 +1000,8 @@
     "arm_only_shoulder_Nm": 0.043,
     "max_payload_g_rated6V": 436,
     "max_payload_g_rated6V_trim2": 411,
-    "max_payload_g_rated7V4": 578,
-    "max_payload_g_rated7V4_trim2": 553,
+    "max_payload_g_rated7V4": 577,
+    "max_payload_g_rated7V4_trim2": 552,
     "max_payload_g_half_stall6V": 592,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
@@ -1019,10 +1019,10 @@
     ],
     "arm_only_shoulder_Nm": 0.057,
     "max_payload_g_rated6V": 435,
-    "max_payload_g_rated6V_trim2": 410,
+    "max_payload_g_rated6V_trim2": 409,
     "max_payload_g_rated7V4": 576,
     "max_payload_g_rated7V4_trim2": 551,
-    "max_payload_g_half_stall6V": 591,
+    "max_payload_g_half_stall6V": 590,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
     "max_payload_g_rated6V_nogear": 316
@@ -1038,14 +1038,14 @@
      -88
     ],
     "arm_only_shoulder_Nm": 0.07,
-    "max_payload_g_rated6V": 433,
-    "max_payload_g_rated6V_trim2": 408,
-    "max_payload_g_rated7V4": 574,
-    "max_payload_g_rated7V4_trim2": 549,
-    "max_payload_g_half_stall6V": 588,
+    "max_payload_g_rated6V": 432,
+    "max_payload_g_rated6V_trim2": 407,
+    "max_payload_g_rated7V4": 573,
+    "max_payload_g_rated7V4_trim2": 548,
+    "max_payload_g_half_stall6V": 587,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 234
+    "max_payload_g_rated6V_nogear": 233
    },
    {
     "tcp_height_mm": 60,
@@ -1058,11 +1058,11 @@
      -85
     ],
     "arm_only_shoulder_Nm": 0.078,
-    "max_payload_g_rated6V": 384,
+    "max_payload_g_rated6V": 383,
     "max_payload_g_rated6V_trim2": 361,
-    "max_payload_g_rated7V4": 511,
+    "max_payload_g_rated7V4": 510,
     "max_payload_g_rated7V4_trim2": 488,
-    "max_payload_g_half_stall6V": 524,
+    "max_payload_g_half_stall6V": 523,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
     "max_payload_g_rated6V_nogear": 185
@@ -1078,14 +1078,14 @@
      -82
     ],
     "arm_only_shoulder_Nm": 0.086,
-    "max_payload_g_rated6V": 345,
+    "max_payload_g_rated6V": 344,
     "max_payload_g_rated6V_trim2": 324,
     "max_payload_g_rated7V4": 460,
-    "max_payload_g_rated7V4_trim2": 440,
+    "max_payload_g_rated7V4_trim2": 439,
     "max_payload_g_half_stall6V": 472,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 148
+    "max_payload_g_rated6V_nogear": 147
    },
    {
     "tcp_height_mm": 60,
@@ -1097,15 +1097,15 @@
      -47,
      -79
     ],
-    "arm_only_shoulder_Nm": 0.094,
-    "max_payload_g_rated6V": 313,
-    "max_payload_g_rated6V_trim2": 294,
+    "arm_only_shoulder_Nm": 0.095,
+    "max_payload_g_rated6V": 312,
+    "max_payload_g_rated6V_trim2": 293,
     "max_payload_g_rated7V4": 419,
     "max_payload_g_rated7V4_trim2": 400,
     "max_payload_g_half_stall6V": 430,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 117
+    "max_payload_g_rated6V_nogear": 116
    },
    {
     "tcp_height_mm": 60,
@@ -1118,14 +1118,14 @@
      -78
     ],
     "arm_only_shoulder_Nm": 0.103,
-    "max_payload_g_rated6V": 288,
-    "max_payload_g_rated6V_trim2": 270,
-    "max_payload_g_rated7V4": 387,
+    "max_payload_g_rated6V": 287,
+    "max_payload_g_rated6V_trim2": 269,
+    "max_payload_g_rated7V4": 386,
     "max_payload_g_rated7V4_trim2": 369,
-    "max_payload_g_half_stall6V": 397,
+    "max_payload_g_half_stall6V": 396,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 92
+    "max_payload_g_rated6V_nogear": 91
    },
    {
     "tcp_height_mm": 60,
@@ -1137,15 +1137,15 @@
      -22,
      -79
     ],
-    "arm_only_shoulder_Nm": 0.111,
-    "max_payload_g_rated6V": 270,
+    "arm_only_shoulder_Nm": 0.112,
+    "max_payload_g_rated6V": 269,
     "max_payload_g_rated6V_trim2": 253,
-    "max_payload_g_rated7V4": 364,
-    "max_payload_g_rated7V4_trim2": 347,
+    "max_payload_g_rated7V4": 363,
+    "max_payload_g_rated7V4_trim2": 346,
     "max_payload_g_half_stall6V": 373,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 70
+    "max_payload_g_rated6V_nogear": 69
    },
    {
     "tcp_height_mm": 60,
@@ -1159,8 +1159,8 @@
     ],
     "arm_only_shoulder_Nm": 0.115,
     "max_payload_g_rated6V": 227,
-    "max_payload_g_rated6V_trim2": 213,
-    "max_payload_g_rated7V4": 310,
+    "max_payload_g_rated6V_trim2": 212,
+    "max_payload_g_rated7V4": 309,
     "max_payload_g_rated7V4_trim2": 295,
     "max_payload_g_half_stall6V": 318,
     "limiting_joint_rated6V": "j3_elbow",
@@ -1179,9 +1179,9 @@
     ],
     "arm_only_shoulder_Nm": 0.12,
     "max_payload_g_rated6V": 200,
-    "max_payload_g_rated6V_trim2": 187,
-    "max_payload_g_rated7V4": 275,
-    "max_payload_g_rated7V4_trim2": 262,
+    "max_payload_g_rated6V_trim2": 186,
+    "max_payload_g_rated7V4": 274,
+    "max_payload_g_rated7V4_trim2": 261,
     "max_payload_g_half_stall6V": 282,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
@@ -1197,15 +1197,15 @@
      -30,
      -32
     ],
-    "arm_only_shoulder_Nm": 0.126,
+    "arm_only_shoulder_Nm": 0.127,
     "max_payload_g_rated6V": 182,
-    "max_payload_g_rated6V_trim2": 170,
+    "max_payload_g_rated6V_trim2": 169,
     "max_payload_g_rated7V4": 251,
     "max_payload_g_rated7V4_trim2": 239,
-    "max_payload_g_half_stall6V": 259,
+    "max_payload_g_half_stall6V": 258,
     "limiting_joint_rated6V": "j3_elbow",
     "limiting_joint_rated7V4": "j3_elbow",
-    "max_payload_g_rated6V_nogear": 37
+    "max_payload_g_rated6V_nogear": 36
    },
    {
     "tcp_height_mm": 60,
@@ -1218,9 +1218,9 @@
      -25
     ],
     "arm_only_shoulder_Nm": 0.135,
-    "max_payload_g_rated6V": 169,
+    "max_payload_g_rated6V": 168,
     "max_payload_g_rated6V_trim2": 157,
-    "max_payload_g_rated7V4": 235,
+    "max_payload_g_rated7V4": 234,
     "max_payload_g_rated7V4_trim2": 223,
     "max_payload_g_half_stall6V": 241,
     "limiting_joint_rated6V": "j3_elbow",

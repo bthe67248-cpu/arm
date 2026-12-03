@@ -75,10 +75,14 @@ TOWER = dict(
     lower_bearing=(42.0, 49.0), lip=(49.0, 53.0), upper_bearing=(53.0, 60.0),
 )
 YAW_SERVO_MID = rel(TOWER['floor_t'] + HALF_T)       # 21.0 abs
-COUPLER = dict(z0=rel(29.5), t=4.0, d=19.0, dog_h=4.0, dog_r=(6.8, 9.4), dog_half_deg=22.0)
-SHAFT = dict(z_bot=rel(34.0), body_top=rel(40.0), body_d=19.0, notch_h=4.5, notch_r=6.4,
-             notch_half_deg=25.0, collar=(rel(40.0), rel(42.0)), collar_d=11.5,
-             top=rel(64.0), d_flat=6.6, nut=(rel(38.5), rel(40.9)), recess_d=7.0)   # nut: the M3x30 bolt ends 1.5 mm past it
+# Yaw drive coupler: an in-plane Oldham (one layer). Horn hub (two tooth pairs on the x axis) -> floating cross disc (four stubs) -> shaft flange (two tooth pairs on the y axis).
+# The x stubs slide in the hub's pairs (free along x, held along y), the y stubs slide in the shaft's pairs (free along y, held along x): the disc takes any axis offset of +-stroke
+# and always bears on BOTH teeth of the loaded side (a couple), so no single tooth can carry the stall torque (the v2 two-dog coupler did, in 79 % of builds).
+COUPLER = dict(z0=rel(29.5), t=4.0, d=27.4, tooth_top=rel(36.7), tooth_x=(8.6, 12.2), tooth_y=(2.8, 7.7), end_x=(12.2, 14.0), rmax=13.7)   # hub teeth + closed end walls (U pockets)
+YAWO = dict(z=(rel(33.7), rel(36.6)), r=7.6, stub_w=5.4, stub_r=11.0, clear=0.10, stroke=0.6, fil=1.0, cham=0.4, cup_r=14.8)
+SHAFT = dict(z_bot=rel(36.95), tooth_z0=rel(33.7), body_top=rel(40.0), body_d=27.6, tooth_x=(2.8, 7.7), tooth_y=(8.6, 12.2), end_y=(12.2, 14.0), rmax=13.7,
+             collar=(rel(40.0), rel(42.0)), collar_d=11.5,
+             top=rel(64.0), d_flat=6.6, nut=(rel(38.5), rel(40.9)), recess_d=7.0)   # nut: the M3x30 bolt ends 1.5 mm past it; the recess is its way in from below
 SPACER_608 = dict(od=11.5, id=8.2, L=4.0)   # same as the 4 mm lip, so the bolt clamps the inner races without preload
 TURNTABLE = dict(ring=(rel(60.0), rel(61.0)), plate=(rel(61.0), rel(67.0)),
                  x=(-29.0, 14.0), half_w=29.0, socket_top=rel(64.5))
@@ -203,7 +207,7 @@ PLA_DENSITY = 1.24e-3   # g/mm^3
 # ---------------- shoulder 2:1 spur reduction (v3, second layout: one pinion per servo, outboard, gear sectors in the upper-arm plates) ----------------
 # Frames: yaw-link frame (x forward, y left, z up, yaw axis at 0); |y| means "each side, mirrored".
 # Each shoulder servo (centres y = +-PAIR_C, horns OUTWARD, as in v2, but the cases turned to extend FORWARD from the horn axis) drives its OWN pinion:
-#   horn -> Oldham hub and disc (|y| 29.5..38.5) -> pinion (one print, notches in its inner face, teeth |y| 35..47, journal through two 608 in the outer cheek).
+#   horn -> Oldham coupling (hub, floating disc; |y| 29.5..41.7, see SH_OLD) -> pinion (one print, pocket and channel in its inner face, teeth |y| 35..47, journal through two 608 in the outer cheek).
 # The upper-arm plate carries a 32T gear sector in the same print (teeth at |y| 35..47, directly above the pinion's) and turns on one 608 at the end of a
 # fixed pin that stands on the cheek. The torque path is tooth -> plate: no keyed or pressed joint anywhere.
 # Servo angle = -SH_RATIO * (q2 - SH_Q2_TIMING) + SH_SERVO_MID (the pinion turns the opposite way to the arm; both servos the same way, mirrored sign as for any pair).
@@ -227,9 +231,9 @@ SH_PINION_TIP = SH_CENTER_DIST - (SH_GEAR['m'] * SH_GEAR['z_gear'] / 2 - 1.25 * 
 SH_Q2_TIMING = 42.5                               # deg: the pose at which the marked pinion tooth meets the marked gear gap (middle of -15..100)
 SH_SERVO_MID = 2048                               # servo count at that pose (nominal; the real zero is read once, see v3_reports/shoulder.md)
 SH_GEAR_ARC = (58.75, 216.25)                     # upper-arm gear: teeth span these angles in the upper-arm frame (from +x toward +z); mesh angle = 180 - q2
-# y layout, |y| (mm), the same on both sides.  Stack from the servo outward: case face 26.5 / wall 26.5..29.0 / horn 26.5..29.5 / Oldham hub 29.5..33.0 (tongues to 35.5), disc 33.1..38.5
-# / arm plate 29.5..33.5 / sector web ..35 / gear + pinion teeth 35..47 / 2 mm gap / cheek 49..65
-SH_Y = dict(cpl_in=29.5, cpl_t=3.5,              # Oldham hub on the horn (29.5..33.0), its tongue segments to 35.5
+# y layout, |y| (mm), the same on both sides.  Stack from the servo outward: case face 26.5 / wall 26.5..29.0 / horn 26.5..29.5 / Oldham hub 29.5..32.5 + tongues ..34.8
+# (disc 32.6..38.8 around them, pinion pocket floor 39.2, channel floor 41.7) / arm plate 29.5..33.5 / sector web ..35 / gear + pinion teeth 35..47 / 2 mm gap / cheek 49..65
+SH_Y = dict(cpl_in=29.5, cpl_t=3.0,              # Oldham hub on the horn (29.5..33.0), its tongue segments to 35.5
             plate_in=29.5, plate_out=33.5,       # arm plate (= YOKE_IN / YOKE_OUT)
             web_out=35.0,                        # gear sector web top = bottom of the teeth layers (pinion inner face, 2.0 above the hub)
             face=12.0,                           # tooth face width (pinion and gear), 35..47
@@ -242,15 +246,19 @@ SH_Y = dict(cpl_in=29.5, cpl_t=3.5,              # Oldham hub on the horn (29.5.
             pl_floor=39.6, pl_recess=38.1)       # arm plate bearing pocket floor, recess under the inner race
 # Oldham coupling between each shoulder servo horn and its pinion (replaces the v3 first-pass 4-dog coupler, whose torque went through one or two dogs under
 # the printed-part axis offset; see fea/REPORT.md).  Three printed pieces, torque on two PAIRS of opposite faces, so an axis offset of any size and direction
-# only slides the middle disc and puts no radial load on the servo shaft:
-#   hub (on the horn, 2 x M2x6)  : two tongue segments on the x axis of the 'pinion' frame, radial 4.2..8.0, 5.4 wide, 2.5 high (hub y 29.5..33.0)
-#   middle disc (loose)          : r 9.2, y 33.1..38.5, groove across its horn-side face (the hub tongue, 2.65 deep), two tongue segments on the z axis on its pinion-side face; prints ON ITS RIM
-#   pinion                       : stadium pocket r 9.4, 0.9 stroke along z (floor y 38.9) for the disc body, channel across the pocket floor (down to y 41.6) for the disc's tongue; M3 nut below the channel
-# The tongue segments leave the centre free (M3x30 tip at |y| 33.1, horn screw head).  Fit clearance 0.10 per side (groove = tongue + 0.20).
-SH_OLD = dict(tongue_w=5.4, clear=0.10, tongue_h=2.5, r_in=4.2, r_out=8.0,
-              hub_r=10.0, hub_screws=((0.0, 6.0), (0.0, -6.0)),        # (x, z) of the two M2x6 (12 mm PCD, 90 deg off the hub tongue: the 45 deg holes would hit it)
-              disc_r=9.2, disc_y=(33.1, 38.5), groove_depth=2.65, hole_d=4.0,
-              pocket_r=9.4, stroke=0.9, pocket_floor=38.9, chan_floor=41.6, chan_half_len=9.0,
+# only slides the middle disc and puts no radial load on the servo shaft (misalign.py: at most 32 N friction at hold, 87 N at stall):
+#   hub (on the horn, 2 x M2x6)  : disc r 12 (y 29.5..32.5) with two tongue segments on the x axis of the 'pinion' frame, radial 4.2..10.0, 5.4 wide, 2.3 high (to y 34.8)
+#   middle disc (loose)          : body r 9.2, y 32.6..38.8, with a 1.8 thick flange r 12.4 on its horn side (the hub's tongue contact reaches r 10, so the disc's groove walls are
+#                                  that long); groove across the horn-side face (hub tongue, 2.45 deep, 1.0 fillet in the floor), two tongue segments on the z axis on the pinion-side face;
+#                                  5.0 hole for the M3x30 shank (0.9 stroke needs it); prints ON ITS RIM
+#   pinion                       : stadium pocket r 9.4, 0.9 stroke along z (floor y 39.2) for the disc body, channel across the pocket floor (down to y 41.7) for the disc's tongue;
+#                                  M3 nut below the channel, reached through a round 3.5 access hole in the channel
+# Two stages in series (hub tongue sliding in the disc groove, disc tongue sliding in the pinion channel): the hub stage takes the offset along x, the pin stage along z (stroke 0.9).
+# The tongue segments leave the centre free (M3x30 tip at |y| 33.1, horn screw head).  Fit clearance 0.10 per side (groove = tongue + 0.20); added lash 1.41 deg at the joint (8.2 mm at the tool).
+SH_OLD = dict(tongue_w=5.4, clear=0.10, tongue_h=2.3, r_in=4.2, r_out=8.0,   # r_out: pinion-stage tongue outer radius (the hub stage uses hub_rout)
+              hub_r=12.0, hub_rout=10.0, hub_screws=((0.0, 6.0), (0.0, -6.0)),        # (x, z) of the two M2x6 (12 mm PCD, 90 deg off the hub tongue: the 45 deg holes would hit it)
+              disc_r=9.2, flange_r=12.4, flange_t=1.8, gfil=1.0, disc_y=(32.6, 38.8), groove_depth=2.45, hole_d=5.0, nut_access_r=3.5,
+              pocket_r=9.4, stroke=0.9, pocket_floor=39.2, chan_floor=41.7, chan_half_len=9.0,
               contact_len=1.5, fil=0.5, cham=0.6, tip=0.4)   # FEA: tongue contact patch length, outer end of each segment (the bound for corner contact; see fea/REPORT.md)   # stroke: axis offset the coupling accepts (misalign.py worst 0.9)
 SH_SCREW = dict(len=30.0, head_h=3.0, head_d=5.5,        # one steel M3x30 socket-head screw along each pinion axis (clamps the printed layers of the journal in compression)
                 nut_af=5.8, nut_t=2.8,                    # hex pocket for the M3 nut in the pinion's inner face (|y| 35 .. 37.8), nut seats on its ceiling

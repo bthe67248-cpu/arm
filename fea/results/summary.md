@@ -9,14 +9,6 @@ SF cells: raw / far-from-clamps / smoothed (governing body at the smoothed value
 | finger_L | 9.09 / 9.09 / 17.5 (finger L) | 12.12 / 12.12 / 23.4 (finger L) | 0.61 / 0.61 / 5.0 (finger L) | 1.49 / 1.49 / 3.1 (finger L) |
 | finger_R | 2.33 / 4.24 / 18.0 (finger R) | 3.11 / 5.65 / 24.1 (finger R) | 1.20 / 1.49 / 5.2 (finger R) | 0.70 / 0.88 / 3.0 (finger R) |
 | tower_upper | 2.51 / 3.60 / 9.1 (tower upper) | 3.43 / 8.13 / 20.1 (tower upper) | 2.04 / 2.68 / 6.8 (tower upper) | 3.49 / 6.77 / 17.0 (tower upper) |
-| horn_coupler_p | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 1.80 / 3.53 / 14.7 (horn coupler) | 0.98 / 1.92 / 8.0 (horn coupler) | 0.44 / 0.85 / 3.6 (horn coupler) |
-| horn_coupler_n | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 1.92 / 3.48 / 14.9 (horn coupler) | 1.05 / 1.89 / 8.1 (horn coupler) | 0.47 / 0.84 / 3.6 (horn coupler) |
-| yaw_shaft_p | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 1.42 / 1.49 / 7.2 (yaw shaft) | 0.77 / 0.81 / 3.9 (yaw shaft) | 0.34 / 0.36 / 1.7 (yaw shaft) |
-| yaw_shaft_n | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 1.35 / 1.35 / 7.9 (yaw shaft) | 0.73 / 0.73 / 4.3 (yaw shaft) | 0.33 / 0.33 / 1.9 (yaw shaft) |
-| horn_coupler_p1 | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 0.26 / 1.03 / 4.8 (horn coupler) | 0.14 / 0.56 / 2.6 (horn coupler) | 0.06 / 0.25 / 1.1 (horn coupler) |
-| horn_coupler_n1 | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 0.24 / 1.49 / 5.0 (horn coupler) | 0.13 / 0.81 / 2.7 (horn coupler) | 0.06 / 0.36 / 1.2 (horn coupler) |
-| yaw_shaft_p1 | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 0.26 / 0.30 / 2.5 (yaw shaft) | 0.14 / 0.16 / 1.4 (yaw shaft) | 0.06 / 0.07 / 0.6 (yaw shaft) |
-| yaw_shaft_n1 | 1000000000.00 / 1000000000.00 / 1000000000.0 (None) | 0.22 / 0.22 / 2.5 (yaw shaft) | 0.12 / 0.12 / 1.4 (yaw shaft) | 0.05 / 0.05 / 0.6 (yaw shaft) |
 
 | body | cat | case | vM raw | vM sm | p1 sm (in-plane) | s_n sm (across layers) | tau_n sm |
 |---|---|---|---|---|---|---|---|
@@ -76,27 +68,3 @@ SF cells: raw / far-from-clamps / smoothed (governing body at the smoothed value
 | tower_upper | b | dynamic_peak | 3.6 | 0.9 | 0.9 | 0.4 | 0.5 |
 | tower_upper | c | shoulder_stall_arm_blocked_at_tip_+ | 16.6 | 4.9 | 5.9 | 2.9 | 1.8 |
 | tower_upper | d | push_10N_with_static | 4.2 | 1.0 | 1.1 | 0.5 | 0.6 |
-| horn_coupler | b | dynamic_peak | 27.5 | 1.7 | 1.4 | 0.3 | 0.7 |
-| horn_coupler | c | yaw_stall_+ | 113.7 | 6.9 | 5.8 | 1.4 | 2.8 |
-| horn_coupler | d | push_10N_with_static | 113.7 | 6.9 | 5.8 | 1.4 | 2.8 |
-| horn_coupler | b | dynamic_peak | 21.9 | 1.6 | 1.4 | 0.4 | 0.7 |
-| horn_coupler | c | yaw_stall_- | 90.5 | 6.7 | 5.8 | 1.5 | 2.8 |
-| horn_coupler | d | push_10N_with_static | 90.5 | 6.7 | 5.8 | 1.5 | 2.8 |
-| yaw_shaft | b | dynamic_peak | 19.6 | 6.1 | 4.0 | 0.3 | 3.5 |
-| yaw_shaft | c | yaw_stall_+ | 81.0 | 25.1 | 16.3 | 1.1 | 14.4 |
-| yaw_shaft | d | push_10N_with_static | 81.0 | 25.1 | 16.3 | 1.1 | 14.4 |
-| yaw_shaft | b | dynamic_peak | 20.6 | 6.1 | 4.0 | 0.2 | 3.5 |
-| yaw_shaft | c | yaw_stall_- | 85.1 | 25.2 | 16.7 | 0.9 | 14.4 |
-| yaw_shaft | d | push_10N_with_static | 85.1 | 25.2 | 16.7 | 0.9 | 14.4 |
-| horn_coupler | b | dynamic_peak | 54.8 | 5.1 | 4.4 | 1.9 | 2.1 |
-| horn_coupler | c | yaw_stall_+ | 226.3 | 21.2 | 18.2 | 7.7 | 8.5 |
-| horn_coupler | d | push_10N_with_static | 226.3 | 21.2 | 18.2 | 7.7 | 8.5 |
-| horn_coupler | b | dynamic_peak | 42.7 | 5.1 | 4.2 | 1.8 | 2.1 |
-| horn_coupler | c | yaw_stall_- | 176.5 | 20.9 | 17.4 | 7.3 | 8.6 |
-| horn_coupler | d | push_10N_with_static | 176.5 | 20.9 | 17.4 | 7.3 | 8.6 |
-| yaw_shaft | b | dynamic_peak | 118.6 | 8.1 | 6.0 | 3.5 | 4.6 |
-| yaw_shaft | c | yaw_stall_+ | 490.4 | 33.3 | 24.9 | 14.7 | 19.2 |
-| yaw_shaft | d | push_10N_with_static | 490.4 | 33.3 | 24.9 | 14.7 | 19.2 |
-| yaw_shaft | b | dynamic_peak | 85.0 | 8.0 | 5.9 | 3.6 | 4.6 |
-| yaw_shaft | c | yaw_stall_- | 351.4 | 32.9 | 24.5 | 14.8 | 19.0 |
-| yaw_shaft | d | push_10N_with_static | 351.4 | 32.9 | 24.5 | 14.8 | 19.0 |

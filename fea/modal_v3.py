@@ -12,7 +12,9 @@ import fe
 import modal as MO
 from modal import *
 
-K_DOG = 2570.0; RM = 6.1; RG = 24.29                     # N/mm per contact face (v2 dog test value; the Oldham tongues are the same kind of face), mean radius of a tongue face, gear contact radius at the 32T
+K_DOG = 2570.0; RG = 24.29                               # N/mm per contact face (v2 dog test value; the Oldham tongues are the same kind of face), gear contact radius at the 32T
+RC_HUB = 9.25; RC_PIN = 7.25                              # shoulder Oldham: contact radius of the hub stage and of the pin stage (fea/misalign.py)
+RC_YAW = 9.5                                              # yaw cross Oldham: contact lever of both stages (fea/yaw_dogs.py)
 K_TOOTH = 7000.0                                          # N/mm, tooth pair (pinion + sector tooth in series), E 2.9 GPa x 12 mm: estimate (0.4 E b / 2)
 RATIO = 2.0
 
@@ -20,7 +22,8 @@ RATIO = 2.0
 def shoulder_k(cheek_k_Nmm=None, faces=1.0):
     """joint-referred torsional stiffness (N mm/rad) of the two-servo shoulder with series elements"""
     ks = KP * RATIO ** 2                                   # one servo, referred to the joint
-    k_dog = faces * K_DOG * RM ** 2 * RATIO ** 2           # Oldham: 2 faces in parallel per interface, 2 interfaces in series = one face's stiffness at RM; faces=0.5: one face only
+    k_stage = lambda rc: 2 * faces * K_DOG * rc ** 2       # one Oldham stage at the pinion: 2 loaded faces in parallel at the contact radius (faces=0.5: one face only)
+    k_dog = RATIO ** 2 / (1 / k_stage(RC_HUB) + 1 / k_stage(RC_PIN))     # hub stage and pin stage in series, referred to the joint
     k_t = K_TOOTH * RG ** 2                                # tooth mesh at the joint
     inv = 1 / ks + 1 / k_dog + 1 / k_t
     if cheek_k_Nmm:
@@ -28,9 +31,15 @@ def shoulder_k(cheek_k_Nmm=None, faces=1.0):
     return 2 / inv, dict(servo=ks, dog=k_dog, tooth=k_t)
 
 
-def straight(Cd, k_up, payload):
+def yaw_k(faces=1.0):
+    """yaw joint: one servo (KP) in series with the cross Oldham (two stages, each 2 loaded faces at RC_YAW)"""
+    k_c = 0.5 * 2 * faces * K_DOG * RC_YAW ** 2
+    return 1 / (1 / KP + 1 / k_c)
+
+
+def straight(Cd, k_up, payload, k_yaw=None):
     out = {}
-    K, ix = MO.assemble(Cd, kjoint={'upper': k_up})
+    K, ix = MO.assemble(Cd, kjoint={'upper': k_up, 'yaw': k_yaw if k_yaw else KP})
     Mv = MO.masses_vec(ix['nd'], ix['iu'], payload)
     f, V, idx = MO.eig(K, Mv, ix['iu'], nmodes=4)
     nl = len(MO.LINKS)
@@ -46,16 +55,16 @@ if __name__ == '__main__':
     Cd = load_C()
     cheek_k = None
     import glob
-    cj = sorted(glob.glob(os.path.join(RES, 'sh_cheek*.json')), key=os.path.getmtime)
+    cj = [os.path.join(RES, 'sh_fin_cheek.json')] if os.path.exists(os.path.join(RES, 'sh_fin_cheek.json')) else sorted(glob.glob(os.path.join(RES, 'sh_cheek*.json')), key=os.path.getmtime)
     if cj:                                                  # cheek FEA: centre-distance change per tooth force (tooth-line stiffness of cheek + pin + journals)
         c = json.load(open(cj[-1]))['cases']['b_stall_+']
         d = abs(c['defl']['centre_dist_change_x']) + abs(c['defl']['vertical_offset_z'])
         cheek_k = c['Fn_N'] / d if d > 0 else None
     k_v3, parts = shoulder_k(cheek_k)
     k_v3_1dog, _ = shoulder_k(cheek_k, faces=0.5)
-    res = dict(k_joint_v2=2 * KP, k_joint_v3=k_v3, k_joint_v3_half_coupler=k_v3_1dog, parts_joint_referred=parts, cheek_k_tooth_line=cheek_k, straight={})
+    res = dict(k_yaw_v3=yaw_k(), k_yaw_servo_only=KP, k_joint_v2=2 * KP, k_joint_v3=k_v3, k_joint_v3_half_coupler=k_v3_1dog, parts_joint_referred=parts, cheek_k_tooth_line=cheek_k, straight={})
     for payload in (0.0, 50.0):
-        res['straight'][f'{payload:.0f}g'] = dict(v2=straight(Cd, 2 * KP, payload), v3=straight(Cd, k_v3, payload), v3_half_coupler=straight(Cd, k_v3_1dog, payload))
+        res['straight'][f'{payload:.0f}g'] = dict(v2=straight(Cd, 2 * KP, payload), v3=straight(Cd, k_v3, payload, yaw_k()), v3_half_coupler=straight(Cd, k_v3_1dog, payload, yaw_k(0.5)))
     json.dump(res, open(os.path.join(RES, 'modal_v3.json'), 'w'), indent=1)
     print(json.dumps(res, indent=1)[:3500])
 

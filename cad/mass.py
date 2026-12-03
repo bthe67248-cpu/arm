@@ -11,7 +11,7 @@ PLA_DENSITY = 1.24e-3        # g/mm^3, PLA
 WALL_MM = 1.2                # 3 perimeters x 0.4 mm nozzle (recommended print setting)
 SKIN_MM = 0.8                # 4 top / 4 bottom layers x 0.2 mm
 INFILLS = (0.30, 0.50)       # the range John prints at; 0.50 is the heavy case used for torque
-SOLID_PARTS = {'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
+SOLID_PARTS = {'yaw_cross': 1.0, 'horn_coupler': 1.0, 'yaw_shaft': 1.0, 'base_block': 1.0, 'tower_upper': 1.0,
                'pinion_L': 1.0, 'pinion_R': 1.0, 'shoulder_coupler_L': 1.0, 'shoulder_coupler_R': 1.0, 'shoulder_oldham_L': 1.0, 'shoulder_oldham_R': 1.0}   # printed solid on purpose (base: stiff and heavy where it matters, ~ 270 g; v3 shoulder: the pinions with their teeth, Oldham pockets and journals, and the Oldham hubs and discs)
 
 

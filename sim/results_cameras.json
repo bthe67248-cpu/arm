@@ -288,10 +288,10 @@
     "object": "block 40 mm tall",
     "true_height_mm": 40,
     "found": true,
-    "blob_pixels": 1086,
-    "measured_height_mm": 168.2,
-    "error_mm": 128.2,
-    "xy_error_mm": 121.6
+    "blob_pixels": 1070,
+    "measured_height_mm": 168.6,
+    "error_mm": 128.6,
+    "xy_error_mm": 121.4
    },
    {
     "object": "box 60 mm tall",
@@ -306,9 +306,9 @@
     "object": "flat part 10 mm",
     "true_height_mm": 10,
     "found": true,
-    "blob_pixels": 1086,
-    "measured_height_mm": 168.2,
-    "error_mm": 158.2,
+    "blob_pixels": 1070,
+    "measured_height_mm": 168.6,
+    "error_mm": 158.6,
     "xy_error_mm": 14.8
    }
   ]

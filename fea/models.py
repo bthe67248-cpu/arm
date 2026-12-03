@@ -183,56 +183,6 @@ def turntable_model(h=1.5, shape=None, tag='turntable'):
     return M, [Interface('dist', (0, 0, H_SHOULDER), ['distA', 'distB'], d=PAIR_C)], {'distA': SERVO_T, 'distB': SERVO_T}
 
 
-def _wall_sel(theta_deg, rmin, rmax, z0, z1, tol=0.15):
-    th = math.radians(theta_deg); c, s = math.cos(th), math.sin(th)
-
-    def f(Pn):
-        r = np.hypot(Pn[:, 0], Pn[:, 1])
-        d = -s * Pn[:, 0] + c * Pn[:, 1]; a = c * Pn[:, 0] + s * Pn[:, 1]
-        return (r >= rmin - 1e-6) & (r <= rmax + 1e-6) & (np.abs(d) <= tol) & (a > 0) & (Pn[:, 2] >= z0 - 1e-6) & (Pn[:, 2] <= z1 + 1e-6)
-    return f
-
-
-def coupler_model(sgn=+1, h=0.9, tag=None, one=False):
-    c = COUPLER
-    b = body('horn_coupler', h=h, hmin=0.3)
-    M = Model(tag or f'horn_coupler_{"p" if sgn > 0 else "n"}', [b])
-    z1 = c['z0'] + c['t']
-    pts = [(6 * math.cos(math.radians(a)), 6 * math.sin(math.radians(a)), c['z0']) for a in (0, 90, 180, 270)]
-    M.rigid_patch('horn', (0, 0, c['z0']), [('horn_coupler', any_sel(*[cyl_sel(p, (0, 0, 1), 2.6, -0.05, c['t'] + 0.05) for p in pts]))], fix='all')
-    fl = [_wall_sel(a + sgn * c['dog_half_deg'], c['dog_r'][0], c['dog_r'][1], z1, z1 + c['dog_h']) for a in ((45,) if one else (45, 225))]
-    if one:       # ONE dog carries the whole torque (axis offset larger than the clearance): force on its loaded wall, reaction through the horn bolts
-        phi = math.radians(45 + sgn * c['dog_half_deg']); rm = 0.5 * (c['dog_r'][0] + c['dog_r'][1])
-        ref = (rm * math.cos(phi), rm * math.sin(phi), z1 + c['dog_h'] / 2)
-        M.rigid_patch('dogs', ref, [('horn_coupler', any_sel(*fl))])
-        return M, [Interface('d1', ref, ['dogs'])], {}
-    M.rigid_patch('dogs', (0, 0, z1), [('horn_coupler', any_sel(*fl))])
-    return M, [Interface('dist', (0, 0, z1), ['dogs'])], {}
-
-
-def yaw_shaft_model(sgn=+1, h=0.9, tag=None, one=False):
-    s = SHAFT
-    b = body('yaw_shaft', h=h, hmin=0.3)
-    M = Model(tag or f'yaw_shaft_{"p" if sgn > 0 else "n"}', [b])
-    zt = rel(TOWER['upper_bearing'][1])
-    flats = lambda Pn: (np.abs(Pn[:, 0]) >= s['d_flat'] / 2 - 0.02) & (Pn[:, 2] >= zt - 1e-6) & (Pn[:, 2] <= s['top'] + 1e-6)
-    M.rigid_patch('top', (0, 0, zt), [('yaw_shaft', flats)], fix='all')
-    z0 = s['z_bot']
-    fl = [_wall_sel(a + sgn * 25.0, s['notch_r'], 11.0, z0, z0 + s['notch_h']) for a in ((45,) if one else (45, 225))]
-    if one:
-        # one dog loads the shaft sideways: the two 608 bearings (journal r 3.98, lower z 42..49, upper z 53..60 rel) carry that radial force, the D flats carry the torque
-        for nm, (za, zb) in (('brgL', TOWER['lower_bearing']), ('brgU', TOWER['upper_bearing'])):
-            zm = rel(0.5 * (za + zb))
-            selb = lambda Pn, za=rel(za), zb=rel(zb): (np.abs(np.hypot(Pn[:, 0], Pn[:, 1]) - (B608['d'] / 2 - 0.02)) <= 0.06) & (Pn[:, 2] >= za - 1e-6) & (Pn[:, 2] <= zb + 1e-6)
-            M.rigid_patch(nm, (0, 0, zm), [('yaw_shaft', selb)], fix=[1, 2])
-        phi = math.radians(45 + sgn * 25.0); rm = 0.5 * (COUPLER['dog_r'][0] + COUPLER['dog_r'][1])
-        ref = (rm * math.cos(phi), rm * math.sin(phi), z0 + s['notch_h'] / 2)
-        M.rigid_patch('dogs', ref, [('yaw_shaft', any_sel(*fl))])
-        return M, [Interface('d1', ref, ['dogs'])], {}
-    M.rigid_patch('dogs', (0, 0, z0), [('yaw_shaft', any_sel(*fl))])
-    return M, [Interface('dist', (0, 0, z0), ['dogs'])], {}
-
-
 def tower_upper_model(h=1.5, tag='tower_upper'):
     b = body('tower_upper', h=h)
     M = Model(tag, [b])

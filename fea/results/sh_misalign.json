@@ -2,62 +2,68 @@
  "clear_0.1": {
   "clear": 0.1,
   "d_abs_mm": {
-   "mean": 0.2175140202863019,
-   "p95": 0.4611489059839654,
-   "p99": 0.5935677791137394,
-   "p999": 0.7467821053536882,
-   "worst": 1.0854694738714856
+   "mean": 0.21873508098334468,
+   "p95": 0.4641443047266824,
+   "p99": 0.5972406685985766,
+   "p999": 0.7511575307937808,
+   "worst": 1.092171388927997
   },
-  "dx_max_mm": 0.7948848770180028,
+  "dx_max_mm": 2.102479084881743,
   "dz_max_mm": 0.9,
-  "frac_beyond_dx": 0.000375,
+  "frac_beyond_dx": 0.0,
   "frac_beyond_dz": 0.0,
-  "frac_beyond_any": 0.000375,
+  "frac_beyond_any": 0.0,
   "faces_loaded": "2 of 2 on each interface in every build (the faces that bear are the same two pairs, offset or not)",
   "hold": {
-   "face_force_N": 30.3,
-   "radial_friction_N_per_interface_sliding": 18.2
+   "face_force_hub_stage_N": 23.8,
+   "face_force_pinion_stage_N": 30.3,
+   "radial_friction_N_sliding": 32.5
   },
   "stall": {
-   "face_force_N": 81.4,
-   "radial_friction_N_per_interface_sliding": 48.8
+   "face_force_hub_stage_N": 63.8,
+   "face_force_pinion_stage_N": 81.4,
+   "radial_friction_N_sliding": 87.1
   },
   "lash": {
-   "per_interface_deg_at_pinion": 1.58,
-   "two_interfaces_deg_at_pinion": 3.16,
-   "deg_at_joint": 1.58,
-   "mm_at_tool_335": 9.2
+   "hub_stage_deg_at_pinion": 1.24,
+   "pinion_stage_deg_at_pinion": 1.58,
+   "total_deg_at_pinion": 2.82,
+   "deg_at_joint": 1.41,
+   "mm_at_tool_335": 8.2
   }
  },
  "clear_0.05": {
   "clear": 0.05,
   "d_abs_mm": {
-   "mean": 0.1630054280461519,
-   "p95": 0.3374509355816949,
-   "p99": 0.444713425614689,
-   "p999": 0.58010632766465,
-   "worst": 0.8853482771828163
+   "mean": 0.163516813274908,
+   "p95": 0.3388445104164204,
+   "p99": 0.4469169837361289,
+   "p999": 0.5830421353525923,
+   "worst": 0.889865444643805
   },
-  "dx_max_mm": 0.7948848770180028,
+  "dx_max_mm": 2.102479084881743,
   "dz_max_mm": 0.9,
-  "frac_beyond_dx": 7.5e-06,
+  "frac_beyond_dx": 0.0,
   "frac_beyond_dz": 0.0,
-  "frac_beyond_any": 7.5e-06,
+  "frac_beyond_any": 0.0,
   "faces_loaded": "2 of 2 on each interface in every build (the faces that bear are the same two pairs, offset or not)",
   "hold": {
-   "face_force_N": 30.3,
-   "radial_friction_N_per_interface_sliding": 18.2
+   "face_force_hub_stage_N": 23.8,
+   "face_force_pinion_stage_N": 30.3,
+   "radial_friction_N_sliding": 32.5
   },
   "stall": {
-   "face_force_N": 81.4,
-   "radial_friction_N_per_interface_sliding": 48.8
+   "face_force_hub_stage_N": 63.8,
+   "face_force_pinion_stage_N": 81.4,
+   "radial_friction_N_sliding": 87.1
   },
   "lash": {
-   "per_interface_deg_at_pinion": 0.79,
-   "two_interfaces_deg_at_pinion": 1.58,
-   "deg_at_joint": 0.79,
-   "mm_at_tool_335": 4.6
+   "hub_stage_deg_at_pinion": 0.62,
+   "pinion_stage_deg_at_pinion": 0.79,
+   "total_deg_at_pinion": 1.41,
+   "deg_at_joint": 0.7,
+   "mm_at_tool_335": 4.1
   }
  },
- "lever_mm": 25.75
+ "lever_mm": 26.0
 }

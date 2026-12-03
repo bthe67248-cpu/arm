@@ -8,9 +8,9 @@
    200.0,
    46.0
   ],
-  "solid_cc": 410.92,
-  "est_mass_g_30pct": 509.5,
-  "est_mass_g_50pct": 509.5,
+  "solid_cc": 408.57,
+  "est_mass_g_30pct": 506.6,
+  "est_mass_g_50pct": 506.6,
   "solid_fraction": 0.22
  },
  "tower_upper": {
@@ -30,30 +30,44 @@
  "horn_coupler": {
   "link": "yaw",
   "qty": 1,
-  "print": "disc down, dogs up",
+  "print": "disc down, teeth up (printed solid)",
   "bbox_mm": [
-   19.0,
-   19.0,
-   8.0
+   27.4,
+   27.4,
+   7.2
   ],
-  "solid_cc": 1.02,
-  "est_mass_g_30pct": 1.3,
-  "est_mass_g_50pct": 1.3,
-  "solid_fraction": 1.0
+  "solid_cc": 2.42,
+  "est_mass_g_30pct": 3.0,
+  "est_mass_g_50pct": 3.0,
+  "solid_fraction": 0.76
+ },
+ "yaw_cross": {
+  "link": "yaw",
+  "qty": 1,
+  "print": "flat (the cross disc lies on the bed; loads are in the layer plane), 100% infill",
+  "bbox_mm": [
+   22.0,
+   22.0,
+   2.9
+  ],
+  "solid_cc": 0.75,
+  "est_mass_g_30pct": 0.9,
+  "est_mass_g_50pct": 0.9,
+  "solid_fraction": 0.92
  },
  "yaw_shaft": {
   "link": "yaw",
   "qty": 1,
   "print": "standing, wide end down, 100% infill or 6 walls",
   "bbox_mm": [
-   19.0,
-   19.0,
-   30.0
+   27.6,
+   27.6,
+   30.3
   ],
-  "solid_cc": 2.36,
-  "est_mass_g_30pct": 2.9,
-  "est_mass_g_50pct": 2.9,
-  "solid_fraction": 0.9
+  "solid_cc": 3.08,
+  "est_mass_g_30pct": 3.8,
+  "est_mass_g_50pct": 3.8,
+  "solid_fraction": 0.89
  },
  "bearing_spacer": {
   "link": "yaw",
@@ -92,10 +106,10 @@
    130.0,
    30.5
   ],
-  "solid_cc": 59.63,
-  "est_mass_g_30pct": 44.7,
-  "est_mass_g_50pct": 53.0,
-  "solid_fraction": 0.43
+  "solid_cc": 64.65,
+  "est_mass_g_30pct": 47.8,
+  "est_mass_g_50pct": 57.0,
+  "solid_fraction": 0.42
  },
  "shoulder_cheek_L": {
   "link": "yaw",
@@ -134,10 +148,10 @@
    27.9,
    28.1
   ],
-  "solid_cc": 4.79,
-  "est_mass_g_30pct": 5.9,
-  "est_mass_g_50pct": 5.9,
-  "solid_fraction": 0.87
+  "solid_cc": 4.71,
+  "est_mass_g_30pct": 5.8,
+  "est_mass_g_50pct": 5.8,
+  "solid_fraction": 0.88
  },
  "pinion_R": {
   "link": "pinion",
@@ -148,51 +162,51 @@
    27.9,
    28.1
   ],
-  "solid_cc": 4.79,
-  "est_mass_g_30pct": 5.9,
-  "est_mass_g_50pct": 5.9,
-  "solid_fraction": 0.87
+  "solid_cc": 4.71,
+  "est_mass_g_30pct": 5.8,
+  "est_mass_g_50pct": 5.8,
+  "solid_fraction": 0.88
  },
  "shoulder_coupler_L": {
   "link": "pinion",
   "qty": 1,
   "print": "Oldham hub: disc down, tongue segments up (print 2: same print as _R)",
   "bbox_mm": [
-   20.0,
-   20.0,
-   6.0
+   24.0,
+   24.0,
+   5.3
   ],
-  "solid_cc": 1.03,
-  "est_mass_g_30pct": 1.3,
-  "est_mass_g_50pct": 1.3,
-  "solid_fraction": 0.92
+  "solid_cc": 1.35,
+  "est_mass_g_30pct": 1.7,
+  "est_mass_g_50pct": 1.7,
+  "solid_fraction": 0.86
  },
  "shoulder_coupler_R": {
   "link": "pinion",
   "qty": 1,
   "print": "Oldham hub: disc down, tongue segments up (same print as _L)",
   "bbox_mm": [
-   20.0,
-   20.0,
-   6.0
+   24.0,
+   24.0,
+   5.3
   ],
-  "solid_cc": 1.03,
-  "est_mass_g_30pct": 1.3,
-  "est_mass_g_50pct": 1.3,
-  "solid_fraction": 0.92
+  "solid_cc": 1.35,
+  "est_mass_g_30pct": 1.7,
+  "est_mass_g_50pct": 1.7,
+  "solid_fraction": 0.86
  },
  "shoulder_oldham_L": {
   "link": "pinion",
   "qty": 1,
   "print": "Oldham middle disc: ON ITS RIM (disc axis horizontal, groove vertical along the build direction, tongue segments as ribs on the side face), brim, no supports (print 2: same print as _R)",
   "bbox_mm": [
-   18.4,
-   7.9,
-   18.4
+   24.8,
+   8.5,
+   24.2
   ],
-  "solid_cc": 1.23,
-  "est_mass_g_30pct": 1.5,
-  "est_mass_g_50pct": 1.5,
+  "solid_cc": 1.75,
+  "est_mass_g_30pct": 2.2,
+  "est_mass_g_50pct": 2.2,
   "solid_fraction": 0.79
  },
  "shoulder_oldham_R": {
@@ -200,13 +214,13 @@
   "qty": 1,
   "print": "Oldham middle disc: ON ITS RIM (same print as _L)",
   "bbox_mm": [
-   18.4,
-   7.9,
-   18.4
+   24.8,
+   8.5,
+   24.2
   ],
-  "solid_cc": 1.23,
-  "est_mass_g_30pct": 1.5,
-  "est_mass_g_50pct": 1.5,
+  "solid_cc": 1.75,
+  "est_mass_g_30pct": 2.2,
+  "est_mass_g_50pct": 2.2,
   "solid_fraction": 0.79
  },
  "upper_arm_plate_L": {
@@ -425,12 +439,12 @@
   "print": "flat",
   "bbox_mm": [
    158.0,
-   78.3,
+   86.0,
    12.0
   ],
-  "solid_cc": 18.99,
-  "est_mass_g_30pct": 19.3,
-  "est_mass_g_50pct": 20.5,
-  "solid_fraction": 0.74
+  "solid_cc": 19.98,
+  "est_mass_g_30pct": 20.5,
+  "est_mass_g_50pct": 21.7,
+  "solid_fraction": 0.76
  }
 }
