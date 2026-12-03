@@ -72,7 +72,7 @@ def gear_outline_pts():
 
 # =====================================================================================
 def pinion(side):
-    """Pinion, in the 'pinion' link frame (origin on its axis). Prints standing on its inner face (|y| 35): notches open to the bed, then the 12 mm tooth
+    """Pinion, in the 'pinion' link frame (origin on its axis). Prints standing on its inner face (|y| 35): Oldham pocket and channel open to the bed, then the 12 mm tooth
     layer, the 2 mm boss (the bearings' stop) and the 14 mm journal, every step narrower than the one below: no support, no overhang.
     Timing groove on the outer face at tooth 0 (tooth 0 points at the gear at the timing pose)."""
     y0, y1 = ys(side, Y['gear_in'], Y['gear_out'])

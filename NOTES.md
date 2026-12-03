@@ -65,7 +65,7 @@ Bought-part weights, with their sources, are in `cad/mass.py` (`BOUGHT`):
 
 Per-part masses are in `out/parts_info.json` and per-link masses in `sim/link_masses.json`.
 
-## Results (MuJoCo, servo model from bench fits: KP 8 N·m/rad, KT 0.624, R 4.91 Ω)
+## Results (v2 numbers, with the spring; MuJoCo, servo model from bench fits: KP 8 N·m/rad, KT 0.624, R 4.91 Ω)
 
 All numbers below were rerun on this tree (`sim/results_*.json`). The model has the spring in it, at the default hole B1.
 
@@ -160,7 +160,7 @@ All servos limp, 6 s, joint friction from the bench fit.
 - **Park pose (v2 result)** (shoulder 100, elbow −10, wrist 0): the arm stays, with or without the spring, and with 50 g in the gripper. It is not a true balance: gravity pushes it back 0.04 N·m and friction (or the post stop at 104°) holds it.
 - **Any lower pose, home included:** the arm drops and the tip touches the desk after 0.06 to 0.3 s, with or without the spring. With the spring it then folds up to shoulder 50–55° with the elbow against its stop, instead of lying flat. So use `pairing.py PORT park` before switching off. First tests on the real arm: keep a hand under the upper arm.
 
-### Spring clearance (`sim/check_spring_clearance.py`)
+### Spring clearance (v2, the spring is gone in v3; `sim/check_spring_clearance.py`)
 For each fin hole, over every shoulder angle: body to the nearest part 1.3 mm (B0), 2.3 mm (B1, default), 2.2 mm (B2); hook to slot wall 0.3 / 0.9 / 0.4 mm; to the cable envelope 6.3 / 3.9 / 1.0 mm; spring to the mast 35.7 mm. The gaps are small: a real spring with an outside diameter above 15.3 mm will not fit. First thing to do on the real arm is to sweep the shoulder by hand with the spring fitted.
 
 ### Cameras (`sim/results_cameras.json`, ray-cast)
@@ -282,7 +282,7 @@ An interactive 3D page that places every part, screw and nut one step at a time,
 - `check_page.py` / `check_page.js`: run the page's own maths in Node and compare every part position with the checker's (about 3200 samples, worst difference 0.00006 mm).
 - `index.html`, `guide.json`, `parts.json` (the meshes; `parts.bin` is the same data for the checker), `grasp_anim.json`: the page. To open it locally, run `python -m http.server` in `build-guide/` and go to `http://localhost:8000`. Without WebGL it falls back to every step as text.
 
-The geared shoulder is built at its timing pose; the cheek-and-pinion units slide in sideways while the upper arm is held up, which the checker confirms is clear. Assembly problems it finds are listed in `v3_reports/guide.md`.
+The geared shoulder is built at its timing pose; the cheek-and-pinion units slide in sideways while the upper arm stands on the two printed timing rests (`cad/timing_rest.py`, a build aid that is not part of the arm and slides off again in "Raise the arm"), which the checker confirms is clear. Assembly problems it finds are listed in `v3_reports/guide.md`.
 
 ## Defaults I picked
 
@@ -356,6 +356,7 @@ The geared shoulder is built at its timing pose; the cheek-and-pinion units slid
   - `params.py`: every dimension, joint limits, A010 position, shoulder gear and Oldham data (`SH_*`, `COUPLER`, `YAWO`, `SHAFT`), `TAPE_PADS`, `TAPE_T`
   - `parts.py`: the parts
   - `shoulder.py`, `shoulder_calc.py`: the v3 geared shoulder (pinions, cheeks, Oldham hubs and discs, upper-arm sector plates); `check_shoulder.py`, `check_oldham.py` (shoulder and yaw), `holes_v3.py` (hole list for `check_screws.py`)
+  - `timing_rest.py`, `check_timing_rest.py`, `render_rest.py`: the two printed timing-rest clips that hold the upper arm at the timing pose while the cheeks go on (assembly aid; its parts info is `out/rest_parts_info.json`, not `parts_info.json`)
   - `test_stand.py`, `check_test_stand.py`: the servo test stand (guide: `practice/SERVO_TEST_STAND.md`)
   - `lib.py`: screw, nut slot and horn helpers
   - `mass.py`: weights and sources
@@ -383,6 +384,7 @@ source venv/bin/activate        # cadquery, mujoco, trimesh, scipy, manifold3d, 
 cd cad && python -c "import assembly as A; A.load_meshes(rebuild=True)" && python build.py && python joint_ranges.py
 python /path/to/run_capslice.py make_renders.py   # the base cutaway needs a capped slice: see below
 python check_screws.py && python check_print.py && python check_print.py base_block tower_upper
+python timing_rest.py && python check_print.py timing_rest && python check_timing_rest.py   # the timing rest (assembly aid)
 cd ../sim && python build_model.py && python check_torque.py && python check_motion.py && python check_tipping.py && python check_cameras.py && python grasp_cube.py && python check_poweroff.py   (or all of it, plus a summary table: python run_all_checks.py)
 cd ../control && python test_pairing.py
 cd ../build-guide && python holes.py && python make_assets.py && python verify_guide.py && python check_page.py

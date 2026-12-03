@@ -71,7 +71,7 @@ def ring_sel(c, axis, r0, r1, a0=-0.05, a1=0.05):
 
 # --------------------------------------------------------------------------- pinion
 def pinion_model(side=+1, R_load=None, h=1.5, tag='pinion', shape=None, screw=None, hfine=0.4, torque_dir=+1, name=None, steel=False):
-    """Pinion on its two bearings; tooth force on a flank band at radius R_load; dog torque on the notch walls; optional screw preload patches.
+    """Pinion on its two bearings; tooth force on a flank band at radius R_load; Oldham-coupling torque on the channel walls; optional screw preload patches.
     screw = dict(head_y=, nut_y=, r0=, r1=) -> patches 'head' (outer journal end face) and 'nut' (pocket ceiling)."""
     c = contact()
     R_load = R_load or c['R_HPSTC']

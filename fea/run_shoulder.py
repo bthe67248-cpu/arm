@@ -1,6 +1,6 @@
 """FEA of the v3 shoulder parts: python run_shoulder.py <model> [--tag t] [--h mm] ...   (results/sh_<model>.json)
 
-models: pinion (tooth root, journal, notches), pinion_screw (same with the M3x30 clamp), coupler, cheek, plate, turntable.
+models: pinion (tooth root, journal, Oldham pocket and channel), pinion_screw (same with the M3x30 clamp), coupler, cheek, plate, turntable.
 Load cases: (a) 100 g hold, tooth torque 0.44 N m at the pinion (the hand-calc value, about 2x the sim's 0.22 N m per servo), category 'static'
 (10 / 4.4 MPa creep guard); (b) one servo at the supplier stall 1.18 N m, category 'abuse' (45 / 20 MPa, SF >= 1.5).
 """
@@ -315,7 +315,7 @@ def run_turntable(a):
             for key, (F, _), pos in (('pA', loads['pA'], np.array([SH_PINION_X, yA, H_SHOULDER])), ('pB', loads['pB'], np.array([SH_PINION_X, yB, H_SHOULDER])), ('pin', loads['pin'], np.array([0.0, yP, H_SHOULDER]))):
                 Ft += F; Mt += np.cross(pos - R0, F)
             w.update(SM.tt_wrench(s_, Ft, Mt))
-            # servo case reaction: the dogs drive the pinion with +T about y (sgn +1) -> the case takes -T
+            # servo case reaction: the Oldham coupling drives the pinion with +T about y (sgn +1) -> the case takes -T
             w['case' + ('A' if s_ > 0 else 'B')] = (np.zeros(3), np.array([0, -sg * Fn * SM.RB1, 0]))
         v = S.vec(w)
         met = S.metrics(v)['turntable']
