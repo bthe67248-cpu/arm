@@ -4,7 +4,7 @@ M3x12 socket head: the screw runs from the head seat; the nut slot matching its 
 short of the tip, the tip inside the part (not through the far surface by more than the tube socket allows), and
 the nut slot's entry path (d_open, open_len) must be open (reported)."""
 import json, os, numpy as np
-# v3: holes_v3.json from cad/holes_v3.py (build-guide/holes.py still imports the removed spring_mount). The shoulder's own screws: 4 x M2x6 csk in each dog coupler (horn engagement, same rule as every horn),
+# v3: holes_v3.json from cad/holes_v3.py (build-guide/holes.py now wraps it). The shoulder's own screws: 4 x M2x6 csk in each Oldham hub (horn engagement, same rule as every horn),
 # 4 M2 case screws per shoulder servo (turntable walls), and 2 vertical M3x12 per cheek into captive nuts in the turntable's rear beam (nut rule below).
 H = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', 'holes_v3.json')))
 bad = 0

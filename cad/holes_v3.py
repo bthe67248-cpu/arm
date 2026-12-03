@@ -1,4 +1,4 @@
-"""v3 copy of build-guide/holes.py (that one still imports the removed spring_mount and is not the CAD pass's to edit): same recorder, also patching shoulder.py,
+"""v3 hole recorder (build-guide/holes.py wraps record_all() from here): same recorder as the v2 one, also patching shoulder.py,
 writes out/holes_v3.json.
 Records every screw hole and captive-nut slot the CAD cuts, per part, in the part's own (link) frame.
 Writes holes.json: {part: [{kind, p, n, depth, cb, ...}]}.

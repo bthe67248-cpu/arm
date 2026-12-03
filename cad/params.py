@@ -203,7 +203,7 @@ PLA_DENSITY = 1.24e-3   # g/mm^3
 # ---------------- shoulder 2:1 spur reduction (v3, second layout: one pinion per servo, outboard, gear sectors in the upper-arm plates) ----------------
 # Frames: yaw-link frame (x forward, y left, z up, yaw axis at 0); |y| means "each side, mirrored".
 # Each shoulder servo (centres y = +-PAIR_C, horns OUTWARD, as in v2, but the cases turned to extend FORWARD from the horn axis) drives its OWN pinion:
-#   horn -> dog coupler (|y| 29.5..38.5) -> pinion (one print, notches in its inner face, teeth |y| 35..47, journal through two 608 in the outer cheek).
+#   horn -> Oldham hub and disc (|y| 29.5..38.5) -> pinion (one print, notches in its inner face, teeth |y| 35..47, journal through two 608 in the outer cheek).
 # The upper-arm plate carries a 32T gear sector in the same print (teeth at |y| 35..47, directly above the pinion's) and turns on one 608 at the end of a
 # fixed pin that stands on the cheek. The torque path is tooth -> plate: no keyed or pressed joint anywhere.
 # Servo angle = -SH_RATIO * (q2 - SH_Q2_TIMING) + SH_SERVO_MID (the pinion turns the opposite way to the arm; both servos the same way, mirrored sign as for any pair).
@@ -227,7 +227,7 @@ SH_PINION_TIP = SH_CENTER_DIST - (SH_GEAR['m'] * SH_GEAR['z_gear'] / 2 - 1.25 * 
 SH_Q2_TIMING = 42.5                               # deg: the pose at which the marked pinion tooth meets the marked gear gap (middle of -15..100)
 SH_SERVO_MID = 2048                               # servo count at that pose (nominal; the real zero is read once, see v3_reports/shoulder.md)
 SH_GEAR_ARC = (58.75, 216.25)                     # upper-arm gear: teeth span these angles in the upper-arm frame (from +x toward +z); mesh angle = 180 - q2
-# y layout, |y| (mm), the same on both sides.  Stack from the servo outward: case face 26.5 / wall 26.5..29.0 / horn 26.5..29.5 / coupler disc 29.5..33.5 + dogs ..38.5
+# y layout, |y| (mm), the same on both sides.  Stack from the servo outward: case face 26.5 / wall 26.5..29.0 / horn 26.5..29.5 / Oldham hub 29.5..33.0 (tongues to 35.5), disc 33.1..38.5
 # / arm plate 29.5..33.5 / sector web ..35 / gear + pinion teeth 35..47 / 2 mm gap / cheek 49..65
 SH_Y = dict(cpl_in=29.5, cpl_t=3.5,              # Oldham hub on the horn (29.5..33.0), its tongue segments to 35.5
             plate_in=29.5, plate_out=33.5,       # arm plate (= YOKE_IN / YOKE_OUT)

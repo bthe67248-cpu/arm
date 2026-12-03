@@ -1,6 +1,6 @@
-# Robot arm from Feetech HD1910M serial servos (v2)
+# Robot arm from Feetech HD1910M serial servos (v3)
 
-> **v3 status.** The shoulder counterbalance spring is gone and the shoulder has a printed 2:1 reduction (`v3_reports/shoulder.md`). The simulation, the servo model, `control/pairing.py` and the practice lessons are on v3; the results are in `v3_reports/sim.md` (rerun everything with `python sim/run_all_checks.py`). **The sections below that give torque, current, power-off, tipping and park numbers are the v2 numbers with the spring** and are kept as the record; `sim/v2_reference/` and `v3_reports/sim.md` have the same checks side by side. The spring text in the CAD, part list and build-guide sections describes the v2 hardware and has not been rewritten (build-guide, cad and BOM are outside the sim/control work). Build guide's cube animation (`build-guide/grasp_anim.json`) is v2 too: regenerate it with `python sim/grasp_cube.py --anim`.
+> **v3 status.** The shoulder counterbalance spring is gone and the shoulder has a printed 2:1 reduction (`v3_reports/shoulder.md`). The build guide, BOM, CAD, simulation, servo model, `control/pairing.py` and the practice lessons are all on v3; the results are in `v3_reports/sim.md` (rerun everything with `python sim/run_all_checks.py`) and the guide is in `v3_reports/guide.md` (regenerate it with `bash build-guide/regenerate.sh`). **The sections below that give torque, current, power-off, tipping and park numbers are the v2 numbers with the spring** and are kept as the record, marked "v2"; `sim/v2_reference/` and `v3_reports/sim.md` have the same checks side by side. The servo test stand (`cad/test_stand.py`, `practice/SERVO_TEST_STAND.md`) is new in v3 and is step 1 of the build guide.
 
 A 5-axis arm with a two-finger pinch gripper and 8 servos on one bus. The shoulder and elbow each use two servos, mounted back to back. The base is a thin printed plate (about 510 g) that is stuck to the desk with foam tape pads, with no feet. The v3 shoulder has no spring: each servo drives its own printed 16T pinion that meshes with a 32T sector on its own upper-arm plate (2:1), see `v3_reports/shoulder.md`. A MaixSense A010 hangs on a mast above the work area to measure object heights. The Grove Vision AI V2, with the XIAO ESP32 and OV5647-62, rides on top of the gripper.
 
@@ -34,7 +34,7 @@ If anything is tight, change the matching value in `params.py` and rebuild. Do t
 - **Lengths:** shoulder axis 86.5 mm above the underside of the base plate, so 87.5 mm above the desk with the 1 mm tape. Upper arm 110, forearm 100. Wrist axis to the tool centre point 125 mm (13 mm in from the fingertips), about 138 mm to the tips. Table reach is 80–320 mm.
 - **Base:** one flat print, no supports, 100 % infill: a 5 mm nose plate (a disc segment of radius 68 mm around the yaw axis), a 12 mm rear bar (x −125…−62, y ±100), a 70 × 68 mm core 46 mm tall around the yaw servo pocket, and the mast column (12 mm walls) at the back right. It has no feet. Under it go 6 foam tape pads (98 cm² in all); or screw it down through its 6 holes, or clamp the rear bar and the nose rim. The plate never limits a table pick: the closest pick is 80 mm out at every yaw (78 mm is the nearest the plate itself would allow).
 - **Mast:** 20×20 aluminium tube in the back-right corner of the base. The boom is 250 mm, with the A010 lens at x = 120 mm, about 425 mm above the base.
-- **Shoulder spring (v2, REMOVED in v3; text below is v2 history):** an extension spring between a post on the turntable (pin A) and a fin on the elbow cradle with three pin holes (B0, B1, B2). B1 is the default and fits a spring close to the spec in BOM.md. Steel M3×12 pins go into captive nuts. Full study, spec and trimming steps: `v2_reports/spring.md`. Numbers live in `SPRING` in `cad/params.py`; `sim/build_model.py` writes `control/spring.json` from them, and `control/pairing.py` subtracts the spring's lift from the shoulder feed-forward.
+- **Shoulder spring (v2, REMOVED in v3; this bullet is v2 history, v3 has a 2:1 spur gear instead):** an extension spring between a post on the turntable (pin A) and a fin on the elbow cradle with three pin holes (B0, B1, B2). B1 is the default and fits a spring close to the spec in BOM.md. Steel M3×12 pins go into captive nuts. Full study, spec and trimming steps: `v2_reports/spring.md`. Numbers live in `SPRING` in `cad/params.py`; `sim/build_model.py` writes `control/spring.json` from them, and `control/pairing.py` subtracts the spring's lift from the shoulder feed-forward.
 
 ## Weights (online part weights, printed parts at 30–50 % PLA)
 
@@ -45,7 +45,7 @@ Printed parts are modelled with 3 walls (1.2 mm) and 4 top/bottom layers (0.8 mm
 | Printed parts, total (without the fit coupon) | 763 g | 790 g |
 | Printed parts with the fit coupon | 782 g | 810 g |
 | Of which the base plate (100 %) | 510 g | 510 g |
-| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable, spring post | 388 g | 400 g |
+| Moving arm (yaw stage up), incl. 7 servos, camera stack, screws, leads, cable, spring post (v2 numbers) | 388 g | 400 g |
 | Base side (base, tower, mast, boom, A010, yaw servo, bearings) | 889 g | 904 g |
 | Whole thing | 1276 g | 1304 g |
 
@@ -158,7 +158,7 @@ The frames of this run drive the "Watch it work" player on the build guide page 
 
 ### Power off (`sim/check_poweroff.py`, `sim/results_poweroff.json`)
 All servos limp, 6 s, joint friction from the bench fit.
-- **Park pose** (shoulder 100, elbow −10, wrist 0): the arm stays, with or without the spring, and with 50 g in the gripper. It is not a true balance: gravity pushes it back 0.04 N·m and friction (or the post stop at 104°) holds it.
+- **Park pose (v2 result)** (shoulder 100, elbow −10, wrist 0): the arm stays, with or without the spring, and with 50 g in the gripper. It is not a true balance: gravity pushes it back 0.04 N·m and friction (or the post stop at 104°) holds it.
 - **Any lower pose, home included:** the arm drops and the tip touches the desk after 0.06 to 0.3 s, with or without the spring. With the spring it then folds up to shoulder 50–55° with the elbow against its stop, instead of lying flat. So use `pairing.py PORT park` before switching off. First tests on the real arm: keep a hand under the upper arm.
 
 ### Spring clearance (`sim/check_spring_clearance.py`)
@@ -249,30 +249,31 @@ Stall is about 2 A per servo, so don't send all the current down the stock daisy
 
 ## Assembly order
 
-Follow the 36 steps of the build guide (`build-guide/index.html`; step 0 is an overview). It only goes together in that order. The points that are easy to get wrong:
+Follow the 46 steps of the build guide (`build-guide/index.html`; step 0 is an overview). It only goes together in that order. The points that are easy to get wrong:
+0. **Servo test stand first (step 1).** Print the stand, check each servo on the bench with `practice/SERVO_TEST_STAND.md` before it goes into the arm.
 1. **Fit coupon first.** Then slide the two rear tower nuts into the base from inside the yaw servo pocket (they must go in before the yaw servo) and the two front ones in from the front face of the core. A 2.5 mm hex key or a spare M3 screw pushes them the last bit down the 26 mm slots.
 2. **Yaw servo:** drop it into the pocket, then rest the base on two stacks of books about 70 mm high, one under the rear bar and one under the nose, and drive the 4 M2×6 countersunk screws up through the floor into the case. Push the servo to the front of its pocket first: that is where its holes line up, and the 8 mm spare for the plug is at the back. There is no turning the base over any more.
-3. **Tape pads:** stick them to the underside while the base is still on its stands (step 4); leave the outer liner on. The core pad covers the servo screw holes, so the servo screws come first. The base only sticks to the desk in step 32, once the arm is finished.
-4. **Tower and shaft:** horn coupler, shaft nut and shaft, bearings into `tower_upper`, the tower over the shaft with 4 steel M3×12 screws into the nuts from step 1, then the washer, the turntable and the M3×30 bolt (snug: the turntable must still turn freely). A nut goes into the back of the turntable's spring post.
-5. **Shoulder and elbow pairs:** fit every servo's case screws before its plates go on (some end up under the plates). The middle idler horns come off the pairs, because the plates sit there. The servos go in from above, a little in front of their place (the spring post and fin are in the way), then slide back and out so the horn goes through the wall. Before the plates go on, slide 4 nuts into each spacer and into the back block of each cradle (elbow and wrist), and one in the fin hole B1. The plates take 7075 aluminium M3×12 socket head screws; snug them gently, as aluminium threads strip under a long key.
-6. **Shoulder spring (step 16):** after the upper arm is on and standing upright: both hooks slide into their slots from the front, then a steel M3×12 pin through each. Do not change the shoulder angle between making the spring and fitting it; the spring is at its shortest in this pose. Then sweep the shoulder by hand: the spring must not touch anything and never go slack.
+3. **Tape pads:** stick them to the underside while the base is still on its stands (step 5); leave the outer liner on. The core pad covers the servo screw holes, so the servo screws come first. The base only sticks to the desk in step 41, once the arm is finished.
+4. **Tower and shaft:** horn coupler, shaft nut and shaft, bearings into `tower_upper`, the tower over the shaft with 4 steel M3×12 screws into the nuts from step 1, then the washer, the turntable and the M3×30 bolt (snug: the turntable must still turn freely).  Four M3 nuts go into the turntable's rear beam (step 11) for the cheek foot screws.
+5. **Shoulder (steps 12 to 25):** servos into the turntable, an Oldham hub on each horn and a disc on each hub, nuts into the upper-arm spacer and the elbow cradle, elbow servos into the cradle, 608 bearings into the plates, both plates on, then the whole upper arm onto the turntable. All of this is built with the arm at its timing pose, 42.5 degrees up, where the pinions sit at their zero. The plates take 7075 aluminium M3×12 socket head screws; snug them gently, as aluminium threads strip under a long key.
+6. **Pinions and cheeks (steps 20 to 25):** on the bench, two 608 bearings and the pinion into each cheek, a nut and the steel M3×30 screw along the pinion axis. Each cheek then slides in from the side with the groove on the pinion facing the groove on the gear sector: that is the gear timing. Then the cheek foot screws, and "Raise the arm" turns the gears from the timing pose to home. If a tooth is a tooth off, the arm sits 22.5 degrees out; lift the cheek and redo it.
 7. **Wrist:** the wrist servo goes into its cradle bare; its horns are pressed on afterwards. Screw the roll servo to `wrist_bracket` before the bracket goes on the arm.
 8. **Gripper:** first a nut into each of the frame's two cover posts from the front (the right-hand one can't come out again once the fingers are on), then the frame onto the roll horn, the gripper servo into the frame, then the fingers with the gears meshed and the tips touching on the centre line. Looking out along the arm from behind, `finger_L` is on the right (on the servo horn) and `finger_R` on the left (on its printed pin): the file names count left and right facing the gripper.
 9. **Camera:** screw the OV5647 to the cover on the bench with 4 M2×6 countersunk screws (heads on the board side, cutting their own thread into the mount), off the arm. Then the cover goes on with its 2 M3×12 screws down through the cover bosses into the post nuts, and then the XIAO and Vision AI V2 go into the tray. Two zip ties hold the boards.
 10. **Mast:** slide the nuts into `mast_corner` (4) and `a010_holder` (2) on the bench, from their −y side face. Drop the 2 clamp nuts into the slots in the base's mast column, push the mast tube into its socket and clamp it with 2 steel M3×12 screws from the column's back face. Then the corner on top, the boom, and the holder on the boom at x = 120 mm, held with M3×12 screws. The screws press on the tube, so snug is enough.
-11. **Tape the base to the desk (step 32)**, wire it, check directions, then **zero the joints** against a square or a straight edge (step 35) and run the pairing procedure above.
+11. **Tape the base to the desk (step 41)**, wire it, check directions, then **zero the joints** against a square or a straight edge (step 44) and run the pairing procedure above.
 
 ## Build guide (`build-guide/`)
 
 An interactive 3D page that places every part, screw and nut one step at a time, animated, with the camera flying to each step. You can orbit and zoom, show the parts still to come as ghosts, click a part in the list to highlight it, and jump to any step. The last panel, "Watch it work", plays the cube grab from the MuJoCo run with the grip force and cube height.
 
 - `holes.py`: finds every screw hole and nut slot in the CAD and writes `holes.json`.
-- `make_assets.py`: writes `guide.json` (the steps, where each part goes and how it moves in) and `parts.bin` / `parts.json` (the meshes). It builds the spring and the tape pads itself.
+- `make_assets.py`: writes `guide.json` (the steps, where each part goes and how it moves in) and `parts.bin` / `parts.json` (the meshes). It builds the tape pads itself, and drives each pinion from the shoulder angle (2:1) in the animation.
 - `verify_guide.py`: the checker. It checks that:
-  - every CAD hole gets exactly one fastener, and the totals match the Mechanical table in `BOM.md` (read from the file): 76 M2×6 countersunk, 14 steel and 18 aluminium M3×12, 32 nuts, the M3×30 bolt with its nut, 6 tape pads and the spring;
+  - every CAD hole gets exactly one fastener, and the totals match the Mechanical table in `BOM.md` (read from the file): 72 M2×6 countersunk, 16 steel and 18 aluminium M3×12, 36 M3 nuts, the three M3×30 screws (yaw shaft bolt and one per pinion), 8 bearings and 6 tape pads;
   - each step's parts list names every item exactly once over the whole build;
   - no part passes through another on its way in or at rest, and a screw only sits in its own part, a thread it cuts, or a press fit. A screw that presses on a tube must have at least 0.5 mm of stroke left when its tip touches it;
-  - a screwdriver can reach every screw (at least 20 mm of straight room; all 109 have 25 mm or more);
+  - a screwdriver can reach every screw (at least 20 mm of straight room; all have 25 mm or more);
   - joint moves and the lifting of the base stay clear of the table;
   - each step's camera is outside the parts and actually shows that step's new parts.
   It draws `storyboard/step_NN.png` (start, middle and end of each step) and writes `verify_report.txt`. `--no-pictures` skips the storyboard (about 6 minutes without pictures, 7 with them on this machine).
@@ -280,19 +281,19 @@ An interactive 3D page that places every part, screw and nut one step at a time,
 - `check_page.py` / `check_page.js`: run the page's own maths in Node and compare every part position with the checker's (about 3200 samples, worst difference 0.00006 mm).
 - `index.html`, `guide.json`, `parts.json` (the meshes; `parts.bin` is the same data for the checker), `grasp_anim.json`: the page. To open it locally, run `python -m http.server` in `build-guide/` and go to `http://localhost:8000`. Without WebGL it falls back to every step as text.
 
-The spring cannot be shown as a rigid part going in through two slots that face each other, so in the guide it slides in 13 mm from the front and the text says to flex it a little. The animation does not model the stretch.
+The geared shoulder is built at its timing pose; the cheek-and-pinion units slide in sideways while the upper arm is held up, which the checker confirms is clear. Assembly problems it finds are listed in `v3_reports/guide.md`.
 
 ## Defaults I picked
 
 - **Servos:** 8, with pairs on the shoulder and elbow, not the wrist. The wrist pitch peaks at about 0.14 N·m with 50 g, about half of rated.
 - **Yaw:** carried on bearings, so its servo only turns the arm and carries no side load.
 - **Base:** a flat plate with tape pads. Tape, screws and clamps all work; tape is the default because it needs nothing else to buy.
-- **Shoulder spring (v2, REMOVED in v3; text below is v2 history):** pin A at the post on the turntable, pin B in fin hole B1. B0 and B2 are for a spring that turns out stiffer or softer than the spec.
-- **Park pose:** shoulder 100, elbow −10, wrist 0, gripper 25. The arm leans back about 10° onto the post stop and stays up with the torque off.
+- **Shoulder spring (v2, REMOVED in v3; this bullet is v2 history, v3 has a 2:1 spur gear instead):** pin A at the post on the turntable, pin B in fin hole B1. B0 and B2 are for a spring that turns out stiffer or softer than the spec.
+- **Park pose:** shoulder 100, elbow −10, wrist 0, gripper 25. In v3 the gears do not back-drive easily and the pair holds the pose by torque; see `v3_reports/sim.md` for what happens with the torque off.
 - **Gripper:** geared fingers, pads square at a 30 mm grip, opening to about 50 mm.
 - **Overhead camera:** the A010 on a 20×20 tube mast. Wood or 2020 extrusion work the same.
 - **Camera position and IDs:** A010 at x = 120, lens about 425 mm above the base. Servo IDs 11–61 by joint. Supply 7.2 V.
-- **Fasteners:** one M2 kind (M2×6 countersunk) into the servo cases, horns and camera board, and one M3 length (M3×12 socket head) into captive M3 nuts, except the M3×30 yaw bolt. 18 of the M3×12 are 7075 aluminium (moving arm and cover), 14 are steel (tower, mast clamp, mast corner, A010 holder, spring pins). No heat-set inserts or grub screws, so no soldering iron. The only other screws are the M2.5 horn centre screws that come with the servos.
+- **Fasteners:** one M2 kind (M2×6 countersunk) into the servo cases, horns and camera board, and one M3 length (M3×12 socket head) into captive M3 nuts, except the three M3×30 (yaw bolt, and one in each pinion). 18 of the M3×12 are 7075 aluminium (moving arm and cover), 16 are steel (tower, mast clamp, cheek feet, mast corner, A010 holder). No heat-set inserts or grub screws, so no soldering iron. The only other screws are the M2.5 horn centre screws that come with the servos.
 
 ## What v2 changed
 
@@ -334,8 +335,7 @@ The spring cannot be shown as a rigid part going in through two slots that face 
 - **Stall torque:** the supplier says 1.18 N·m and the measured motor model 0.74 N·m. The sim uses the rated values as limits.
 - **Foam tape:** the strength numbers are assumed (5 N/cm² pull-off, 10 N/cm² shear). Test a strip with a luggage scale, or use screws or clamps.
 - **Friction:** 0.3 (bare PLA) and 0.6 (mat) are assumed. Push the base sideways with a luggage scale: it should take about 5 N on bare PLA.
-- **Spring:** buy 3–5 near the spec and measure them (`v2_reports/spring.md`, section 7). The real spring's outside diameter must be 15.3 mm or less. The load on the shoulder shafts (12 N radial) is not checked against the servo rating. The spring and pins are not fatigue tested.
-- **Spring fitting:** the hooks are slid in from the front and the guide does not model the stretch. Check that it can be done by hand with the real spring and the real print.
+- **Shoulder gears:** the printed 16T pinion and 32T sector, the Oldham coupling and the M3×30 core screw are checked by FEA and simulation but not test-printed; print one pair first (`v3_reports/shoulder.md`). Backlash and wear in PLA are open. The cheek-and-pinion slide-in is checked in the guide with rigid parts only; tooth engagement by hand is the real test.
 - **Power-off:** the sim stops at the first touch of the desk; what happens next is not simulated. First tests: a hand under the upper arm.
 - **Base print:** the nut slots, the 608 bores and the 70 mm stands are not test-printed. The 810 g total is an estimate; your slicer will say.
 - **FEA:** linear, bonded, homogenised infill, no screw preload; layer strength across layers is 30–50 % lower, which the 3× margins on the base are meant to cover. Raw peaks at the screw patches are listed under "Structure".
@@ -350,9 +350,10 @@ The spring cannot be shown as a rigid part going in through two slots that face 
 - `BOM.md`: everything to buy and print, with quantities.
 - `v2_reports/`: the reports behind v2 (`base.md`, `fasteners.md`, `servo.md`, `spring.md`, `guide.md`).
 - `cad/`:
-  - `params.py`: every dimension, joint limits, A010 position, `SPRING`, `TAPE_PADS`, `TAPE_T`
+  - `params.py`: every dimension, joint limits, A010 position, `SH_*` (shoulder gears), `TAPE_PADS`, `TAPE_T`
   - `parts.py`: the parts
-  - `spring_mount.py`: the spring post and fin
+  - `shoulder.py`: the geared shoulder: cheek, pinion, Oldham hub and disc, gear sector
+  - `test_stand.py`: the servo test stand
   - `lib.py`: screw, nut slot and horn helpers
   - `mass.py`: weights and sources
   - `assembly.py`: joint frames and poses

@@ -107,7 +107,7 @@ HOME = {'yaw': 0, 'shoulder': 90, 'elbow': -90, 'wrist_pitch': 0, 'wrist_roll': 
 # stays put there: gravity pushes it back 0.05 N m, the two back-driven shoulder servos hold 0.08 N m at the arm (friction x ratio; 1.6x margin) or it leans against the post
 # at 104 deg. v3 has no spring: from any lower pose (HOME included, 0.25 N m) the arm drops to the -15 deg stop, touching the table after 0.1 to 0.3 s at 55 to 210 deg/s.
 PARK = {'yaw': 0, 'shoulder': 100, 'elbow': -10, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
-# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 35).
+# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 44).
 # The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out. At the geared shoulder 1 deg of setting error is 2 deg at the servos,
 # and the two meshes' lash (up to 0.97 deg per side) shows as a pair mismatch: press the arm gently up against the pose before 'zero' so both pinions sit on the same flank.
 ZERO_POSE_DEG = {'yaw': 0, 'shoulder': 90, 'elbow': 0, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 0}
