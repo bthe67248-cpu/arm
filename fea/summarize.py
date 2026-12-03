@@ -1,8 +1,7 @@
 """Markdown summary table of results/*.json: per body, per load category: min safety factor (raw / smoothed), max von Mises."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORDER = ['upper_arm', 'forearm', 'wrist_bracket', 'roll_link', 'finger_L', 'finger_R', 'tower_upper',
-         'horn_coupler_p', 'horn_coupler_n', 'yaw_shaft_p', 'yaw_shaft_n', 'horn_coupler_p1', 'horn_coupler_n1', 'yaw_shaft_p1', 'yaw_shaft_n1']
+ORDER = ['upper_arm', 'forearm', 'wrist_bracket', 'roll_link', 'finger_L', 'finger_R', 'tower_upper']
 CATS = {'a': 'static_50g', 'b': 'dynamic', 'c': 'stall', 'd': 'push'}
 ALLOW = {'a': (10, 4.4), 'b': (20, 8.9), 'c': (45, 20), 'd': (20, 8.9)}      # in-plane / across, MPa
 REQ = {'a': 1.0, 'b': 1.0, 'c': 1.5, 'd': 1.0}

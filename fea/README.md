@@ -12,7 +12,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/user/venv/bin/python plots.py upper_arm                 # -> results/map_upper_arm.png (utilisation map)
 ```
 
-Models: `upper_arm forearm wrist_bracket roll_link finger_L finger_R turntable tower_upper horn_coupler_p horn_coupler_n yaw_shaft_p yaw_shaft_n`
+Models: `upper_arm forearm wrist_bracket roll_link finger_L finger_R tower_upper (v3 shoulder and yaw Oldham models: see run_shoulder.py, run_yaw.py)`
 (`upper_arm` = two plates + spacer + elbow cradle, `forearm` = two plates + spacer + wrist cradle, `roll_link` = gripper frame + cover).
 Options: `--h <mm>` global element size, `--tag name` result name, `--escale s` scales the plastic modulus (stiffness sensitivity).
 
