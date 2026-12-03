@@ -6,7 +6,9 @@
 Every screw sits in a hole and every M3 nut in a captive-nut slot the CAD actually cuts (holes.json, from holes.py),
 and each slot's nut and screw share its axis. Final positions come
 from the same link frames and joint chain as cad/assembly.py, so the finished guide is the CAD assembly.
-Run:  python holes.py && python make_assets.py && python verify_guide.py
+v3: the shoulder is the 2:1 spur reduction (cheek, pinion, Oldham hub and disc, plate with a gear sector); there is no spring.
+The pinion is a 'pinion' link in the CAD (driven by the shoulder angle: -SH_RATIO * (q_upper - SH_Q2_TIMING)); guide.json carries that rule in joints.pinion.drive.
+Run:  python holes.py && python make_assets.py && python verify_guide.py   (or ../regen_all.sh, which does the whole chain)
 """
 import base64, json, math, os, sys
 from collections import OrderedDict, defaultdict
@@ -26,7 +28,7 @@ MESHES = OrderedDict()          # name -> trimesh (link frame, mm)
 
 # ---------------------------------------------------------------- meshes
 for n, (link, m, kind) in CACHE.items():
-    if not n.startswith('servo_'):
+    if not n.startswith('servo_') and not n.startswith('bearing_sh_'):     # the cache's shoulder bearings are 14 mm collision stand-ins (two 608 in one): the guide draws each 608 itself
         MESHES[n] = m
 
 
@@ -120,7 +122,7 @@ def box_m(lo, hi):
 PROTO = {
     'm2x6_flat': union(cone_z(1.9, 1.0, 0, 1.2), cyl_z(1.0, 1.19, 6.0, 12)),      # the one M2 screw: countersunk, 6 mm
     'm3x12_socket': union(cyl_z(2.75, -3.0, 0, 16), cyl_z(1.5, -0.01, 12.0, 12)),   # 7075 aluminium (moving arm, gripper cover)
-    'm3x12_steel': union(cyl_z(2.75, -3.0, 0, 16), cyl_z(1.5, -0.01, 12.0, 12)),    # the same screw in steel (base, mast, spring pins)
+    'm3x12_steel': union(cyl_z(2.75, -3.0, 0, 16), cyl_z(1.5, -0.01, 12.0, 12)),    # the same screw in steel (base, mast, shoulder cheeks)
     'm3x30_socket': union(cyl_z(2.75, -3.0, 0, 16), cyl_z(1.5, -0.01, 30.0, 12)),
     'm3_nut': hex_z(5.5, 0, 2.4),             # DIN 934: 5.5 across flats, 2.4 thick; in the printed slots
     'm3_shaft_nut': hex_z(5.5, 0, 2.4),       # the same nut, in the yaw shaft's hex pocket (its own BOM row)
@@ -142,88 +144,43 @@ MESHES['ov5647'] = cam
 a010 = box_m((A010_X - A010['h'] / 2, A010_Y - A010['w'] / 2, A010_LENS_Z), (A010_X + A010['h'] / 2, A010_Y + A010['w'] / 2, A010_LENS_Z + A010['t']))
 MESHES['a010'] = a010
 
-# the spring, from the post pin (yaw frame) to the default fin hole (upper-arm frame), at the guide's home pose
-_Tq = A.fk({k: D(v) for k, v in dict(yaw=0, upper=90, fore=-90, wrist=0, roll=0, jaw=0).items()})
-_SS = spring_setup()
-_pa = (_Tq['yaw'] @ np.array([_SS['A'][0], 0.0, H_SHOULDER + _SS['A'][1], 1.0]))[:3]
-_pb = (_Tq['upper'] @ np.array([_SS['B'][0], 0.0, _SS['B'][1], 1.0]))[:3]
-SPRING_L = float(np.linalg.norm(_pb - _pa))
 # foam tape pads under the base: the TAPE_PADS rectangles, 1 mm thick, on the plate's bottom face (z -TAPE_T .. 0)
 for _n, (_x0, _x1, _y0, _y1) in enumerate(TAPE_PADS):
     MESHES[f'tape_pad_{_n}'] = box_m((_x0, _y0, -TAPE_T), (_x1, _y1, 0.0))
 
 
-def tube_along(path, r, sec=10):
-    """Closed solid tube of radius r along a polyline (rows of points), parallel-transported rings, flat end caps."""
-    P = np.asarray(path, float); n = len(P)
-    T = np.zeros_like(P)
-    T[1:-1] = P[2:] - P[:-2]; T[0] = P[1] - P[0]; T[-1] = P[-1] - P[-2]
-    T /= np.linalg.norm(T, axis=1)[:, None]
-    a = np.array([0.0, 1.0, 0.0]); e1 = np.cross(T[0], a); e1 /= np.linalg.norm(e1)
-    rings = []
-    for i in range(n):
-        e1 = e1 - T[i] * (e1 @ T[i]); e1 /= np.linalg.norm(e1); e2 = np.cross(T[i], e1)
-        th = np.linspace(0, 2 * math.pi, sec, endpoint=False)
-        rings.append(P[i] + r * (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2))
-    V = np.vstack(rings + [P[:1], P[-1:]]); f = []
-    for i in range(n - 1):
-        for j in range(sec):
-            k = (j + 1) % sec; a0, b0, a1, b1 = i * sec + j, i * sec + k, (i + 1) * sec + j, (i + 1) * sec + k
-            f += [[a0, b1, a1], [a0, b0, b1]]
-    c0, c1 = n * sec, n * sec + 1
-    for j in range(sec):
-        k = (j + 1) % sec
-        f += [[c0, k, j], [c1, (n - 1) * sec + j, (n - 1) * sec + k]]
-    m = trimesh.Trimesh(V, np.array(f), process=False)
-    if m.volume < 0:
-        m.invert()
-    return m
+def ring_y(x, z, y0, y1, ro=11.0, ri=4.0, sec=48):
+    """A 608 bearing as a closed ring around the y axis through (x, z), from y0 to y1 (link frame, mm)."""
+    r = trimesh.creation.annulus(r_min=ri, r_max=ro, height=y1 - y0, sections=sec)
+    r.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, (1, 0, 0)))      # z axis -> y axis
+    r.apply_translation((x, (y0 + y1) / 2, z))
+    return r
 
 
-def spring_mesh(L, S=None):
-    """The shoulder extension spring from pin centre to pin centre (length L along local +x, hooks flat in the x-z plane).
-    Music wire d, OD, 17.5 active coils between two machine hooks (loop round the 3 mm pin, then a straight wire into the coil)."""
-    S = S or SPRING
-    d, R, hl = S['d_wire'], (S['OD'] - S['d_wire']) / 2, S['hook_len']
-    rl = SPRING_PIN_D / 2 + 0.2 + d / 2                 # hook loop: wire centre radius (inner radius 0.2 mm over the pin)
-    n_turn = S['coils']; x0, x1 = hl, L - hl
-    cross = 2.5                                         # the wire runs in to the coil over this much length
-    pts = []
-    for a in np.radians(np.arange(360.0, 90.0 - 1e-6, -10.0)):                # loop A: from 360 deg back to the top (90 deg), clockwise
-        pts.append((rl * math.cos(a), 0.0, rl * math.sin(a)))
-    pts.append((x0 - cross, 0.0, rl))
-    N = int(round(n_turn * 24))
-    for i in range(N + 1):                               # the coil: starts on top (z = +R), x rises with the angle
-        th = 2 * math.pi * n_turn * i / N
-        pts.append((x0 + (x1 - x0) * i / N, R * math.sin(th), R * math.cos(th)))
-    assert abs(n_turn % 1.0 - 0.5) < 1e-9                # half a turn extra: the coil ends on the -z side, the hooks face opposite ways
-    pts.append((x1 + cross, 0.0, -rl))
-    for a in np.radians(np.arange(270.0, 540.0 + 1e-6, 10.0)):                # loop B: from the bottom, counter-clockwise
-        pts.append((L + rl * math.cos(a), 0.0, rl * math.sin(a)))
-    pts = np.array(pts)
-    return tube_along(pts, d / 2)
-
-
-
-_xl = (_pb - _pa) / SPRING_L; _yl = np.array([0.0, 1.0, 0.0]); _zl = np.cross(_xl, _yl)
-_sp = spring_mesh(SPRING_L)
-_W = np.eye(4); _W[:3, :3] = np.column_stack([_xl, _yl, _zl]); _W[:3, 3] = _pa
-_sp.apply_transform(np.linalg.inv(_Tq['upper']) @ _W)             # into the upper-arm frame: the spring follows the arm
-MESHES['spring'] = _sp
+# the shoulder's 608s, each 7 mm wide: two in each cheek's pinion pocket (|y| 49.05 .. 63.05, as the CAD's bearing stand-ins) and one in each plate hub (|y| 39.8 .. 46.8)
+for _sg, _sd in ((1, 'L'), (-1, 'R')):
+    _a = SH_Y['cheek_in'] + 0.05
+    MESHES[f'bearing_pin_in_{_sd}'] = ring_y(SH_PINION_X, H_SHOULDER, *sorted((_sg * _a, _sg * (_a + 7.0))))
+    MESHES[f'bearing_pin_out_{_sd}'] = ring_y(SH_PINION_X, H_SHOULDER, *sorted((_sg * (_a + 7.0), _sg * (_a + 14.0))))
+    MESHES[f'bearing_arm_{_sd}'] = ring_y(0.0, 0.0, *sorted((_sg * (SH_Y['pl_floor'] + 0.2), _sg * (SH_Y['pl_floor'] + 7.2))))
 
 
 # ---------------------------------------------------------------- items
 LINK_OF = {n: CACHE[n][0] for n in CACHE}
 LINK_OF.update({n: v[1] for n, v in SERVO_MESH.items()})
-LINK_OF.update(horn_wrist_out='fore', horn_wrist_idler='fore', vai_board='roll', xiao='roll', ov5647='roll', a010='base', spring='upper')
+LINK_OF.update(horn_wrist_out='fore', horn_wrist_idler='fore', vai_board='roll', xiao='roll', ov5647='roll', a010='base')
 LINK_OF.update({f'tape_pad_{_n}': 'base' for _n in range(len(TAPE_PADS))})
+for _sd in 'LR':
+    LINK_OF.update({f'bearing_pin_in_{_sd}': 'yaw', f'bearing_pin_out_{_sd}': 'yaw', f'bearing_arm_{_sd}': 'upper'})
 KIND = {}
 for n in MESHES:
     k = CACHE[n][2] if n in CACHE else None
     KIND[n] = {'part': 'pla', 'servo': 'servo', 'bought': 'metal'}.get(k, 'metal')
 KIND.update({n: 'servo' for n in SERVO_MESH}); KIND.update(horn_wrist_out='horn', horn_wrist_idler='horn',
-            vai_board='pcb', xiao='pcb2', ov5647='pcb', a010='dark', spring='metal')
+            vai_board='pcb', xiao='pcb2', ov5647='pcb', a010='dark')
 KIND.update({f'tape_pad_{_n}': 'tape' for _n in range(len(TAPE_PADS))})
+for _sd in 'LR':
+    KIND.update({f'bearing_pin_in_{_sd}': 'metal', f'bearing_pin_out_{_sd}': 'metal', f'bearing_arm_{_sd}': 'metal'})
 NAMES = {
     'base_block': 'Base', 'tower_upper': 'Bearing tower', 'horn_coupler': 'Horn coupler', 'yaw_shaft': 'Yaw shaft',
     'bearing_spacer': 'Bearing spacer', 'top_washer': 'Top washer', 'turntable': 'Turntable',
@@ -237,9 +194,14 @@ NAMES = {
     'servo_wrist_roll': 'Servo 51, wrist roll', 'servo_gripper': 'Servo 61, gripper',
     'horn_wrist_out': 'Servo 41 horn', 'horn_wrist_idler': 'Servo 41 back horn',
     'tube_mast': '20 x 20 tube, 436 mm (mast)', 'tube_boom': '20 x 20 tube, 250 mm (boom)', 'bearing_low': '608 bearing', 'bearing_up': '608 bearing',
-    'spring': 'Shoulder spring', 'vai_board': 'Grove Vision AI V2', 'xiao': 'XIAO ESP32', 'ov5647': 'OV5647-62 camera', 'a010': 'MaixSense A010',
+    'vai_board': 'Grove Vision AI V2', 'xiao': 'XIAO ESP32', 'ov5647': 'OV5647-62 camera', 'a010': 'MaixSense A010',
 }
 NAMES.update({f'tape_pad_{_n}': 'Foam tape pad' for _n in range(len(TAPE_PADS))})
+NAMES.update({'shoulder_cheek_L': 'Shoulder cheek, left', 'shoulder_cheek_R': 'Shoulder cheek, right', 'pinion_L': 'Pinion, left', 'pinion_R': 'Pinion, right',
+              'shoulder_coupler_L': 'Oldham hub, left', 'shoulder_coupler_R': 'Oldham hub, right',
+              'shoulder_oldham_L': 'Oldham disc, left', 'shoulder_oldham_R': 'Oldham disc, right'})
+for _sd in 'LR':
+    NAMES.update({f'bearing_pin_in_{_sd}': '608 bearing', f'bearing_pin_out_{_sd}': '608 bearing', f'bearing_arm_{_sd}': '608 bearing'})
 PROTO_NAME = {'m2x6_flat': 'M2x6 countersunk', 'm3x12_socket': 'M3x12 socket head, aluminium',
               'm3x12_steel': 'M3x12 socket head, steel', 'm3x30_socket': 'M3x30 socket head',
               'm3_nut': 'M3 hex nut', 'm3_shaft_nut': 'M3 nut (shaft bolt)'}
@@ -257,7 +219,10 @@ def add_item(iid, mesh, link, name=None, kind=None, M=None, group=None, proto=No
 GROUP_OF = {}
 for g, members in {'tower_sub': ['tower_upper', 'bearing_low', 'bearing_up', 'bearing_spacer'],
                    'shaft_sub': ['yaw_shaft'],
-                   'upper_sub': ['elbow_cradle', 'servo_elbow_A', 'servo_elbow_B', 'upper_arm_spacer', 'upper_arm_plate_L'],
+                   'upper_sub': ['elbow_cradle', 'servo_elbow_A', 'servo_elbow_B', 'upper_arm_spacer', 'upper_arm_plate_L', 'upper_arm_plate_R',
+                                 'bearing_arm_L', 'bearing_arm_R'],
+                   'cheekL_sub': ['shoulder_cheek_L', 'bearing_pin_in_L', 'bearing_pin_out_L', 'pinion_L'],
+                   'cheekR_sub': ['shoulder_cheek_R', 'bearing_pin_in_R', 'bearing_pin_out_R', 'pinion_R'],
                    'fore_sub': ['wrist_cradle', 'servo_wrist_pitch', 'horn_wrist_out', 'horn_wrist_idler', 'forearm_spacer', 'forearm_plate_L'],
                    'wrist_sub': ['wrist_bracket', 'servo_wrist_roll'],
                    'grip_sub': ['gripper_frame'],
@@ -271,8 +236,8 @@ for n in MESHES:
     add_item(n, n, LINK_OF[n], group=GROUP_OF.get(n))
 
 SCREW_FOR = {('tower_upper', 'm3_cb'): 'm3x12_steel',            # through the 4 mm flange into the block's nuts
-             ('turntable', 'm3_cb'): 'm3x12_steel',               # spring pin on the post: steel, the hook turns on the shank
-             ('elbow_cradle', 'm3_cb'): 'm3x12_steel'}            # spring pin on the fin
+             ('shoulder_cheek_L', 'm3_cb'): 'm3x12_steel',        # the two foot screws of each cheek: steel, into the nuts in the turntable's rear beam
+             ('shoulder_cheek_R', 'm3_cb'): 'm3x12_steel'}
 
 
 def proto_for(part, kind):
@@ -329,22 +294,9 @@ I3 = np.eye(3)
 FLIP = np.diag([1.0, -1.0, -1.0])                # local z pointing down
 
 # ---- screws, nuts and the other small bought parts, by where they go
+# the nut of a pinion's M3x30 sits on the ceiling of the hex pocket cut below the Oldham channel floor (|y| chan_floor-0.5 .. chan_floor + nut_t); its face toward the screw head is the ceiling
+OLD_NUT_Y = SH_OLD['chan_floor'] + SH_SCREW['nut_t']
 F = {}
-_SB = [tuple(b) for b in SPRING_B_HOLES]; _DEF_B = _SS['B_index']
-
-
-def fin_hole(p):
-    """index of the fin hole (B0, B1, B2) a record at p (cradle frame, x and z) belongs to, or None"""
-    for k, (bx, bz) in enumerate(_SB):
-        if abs(p[0] - bx) < 0.01 and abs(p[2] - bz) < 0.01 and abs(p[1]) < 6.0 and abs(p[1]) > 3.0:
-            return k
-    return None
-
-
-# the two fin holes the default spring does not use stay empty (the owner moves the pin there if trimming says so)
-SPARE = [dict(part='elbow_cradle', kind=r['kind'], p=r['p']) for r in HOLES['elbow_cradle']
-         if r['kind'] in ('m3_cb', 'm3_nut_slot') and fin_hole(r['p']) not in (None, _DEF_B)]
-assert len(SPARE) == 2 * (len(_SB) - 1), SPARE
 F['tower_nuts_rear'] = fasteners('base_block', 'm3_nut_slot', lambda p, n: n[2] < -0.5 and p[0] < 0)   # from the servo pocket
 F['tower_nuts_front'] = fasteners('base_block', 'm3_nut_slot', lambda p, n: n[2] < -0.5 and p[0] > 0)  # from the front face
 F['yaw_case'] = fasteners('base_block', 'm2_csk')
@@ -353,18 +305,22 @@ F['coupler'] = fasteners('horn_coupler', 'm2_csk')
 F['nut'] = [extra('m3_shaft_nut', 'yaw', I3, (0, 0, SHAFT['nut'][0]), group='shaft_sub')]
 F['tower'] = fasteners('tower_upper', 'm3_cb', group=None)
 F['bolt'] = [extra('m3x30_socket', 'yaw', FLIP, (0, 0, TURNTABLE['plate'][1]))]
-F['post_nut'] = fasteners('turntable', 'm3_nut_slot')
-F['post_pin'] = fasteners('turntable', 'm3_cb')
 F['shoulder_case'] = fasteners('turntable', 'm2_csk')
+# the cheek nuts: 4 slots in the turntable's rear beam (2 per cheek), their screws are the cheeks' foot screws
+F['cheek_nuts'] = fasteners('turntable', 'm3_nut_slot')
+for _sd in 'LR':
+    F['hub_' + _sd] = fasteners('shoulder_coupler_' + _sd, 'm2_csk', group=None)           # 2 M2x6 per Oldham hub, into the servo horn
+    F['cheek_screws_' + _sd] = fasteners('shoulder_cheek_' + _sd, 'm3_cb', group=None)       # 2 M3x12 steel per cheek, vertical, into the beam nuts
+    # the M3x30 core of each pinion (head on the journal end, tip |y| 33.1) and its nut in the pinion's hex pocket (CAD: cad/shoulder.py pinion_screw_cuts), 'pinion' frame, y absolute
+    _sg = 1 if _sd == 'L' else -1
+    _Rz = np.column_stack([(1.0, 0.0, 0.0), (0.0, 0.0, _sg), (0.0, -_sg, 0.0)])           # local z along the screw, from its head toward the servo; nut corners along world z (flats across x)
+    F['core_nut_' + _sd] = [extra('m3_nut', 'pinion', _Rz, (0.0, _sg * (OLD_NUT_Y), 0.0), group='cheek%s_sub' % _sd, host='pinion_' + _sd)]
+    F['core_screw_' + _sd] = [extra('m3x30_socket', 'pinion', frame_z((0.0, -_sg, 0.0)), (0.0, _sg * (SH_Y['pocket_end'] - 0.1), 0.0), group='cheek%s_sub' % _sd, host='pinion_' + _sd)]
 F['up_spacer_nuts'] = fasteners('upper_arm_spacer', 'm3_nut_slot')
-F['elbow_nuts'] = fasteners('elbow_cradle', 'm3_nut_slot', lambda p, n: fin_hole(p) is None)
-F['fin_nut'] = fasteners('elbow_cradle', 'm3_nut_slot', lambda p, n: fin_hole(p) == _DEF_B)
-F['fin_pin'] = fasteners('elbow_cradle', 'm3_cb', lambda p, n: fin_hole(p) == _DEF_B, group=None)
+F['elbow_nuts'] = fasteners('elbow_cradle', 'm3_nut_slot')
 F['elbow_case'] = fasteners('elbow_cradle', 'm2_csk')
 F['upL_m3'] = fasteners('upper_arm_plate_L', 'm3_cb')
-F['upL_horn'] = fasteners('upper_arm_plate_L', 'm2_csk', group=None)
 F['upR_m3'] = fasteners('upper_arm_plate_R', 'm3_cb')
-F['upR_horn'] = fasteners('upper_arm_plate_R', 'm2_csk')
 F['fo_spacer_nuts'] = fasteners('forearm_spacer', 'm3_nut_slot')
 F['wrist_nuts'] = fasteners('wrist_cradle', 'm3_nut_slot')
 F['wrist_case'] = fasteners('wrist_cradle', 'm2_csk')
@@ -410,6 +366,7 @@ F['holder_screws'] = fasteners('a010_holder', 'm3_clear', group=None, origin=jac
 
 # ---------------------------------------------------------------- kinematics
 JOINTS = {k: dict(o=list(map(float, v[0])), axis=list(map(float, v[1])), parent=A.PARENT[k]) for k, v in A.JOINTS.items()}
+JOINTS['pinion']['drive'] = dict(src='upper', k=-SH_RATIO, q0=SH_Q2_TIMING)     # the pinion angle follows the shoulder: -SH_RATIO * (q_upper - SH_Q2_TIMING), as cad/assembly.fk
 QN = ['yaw', 'upper', 'fore', 'wrist', 'roll', 'jaw']
 
 
@@ -418,6 +375,7 @@ def pose(**kw):
 
 
 HOME = pose()
+QT = pose(upper=SH_Q2_TIMING)                    # the shoulder at its timing pose (the pinions at their zero): every step from the turntable to the gear check is built in it
 HOME_OPEN = pose(jaw=25)
 ZERO = pose(fore=0)
 
@@ -462,13 +420,15 @@ def stage(g, R=I3, at=None, zmin=None, shift=(0, 0, 0), q=HOME):
 TABLE_Z = -FOOT_LIFT
 stage('tower_sub', shift=(0, -175, 0))          # held in the hand: the first bearing goes in from below
 stage('shaft_sub', shift=(0, 0, 70))
-stage('upper_sub', R=A.rot((0, -1, 0), D(-90)), at=(70, 200), zmin=TABLE_Z)
+stage('upper_sub', R=A.rot((0, -1, 0), D(-SH_Q2_TIMING)), at=(70, 200), zmin=TABLE_Z, q=QT)      # lying flat on the bench, pointing forward (the arm at the timing pose is tilted up by SH_Q2_TIMING)
+stage('cheekL_sub', at=(-45, 175), zmin=TABLE_Z, q=QT)                # standing on its edge as it will be on the turntable: the pinion axis is level, so the bearings, pinion and screw go in along y
+stage('cheekR_sub', at=(-45, -175), zmin=TABLE_Z, q=QT)
 stage('fore_sub', at=(80, 205), zmin=TABLE_Z)
 stage('wrist_sub', at=(150, 160), zmin=TABLE_Z)
 stage('grip_sub', shift=(110, 0, 0))
 stage('cover_sub', at=(240, 150), zmin=TABLE_Z)
-stage('corner_sub', at=(-70, -175), zmin=TABLE_Z)
-stage('holder_sub', at=(70, -175), zmin=TABLE_Z)
+stage('corner_sub', at=(-130, -190), zmin=TABLE_Z)
+stage('holder_sub', at=(70, -200), zmin=TABLE_Z)
 
 
 _v = MESHES['base_block'].vertices
@@ -570,19 +530,26 @@ def along(v):
 
 _info = json.load(open(os.path.join(HERE, '..', 'out', 'parts_info.json')))
 PRINT_G = int(round(sum(v['est_mass_g_50pct'] * v.get('qty', 1) for v in _info.values()), -1))   # whole print incl. the fit coupon, 50 % infill
-TAPE_STEP = 32                                   # index of the "Tape the base to the desk" step (asserted below)
-SPRING_PATH = (0.0, 0.0, -13.0)   # in the upper-arm frame: -z' is the front. Both hooks slide into their slots from the front
+TAPE_STEP = 41                                   # index of the "Tape the base to the desk" step (asserted below)
+N_PRINTED = sum(v.get('qty', 1) for v in _info.values())            # parts to print, the fit coupon included
 
 S = Step
 # 0 ------------------------------------------------------------------------------------------------
 S('What you are building',
-  ['Print every part in out/stl first, the fit coupon before the rest: an M3 nut should slide into both slots of its piece E by hand and stop over the hole. Print settings and each part\'s orientation are in NOTES.md and out/parts_info.json.',
+  ['Print every part in out/stl first, the fit coupon before the rest: an M3 nut should slide into both slots of its piece E by hand and stop over the hole, a 608 bearing should press into its ring C with your thumb, and the Oldham tongue (piece I) should slide along its groove with no play you can feel across it. Print settings and each part\'s orientation are in NOTES.md and out/parts_info.json. Test your servos on the printed test stand before you start (the next step).',
    'The whole arm is about %d g of PLA at 50 %% infill, so one 1 kg spool is enough. The base is 510 g of that, printed flat with no supports at 100 %% infill. It is a thin plate with a core for the yaw servo and a column for the mast, and it is stuck to the desk with foam tape in step %d (or screwed or clamped down).' % (PRINT_G, TAPE_STEP),
-   'Buy the shoulder spring and the foam tape before you start (BOM.md lists both). Set each servo\'s ID before it goes in (one servo on the bus at a time) and write it on the case: 11 yaw, 21 and 22 shoulder, 31 and 32 elbow, 41 wrist pitch, 51 wrist roll, 61 gripper.',
+   'There is no spring: the shoulder is a printed 2:1 gear reduction. Each of the two shoulder servos turns its own 16-tooth pinion, and the pinion turns a 32-tooth gear sector that is part of an upper-arm plate. Buy the foam tape before you start (BOM.md has the list). Set each servo\'s ID before it goes in (one servo on the bus at a time) and write it on the case: 11 yaw, 21 and 22 shoulder, 31 and 32 elbow, 41 wrist pitch, 51 wrist roll, 61 gripper.',
    'Tools: a 2.5 mm hex key (M3 socket heads), small screwdrivers or hex keys for the M2 screws, tweezers or small pliers for the nuts, zip ties and a square. No soldering iron: there are no heat-set inserts.'],
   q=HOME_OPEN, overview=True, cam=dict(az=-48, el=22, dist=900, target=(0, -10, 210)))
 
 # 1 ------------------------------------------------------------------------------------------------
+S('Test your servos first',
+  ['Before you print the rest or build anything, test all 8 servos (11, 21, 22, 31, 32, 41, 51, 61) on the one-servo test stand. It takes three small prints (stand_base, stand_lever, stand_gauge, 35 g in all), 8 to 12 of the spare M2x6 screws and a kitchen scale. The whole procedure is in practice/SERVO_TEST_STAND.md: read that page first and follow it step by step.',
+   'For every servo, in this order: (1) the gauge: lay stand_gauge on the servo\'s horn; it must drop on with a little play and sit flat. If it jams, stop: the horn axis is not where the drawings say, and every link length depends on it. (2) python bench.py PORT ID dims, with a caliper: every size inside its tolerance, so the printed parts will fit (it tells you which parts are affected if one is off). (3) zero, speed, stall, hold, backlash and report. The report says in plain words whether the servo is good enough for each joint.',
+   'Pairs (shoulder 21 and 22, elbow 31 and 32) work best with servos that behave alike, so compare the two numbers. If the report says NOT ENOUGH for a joint, or the stall torque is far under the maker\'s 1.18 N m, stop and think again before you print 890 g of arm. When all 8 pass, write each servo\'s ID on its case and start with step 2.'],
+  q=HOME_OPEN, overview=True, cam=dict(az=-48, el=22, dist=900, target=(0, -10, 210)))
+
+# 2
 s = S('Tower nuts into the base',
       ['Every M3 nut in this build sits in a slot printed into the part. Push it in flat side first, with tweezers or small pliers, until it sits over the screw hole: it stops there by itself, and the screw from the other side pulls it home.',
        'The base is one flat print: a thin plate, a core around the yaw servo pocket, and the mast column at the back right. The bearing tower needs 4 nuts in the core, 6 mm under its top face. Rear pair: lower each nut into the servo pocket and push it sideways into its slot in the pocket wall. Front pair: push each nut in at the front face of the core, along its 26 mm slot, with a 2.5 mm hex key or a spare M3 screw for the last bit.',
@@ -639,78 +606,148 @@ s.put(['bearing_spacer'], up(45), dur=0.8).put(['bearing_up'], up(45), dur=0.9)
 # 8
 s = S('Tower over the shaft',
       ['Lower the tower over the shaft until the flange sits flat on the top of the core. The shaft goes through both bearings and the spacer.',
-       '4 M3x12 steel socket heads through the flange into the nuts from step 1. Turn the shaft by hand: it should spin freely.'],
+       '4 M3x12 steel socket heads through the flange into the nuts from step 2. Turn the shaft by hand: it should spin freely.'],
       cam=dict(az=-50, el=30, dist=380, target=(-8, -60, 50)), labels=[('base_block', (40, 0, 37.6), 'Front nuts')])
 s.mount('tower_sub', [((0, -175, 48), True), ((0, 0, 48), True)], dur=2.2).screws(F['tower'])
 
 # 9
 s = S('Turntable and bolt',
-      ['Washer onto the shaft, then the turntable onto the flats, long end to the back. The tall tab at the back is the post for the shoulder spring.',
-       'M3x30 socket head down through the turntable into the nut. Snug it, then stop: it clamps the bearings\' inner rings and the turntable must still turn freely.',
-       'Slide an M3 nut into the slot in the back of the post, from behind. It takes the spring pin later.'],
-      cam=dict(az=-50, el=35, dist=330, target=(-8, 0, 75)), labels=[('turntable', (14, 0, 73), 'Front'), ('turntable', (-27, 0, 126), 'Spring post')])
+      ['Washer onto the shaft, then the turntable onto the flats, long end to the back. The long bar across the back is the rear beam: the shoulder cheeks screw to it later.',
+       'M3x30 socket head down through the turntable into the nut. Snug it, then stop: it clamps the bearings\' inner rings and the turntable must still turn freely.'],
+      cam=dict(az=-50, el=35, dist=330, target=(-8, 0, 75)), labels=[('turntable', (14, 0, 73), 'Front'), ('turntable', (-64, 0, 78), 'Rear beam')], q=QT)
 s.put(['top_washer'], up(40), dur=0.7).put(['turntable'], up(55), dur=0.9).screws(F['bolt'], back=45, dur=1.0, spin=6)
-s.nuts(F['post_nut'], extra=3.0)
 
 # 10
-s = S('Shoulder servos',
-      ['Take the small back horn off servos 21 and 22 if they have one: their backs face each other and nothing fixes there.',
-       'Horns outward, long ends to the back. Lower each one between the walls about 8 mm in front of its place (the flare of the spring post is in the way of its back end), slide it back, then outward so its horn goes through the wall hole. 21 is on the left, 22 on the right.',
-       '4 M2x6 countersunk per side, through the wall into the case. Fit them now: the arm plates cover some of them later.'],
-      cam=dict(az=-35, el=28, dist=360, target=(-8, 0, 86)),
-      labels=[('servo_shoulder_A', (0, 30, 86.5), '21'), ('servo_shoulder_B', (0, -30, 86.5), '22')])
-for sid, sg in (('servo_shoulder_A', 1), ('servo_shoulder_B', -1)):
-    s.put([sid], [(8, -3.5 * sg, 60), (8, -3.5 * sg, 0), (0, -3.5 * sg, 0), (0, 0, 0)], dur=2.0)
-s.screws(F['shoulder_case'], stagger=0.16)
+s = S('Cheek nuts into the rear beam',
+      ['Four M3 nuts, two for each shoulder cheek. Each goes into a slot cut in the rear beam, from the outer end of the beam: push it in flat side first, with tweezers, until it sits over the screw hole (it stops there by itself). The left pair go in from the left end, the right pair from the right end.',
+       'Do it now, while the beam is clear. The slots stay open at the beam\'s ends, so a nut can still be fished out later if one is wrong.'],
+      cam=dict(az=-120, el=30, dist=330, target=(-60, 0, 78)), q=QT)
+s.nuts(F['cheek_nuts'], stagger=0.2)
 
 # 11
-s = S('Upper arm: nuts',
-      ['On the bench, the upper arm lying flat: 4 M3 nuts into the spacer and 4 into the back block of the elbow cradle. Their slots open on the faces toward the shoulder; push each nut in until it sits over the hole in the side face.',
-       'One more nut goes in the fin that rises from the back of the cradle, in its middle hole (B1), from the front edge of the fin. It takes the spring pin later; leave the other two fin holes empty.',
-       'Put a strip of tape over the slot mouths. Once the arm stands on the shoulder they face down, and the right-hand nuts have no screws in them until the right plate goes on.'],
-      cam=dict(az=-60, el=40, dist=380))
-s.put(['elbow_cradle'], up(40), dur=0.7).put(['upper_arm_spacer'], up(40), dur=0.7)
-s.nuts(F['elbow_nuts'] + F['up_spacer_nuts'] + F['fin_nut'], stagger=0.15)
+s = S('Shoulder servos',
+      ['Take the small back horn off servos 21 and 22 if they have one: their backs face each other and nothing fixes there.',
+       'Horns outward, the horn at the back end of each case and the case running forward from it. Lower each one straight down between the walls, then slide it outward until its horn goes through the wall hole. 21 is on the left, 22 on the right.',
+       '4 M2x6 countersunk per side, through the wall into the case. Fit them now: the arm plates cover some of them later.'],
+      cam=dict(az=-35, el=28, dist=360, target=(-30, 0, 86)),
+      labels=[('servo_shoulder_A', (-36, 30, 86.5), '21'), ('servo_shoulder_B', (-36, -30, 86.5), '22')], q=QT)
+for sid, sg in (('servo_shoulder_A', 1), ('servo_shoulder_B', -1)):
+    s.put([sid], [(0, -3.5 * sg, 60), (0, -3.5 * sg, 0), (0, 0, 0)], dur=2.0)
+s.screws(F['shoulder_case'], stagger=0.16)
 
 # 12
-s = S('Elbow servos into the cradle',
-      ['Servos 31 (left) and 32 (right), back horns off, horns outward, long ends toward the spacer.',
-       'Same as the shoulder: lower each one in front of its place, slide it back toward the spacer, then outward so its horn goes through its wall (the fin is in the way from above). 4 M2x6 countersunk per side.'],
-      cam=dict(az=-50, el=42, dist=330),
-      labels=[('servo_elbow_A', (110, 30, 0), '31'), ('servo_elbow_B', (110, -30, 0), '32')])
-for sid, sg in (('servo_elbow_A', 1), ('servo_elbow_B', -1)):
-    s.put([sid], [(20, -3.5 * sg, 55), (20, -3.5 * sg, 0), (0, -3.5 * sg, 0), (0, 0, 0)], frame='link', dur=2.0)
-s.screws(F['elbow_case'], stagger=0.16)
+s = S('Oldham hubs on the horns',
+      ['Each shoulder servo drives its pinion through a three-piece Oldham coupling: a hub on the horn, a loose disc in the middle, and the pinion. The hub is the small round piece with two raised blocks (the tongue) on one face.',
+       'Hub flat face on the horn, the tongue pointing outward. Turn it until the line through its two raised blocks runs level, front to back: its two screw holes are then straight above and below the horn centre. Drive 2 M2x6 countersunk screws through the hub into the horn, from the outside.',
+       'The horn only sits on the servo\'s spline in steps of 14.4 degrees, and it has 8 holes, so the hub can be put within about 1 degree of level if you pick the right tooth: pull the horn off and press it back one tooth at a time until a pair of its holes is straight above and below the centre. Do not worry about the last degree: the coupling and the gear timing step take it up.'],
+      cam=dict(az=-30, el=20, dist=240, target=(-36, 0, 86.5)), q=QT)
+for sd in 'LR':
+    s.put(['shoulder_coupler_' + sd], [(0, (1 if sd == 'L' else -1) * 30, 0), (0, 0, 0)], dur=0.9, wait=(sd == 'R'))
+s.screws(F['hub_L'] + F['hub_R'], back=14, stagger=0.2)
 
 # 13
-s = S('Left upper-arm plate',
-      ['Plate on from the left side: its small end goes over the elbow cradle\'s back block, the round hub end over nothing yet.',
-       '4 aluminium M3x12 socket heads into the nuts in the cradle and spacer. Snug them by hand on a short key: aluminium threads strip if you lean on them.'],
-      cam=dict(az=60, el=35, dist=360))
-s.put(['upper_arm_plate_L'], [(0, 45, 0), (0, 0, 0)], frame='link', dur=0.9).screws(F['upL_m3'])
+s = S('Oldham discs onto the hubs',
+      ['The disc is loose: it is not screwed to anything. Its groove (a slot across the whole inner face) slides over the hub\'s tongue. The disc\'s own two raised blocks (on the other face) point outward and run up and down, a quarter turn from the hub\'s.',
+       'Drop each disc on with the groove toward the horn. It should sit flat on the hub and slide a little along the tongue when you push it with a finger. It stays there by itself until the pinion covers it.'],
+      cam=dict(az=-30, el=20, dist=240, target=(-36, 0, 86.5)), q=QT)
+for sd in 'LR':
+    s.put(['shoulder_oldham_' + sd], [(0, (1 if sd == 'L' else -1) * 25, 0), (0, 0, 0)], dur=0.9, wait=(sd == 'R'))
 
 # 14
-s = S('Upper arm onto the shoulder',
-      ['Stand the upper arm up beside the shoulder, plate on the left, elbow at the top.',
-       'Slide the plate\'s hub onto the left shoulder horn (servo 21), line up 4 of its holes with the horn\'s, and drive 4 M2x6 countersunk screws into the horn (the plate\'s recess takes the heads).'],
-      cam=dict(az=55, el=18, dist=480, target=(0, 20, 140)))
-s.mount('upper_sub', [((0, 150, 150), True), ((0, 140, 0), False)], dur=2.6).screws(F['upL_horn'])
+s = S('Upper arm: nuts',
+      ['On the bench, the upper arm lying flat: 4 M3 nuts into the spacer and 4 into the back block of the elbow cradle. Their slots open on the faces toward the shoulder; push each nut in until it sits over the hole in the side face.',
+       'Put a strip of tape over the slot mouths. Once the arm stands on the shoulder they face down.'],
+      cam=dict(az=-60, el=40, dist=380), q=QT)
+s.put(['elbow_cradle'], up(40), dur=0.7).put(['upper_arm_spacer'], up(40), dur=0.7)
+s.nuts(F['elbow_nuts'] + F['up_spacer_nuts'], stagger=0.15)
 
 # 15
-s = S('Right upper-arm plate',
-      ['Right plate on from the right side, over the right shoulder horn, the spacer and the cradle.',
-       '4 M2x6 countersunk into the horn (servo 22) and 4 aluminium M3x12 socket heads into the nuts. The tape can come off now.'],
-      cam=dict(az=-55, el=18, dist=480, target=(0, -20, 140)))
-s.put(['upper_arm_plate_R'], [(0, -45, 0), (0, 0, 0)], dur=0.9).screws(F['upR_horn']).screws(F['upR_m3'])
+s = S('Elbow servos into the cradle',
+      ['Servos 31 (left) and 32 (right), back horns off, horns outward, long ends toward the spacer.',
+       'Lower each one into the cradle and slide it outward so its horn goes through its wall. 4 M2x6 countersunk per side.'],
+      cam=dict(az=-50, el=42, dist=330),
+      labels=[('servo_elbow_A', (110, 30, 0), '31'), ('servo_elbow_B', (110, -30, 0), '32')], q=QT)
+for sid, sg in (('servo_elbow_A', 1), ('servo_elbow_B', -1)):
+    s.put([sid], [(0, -3.5 * sg, 55), (0, -3.5 * sg, 0), (0, 0, 0)], frame='link', dur=2.0)
+s.screws(F['elbow_case'], stagger=0.16)
 
-# spring
-s = S('Shoulder spring',
-      ['Hold the upper arm upright (a square standing on the base). In this pose the spring is at its shortest and pulls least, so this is the easy time to fit it. Put the hook at one end of the spring into the slot between the two cheeks of the post at the back of the turntable, and the other hook into the slot in the fin on the elbow cradle. Both slots face each other, so the spring goes in from the front, flat in the plane of the arm, with a little flex.',
-       'Push an M3x12 steel screw through each tab: through the cheek, the hook loop and the other cheek, into the captive nut. Use the 2.5 mm hex key from the right side of the arm. The fin pin goes in the middle hole, B1, unless the trimming steps in v2_reports/spring.md send you to B0 or B2. Steel, not aluminium: the hook turns on the shank. Snug, not tight.',
-       'Then sweep the shoulder by hand from fully down to fully up: the coil must not touch the turntable, the plates or the cables, and the spring must never go slack.'],
-      cam=dict(az=-100, el=18, dist=420, target=(40, 0, 130)), labels=[('turntable', (-24.8, 0, 126.5), 'Post pin'), ('elbow_cradle', (88, 0, 38), 'Fin pin, hole B1')])
-s.put(['spring'], along(SPRING_PATH), frame='link', dur=1.3)
-s.screws(F['post_pin'] + F['fin_pin'], back=14, stagger=0.3)
+# 16
+s = S('Shoulder bearings into the plates',
+      ['On the bench: press one 608 bearing into the round pocket in the hub of each upper-arm plate. The pocket is on the face with the gear teeth (the outer face, away from the cradle). Thumb pressure is enough; if it is tight, warm the plate with your hands. It goes in until it sits on the floor of the pocket.'],
+      cam=dict(az=-50, el=30, dist=260), q=QT)
+s.put(['upper_arm_plate_L'], [(0, 45, 0), (0, 0, 0)], frame='link', dur=0.7, wait=False)
+s.put(['upper_arm_plate_R'], [(0, -45, 0), (0, 0, 0)], frame='link', dur=0.7)
+s.put(['bearing_arm_L'], [(0, 25, 0), (0, 0, 0)], frame='link', dur=0.8, wait=False).put(['bearing_arm_R'], [(0, -25, 0), (0, 0, 0)], frame='link', dur=0.8)
+
+# 17
+s = S('Upper-arm plates',
+      ['Both plates go on the upper arm now, on the bench. Plate on from the side, its small end over the elbow cradle\'s back block and the spacer, the hub with the gear teeth at the shoulder end. The gear sector faces outward (away from the cradle).',
+       '4 aluminium M3x12 socket heads per plate into the nuts in the cradle and the spacer. Snug them by hand on a short key: aluminium threads strip if you lean on them.'],
+      cam=dict(az=60, el=35, dist=380), q=QT)
+s.screws(F['upL_m3'] + F['upR_m3'], stagger=0.2)
+
+# 18
+s = S('Upper arm onto the turntable',
+      ['Hold the upper arm at the shoulder with the plates outside the two cradle walls, plate hubs at the shoulder axis, the gear sectors pointing backward and down. Lower it straight down between the cheeks\' places until the plates sit just outside the servo horns.',
+       'It rests on nothing yet: it is held in place in the next step by the two cheeks. Keep a hand on it. It must be tilted up about 42 degrees, the timing pose (the line through the groove on each gear sector and the shoulder axis runs level, straight back).'],
+      cam=dict(az=55, el=18, dist=480, target=(0, 20, 140)), labels=[('upper_arm_plate_L', (-15.4, 47, 16.6), 'Timing groove')], q=QT)
+s.mount('upper_sub', [((0, 0, 140), True), ((0, 0, 70), False)], dur=2.6)
+
+CAMS_CORE = dict(L=dict(az=70, el=35, dist=260, target=(-45, 175, 10)), R=dict(az=-70, el=35, dist=260, target=(-45, -175, 10)))
+
+# 19
+s = S('Pinions into the cheeks',
+      ['On the bench, for each side, with the cheek standing on its edge and its short pin pointing toward the middle of the arm: press two 608 bearings into the big round pocket in the cheek (the pocket opens on the same face as the pin), the first one to the closed end of the pocket and the second one against it.',
+       'Then slide the pinion\'s round journal through both bearings, the toothed part toward the cheek, until the pinion\'s boss touches the inner bearing. The pinion should turn freely in the cheek.',
+       'The short groove on the pinion\'s toothed face is the timing mark. Turn the pinion until the groove points straight forward (toward the pin, level).'],
+      cam=dict(az=-50, el=20, dist=360), q=QT)
+for sd in 'LR':
+    s.put(['shoulder_cheek_' + sd], up(40), dur=0.7, wait=False)
+s.t += 0.9
+for sd in 'LR':
+    sg = 1 if sd == 'L' else -1
+    s.put(['bearing_pin_out_' + sd], [(0, -sg * 35, 0), (0, 0, 0)], dur=0.8, wait=False)
+s.t += 1.0
+for sd in 'LR':
+    sg = 1 if sd == 'L' else -1
+    s.put(['bearing_pin_in_' + sd], [(0, -sg * 30, 0), (0, 0, 0)], dur=0.8, wait=False)
+s.t += 1.0
+for sd in 'LR':
+    sg = 1 if sd == 'L' else -1
+    s.put(['pinion_' + sd], [(0, -sg * 50, 0), (0, 0, 0)], dur=1.1, wait=False)
+s.t += 1.3
+
+# 20
+for sd, word in (('L', 'left'), ('R', 'right')):
+    sg = 1 if sd == 'L' else -1
+    s = S('Pinion screw and nut, ' + word + ' cheek',
+          ['The pinion has a steel M3x30 screw along its axis. It stiffens the journal, which is the thin part. First the nut: put an M3 nut into the pinion from its toothed face, through the narrow channel across the floor of the round slot, flats first, and push it into the hex pocket behind it until it sits on the pocket ceiling.',
+           'Then the screw, from the outside of the cheek: through the hole in the cheek\'s end wall, along the journal, into the nut. Use the 2.5 mm hex key through the hole. Snug, not tight (about 0.15 N m): it only clamps the printed layers of the journal.' + (' Do the other cheek the same way in the next step.' if sd == 'L' else '')],
+          cam=CAMS_CORE[sd], q=QT)
+    s.put(F['core_nut_' + sd], [(0, -sg * 45, 0), (0, 0, 0)], dur=0.9)
+    s.screws(F['core_screw_' + sd], back=18, dur=0.9)
+
+# 21
+s = S('Cheeks onto the turntable: gear timing',
+      ['One cheek at a time, with the arm held at its timing pose. Check the marks first: the groove on the pinion and the groove on the gear sector must point at each other along one level line through both axes.',
+       'Slide the cheek in from the side, along the beam: the foot slides on top of the beam and the tongue under the cheek drops in the beam\'s groove; the pin on the cheek goes into the bearing in the plate hub; the two raised blocks of the Oldham disc go into the channel across the floor of the pinion\'s round slot; and the pinion teeth drop into the gear sector\'s teeth at the marked gap. If the teeth stop on each other, lift or lower the arm by a hair until they drop in: the teeth are a single mesh.',
+       'Do the other side the same way. Both cheeks in, the arm now sits square, held by its two pins.'],
+      cam=dict(az=-65, el=18, dist=420, target=(-25, 0, 90)), labels=[('shoulder_cheek_L', (-36.4, 60, 100), 'Cheek')], q=QT)
+for sd in 'LR':
+    sg = 1 if sd == 'L' else -1
+    s.mount('cheek%s_sub' % sd, [((0, sg * 80, 40), False), ((0, sg * 28, 0), False)], dur=2.4)
+
+# 22
+s = S('Cheek screws',
+      ['2 M3x12 steel screws per cheek, straight down through the foot flange into the nuts in the rear beam (step 11). Hand-snug with the 2.5 mm key: do not crush the plastic.',
+       'Move the upper arm through its whole range by hand (the screws are only the cheek\'s anchor; the tongue takes the twist). It must move smoothly with no tight spot, and it will have a little free play (the gear lash). Servo torque is off.'],
+      cam=dict(az=-120, el=40, dist=380, target=(-50, 0, 90)), q=QT)
+s.screws(F['cheek_screws_L'] + F['cheek_screws_R'], back=16, stagger=0.2)
+
+# 23
+s = S('Raise the arm',
+      ['Swing the upper arm up to the upright pose by hand. The pinions turn the opposite way and twice as far as the arm: that is the 2:1 gear. Watch both pinions turn together; if one pinion lags or the teeth skip, stop and look at the timing marks again.'],
+      q=HOME, q_from=QT, cam=dict(az=-65, el=18, dist=500, target=(-20, 0, 110)))
 
 # 16
 s = S('Forearm: nuts',
@@ -847,23 +884,29 @@ S('Wiring',
 
 # 32
 S('Check directions',
-  ['Torque off, run  python pairing.py PORT watch  and move each joint by hand. The spring takes most of the arm\'s weight off the shoulder, so the upper arm will feel light.',
+  ['Torque off, run  python pairing.py PORT watch  and move each joint by hand. There is no spring: with the torque off the upper arm falls from anywhere below upright, so hold it with one hand and move the other joints with the other. Keep fingers out of the gears. The shoulder has a little free play (the gear lash), about a degree: that is normal.',
    'Each one should read + going the + way: yaw counter-clockwise from above, shoulder and elbow up, wrist tipping up, roll clockwise seen from behind, gripper opening. Flip a wrong sign in arm_config.json.'],
   q=pose(yaw=20, fore=-60, wrist=20, jaw=20), q_from=HOME, cam=dict(az=-60, el=18, dist=700, target=(40, 0, 200)))
 
 # 33
 S('Zero each joint',
   ['Hold the joint in its zero pose with the torque off and run  python pairing.py PORT zero --joint NAME , where NAME is yaw, shoulder, elbow, wrist_pitch, wrist_roll or gripper.',
-   'yaw: arm plates square to the base\'s front. shoulder: upper arm straight up (a square standing on the base). elbow: forearm in line with the upper arm, and wrist_pitch: gripper in line with the forearm (a straight edge along the plates). wrist_roll: camera facing back toward the mast, cover square across the forearm plates. gripper: fingertips touching.',
+   'yaw: arm plates square to the base\'s front. shoulder: upper arm straight up (a square standing on the base); press it gently up against that pose before you run the command, so both gear meshes sit on the same side of their teeth. At the geared shoulder one degree of setting error is two degrees at the servos. elbow: forearm in line with the upper arm, and wrist_pitch: gripper in line with the forearm (a straight edge along the plates). wrist_roll: camera facing back toward the mast, cover square across the forearm plates. gripper: fingertips touching.',
    'For the two pairs, run  check --joint shoulder  and  check --joint elbow  at the zero pose and again moved by hand: 0 or 1 count both times. For the others, run  watch : each reads its zero angle (shoulder 90, the rest 0).'],
   q=ZERO, q_from=HOME, cam=dict(az=-60, el=12, dist=760, target=(0, 0, 230)))
 
 # 34
 S('Home, then watch it work',
-  ['python pairing.py PORT home  reads every servo, turns torque on and ramps to the home pose.',
-   'Press "Watch it work" to see the simulated pick: the arm takes a 30 mm cube, carries it 160 mm across and sets it down.',
-   'To stop for the day run  python pairing.py PORT park : the arm ramps to the park pose (shoulder 100, elbow -10, wrist 0, standing up and leaning back on the spring post) and then every servo goes off. Do not cut the power with the arm lowered: it drops onto the desk and folds. For the first power-off tests keep a hand under the upper arm.'],
+  ['python pairing.py PORT home  reads every servo, turns torque on and ramps to the home pose. Keep your hands clear: the shoulder carries the whole arm now, with no spring to help it.',
+   'Press "Watch it work" to see the simulated pick: the arm takes a 30 mm cube, carries it 160 mm across and sets it down.'],
   q=HOME_OPEN, q_from=ZERO, cam=dict(az=-48, el=22, dist=820, target=(30, 0, 200)))
+
+# 35
+S('Trim the shoulder pair, then park',
+  ['With the arm at home and the torque on, run  python pairing.py PORT trim . It nudges servo 22 by a count or two against servo 21 until both carry about the same load. The two shoulder servos are tied together through the arm, so the small difference preloads both gear meshes against each other and takes some of the free play out. It never moves more than 2 counts. It helps most near the upright pose and does little at full reach.',
+   'Check the result by gently pushing the gripper up and down by hand: the play at the tool should be small and the same on both sides. If it is not, run  python pairing.py PORT check --joint shoulder : the two servos should differ by no more than a few counts.',
+   'To stop for the day run  python pairing.py PORT park : the arm ramps to the park pose (shoulder 100, elbow -10, wrist 0, standing up and leaning back) and then every servo goes off. Do not cut the power with the arm lowered: there is no spring to hold it, it drops onto the desk and folds. For the first power-off tests keep a hand under the upper arm.'],
+  q=HOME_OPEN, cam=dict(az=-48, el=22, dist=820, target=(30, 0, 200)))
 
 assert STEPS[TAPE_STEP].d['title'].startswith('Tape the base'), STEPS[TAPE_STEP].d['title']
 
@@ -963,7 +1006,7 @@ guide = dict(
     items=[dict(id=it['id'], mesh=it['mesh'], link=it['link'], name=it['name'], kind=it['kind'], M=m34(it['M']),
                 group=it['group'], step=it['step'], proto=it['proto'], **({'host': it['host']} if it.get('host') else {}))
            for it in ITEMS.values()],
-    groups=GROUPS, steps=out_steps, spare=SPARE,
+    groups=GROUPS, steps=out_steps, spare=[],
     grasp=dict(src='grasp_anim.json', cube_mm=30.0))
 json.dump(guide, open(os.path.join(HERE, 'guide.json'), 'w'), separators=(',', ':'))
 tot = defaultdict(int)
