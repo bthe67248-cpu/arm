@@ -64,7 +64,7 @@ It rebuilds the CAD meshes, STL and STEP, the pictures in `out/renders/`, the ho
 
 ## 2. What changed
 
-- The spring is gone from the guide: no spring step, no spring post, fin or pins. The shoulder is now steps 12 to 25: shoulder servos, Oldham hubs on the horns, Oldham discs on the hubs, nuts in the upper arm, elbow servos, 608 bearings into the plates, plates, upper arm onto the turntable, pinions and bearings into the cheeks on the bench, M3x30 core nut and screw (one step per cheek), the cheeks slid in with the gear timing marks matched, the cheek foot screws, and "Raise the arm", which turns the gears from the timing pose to home.
+- The spring is gone from the guide: no spring step, no spring post, fin or pins. The shoulder is now steps 13 to 27: shoulder servos, Oldham hubs on the horns, Oldham discs on the hubs, nuts in the upper arm, elbow servos, 608 bearings into the plates, plates, timing rest, upper arm onto the turntable, pinions and bearings into the cheeks on the bench, M3x30 core nut and screw (one step per cheek), the cheeks slid in with the gear timing marks matched, the cheek foot screws, and "Raise the arm", which turns the gears from the timing pose to home.
 - Everything from the turntable to the cheek screws is built at the timing pose (shoulder 42.5 degrees up, pinions at their zero). A new `pinion` link is driven by the shoulder angle (pinion angle = -2 x (shoulder - 42.5 deg)); the page (`index.html`), the checker (`verify_guide.py`) and `check_page.js` all use the same `drive` field in `guide.json`.
 - New step 1, "Test your servos first", on the printed test stand (`practice/SERVO_TEST_STAND.md`).
 - `holes.py` is now a wrapper around `cad/holes_v3.record_all()`; it no longer imports the removed spring module.
