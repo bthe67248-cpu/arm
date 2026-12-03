@@ -1,5 +1,7 @@
 # Robot arm lessons: start here
 
+**Building the real arm?** The order of everything, from printing to a working arm, is in [GUIDE.md](GUIDE.md).
+
 | # | Lesson | Where | You write |
 |---|---|---|---|
 | 1 | Servo size | [LESSONS_01_TO_04.md](LESSONS_01_TO_04.md) | measurements |

@@ -8,7 +8,7 @@ Everything here was tested **in simulation only**. Nobody has run this on a real
 
 - Keep hands and face out of its whole reach (about 35 cm around the base).
 - Foam under the arm.
-- Use `park` to lower it before switching off. The E-stop is for emergencies, and it drops the arm.
+- Use `park` to lower it before switching off. Your stop button is the DPS-150's output button. It's for emergencies, and it **drops** the arm.
 
 ## Before any servo
 
