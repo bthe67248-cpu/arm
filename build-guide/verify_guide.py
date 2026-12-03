@@ -75,7 +75,7 @@ PRINTED = {'pla'}
 FASTENER_PROTOS = {p for p in (it['proto'] for it in ITEMS.values()) if p}
 SCREW_PROTOS = {'m2x6_flat', 'm3x12_socket', 'm3x12_steel', 'm3x30_socket'}
 SLOT_NUT_PROTOS = {'m3_nut'}           # the M3 hex nuts in printed slots (the shaft nut is not)
-SPARE = G.get('spare', [])             # holes and slots that stay empty on purpose (the two fin holes the default spring does not use)
+SPARE = G.get('spare', [])             # holes and slots that stay empty on purpose (none in v3; the v2 spring-pin holes are gone)
 for _p in FASTENER_PROTOS - SCREW_PROTOS - SLOT_NUT_PROTOS - {'m3_shaft_nut'}:
     raise SystemExit(f'verify_guide.py does not know the fastener prototype {_p}: add it to SCREW_PROTOS or SLOT_NUT_PROTOS')
 
@@ -94,7 +94,9 @@ def fk(qdeg):
     T = {'base': np.eye(4)}
     for link in G['links'][1:]:
         J = G['joints'][link]
-        A = np.eye(4); A[:3, 3] = J['o']; A[:3, :3] = rot(J['axis'], q.get(link, 0.0))
+        dr = J.get('drive')          # a driven joint (the shoulder pinion): k * (q_src - q0), as cad/assembly.fk
+        ang = dr['k'] * (q[dr['src']] - math.radians(dr['q0'])) if dr else q.get(link, 0.0)
+        A = np.eye(4); A[:3, 3] = J['o']; A[:3, :3] = rot(J['axis'], ang)
         T[link] = T[J['parent']] @ A
     return T
 
@@ -316,11 +318,11 @@ for part, hl in HOLES.items():
 for it in ITEMS.values():          # fasteners placed into pilot holes the hole list doesn't record (camera board)
     if it.get('host'):
         HOST.setdefault(it['id'], it['host'])
-say(f'  {n_holes} screw holes in the CAD, {n_holes - n_missing} with exactly one screw' + (f' (plus {n_spare} spare spring-pin holes left empty on purpose)' if n_spare else ''))
+say(f'  {n_holes} screw holes in the CAD, {n_holes - n_missing} with exactly one screw' + (f' (plus {n_spare} spare holes left empty on purpose)' if n_spare else ''))
 
 # the build once it is done, arm at home (a build step's pose)
 last = len(STEPS) - 1
-T_home = fk(STEPS[last - 3]['q'])
+T_home = fk(next(st for st in STEPS if st['title'] == 'Wiring')['q'])      # the finished arm at home (the Wiring step's pose)
 FINAL = {i: T_home[it['link']] @ it['M4'] for i, it in ITEMS.items()}
 
 
@@ -475,9 +477,9 @@ say('\n2  Fastener totals against the parts list')
 BOM_ROWS = [(r'M2×6 countersunk', ['M2x6 countersunk']),
             (r'M3×12 socket head, steel', ['M3x12 socket head, steel']),
             (r'M3×12 socket head, aluminium', ['M3x12 socket head, aluminium']), (r'M3 hex nut', ['M3 hex nut']),
-            (r'M3×30 socket head \+ M3 nut', ['M3x30 socket head', 'M3 nut (shaft bolt)']),
-            (r'Double-sided foam mounting tape', ['Foam tape pad']),
-            (r'Shoulder counterbalance spring', ['Shoulder spring'])]
+            (r'M3×30 socket head', ['M3x30 socket head']),                 # yaw bolt 1 + one core screw in each shoulder pinion
+            (r'Yaw shaft nut', ['M3 nut (shaft bolt)']),                   # its own row: not one of the slot nuts
+            (r'Double-sided foam mounting tape', ['Foam tape pad'])]
 EXPECT = {}
 bom_txt = open(os.path.join(HERE, '..', 'BOM.md'), encoding='utf-8').read()
 mech = bom_txt.split('## Mechanical', 1)[1].split('\n## ', 1)[0]
@@ -499,7 +501,7 @@ for pat, names in BOM_ROWS:
 say('  (counts read from BOM.md, "Mechanical")')
 cnt = defaultdict(int)
 for it in ITEMS.values():
-    if it['proto'] or it['name'] in ('Foam tape pad', 'Shoulder spring'):
+    if it['proto'] or it['name'] == 'Foam tape pad':
         cnt[it['name']] += 1
 for nm in sorted(set(cnt) | set(EXPECT)):
     flag = '' if cnt[nm] == EXPECT.get(nm) else '   <- parts list says %s' % EXPECT.get(nm)
@@ -523,6 +525,20 @@ bad_list = [(nm, listed[nm], names_all[nm]) for nm in set(listed) | set(names_al
 say(f'  step parts lists: {sum(listed.values())} entries for {len(ITEMS)} items' + ('' if bad_list else ', each item listed once'))
 for nm, a_, b_ in bad_list:
     problem(f'step parts lists show {a_} x {nm}, the build has {b_}')
+
+# the printed totals in BOM.md against out/parts_info.json (the mass estimates of the parts as built)
+_pi = json.load(open(os.path.join(HERE, '..', 'out', 'parts_info.json')))
+for _tag, _key in (('30', 'est_mass_g_30pct'), ('50', 'est_mass_g_50pct')):
+    _want = sum(p[_key] * p.get('qty', 1) for n_, p in _pi.items() if n_ != 'fit_coupon')
+    _m = re.search(r'\*\*Total \(without the coupon\)\*\*\s*\|\s*\|\s*\*\*(\d+) g\*\*\s*\|\s*\*\*(\d+) g\*\*', bom_txt)
+    _got = float(_m.group(1 if _tag == '30' else 2)) if _m else None
+    say(f'  printed total at {_tag} % infill: BOM.md {_got} g, parts_info.json {_want:.0f} g')
+    if _got is None or abs(_got - _want) > 1.0:
+        problem(f'BOM.md printed total at {_tag} % infill is {_got} g, out/parts_info.json says {_want:.1f} g')
+for _n in _pi:
+    if _n not in ('fit_coupon',) and f'| {_n} ' not in bom_txt and f'| {_n}_L / _R ' not in bom_txt and f'| {_n[:-2]}_L / _R' not in bom_txt \
+            and not any(f'{_n.rsplit("_", 1)[0]}_L / _R' in line for line in bom_txt.splitlines()) and not (_n.startswith('finger_') and 'finger_L / finger_R' in bom_txt):
+        problem(f'printed part {_n} is not in the BOM.md printed table')
 
 # ---------------------------------------------------------------- seated overlaps (allowed)
 say('\n3  Nothing passes through anything')

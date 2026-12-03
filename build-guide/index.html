@@ -275,7 +275,9 @@ select.btn { padding: 0 10px; }
     const T = { base: new THREE.Matrix4() };
     for (const link of G.links.slice(1)) {
       const J = G.joints[link];
-      const A = new THREE.Matrix4().makeRotationAxis(AXES[link], q[link] || 0);
+      // a driven joint (the shoulder pinion) turns by k * (q_src - q0), as cad/assembly.fk does; the others by their own angle
+      const ang = J.drive ? J.drive.k * ((q[J.drive.src] || 0) - J.drive.q0 * Math.PI / 180) : (q[link] || 0);
+      const A = new THREE.Matrix4().makeRotationAxis(AXES[link], ang);
       A.setPosition(J.o[0], J.o[1], J.o[2]);
       T[link] = T[J.parent].clone().multiply(A);
     }

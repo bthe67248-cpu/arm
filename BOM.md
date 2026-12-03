@@ -1,6 +1,6 @@
 # Bill of materials
 
-Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings, 20×20 aluminium tube and a little foam tape. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. There is one M2 screw kind (M2×6 countersunk) and one M3 screw length (M3×12; the M3×30 yaw bolt and the two M3×30 pinion screws are the exception). Buy a few spares of every screw and nut.
+Common parts only: M2 and M3 screws, M3 hex nuts, 608 skate bearings, 20×20 aluminium tube and a little foam tape. There are no heat-set inserts and no grub screws, so you need no soldering iron. Every M3 nut sits in a slot printed into the part: it slides in on its flats and stops centred on the screw, so it needs no holding. The only other screws are the M2.5 horn centre screws that come with the servos. There is one M2 screw kind (M2×6 countersunk) and one M3 screw length (M3×12; the M3×30 yaw bolt and the two M3×30 pinion core screws are the exception). There is no spring: the shoulder is a printed 2:1 spur gear (see `v3_reports/shoulder.md`). Buy a few spares of every screw and nut.
 
 The build guide (`build-guide/index.html`) places one fastener for every screw hole in the CAD, and `build-guide/verify_guide.py` checks that the guide's totals match this table.
 
@@ -16,19 +16,20 @@ The build guide (`build-guide/index.html`) places one fastener for every screw h
 
 | Part | Qty | Where |
 |---|---|---|
-| M2×6 countersunk | 76 | Every servo case, horn, plate and camera screw, one kind: turntable 8 (shoulder servo cases), elbow cradle 8, wrist cradle 8, wrist bracket 12, forearm plates 8, gripper frame 8, left finger 4, yaw horn coupler 4, shoulder dog couplers 8 (4 per horn coupler), yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
+| M2×6 countersunk | 72 | Every servo case, horn and camera screw, one kind: turntable 8 (shoulder servo cases), elbow cradle 8, wrist cradle 8, wrist bracket 12, forearm plates 8, gripper frame 8, left finger 4, yaw horn coupler 4, shoulder Oldham hubs 4 (2 per hub, into the servo horn), yaw servo case 4 (driven up from under the base), OV5647 camera board 4 (head on the board, cutting its own thread in the printed mount) |
 | M3×12 socket head, steel | 16 | Tower to base 4, mast clamp 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (2 per cheek, vertical, into the beam on the turntable) |
 | M3×12 socket head, aluminium (7075) | 18 | Upper arm plates 8, forearm plates 8, gripper cover 2. Aluminium saves weight on the moving arm; snug them gently, as aluminium threads strip under a long key |
 | M3 hex nut | 36 | In printed slots: base 6 (tower 4, mast clamp 2), upper arm 8 (spacer 4, elbow cradle 4), forearm 8 (spacer 4, wrist cradle 4), gripper frame 2, mast corner 4, A010 holder 2, shoulder cheeks 4 (turntable rear beam, slid in from the outer side), shoulder pinions 2 (hex pocket in the pinion's inner face, pressed in before the screw) |
-| M3×30 socket head + M3 nut | 3 | Yaw shaft bolt 1; one in each shoulder pinion, head on the journal end (through the cheek's end wall), nut in the pinion's inner-face pocket: clamps the layers of the journal and steels it, snug not tight (about 0.15 N·m) |
+| M3×30 socket head, steel | 3 | Yaw shaft bolt 1; one in each shoulder pinion, head on the journal end (through the cheek's end wall), its nut is one of the 36 above (hex pocket in the pinion): clamps the layers of the journal and steels it, snug not tight (about 0.15 N·m) |
+| Yaw shaft nut (M3 hex) | 1 | In the hex pocket in the bottom of the yaw shaft, for the M3×30 yaw bolt. Not one of the 36 slot nuts |
 | 608ZZ bearing | 8 | Yaw tower 2, shoulder pinion journals 4 (2 per cheek), upper arm plate hubs 2 (1 per plate) |
 | 20×20×1.5 aluminium square tube | 436 mm + 250 mm | Mast and boom. Only the 20 × 20 outside matters: a 1 mm or 2 mm wall, or 2020 extrusion, also fits the printed sockets |
 | Double-sided foam mounting tape, 1 mm thick | 6 | Six pads cut from it, 98 cm² in all (about 0.5 m of 25 mm wide tape, buy 1 m): under the base, see below |
 | Small zip ties | 2 | Camera boards in the gripper tray |
 
-The base weighs only 510 g, so it is held to the desk by the foam tape (no feet, nothing under it but the pads). Pad sizes and places are in `TAPE_PADS` in `cad/params.py` and in guide step 4: two 40×39 mm at the rear corners, one 46×68 mm under the core, two 38×36 mm at the nose, one 43×20 mm under the mast column. Buy tape that states at least 5 N/cm² pull-off (tension) and 10 N/cm² shear, on a smooth hard desk; the analysis assumed those values and the margin with these pads is about 10×. If no tape states them, test a strip with a luggage scale, or skip the tape and screw the base down through its 6 holes (6 wood screws, M4 or No. 6, long enough for your desk, not in the table) or clamp the rear bar and the nose rim. With no tape, set `TAPE_T = 0` in `params.py` if you rebuild (the shoulder is then 1 mm lower).
+The base weighs only 510 g, so it is held to the desk by the foam tape (no feet, nothing under it but the pads). Pad sizes and places are in `TAPE_PADS` in `cad/params.py` and in guide step 5: two 40×39 mm at the rear corners, one 46×68 mm under the core, two 38×36 mm at the nose, one 43×20 mm under the mast column. Buy tape that states at least 5 N/cm² pull-off (tension) and 10 N/cm² shear, on a smooth hard desk; the analysis assumed those values and the margin with these pads is about 10×. If no tape states them, test a strip with a luggage scale, or skip the tape and screw the base down through its 6 holes (6 wood screws, M4 or No. 6, long enough for your desk, not in the table) or clamp the rear bar and the nose rim. With no tape, set `TAPE_T = 0` in `params.py` if you rebuild (the shoulder is then 1 mm lower).
 
-The yaw shaft nut is counted in its own row, not in the 36 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
+The yaw shaft nut has its own row, not one of the 36 hex nuts. The right finger turns on a pin printed into it, so there is no finger axle screw.
 
 ## Tools
 
@@ -38,7 +39,7 @@ The yaw shaft nut is counted in its own row, not in the 36 hex nuts. The right f
 | Small screwdrivers or hex keys | M2 screws |
 | Tweezers or needle-nose pliers | Putting the nuts into their slots |
 | A square | Zeroing the joints |
-| Two stacks of books or boxes about 70 mm high | Lifting the base for the yaw servo screws (guide step 3) |
+| Two stacks of books or boxes about 70 mm high | Lifting the base for the yaw servo screws (guide step 4) |
 
 A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slot. The base's front tower slots are 26 mm long.
 
@@ -76,10 +77,11 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 | yaw_shaft (solid) | 1 | 3 g | 3 g |
 | bearing_spacer | 1 | 0.3 g | 0.3 g |
 | top_washer | 1 | 0.1 g | 0.1 g |
-| turntable (cradle walls, rear beam, nut slots, key grooves) | 1 | 37 g | 44 g |
+| turntable (cradle walls, reinforced rear beam, nut slots, key grooves) | 1 | 45 g | 53 g |
 | shoulder_cheek_L / _R (bearing block, pin, flange) | 1 each | 20 g each | 24 g each |
-| pinion_L / _R (16T, shifted +0.3, journal, dog notches) | 1 each | 7.6 g each | 7.6 g each |
-| shoulder_coupler_L / _R (4 dogs) | 1 each | 1.5 g each | 1.5 g each |
+| pinion_L / _R (16T, shifted +0.3, journal, Oldham pocket, M3 nut pocket) | 1 each | 5.9 g each | 5.9 g each |
+| shoulder_coupler_L / _R (the Oldham hub on the horn, 2 tongue blocks) | 1 each | 1.3 g each | 1.3 g each |
+| shoulder_oldham_L / _R (the loose Oldham middle disc) | 1 each | 1.5 g each | 1.5 g each |
 | upper_arm_plate_L / _R (with the 32T sector) | 1 each | 17 g each | 20 g each |
 | upper_arm_spacer | 1 | 6 g | 7 g |
 | elbow_cradle | 1 | 16 g | 18 g |
@@ -92,10 +94,10 @@ A 2.5 mm hex key or a spare M3 screw can push a nut the last bit into a long slo
 | finger_L / finger_R | 1 each | 6 g each | 6 g each |
 | mast_corner | 1 | 41 g | 50 g |
 | a010_holder | 1 | 32 g | 38 g |
-| **Total (without the coupon)** | | **846 g** | **888 g** |
-| Everything except the base | | 337 g | 379 g |
+| **Total (without the coupon)** | | **853 g** | **897 g** |
+| Everything except the base | | 343 g | 387 g |
 
-Filament: one 1 kg spool is enough. The whole print is about 888 g at 50 % infill (909 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
+Filament: one 1 kg spool is enough. The whole print is about 897 g at 50 % infill (917 g with the fit coupon). The infill columns only change the small parts: the base is printed solid (100 %) either way. All parts print without supports.
 
 Print orientation for each part is in `NOTES.md` ("Print settings") and `out/parts_info.json`.
 
