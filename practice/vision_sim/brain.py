@@ -130,8 +130,8 @@ class Arm:
                     cam = self.wrist.pose([p[j] for j in P.JOINT_ORDER])
                     u, v = self.wrist.project([(b["x"], b["y"], b["h"]/2)], cam)[0]
                     seen = self.wrist.box_of(b["x"], b["y"], 45, b["w"], b["h"], cam)
-                    cut = max(0, 10 - seen[0], 10 - seen[1], seen[2] - VAI_N + 10, seen[3] - VAI_N + 10)
-                    cost = math.hypot(u - VAI_N/2, v - VAI_N/2) + 8*cut + 0.5*(90 - pitch) + 0.3*(85 - up)
+                    cut = max(0, 10 - seen[0], 10 - seen[1], seen[2] - VAI_W + 10, seen[3] - VAI_H + 10)
+                    cost = math.hypot(u - CX, v - CY) + 8*cut + 0.5*(90 - pitch) + 0.3*(85 - up)
                     if best is None or cost < best[0]:
                         best = (cost, p)
         return best and best[1]

@@ -128,14 +128,14 @@ def main():
                 cv2.rectangle(img, (int(2*cx - bw), int(2*cy - bh)), (int(2*cx + bw), int(2*cy + bh)), (0, 255, 255), 2)
                 cv2.putText(img, f"{CLASSES[c]} {score}", (int(2*cx - bw), int(2*cy - bh) - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 2)
             cv2.imwrite(os.path.join(HERE, "look_wrist.png"), img)
-            print("saved look_wrist.png. Boxes in the 240 x 240 picture (center, size):")
+            print("saved look_wrist.png. Boxes in the 640 x 480 picture (center, size):")
             for f in frames:
                 print("  ", [f"{CLASSES[b[5]]} at ({b[0]}, {b[1]}) size {b[2]} x {b[3]}, {b[4]} %" for b in f] or "nothing")
         elif a[0] == "where":
             if not n["pose"]:
                 sys.exit("Take a wrist picture first.")
             c, R = arm.wrist.pose(n["pose"])
-            ray = R @ np.array([(v[0] - VAI_N/2)/arm.wrist.F, -(v[1] - VAI_N/2)/arm.wrist.F, -1.0])
+            ray = R @ np.array([(v[0] - CX)/arm.wrist.F, -(v[1] - CY)/arm.wrist.F, -1.0])
             p = c + ray*(v[2] - c[2])/ray[2]
             print(f"pixel ({v[0]:.0f}, {v[1]:.0f}) at height {v[2]:.0f} mm is ({p[0]:.1f}, {p[1]:.1f}) on the table")
         elif a[0] in ("over", "move"):

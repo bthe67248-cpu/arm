@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from rl_env import ACT, CAM, CAM_R, F, ONE, STACK, STEP_TURN, STEP_XY, STEP_Z, STEPS, Z_GRIP, Z_TOP
+from rl_env import ACT, CAM, CAM_R, CX, CY, F, K, VAI_H, VAI_W, ONE, STACK, STEP_TURN, STEP_XY, STEP_Z, STEPS, Z_GRIP, Z_TOP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "policies")
@@ -36,6 +36,7 @@ class EnvT:
         self.t, self.age, self.seen, self.box, self.delayed = z(), z(), z(), z(4), z(5)
         self.last, self.vel, self.frames, self.phi = z(ACT), z(4), z(STACK, ONE), z()
         self.cam, self.R = torch.tensor(CAM, dtype=torch.float32, device=dev), torch.tensor(CAM_R, dtype=torch.float32, device=dev)
+        self.mid = torch.tensor([CX, CY, CX, CY], device=dev)
         self.corner = torch.tensor([[a, b, c] for a in (-0.5, 0.5) for b in (-0.5, 0.5) for c in (0.0, 1.0)], device=dev)
         self.reset(torch.ones(n, dtype=torch.bool, device=dev))
 
@@ -65,7 +66,7 @@ class EnvT:
         self.miss, self.jit = put(self.miss, self.u(0, 0.15)), put(self.jit, self.u(0.3, 2.0))
         zero = torch.zeros_like
         self.t, self.age, self.seen = put(self.t, zero(self.t)), put(self.age, zero(self.age)), put(self.seen, zero(self.seen))
-        self.box, self.delayed = put(self.box, zero(self.box) + 120), put(self.delayed, zero(self.delayed))
+        self.box, self.delayed = put(self.box, zero(self.box) + self.mid), put(self.delayed, zero(self.delayed))
         self.last, self.vel = put(self.last, zero(self.last)), put(self.vel, zero(self.vel))
         self.look(m)
         self.look(m)
@@ -95,10 +96,10 @@ class EnvT:
         y = tool[..., 1] + r[:, 2:3]*tool[..., 0] - r[:, 0:1]*tool[..., 2]
         q = tool[..., 2] + r[:, 0:1]*tool[..., 1] - r[:, 1:2]*tool[..., 0]
         dist = torch.clamp(-q, min=3.0)
-        us, vs = 120 + F*x/dist, 120 - F*y/dist
-        box = torch.stack([us.amin(1), vs.amin(1), us.amax(1), vs.amax(1)], 1) + self.nrm(1.0, 4)*self.jit[:, None]
-        box = box.clamp(0, 240)
-        ok = ((box[:, 2] - box[:, 0])*(box[:, 3] - box[:, 1]) > 80) & (-q > 3).any(1) & (torch.rand(self.n, device=self.dev, generator=self.g) > self.miss)
+        us, vs = CX + F*x/dist, CY - F*y/dist
+        box = torch.stack([us.amin(1), vs.amin(1), us.amax(1), vs.amax(1)], 1) + self.nrm(K, 4)*self.jit[:, None]
+        box = torch.minimum(box.clamp(min=0), 2*self.mid)
+        ok = ((box[:, 2] - box[:, 0])*(box[:, 3] - box[:, 1]) > 80*K**2) & (-q > 3).any(1) & (torch.rand(self.n, device=self.dev, generator=self.g) > self.miss)
         new, old = torch.cat([box, ok[:, None].float()], 1), self.delayed
         got = old[:, 4] > 0.5
         self.seen = torch.where(m, got.float(), self.seen)
@@ -111,7 +112,7 @@ class EnvT:
         d = self.guess - self.tip[:, :2]
         b = self.box
         yaw = torch.rad2deg(torch.atan2(self.tip[:, 1], self.tip[:, 0]))
-        return torch.cat([torch.stack([(b[:, 0] + b[:, 2])/240 - 1, (b[:, 1] + b[:, 3])/240 - 1, (b[:, 2] - b[:, 0])/120, (b[:, 3] - b[:, 1])/120,
+        return torch.cat([torch.stack([(b[:, 0] + b[:, 2])/VAI_W - 1, (b[:, 1] + b[:, 3])/VAI_H - 1, (b[:, 2] - b[:, 0])/CX, (b[:, 3] - b[:, 1])/CY,
                                        self.seen, self.age.clamp(max=10)/10, (c*d[:, 0] + s*d[:, 1])/40, (-s*d[:, 0] + c*d[:, 1])/40,
                                        (self.tip[:, 2] - Z_GRIP)/50, self.hest/40, (yaw - self.turn)/90], 1), self.last], 1)
 

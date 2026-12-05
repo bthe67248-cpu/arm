@@ -163,11 +163,11 @@ class RealWorld(W.World):
 
     def picture(self, cam, w, h, depth=False):
         img = super().picture(cam, w, h, depth)
-        if cam != "wrist_cam" or depth or not self.more or w != h:
+        if cam != "wrist_cam" or depth or not self.more:
             return img
         if not hasattr(self, "_map"):                                  # every pixel of the real picture: where is it in the ideal one?
             np, L = W.np, self.lens
-            F = w/2/math.tan(math.radians(W.VAI_FOVY/2))
+            F = h/2/math.tan(math.radians(W.VAI_FOVY/2))            # VAI_FOVY is the vertical view
             u, v = np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
             x, y = (u - w/2 - L["cx"])/(F*L["f"]), (v - h/2 - L["cy"])/(F*L["f"])
             a, b = x.copy(), y.copy()

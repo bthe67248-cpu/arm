@@ -15,7 +15,7 @@ from run_one import *
 
 COLORS3 = ("red", "green", "blue")
 STACK = (135.0, 0.0)
-ROWS = {"across": [(128.0, 46.0), (128.0, 0.0), (128.0, -46.0)], "away": [(84.0, 0.0), (127.0, 0.0), (168.0, 0.0)]}
+ROWS = {"across": [(128.0, 46.0), (128.0, 0.0), (128.0, -46.0)], "away": [(80.0, 0.0), (118.0, 0.0), (156.0, 0.0)]}   # v4: in reach from the carrying height (v3: 84, 127, 168)
 STAGE = [(115.0, 62.0), (115.0, -62.0), (122.0, 88.0), (122.0, -88.0)]
 TASKS = ("stack2", "stack3", "across2", "across3", "away2", "away3")
 
@@ -320,7 +320,7 @@ def random_table(rng):
     out = []
     for color in rng.permutation(list(COLORS3)):
         for _ in range(2000):
-            r, a = rng.uniform(128, 164), rng.choice([-1, 1])*rng.uniform(38, 74)
+            r, a = rng.uniform(115, 152), rng.choice([-1, 1])*rng.uniform(38, 74)     # v4 reach
             b = dict(x=float(r*math.cos(math.radians(a))), y=float(r*math.sin(math.radians(a))), yaw=float(rng.uniform(-45, 45)),
                      w=float(rng.uniform(24, 31)), h=float(rng.uniform(24, 31)), color=str(color))
             if all(math.hypot(b["x"] - k["x"], b["y"] - k["y"]) > 72 for k in out) and abs(b["y"]) > 78 and b["x"] > 58:

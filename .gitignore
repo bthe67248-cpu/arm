@@ -4,3 +4,7 @@ out/mesh_cache.pkl
 venv/
 .venv/
 node_modules/
+
+# Blender backups, PPO warm-start temp files
+*.blend1
+practice/vision_sim/policies/_start_*.npz

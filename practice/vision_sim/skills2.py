@@ -27,7 +27,7 @@ class Grab3(Grab2):
         super().reset(m)
         dev = self.dev
         pod = self.u(0, 1) < 0.5                          # half of the tables look like the podium table
-        rad, az = self.u(122, 163), torch.deg2rad(self.u(36, 68))*torch.sign(self.u(-1, 1))
+        rad, az = self.u(115, 152), torch.deg2rad(self.u(36, 68))      # v4 reaches straight down from 72 mm out to 145, from 56 mm to 155*torch.sign(self.u(-1, 1))
         there = torch.stack([rad*torch.cos(az), rad*torch.sin(az)], 1)
         b = torch.where(pod[:, None], there, self.b)
         shift = b - self.b

@@ -2,6 +2,7 @@
 from collections import deque
 
 from rl_env import STEP_TURN, STEP_XY, STEP_Z, Z_GRIP, Z_TOP
+from vai import CX, CY, box_obs
 from rl_test import Net
 from run_one import *
 from arm_math import fk
@@ -52,7 +53,7 @@ class Near:
         if not start:
             raise Trouble("the skill cannot start there")
         arm.over(dict(start, gripper=25))
-        box, seen, age, last, frames, jaw = np.array([120., 120, 120, 120]), 0.0, 0.0, np.zeros(6), None, 25.0
+        box, seen, age, last, frames, jaw = np.array([CX, CY, CX, CY]), 0.0, 0.0, np.zeros(6), None, 25.0
         goal_tip, goal_turn = self.where()
         for n in range(self.STEPS):
             looks, _ = arm.wrist.look(1)
@@ -61,7 +62,7 @@ class Near:
             c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
             d = np.array([b["x"], b["y"]]) - tip[:2]
             yaw = math.degrees(math.atan2(tip[1], tip[0]))
-            o = [(box[0] + box[2])/240 - 1, (box[1] + box[3])/240 - 1, (box[2] - box[0])/120, (box[3] - box[1])/120, seen, min(age, 10)/10,
+            o = [*box_obs(box), seen, min(age, 10)/10,
                  (c*d[0] + s*d[1])/40, (-s*d[0] + c*d[1])/40, (tip[2] - z0 - Z_GRIP)/50, b["h"]/40, (yaw - turn)/90, (jaw - 20)/8]
             for k in range(2):
                 if k < len(others):

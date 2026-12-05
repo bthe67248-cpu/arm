@@ -40,9 +40,9 @@ def detect(self, rgb):
         n, _, st, _ = cv2.connectedComponentsWithStats(mask)
         for k in range(1, n):
             x, y, bw, bh, area = st[k]
-            if area < 60 or w.rng.random() < w.err.miss:
+            if area < 60*W.VAI_K**2 or w.rng.random() < w.err.miss:
                 continue
-            x1, y1, x2, y2 = np.clip(np.array([x, y, x + bw, y + bh]) + w.rng.normal(0, w.err.jitter, 4), 0, 240)
+            x1, y1, x2, y2 = np.clip(np.array([x, y, x + bw, y + bh]) + w.rng.normal(0, w.err.jitter, 4), 0, [W.VAI_W, W.VAI_H, W.VAI_W, W.VAI_H])
             out.append([round((x1 + x2)/2), round((y1 + y2)/2), round(x2 - x1), round(y2 - y1), int(np.clip(88 + w.rng.normal(0, 4), 50, 99)), c])
     return out
 
@@ -459,10 +459,10 @@ def scatter(rng, n=3, far=62.0, close=None):
                 a = rng.uniform(-math.pi, math.pi)
                 x, y = out[0][0] + close*math.cos(a), out[0][1] + close*math.sin(a)
             else:
-                r, a = rng.uniform(122, 163), rng.choice([-1, 1])*math.radians(rng.uniform(36, 68))
+                r, a = rng.uniform(115, 152), rng.choice([-1, 1])*math.radians(rng.uniform(36, 68))   # v4 reach
                 x, y = r*math.cos(a), r*math.sin(a)
             out.append((x, y))
-        ok = all(120 < math.hypot(x, y) < 164 and x > 58 and abs(y) > 90 for x, y in out)
+        ok = all(113 < math.hypot(x, y) < 154 and x > 58 and abs(y) > 90 for x, y in out)
         for i in range(n):
             for j in range(i):
                 d = math.hypot(out[i][0] - out[j][0], out[i][1] - out[j][1])

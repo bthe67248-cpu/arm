@@ -8,7 +8,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "arm", "software-guide", "snippets"))
-from world import (A010_FOV, A010_N, CLASSES, LIFT_M, VAI_FOVY, VAI_N, S, mujoco, np, set_pose)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "software-guide", "snippets"))   # inside the repo
+from world import (A010_FOV, A010_N, CLASSES, LIFT_M, VAI_FOVY, VAI_W, VAI_H, CX, CY, S, mujoco, np, set_pose)
 import warnings
 
 import a010 as a010_reader
@@ -131,7 +132,7 @@ class DepthEye:
 
 
 class WristEye:
-    F = VAI_N/2/math.tan(math.radians(VAI_FOVY/2))
+    F = VAI_H/2/math.tan(math.radians(VAI_FOVY/2))
 
     def __init__(self, port, log=print):
         self.cam, self.log = vision_ai.VisionAI(None, ser=Guard(port, "Vision AI", 40)), log
@@ -162,7 +163,7 @@ class WristEye:
         c, R = pose
         p = (np.atleast_2d(pts) - c) @ R
         z = np.maximum(-p[:, 2], 1.0)
-        return np.stack([VAI_N/2 + self.F*p[:, 0]/z, VAI_N/2 - self.F*p[:, 1]/z], 1)
+        return np.stack([CX + self.F*p[:, 0]/z, CY - self.F*p[:, 1]/z], 1)
 
     def box_of(self, x, y, yaw, w, h, pose):
         """The box a block at (x, y) should show: the corners of the block, projected."""
@@ -195,7 +196,7 @@ class WristEye:
             for v in views:
                 pred, seen = self.box_of(*p, h, v["pose"]), v["box"]
                 for k in range(4):
-                    cut = seen[k] < 3 if k < 2 else seen[k] > VAI_N - 3
+                    cut = seen[k] < 3 if k < 2 else seen[k] > (VAI_W, VAI_H)[k - 2] - 3
                     out.append(0.0 if cut else pred[k] - seen[k])
             out.append((p[3] - guess["w"])*0.15)          # weak hint from the A010's rough width
             return np.array(out)

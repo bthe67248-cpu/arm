@@ -10,6 +10,7 @@ import multiprocessing as mp
 import sys
 
 from rl_env import ACT, observe, ONE, STACK, STEP_TURN, STEP_XY, STEP_Z, STEPS, Z_GRIP, Z_TOP
+from vai import CX, CY
 from run_one import *
 
 
@@ -58,7 +59,7 @@ class Skill:
         if not start:
             raise Trouble("the skill cannot start there")
         arm.over(dict(start, gripper=25))
-        box, seen, age, last, frames = np.array([120., 120, 120, 120]), 0.0, 0.0, np.zeros(ACT), None
+        box, seen, age, last, frames = np.array([CX, CY, CX, CY]), 0.0, 0.0, np.zeros(ACT), None
         guess = np.array([[b["x"], b["y"]]])
         goal_tip, goal_turn = self.where()
         for n in range(STEPS):
@@ -110,7 +111,7 @@ class Skill:
 
 
 def near_block(rng):
-    r, a = rng.uniform(120, 158), math.radians(rng.uniform(-70, 70))
+    r, a = rng.uniform(110, 150), math.radians(rng.uniform(-70, 70))     # v4 reach
     return dict(x=r*math.cos(a), y=r*math.sin(a), yaw=float(rng.uniform(-45, 45)), w=float(rng.uniform(22, 33)), h=float(rng.uniform(23, 37)), color=str(rng.choice(CLASSES)))
 
 
