@@ -116,8 +116,9 @@ class Builder(Arm):
         keep = max(0.0, jaw_for(b["w"]) - 4.0)
         self.jaw(keep, 0.6)
         self.w.run(0.2)
+        self.ease_grip()
         self.payload = (b["w"]/10)**2*(b["h"]/10)*1.24/1000
-        self.move_joints(dict(above, gripper=keep))
+        self.move_joints(dict(above, gripper=self.goal["gripper"]))
         if not self.holding():
             self.payload = 0.0
             raise Trouble("the gripper closed on nothing")

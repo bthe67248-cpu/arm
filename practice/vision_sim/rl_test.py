@@ -117,6 +117,7 @@ class Skill:
         arm.w.run(0.2)
         if not arm.holding():
             return False
+        arm.ease_grip()
         w = gap(arm.sv.read_joints()["gripper"])
         arm.payload = (w/10)**2*(b["h"]/10)*1.24/1000
         tip, turn = self.where()

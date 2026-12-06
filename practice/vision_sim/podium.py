@@ -293,6 +293,7 @@ class Master(Builder):
             self.straight(t["x"], t["y"], top, g, out, jaw)
             self.jaw(max(0.0, jaw_for(BODY) - 4.0), 0.6)
             self.w.run(0.2)
+            self.ease_grip()
             self.payload = 0.028
             self.straight(t["x"], t["y"], g, top, out, self.goal["gripper"])
             self.in_hand = 0.0

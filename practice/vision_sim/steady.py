@@ -210,10 +210,15 @@ def steady(arm, friction=True, settle=True, gains=True, log=None, limits=None):
                 sv._wide[j] = (min(lo, q_from[j] - 3), max(hi, q_from[j] + 3))
         sent = None
         try:
-            k, tick, waited = 0, 0, 0
+            k, tick, waited, hold = 0, 0, 0, None
             while k < n:
                 tick += 1
-                k += 1
+                if hold is None:
+                    k += 1
+                else:                                                     # a joint is behind: send the same goal again, never an earlier one
+                    waited += 1                                           # (going back made a loaded joint chase a goal that jumped back and
+                    if waited > GIVE_UP*hz:                               # forth: 7 -> 9.5 -> 12 -> 7 degrees, again and again)
+                        raise P.ServoError(f"{hold} cannot follow: it is {late[hold]:.0f} degrees behind. Too heavy for its current limit, or something is in the way. Holding position")
                 t = k/n
                 t = 10*t**3 - 15*t**4 + 6*t**5
                 q = {j: q_from[j] + (q_to[j] - q_from[j])*t for j in q_to}
@@ -237,12 +242,11 @@ def steady(arm, friction=True, settle=True, gains=True, log=None, limits=None):
                     late = {j: abs(q[j] - here[j]) for j in MOVES if j in q}
                     worst = max(late, key=late.get)
                     if late[worst] > LAG and abs(q[worst] - q_to[worst]) + abs(q_to[worst] - q_from[worst]) > 1:
-                        k = max(0, k - 3)                                 # the goal goes back a little and waits
-                        waited += 3
-                        st["waits"] = st.get("waits", 0) + 1
-                        if waited > GIVE_UP*hz:
-                            raise P.ServoError(f"{worst} cannot follow: it is {late[worst]:.0f} degrees behind. Too heavy for its current limit, or something is in the way. Holding position")
+                        if hold is None:                                  # the goal stops where it is and waits
+                            st["waits"] = st.get("waits", 0) + 1
+                        hold = worst
                     else:
+                        hold = None
                         waited = max(0, waited - 1)
         except BaseException:
             if sent is not None and arm.goal is not None:
