@@ -15,29 +15,31 @@ S = 0.001   # mm -> m
 # weights from cad/mass.py BOUGHT (online figures, sources listed there); fastener counts from the CAD holes
 import mass as MS
 _g = lambda k: MS.BOUGHT[k][0]
-_M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_insert'), _g('servo_lead_150mm')
+_M2, _M3, _LEAD = _g('m2x6_screw'), _g('m3_screw') + _g('m3_nut'), _g('servo_lead_150mm')
+_M3L = _g('m3x12_16_screw') + _g('m3_nut')   # steel M3x12 tower and mast screws, each with its captive nut
+_M3A = _g('m3x12_alu_screw') + _g('m3_nut')  # 7075 aluminium M3x12 arm plate screws, each with a steel captive nut
 _CAB = _g('cam_power_pair_per_m') / 1000.0   # g per mm of the camera power pair
 CAM_STACK_G = _g('grove_vision_ai_v2') + _g('xiao_esp32s3') + _g('xiao_antenna') + _g('ov5647_62') + _g('ov5647_ffc_mount')
 EXTRA = {   # grams
     'yaw':   [('screws_leads', 12 * _M2 + _g('m3x30_screw_nut') + 2 * _LEAD + 1.0, (0, 0, 80), (15, 15, 10))],
-    'upper': [('screws_leads', 16 * _M2 + 8 * _M3 + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
+    'upper': [('screws_leads', 16 * _M2 + 8 * _M3A + 2 * _LEAD + 1.0, (60, 0, 0), (40, 25, 8)),
               ('cam_power_pair', 160 * _CAB, (55, 0, 0), (55, 5, 5))],
-    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3 + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
+    'fore':  [('screws_leads', 16 * _M2 + 8 * _M3A + 1 * _LEAD + 1.0, (55, 0, 0), (35, 25, 8)),
               ('cam_power_pair', 140 * _CAB, (50, 0, 0), (50, 5, 5))],
     'wrist': [('screws_lead', 12 * _M2 + _LEAD, (18, 0, 0), (8, 15, 10)),
               ('cam_power_pair', 60 * _CAB, (20, 0, 0), (15, 5, 5))],
-    # roll: 3 x M2 roll horn + 4 x M2 gripper case screws + 4 x M2 finger horn screws (on jaw) ; 2 x M3x8 cover screws
-    # into inserts; M3x16 countersunk axle + nyloc nut; gripper servo lead; camera stack in the tray on the cover
-    'roll':  [('screws_lead', 7 * _M2 + 2 * _M3 + _g('m3x30_screw_nut') * 0.7 + _LEAD, (22, 0, -14), (12, 15, 12)),
+    # roll: 3 x M2 roll horn + 4 x M2 gripper case screws + 4 x M2 finger horn screws (on jaw) ; 2 x M3x12 cover screws
+    # into captive nuts (M3x12 aluminium); the finger axle is now a printed pin on finger_R; gripper servo lead; camera stack in the tray on the cover
+    'roll':  [('screws_lead', 7 * _M2 + 2 * _M3A + _LEAD, (22, 0, -14), (12, 15, 12)),
               ('vision_ai_v2_xiao_ov5647', CAM_STACK_G, (24, 0, 9), (18, 12, 8)),
               ('cam_power_pair_5v_buck', 60 * _CAB + 2.0, (15, 0, 15), (15, 5, 5))],
     'jaw':   [('horn_screws', 5 * _M2, (0, 0, -6), (8, 8, 2))],
     'base':  [('bearings_608x2', 2 * _g('bearing_608zz'), (0, 0, rel(51)), (11, 11, 9)),
-              ('base_screws_inserts_leads', 10 * _M3 + 4 * _M2 + 2 * _LEAD, (-10, 0, 20), (30, 20, 10)),
+              ('base_screws_nuts_leads', 10 * _M3L + 4 * _M2 + 2 * _LEAD, (-10, 0, 20), (30, 20, 10)),
               ('a010', _g('maixsense_a010'), (A010_X, A010_Y, A010_LENS_Z + 5), (12, 20, 5)),
               ('mast_tube_20x20x1.5_alu', _g('tube_20x20x1.5_per_mm') * MAST_LEN, (MAST_XY[0], MAST_XY[1], Z0 + MAST_LEN / 2), (10, 10, MAST_LEN / 2)),
               ('boom_tube_20x20x1.5_alu', _g('tube_20x20x1.5_per_mm') * BOOM_LEN, (MAST_XY[0] - 10.25 + BOOM_LEN / 2, MAST_XY[1], BOOM_Z), (BOOM_LEN / 2, 10, 10)),
-              ('mast_clamp_screws_inserts', 6 * _M3, (MAST_XY[0], MAST_XY[1], 250), (10, 10, 100))],
+              ('mast_clamp_screws_nuts', 6 * _M3, (MAST_XY[0], MAST_XY[1], 250), (10, 10, 100))],
 }
 SCREWS = {l: [(n, gr / 1000.0, p, hs) for (n, gr, p, hs) in v] for l, v in EXTRA.items()}
 
@@ -98,8 +100,9 @@ def write_meshes(meshes):
 RGBA = {'part': '0.93 0.55 0.16 1', 'servo': '0.15 0.15 0.18 1', 'bought': '0.7 0.72 0.75 1'}
 LIMITS = JOINT_LIMITS   # cad/params.py
 JNAME = {'yaw': 'j1_yaw', 'upper': 'j2_shoulder', 'fore': 'j3_elbow', 'wrist': 'j4_wrist_pitch',
-         'roll': 'j5_wrist_roll', 'jaw': 'j6_gripper', 'jaw2': 'j6_gripper_mirror'}
-NSERVO = {'yaw': 1, 'upper': 2, 'fore': 2, 'wrist': 1, 'roll': 1, 'jaw': 1, 'jaw2': 0}   # jaw2 is geared to jaw
+         'roll': 'j5_wrist_roll', 'jaw': 'j6_gripper', 'jaw2': 'j6_gripper_mirror', 'pinion': 'j2_pinion'}
+# the two shoulder servos sit on the PINION joint (driven by the arm through the 2:1 gear constraint), not on the upper-arm joint
+NSERVO = {'yaw': 1, 'pinion': 2, 'upper': 0, 'fore': 2, 'wrist': 1, 'roll': 1, 'jaw': 1, 'jaw2': 0}   # jaw2 is geared to jaw
 ARMATURE = 0.0018      # per servo, reflected at the output (bench fit)
 FRICTION = 0.02        # N m per servo (bench fit)
 
@@ -122,30 +125,61 @@ def pad_geom(link):
             f'condim="4" friction="{PAD_MU} 0.005 0.0001" solref="0.004 1" solimp="0.95 0.99 0.0005" rgba="0.2 0.6 1 0" mass="0"/>')
 
 
+def _hull_pts():
+    """Convex hull (x, y in mm) of the printed base's bottom face: the support polygon for tipping."""
+    from scipy.spatial import ConvexHull
+    m = A.load_meshes()['base_block'][1]
+    v = m.vertices[m.vertices[:, 2] < 0.01][:, :2]
+    h = ConvexHull(v)
+    return v[h.vertices]
+
+
+def _in_poly(p, poly):
+    """point-in-polygon, poly = list of (x, y) in order (outline, may be concave)."""
+    x, y = p; inside = False; n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            inside = not inside
+    return inside
+
+
 def base_contact(contact, mu):
-    """How the printed block meets the table. 'feet': 4 stick-on rubber feet (the block stands FOOT_LIFT mm up);
-    'grid': bare PLA bottom, as a grid of contact points so the pressure spreads like a flat face; 'box': one box."""
-    bx, by = BLOCK['x'], BLOCK['y']
-    box = (f'<geom name="base_block_col" type="box" size="{(bx[1]-bx[0])/2*S:.4f} {(by[1]-by[0])/2*S:.4f} {BLOCK["top"]/2*S:.4f}" '
-           f'pos="{(bx[1]+bx[0])/2*S:.4f} {(by[1]+by[0])/2*S:.4f} {BLOCK["top"]/2*S:.4f}" rgba="0 0 0 0" mass="0" friction="{mu}"'
-           + ('' if contact == 'box' else ' contype="0" conaffinity="0"') + '/>')
-    out = [box]
-    if contact == 'feet':
-        h = FOOT_LIFT
-        for k, (x, y) in enumerate(FOOT_XY):
-            out.append(f'<geom name="foot{k}" type="cylinder" size="{FEET["d"]/2*S:.4f} {h/2*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {-h/2*S:.4f}" '
-                       f'friction="{mu} 0.005 0.0001" condim="4" rgba="0.1 0.1 0.1 1" mass="0"/>')
-    elif contact == 'grid':
-        r = 1.0; k = 0
-        for x in np.linspace(bx[0] + 8, bx[1] - 8, 7):
-            for y in np.linspace(by[0] + 8, by[1] - 8, 7):
+    """How the printed base meets the desk: a grid of small spheres (r 1 mm) under the plate, every 8 mm inside BASE_OUTLINE
+    plus along its edge, so the contact pressure spreads over the plate like a flat face and the support polygon is the
+    plate outline. Bare PLA on a desk has mu about 0.3; set the friction at run time. The fixed (taped) base ignores this."""
+    out = []; k = 0
+    xs = np.arange(BLOCK['x'][0] + 2.0, BLOCK['x'][1] - 1.9, 8.0); ys = np.arange(BLOCK['y'][0] + 2.0, BLOCK['y'][1] - 1.9, 8.0)
+    r = 1.0
+    for x in xs:
+        for y in ys:
+            if _in_poly((x, y), BASE_OUTLINE):
                 out.append(f'<geom name="pla{k}" type="sphere" size="{r*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {r*S:.4f}" '
                            f'friction="{mu} 0.005 0.0001" rgba="0 0 0 0" mass="0"/>'); k += 1
+    hp = _hull_pts(); c = hp.mean(axis=0)                  # the outline's own corner points, 1 mm in, so the support polygon is exact
+    for (x, y) in hp[::2]:
+        u = np.array([c[0] - x, c[1] - y]); u /= np.linalg.norm(u)
+        x, y = np.array([x, y]) + u * 1.0
+        out.append(f'<geom name="pla{k}" type="sphere" size="{r*S:.4f}" pos="{x*S:.4f} {y*S:.4f} {r*S:.4f}" '
+                   f'friction="{mu} 0.005 0.0001" rgba="0 0 0 0" mass="0"/>'); k += 1
     return '\n'.join(out)
 
 
-def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
-    mu = mu if mu is not None else (0.6 if contact == 'feet' else 0.3)
+def tape_joints(tape):
+    """Six spring joints (3 slide + 3 hinge, anchored at the tape centroid on the desk plane) in place of the free joint:
+    a base stuck on foam tape. tape = dict(centre=(x, y) mm, k_trans=(kx, ky, kz) N/m, k_rot=(kx, ky, kz) N m/rad, zeta)."""
+    (xc, yc), (kx, ky, kz), (rx, ry, rz) = tape['centre'], tape['k_trans'], tape['k_rot']
+    z = tape.get('zeta', 0.15); M, I = 1.1, 0.012          # damping from a rough total mass / inertia of the base + arm
+    out = []
+    for nm, ax, k in (('tape_x', '1 0 0', kx), ('tape_y', '0 1 0', ky), ('tape_z', '0 0 1', kz)):
+        out.append(f'<joint name="{nm}" type="slide" axis="{ax}" stiffness="{k:.1f}" damping="{2*z*math.sqrt(k*M):.3f}"/>')
+    for nm, ax, k in (('tape_rx', '1 0 0', rx), ('tape_ry', '0 1 0', ry), ('tape_rz', '0 0 1', rz)):
+        out.append(f'<joint name="{nm}" type="hinge" axis="{ax}" pos="{xc*S:.4f} {yc*S:.4f} 0" stiffness="{k:.2f}" damping="{2*z*math.sqrt(k*I):.4f}"/>')
+    return ''.join(out)
+
+
+def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='plate', mu=None, tape=None):
+    mu = mu if mu is not None else 0.3
     meshes = A.load_meshes()
     files = write_meshes(meshes)
     comps = link_components(meshes, infill)
@@ -166,17 +200,21 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
 
     assets = '\n'.join(f'<mesh name="{fn[:-4]}" file="{fn}"/>' for fn in files.values())
     b = []
-    # fixed base: the base frame is the block's bottom face on z = 0 (on feet the real arm stands FOOT_LIFT mm
-    # higher, so table clearances in the checks are slightly pessimistic); free base: it rests on its contact
-    z0 = FOOT_LIFT * S if (free_base and contact == 'feet') else 0.0
-    base_open = (f'<body name="base" pos="0 0 {z0:.4f}">' + ('<freejoint name="base_free"/>' if free_base else '') +
-                 inertial('base') + geoms('base') + base_contact(contact, mu))
+    # fixed base: the base frame is the plate's bottom face on z = 0 (taped, the real arm stands FOOT_LIFT = 1 mm
+    # higher, so table clearances in the checks are 1 mm pessimistic); free base: it rests on the desk, z = 0
+    z0 = 0.0
+    base_open = (f'<body name="base" pos="0 0 {z0:.4f}">' +
+                 (tape_joints(tape) if tape else '<freejoint name="base_free"/>' if free_base else '') +
+                 inertial('base') + geoms('base') + (base_contact(contact, mu) if not tape else ''))
     b.append(base_open)
     def body(link):
         o, ax = A.JOINTS[link]
         lo, hi = LIMITS.get(link, LIMITS['jaw'])
+        if link == 'pinion':                                          # servo side of the 2:1: no mechanical stop of its own (the arm's limits act through the gear)
+            lo, hi = -SH_RATIO * (LIMITS['upper'][1] - SH_Q2_TIMING) - 20, -SH_RATIO * (LIMITS['upper'][0] - SH_Q2_TIMING) + 20
         n = NSERVO[link]
-        arm = ARMATURE * max(n, 0.15); fr = FRICTION * max(n, 0.15)   # the geared finger: just its own gear friction
+        arm = ARMATURE * max(n, 0.15); fr = FRICTION * max(n, 0.15)   # the geared finger / the arm's own bearing and tooth friction: 15 % of one servo
+        # shoulder: both servo rotors and their friction are on the pinion joint; the gear constraint reflects them to the shoulder (armature x R^2, friction x R)
         out = [f'<body name="{link}" pos="{o[0]*S:.5f} {o[1]*S:.5f} {o[2]*S:.5f}">',
                f'<joint name="{JNAME[link]}" type="hinge" axis="{ax[0]} {ax[1]} {ax[2]}" range="{lo} {hi}" '
                f'armature="{arm:.5f}" frictionloss="{fr:.4f}" damping="0.002"/>',
@@ -200,12 +238,14 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
         return out
     b += body('yaw')
     b.append('</body>')
-    tendon = ''
     acts = []
     for link in A.LINKS[1:]:
         names = {0: [], 1: [''], 2: ['_A', '_B']}[NSERVO[link]]
         for sfx in names:
-            acts.append(f'<motor name="{JNAME[link]}{sfx}" joint="{JNAME[link]}" gear="1" ctrllimited="true" ctrlrange="-3 3"/>')
+            if link == 'pinion':     # servo torque on the pinion; the gear (SH_RATIO) comes from the constraint, the mesh loss from SH_EFF
+                acts.append(f'<motor name="j2_shoulder{sfx}" joint="j2_pinion" gear="{SH_EFF}" ctrllimited="true" ctrlrange="-3 3"/>')
+            else:
+                acts.append(f'<motor name="{JNAME[link]}{sfx}" joint="{JNAME[link]}" gear="1" ctrllimited="true" ctrlrange="-3 3"/>')
     xml = f'''<mujoco model="hd1910m_arm">
   <compiler angle="degree" meshdir="meshes" autolimits="true"/>
   <option timestep="0.0005" gravity="0 0 -9.81" integrator="implicitfast"/>
@@ -221,6 +261,7 @@ def mjcf(free_base=False, payload_kg=0.05, infill=0.5, contact='feet', mu=None):
   </worldbody>
   <equality>
     <joint name="finger_gears" joint1="j6_gripper_mirror" joint2="j6_gripper" polycoef="0 1 0 0 0" solref="0.002 1"/>
+    <joint name="shoulder_gear" joint1="j2_pinion" joint2="j2_shoulder" polycoef="{math.radians(0)+SH_RATIO*math.radians(SH_Q2_TIMING):.8f} {-SH_RATIO} 0 0 0" solref="0.002 1"/>
   </equality>
   <actuator>
     {chr(10).join(acts)}
@@ -244,10 +285,14 @@ def urdf(info_only=False):
         out.append('</link>')
     for l in A.LINKS[1:]:
         o, ax = A.JOINTS[l]; lo, hi = LIMITS.get(l, LIMITS['jaw'])
+        if l == 'pinion':
+            lo, hi = -SH_RATIO * (LIMITS['upper'][1] - SH_Q2_TIMING), -SH_RATIO * (LIMITS['upper'][0] - SH_Q2_TIMING)
+        eff = 0.74 * max(NSERVO[l], 1) if l != 'upper' else 0.74 * 2 * SH_RATIO * SH_EFF      # upper: two servos through the 2:1
         out.append(f'<joint name="{JNAME[l]}" type="revolute"><parent link="{A.PARENT[l]}"/><child link="{l}"/>'
                    f'<origin xyz="{o[0]*S:.5f} {o[1]*S:.5f} {o[2]*S:.5f}"/><axis xyz="{ax[0]} {ax[1]} {ax[2]}"/>'
-                   f'<limit lower="{math.radians(lo):.4f}" upper="{math.radians(hi):.4f}" effort="{0.74*max(NSERVO[l],1):.2f}" velocity="9.6"/>'
-                   + ('<mimic joint="j6_gripper" multiplier="1" offset="0"/>' if l == 'jaw2' else '') + '</joint>')
+                   f'<limit lower="{math.radians(lo):.4f}" upper="{math.radians(hi):.4f}" effort="{eff:.2f}" velocity="{9.6 / (SH_RATIO if l in ('upper', 'pinion') else 1):.2f}"/>'
+                   + ('<mimic joint="j6_gripper" multiplier="1" offset="0"/>' if l == 'jaw2' else '')
+                   + (f'<mimic joint="j2_shoulder" multiplier="{-SH_RATIO}" offset="{SH_RATIO * math.radians(SH_Q2_TIMING):.6f}"/>' if l == 'pinion' else '') + '</joint>')
     out.append('</robot>')
     return '\n'.join(out)
 
@@ -275,10 +320,8 @@ if __name__ == '__main__':
     for infill, suf in ((0.50, ''), (0.30, '_i30')):
         xml, info = mjcf(False, infill=infill)
         open(os.path.join(HERE, f'arm{suf}.xml'), 'w').write(xml)
-        xml2, _ = mjcf(True, infill=infill)                       # on 4 rubber feet
+        xml2, _ = mjcf(True, infill=infill)                       # plate resting on the desk, nothing holding it
         open(os.path.join(HERE, f'arm_free_base{suf}.xml'), 'w').write(xml2)
-        xml3, _ = mjcf(True, infill=infill, contact='grid')       # bare PLA bottom face
-        open(os.path.join(HERE, f'arm_free_base_pla{suf}.xml'), 'w').write(xml3)
         m = mujoco.MjModel.from_xml_path(os.path.join(HERE, f'arm{suf}.xml'))
         moving = sum(v['mass_g'] for l, v in info.items() if l != 'base')
         info['moving_arm_g'] = round(moving, 1)
@@ -286,8 +329,12 @@ if __name__ == '__main__':
         out[f'infill_{int(infill*100)}'] = info
         print(f'infill {infill:.0%}: nq', m.nq, 'nu', m.nu, {l: v['mass_g'] for l, v in info.items() if isinstance(v, dict)},
               'moving', info['moving_arm_g'], 'total', info['total_g'])
+    import tape as TP
+    st = TP.layout_stiffness()
+    xml4, _ = mjcf(True, infill=0.5, tape=dict(centre=st['centre'], k_trans=st['k_trans'], k_rot=st['k_rot']))
+    open(os.path.join(HERE, 'arm_taped_base.xml'), 'w').write(xml4)      # base on its tape pads (TAPE_PADS), springs instead of a fixed joint
     open(os.path.join(HERE, 'arm.urdf'), 'w').write(urdf())
     out['note'] = ('printed parts: 3 walls (1.2 mm) + 4 top/bottom layers (0.8 mm) solid, rest at the infill; '
-                   'arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%')
+                   'arm.xml / arm_free_base.xml / arm.urdf use 50% (heavy case), *_i30.xml use 30%; the base block and tower_upper are always solid')
     out['items'] = weights_table(A.load_meshes())
     json.dump(out, open(os.path.join(HERE, 'link_masses.json'), 'w'), indent=1)

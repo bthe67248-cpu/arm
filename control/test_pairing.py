@@ -5,16 +5,17 @@ import pairing as P
 
 
 class FakeServo:
-    def __init__(self, sid, direction, raw_offset):
+    def __init__(self, sid, direction, raw_offset, ratio=1.0):
         self.sid, self.dir, self.r0, self.cal, self.goal, self.torque = sid, direction, raw_offset, 0, None, 0
+        self.ratio = ratio                  # servo turns per joint turn (the geared shoulder turns twice per arm turn)
         self.kp, self.kd, self.err, self.ack = 32, 0, 0, True
 
     def pos(self, theta):
-        return int(round(self.dir * theta + self.r0 - self.cal)) % 4096
+        return int(round(self.dir * self.ratio * theta + self.r0 - self.cal)) % 4096
 
 
 class FakeBus:
-    """Servos sharing shafts: shaft[joint] = angle in counts. A goal moves the shaft (ideal servo).
+    """Servos sharing shafts: shaft[joint] = JOINT angle in counts of 1/4096 turn (a servo with ratio r reads r times that). A goal moves the shaft (ideal servo).
     echo=True copies every request into the input like a half-duplex adapter without echo removal."""
     def __init__(self, servos, shafts, shaft_of, echo=False):
         self.sv = {s.sid: s for s in servos}; self.shaft = shafts; self.shaft_of = shaft_of; self.out = b''
@@ -64,7 +65,7 @@ class FakeBus:
                     self.events.append(('torque', s.sid, s.torque, len(self.log)))
             if addr == P.ADDR_GOAL:
                 for j, ids in self.shaft_of.items():
-                    want = [self.sv[i].dir * (self.sv[i].goal - self.sv[i].r0 + self.sv[i].cal) for i in ids
+                    want = [self.sv[i].dir * (self.sv[i].goal - self.sv[i].r0 + self.sv[i].cal) / self.sv[i].ratio for i in ids
                             if self.sv[i].goal is not None and self.sv[i].torque]
                     if want:
                         self.shaft[j] = sum(want) / len(want)
@@ -78,7 +79,7 @@ class FakeBus:
             s = self.sv[sid]
             want = params[0] | (params[1] << 8)
             if s.ack:
-                s.cal = s.dir * self.shaft[self._joint(sid)] + s.r0 - want
+                s.cal = s.dir * s.ratio * self.shaft[self._joint(sid)] + s.r0 - want
                 self._reply(sid)
         elif ins == P.WRITE:
             if sid != P.BROADCAST:
@@ -96,7 +97,7 @@ def make_arm(seed=3, echo=False):
     for j, c in cfg.items():
         shaft_of[j] = []
         for sid, sgn in c['motors']:
-            servos.append(FakeServo(sid, sgn, random.randint(0, 4095))); shaft_of[j].append(sid)
+            servos.append(FakeServo(sid, sgn, random.randint(0, 4095), c.get('ratio', 1.0))); shaft_of[j].append(sid)
     shafts = {j: random.uniform(-300, 300) for j in cfg}      # arm at its gauge pose, raw readings random
     bus = FakeBus(servos, shafts, shaft_of, echo)
     P.CONFIG = os.path.join('/tmp', 'arm_config_test.json')
@@ -128,8 +129,8 @@ def test_pair_calibration(echo=False):
     sv.move(q)
     for j in ('shoulder', 'elbow'):
         a, b = [bus.sv[i] for i in shaft_of[j]]
-        tha = a.dir * (a.goal - a.r0 + a.cal); thb = b.dir * (b.goal - b.r0 + b.cal)
-        assert abs(tha - thb) <= 1.0, (j, tha, thb)                  # both aim at the same shaft angle
+        tha = a.dir * (a.goal - a.r0 + a.cal) / a.ratio; thb = b.dir * (b.goal - b.r0 + b.cal) / b.ratio
+        assert abs(tha - thb) <= 1.0 / a.ratio, (j, tha, thb)         # both aim at the same shaft angle (<= 1 servo count)
         moved = (tha - gauge[j]) * 360 / 4096 + P.ZERO_POSE_DEG[j]
         assert abs(moved - q[j]) < 0.1, (j, moved)
     back = sv.read_joints()
@@ -159,6 +160,94 @@ def test_safe_home():
         a, b = shaft_of[j]
         assert first_torque[a] == first_torque[b], j
     print('safe home ok: goal = present before torque on, pairs switch on together, software ramp')
+
+
+def test_shoulder_numbers():
+    """The ratio, timing pose and sign the control code uses are the ones in cad/params.py (and the default config has opposite directions, B = -A)."""
+    assert P.DEFAULT['shoulder']['ratio'] == P.SHOULDER_RATIO and P.DEFAULT['shoulder']['ref_deg'] == P.SHOULDER_REF_DEG
+    sa, sb = (m[1] for m in P.DEFAULT['shoulder']['motors'])
+    assert sa == 1 and sb == -1, 'v3 pinion turns against the arm: A +1, B -1 (the v2 directions times -1)'
+    try:
+        sys.path.insert(0, os.path.join(P.HERE, '..', 'cad'))
+        import params
+    except ImportError:
+        print('shoulder numbers ok (cad/params.py not importable, pairing defaults used)'); return
+    assert (params.SH_RATIO, params.SH_Q2_TIMING, params.SH_SERVO_MID, params.SH_EFF) == (P.SHOULDER_RATIO, P.SHOULDER_REF_DEG, P.SHOULDER_SERVO_MID, P.SHOULDER_EFF)
+    assert (P.SHOULDER_DEFAULTS['ratio'], P.SHOULDER_DEFAULTS['ref_deg'], P.SHOULDER_DEFAULTS['servo_mid'], P.SHOULDER_DEFAULTS['eff']) == (params.SH_RATIO, params.SH_Q2_TIMING, params.SH_SERVO_MID, params.SH_EFF), 'fallback defaults are stale'
+    assert abs(P.deg_to_counts(params.SH_Q2_TIMING, 1, 0, params.SH_RATIO, params.SH_Q2_TIMING) - params.SH_SERVO_MID) < 1e-9
+    try:
+        sys.path.insert(0, os.path.join(P.HERE, '..', 'sim'))
+        import servo as S
+        assert S.TORQUE_LIMIT_SHOULDER_NM == P.SHOULDER_TORQUE_LIMIT_NM, 'sim and control use different shoulder torque limits'
+        assert abs(P.SHOULDER_TORQUE_LIMIT_NM / P.SHOULDER_STALL_NM - 0.6) < 0.01
+    except ImportError:
+        pass
+    print(f'shoulder numbers ok: ratio {P.SHOULDER_RATIO}, timing {P.SHOULDER_REF_DEG} deg = count {P.SHOULDER_SERVO_MID}, servo A +1 / B -1, torque limit {P.SHOULDER_TORQUE_LIMIT_NM} N m (60 % of stall) = cad/params.py = sim/servo.py')
+
+
+def test_geared_counts():
+    # +10 deg at the arm moves the servos 20 deg: 227.6 counts, A up, B down
+    a = P.deg_to_counts(52.5, 1, 0, 2.0, 42.5); b = P.deg_to_counts(52.5, -1, 0, 2.0, 42.5)
+    assert abs((a - 2048) - 227.56) < 0.01 and abs((b - 2048) + 227.56) < 0.01
+    for deg in (-15, 0, 42.5, 90, 100):                                 # round trip, and every shoulder goal inside the servo's 0..4095
+        for sgn in (1, -1):
+            for trim in (-2, 0, 2):
+                c = P.deg_to_counts(deg, sgn, trim, 2.0, 42.5)
+                assert 0 <= c <= 4095 and abs(P.counts_to_deg(c, sgn, trim, 2.0, 42.5) - deg) < 1e-9
+    sv, bus, shaft_of, cfg = make_arm(11)
+    for j in cfg:
+        sv.calibrate_joint_zero(j, settle_s=0)
+    # the shoulder trim is in servo counts: 2 counts of B trim = 1 count of arm angle, goals differ by exactly the trim
+    sv.cfg['shoulder']['trim'] = [0, 2]
+    g = dict(sv.motor_goals({'shoulder': 30}))
+    ideal_a = P.deg_to_counts(30, 1, 0, 2.0, 42.5); ideal_b = P.deg_to_counts(30, -1, 2, 2.0, 42.5)
+    assert abs(g[21] - ideal_a) <= 0.5 and abs(g[22] - ideal_b) <= 0.5, (g, ideal_a, ideal_b)
+    sv.cfg['shoulder']['trim'] = [0, 0]
+    # a stale v2 config (no ratio, old signs) is refused
+    old = json.loads(json.dumps(P.DEFAULT)); old['shoulder'] = {'motors': [[21, -1], [22, 1]], 'limits_deg': [-15, 100]}
+    try:
+        P.check_config(old); raise AssertionError('v2 config accepted')
+    except P.ServoError:
+        pass
+    print('geared counts ok: 227.6 counts per 10 deg at the arm, A/B mirrored, trim in servo counts, round trip, stale v2 config refused')
+
+
+def test_speed_limit():
+    sv, bus, shaft_of, cfg = make_arm(13)
+    lim_sh, lim_el = P.joint_speed_limit_dps(sv.cfg, 'shoulder'), P.joint_speed_limit_dps(sv.cfg, 'elbow')
+    assert abs(lim_el / lim_sh - 2.0) < 1e-9, 'the shoulder gets half the joint speed of a direct-drive joint'
+    q0 = {'shoulder': -15, 'elbow': 0}; q1 = {'shoulder': 100, 'elbow': 0}
+    t = P.min_ramp_seconds(sv.cfg, q0, q1)
+    assert abs(t - 1.875 * 115 / lim_sh) < 1e-9 and 1.25 < t < 1.35, t
+    for j in cfg:
+        sv.calibrate_joint_zero(j, settle_s=0)
+    sv.home(seconds=0.02)
+    real_sleep, P.time.sleep = P.time.sleep, lambda s: None
+    try:
+        n0 = sum(1 for p in bus.log if p[4] == P.SYNC_WRITE)
+        sv.ramp({'shoulder': -15.0, 'elbow': 0.0}, {'shoulder': 100.0, 'elbow': 0.0}, 0.2)     # asked for 0.2 s, must take as long as the shoulder needs
+        n1 = sum(1 for p in bus.log if p[4] == P.SYNC_WRITE) - n0
+    finally:
+        P.time.sleep = real_sleep
+    assert n1 >= int(t * P.RAMP_HZ), (n1, t * P.RAMP_HZ)
+    print(f'speed limit ok: shoulder limit {lim_sh:.0f} deg/s ({lim_el:.0f} for a direct joint); a full -15..100 sweep needs at least {t:.2f} s, ramp() stretches shorter requests')
+
+
+def test_park():
+    sv, bus, shaft_of, cfg = make_arm(7)
+    for j in cfg:
+        sv.calibrate_joint_zero(j, settle_s=0)
+    sv.home(seconds=0.05)
+    n0 = len(bus.events)
+    sv.park_and_off(seconds=0.05)
+    ev = bus.events[n0:]
+    offs = [e for e in ev if e[0] == 'torque' and e[2] == 0]
+    assert {e[1] for e in offs} == set(bus.sv), 'every servo is switched off'
+    last_goal = max(k for k, e in enumerate(ev) if e[0] == 'goal'); first_off = min(k for k, e in enumerate(ev) if e[0] == 'torque' and e[2] == 0)
+    assert last_goal < first_off, 'torque goes off after the last goal'
+    q = sv.read_joints()
+    assert abs(q['shoulder'] - P.PARK['shoulder']) < 1.5 and abs(q['elbow'] - P.PARK['elbow']) < 1.5, q
+    print('park ok: ramps to shoulder 100 / elbow -10, then every servo off')
 
 
 def test_faults():
@@ -203,19 +292,39 @@ def test_gravity_ff():
         print('gravity ff: mujoco not installed, skipped'); return
     sys.path.insert(0, os.path.join(P.HERE, '..', 'sim'))
     import servo as S
-    m = S.load(False, 0.05, 0.5); d = mujoco.MjData(m)
+    m = S.load(False, 0.05, 0.5); d = mujoco.MjData(m)      # geared shoulder, no spring: gravity_torques() = joint torque
     worst = 0
+    poses = []
     for (x, y, z, pitch) in [(0.15, 0, 0.025, 90), (0.24, 0, 0.025, 70), (0.30, 0, 0.025, 40), (0.25, 0, 0.12, 0)]:
         q, ok, _ = S.ik_planar(x, y, z, pitch)
         assert ok, (x, y, z, pitch)
+        poses.append(list(q))
+    poses += [[0, math.radians(a), math.radians(b), math.radians(c), 0, 0] for (a, b, c) in ((10, -128, 60), (0, -128, 90), (0, 0, 0), (90, 0, 0))]
+    for q in poses:
         g = S.gravity_torques(m, d, q)
         qd = {'shoulder': math.degrees(q[1]), 'elbow': math.degrees(q[2]), 'wrist_pitch': math.degrees(q[3])}
-        _, (ts, te, tw) = P.gravity_ff(qd, 0.05)
+        ff, (ts, te, tw) = P.gravity_ff(qd, 0.05)
         for a, b in ((ts, g[1]), (te, g[2]), (tw, g[3])):
             worst = max(worst, abs(a - b) / max(abs(b), 0.02))
+        # the shoulder target offset: joint torque / (2 servos x KP x R^2 x eff)
+        assert abs(ff['shoulder'] - math.degrees(ts / (2 * 8.0 * P.SHOULDER_RATIO ** 2 * P.SHOULDER_EFF))) < 1e-9
     assert worst < 0.10, worst
-    print(f'gravity ff ok: planar model within {worst:.1%} of MuJoCo')
+    # and the model's servo does hold the pose with that feed-forward: shoulder error < 0.05 deg after 1.5 s
+    q = poses[1]; qd = {'shoulder': math.degrees(q[1]), 'elbow': math.degrees(q[2]), 'wrist_pitch': math.degrees(q[3])}
+    ff, _ = P.gravity_ff(qd, 0.05)
+    cmd = np.array(q) + np.radians([0, ff['shoulder'], ff['elbow'], ff['wrist_pitch'], 0, 0])
+    d2 = mujoco.MjData(m); qa = S.qadr(m)
+    for k, a in enumerate(qa):
+        d2.qpos[a] = q[k]
+    S.mirror_fingers(m, d2)
+    bank = S.ServoBank(6.0)
+    for _ in range(int(1.5 / m.opt.timestep)):
+        bank.ctrl(m, d2, cmd)
+        mujoco.mj_step(m, d2)
+    err = math.degrees(d2.qpos[qa[1]] - q[1])
+    assert abs(err) < 0.05, err
+    print(f'gravity ff ok: planar model within {worst:.1%} of MuJoCo at 8 poses (geared shoulder, no spring); with the ff the simulated servos hold the shoulder to {err:+.3f} deg')
 
 
 if __name__ == '__main__':
-    test_packets(); test_pair_calibration(); test_pair_calibration(echo=True); test_safe_home(); test_faults(); test_gravity_ff()
+    test_packets(); test_pair_calibration(); test_pair_calibration(echo=True); test_shoulder_numbers(); test_geared_counts(); test_speed_limit(); test_safe_home(); test_park(); test_faults(); test_gravity_ff()

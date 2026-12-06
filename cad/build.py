@@ -20,15 +20,24 @@ def R_axis(axis, deg):
 # rotation applied before laying the part on the bed
 FLAT_Y_POS = R_axis((1, 0, 0), -90)   # +y face -> down? (y -> -z)
 PRINT_ROT = {
-    'base_block': (np.eye(3), 'flat on its bottom face, 100% infill (or 50% gyroid with the rubber feet, see NOTES)'),
+    'base_block': (np.eye(3), 'flat on its bottom face (the plate), 100% infill, no supports'),
     'tower_upper': (np.eye(3), 'flange down'),
-    'horn_coupler': (np.eye(3), 'disc down, dogs up'),
+    'horn_coupler': (np.eye(3), 'disc down, teeth up (printed solid)'),
+    'yaw_cross': (np.eye(3), 'flat (the cross disc lies on the bed; loads are in the layer plane), 100% infill'),
     'yaw_shaft': (np.eye(3), 'standing, wide end down, 100% infill or 6 walls'),
     'bearing_spacer': (np.eye(3), 'standing'),
     'top_washer': (np.eye(3), 'flat'),
     'turntable': (np.eye(3), 'plate down'),
-    'upper_arm_plate_L': (R_axis((1, 0, 0), 90), 'flat on its inner face'),
-    'upper_arm_plate_R': (R_axis((1, 0, 0), -90), 'flat on its inner face'),
+    'upper_arm_plate_L': (R_axis((1, 0, 0), 90), 'flat on its INNER face (|y| 29.5); the gear layer and the bearing pocket grow upward, the pocket opens up (no supports)'),
+    'upper_arm_plate_R': (R_axis((1, 0, 0), -90), 'flat on its INNER face (|y| 29.5); the gear layer and the bearing pocket grow upward, the pocket opens up (no supports)'),
+    'shoulder_cheek_L': (R_axis((1, 0, 0), -90), 'on its OUTER face (the flat 16 mm plate), inner face up: pin, pocket and foot flange stand up (no supports; print 2: L and R are mirror images)'),
+    'shoulder_cheek_R': (R_axis((1, 0, 0), 90), 'on its OUTER face (the flat 16 mm plate), inner face up: pin, pocket and foot flange stand up (no supports)'),
+    'pinion_L': (R_axis((1, 0, 0), 90), 'STANDING on its inner face (the Oldham pocket face on the bed, the pocket and channel open downward), journal up, no supports (print 2: same print as _R)'),
+    'pinion_R': (R_axis((1, 0, 0), -90), 'STANDING on its inner face (the Oldham pocket face on the bed, the pocket and channel open downward), journal up, no supports (same print as _L)'),
+    'shoulder_coupler_L': (R_axis((1, 0, 0), 90), 'Oldham hub: disc down, tongue segments up (print 2: same print as _R)'),
+    'shoulder_coupler_R': (R_axis((1, 0, 0), -90), 'Oldham hub: disc down, tongue segments up (same print as _L)'),
+    'shoulder_oldham_L': (R_axis((0, 1, 0), 90), 'Oldham middle disc: ON ITS RIM (disc axis horizontal, groove vertical along the build direction, tongue segments as ribs on the side face), brim, no supports (print 2: same print as _R)'),
+    'shoulder_oldham_R': (R_axis((0, 1, 0), 90), 'Oldham middle disc: ON ITS RIM (same print as _L)'),
     'upper_arm_spacer': (np.eye(3), 'as modelled'),
     'elbow_cradle': (np.eye(3), 'floor down'),
     'forearm_plate_L': (R_axis((1, 0, 0), 90), 'flat on its inner face'),
@@ -38,11 +47,10 @@ PRINT_ROT = {
     'wrist_bracket': (np.eye(3), 'standing on the bottom edges of its plates and cross plate'),
     'gripper_frame': (R_axis((0, 1, 0), -90), 'on its back plate, floor and side wall standing up'),
     'gripper_cover': (np.eye(3), 'cover plate down, tray walls up'),
-    'finger_bushing': (np.eye(3), 'standing'),
     'finger_L': (np.eye(3), 'flat, gear side down, pad standing up'),
-    'finger_R': (np.eye(3), 'flat, gear side down, pad standing up'),
-    'mast_corner': (R_axis((1, 0, 0), 180), 'upside down (mast socket opening up)'),
-    'a010_holder': (R_axis((0, 1, 0), -90), 'on its end, boom tunnel vertical; supports under the cradle and inside the A010 pocket (pull them out through the open +y end)'),
+    'finger_R': (np.eye(3), 'flat, gear side down, pad standing up, pivot pin up'),
+    'mast_corner': (R_axis((1, 0, 0), 135), 'on its chamfered edge (the 10 mm flat on the boom\'s top / -y edge): the boom tunnel stands as a diamond and the mast socket leans 45 deg, so nothing needs support'),
+    'a010_holder': (R_axis((1, 0, 0), 135), 'on its chamfered edge (the 10 mm flat on the sleeve\'s top / -y edge), like the mast corner: boom tunnel a diamond, A010 pocket opening up at 45 deg; no supports'),
     'fit_coupon': (np.eye(3), 'flat'),
 }
 
@@ -77,6 +85,7 @@ def export_all():
     for name, (fn, link, qty) in P.PARTS.items():
         shp = transform(fn(), T[link][:3, :3], T[link][:3, 3])
         asm.add(shp, name=name, color=cq.Color(0.85, 0.55, 0.15, 1.0))
+
     for name, (fr, link) in P.SERVOS.items():
         shp = transform(servo_dummy(fr), T[link][:3, :3], T[link][:3, 3])
         asm.add(shp, name='servo_' + name, color=cq.Color(0.15, 0.15, 0.18, 1.0))

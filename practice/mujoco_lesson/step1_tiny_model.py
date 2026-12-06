@@ -11,7 +11,7 @@ XML = """
     <body name="yaw">
       <joint name="yaw" axis="0 0 1"/>
       <geom type="cylinder" size="0.02 0.04" pos="0 0 0.04" mass="0.1"/>
-      <body name="upper" pos="0 0 0.0905">
+      <body name="upper" pos="0 0 0.0875">
         <joint name="shoulder" axis="0 -1 0"/>
         <geom type="capsule" fromto="0 0 0 0.110 0 0" size="0.01" mass="0.1002"/>
         <body name="fore" pos="0.110 0 0">

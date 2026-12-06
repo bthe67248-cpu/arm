@@ -15,8 +15,8 @@ import arm_kinematics as ak
 import joint_map as jm
 import pairing as P
 
-# lengths in meters, heights from the real table (the arm stands 4 mm up on its feet)
-ak.D1, ak.L1, ak.L2, ak.L3 = 0.0905, 0.110, 0.100, 0.125
+# lengths in meters, heights from the real table (the base stands 1 mm up on the foam tape)
+ak.D1, ak.L1, ak.L2, ak.L3 = 0.0875, 0.110, 0.100, 0.125
 
 # servo numbers, directions and limits, taken from pairing.py so they cannot disagree
 NAMES = {"yaw": "base_yaw"}
@@ -27,9 +27,13 @@ def build_joints():
     for j, c in P.DEFAULT.items():
         lo, hi = c["limits_deg"]
         servos = []
+        geared = j == "shoulder"
+        R = P.SHOULDER_RATIO if geared else 1.0         # servo turns per joint turn
+        ref = P.SHOULDER_REF_DEG if geared else 0.0     # joint angle at which the servo reads 2048
         for sid, sign in c["motors"]:
-            ends = [2048 + sign*v*4096/360 for v in (lo, hi)]
-            servos.append(jm.ServoCfg(sid, sign, 2048, math.ceil(min(ends)), math.floor(max(ends))))
+            zero = round(2048 - sign*R*ref*4096/360)
+            ends = [zero + sign*R*v*4096/360 for v in (lo, hi)]
+            servos.append(jm.ServoCfg(sid, sign, zero, max(0, math.ceil(min(ends))), min(4095, math.floor(max(ends))), ratio=R))
         joints[NAMES.get(j, j)] = servos
     return joints
 

@@ -17,14 +17,15 @@ import math
 import mujoco
 from scipy.optimize import least_squares
 
-from brain import P, S, VAI_N, Trouble, np
+from brain import CX, CY, P, S, VAI_H, VAI_W, Trouble, np
+from vai import K
 from eyes import LIFT_M
 from world import VAI_FOVY, small_rotation
 
 JOINTS = ("yaw", "shoulder", "elbow", "wrist_pitch", "wrist_roll")
 TROPHY = [(30.0, 0.0, 5.0), (24.0, 5.0, 30.0)]
 SPOTS = [(98.0, 101.0), (133.0, 45.0), (128.0, -8.0), (133.0, -50.0), (98.0, -101.0)]
-F0 = VAI_N/2/math.tan(math.radians(VAI_FOVY/2))
+F0 = VAI_H/2/math.tan(math.radians(VAI_FOVY/2))
 TABLE = ([("cam_mm", 1.0)]*3 + [("cam_deg", 1.0)]*3 + [("zero", 0.5)]*4 + [("focal", 0.02), ("cx", 3.0), ("cy", 3.0), ("bend", 0.04)]
          + [("wob", 0.10)]*10 + [("pad", 0.2)] + [("flex", 0.4)]*3 + [("tilt", 0.3)]*2)
 MASSES = json.load(open(P.os.path.join(P.HERE, "..", "sim", "link_masses.json")))["infill_50"]
@@ -116,18 +117,18 @@ class Model:
         z = np.maximum(-q[:, 2], 1.0)
         a, b = q[:, 0]/z, -q[:, 1]/z
         k = F0*(1 + self.p[10])*(1 + self.p[13]*(a*a + b*b))
-        return np.stack([VAI_N/2 + self.p[11] + k*a, VAI_N/2 + self.p[12] + k*b], 1)
+        return np.stack([CX + self.p[11] + k*a, CY + self.p[12] + k*b], 1)
 
     def flat(self, u, v):
         """A pixel of the real camera -> the pixel where an ideal, straight camera would see the same thing."""
         f = F0*(1 + self.p[10])
-        x, y = (u - VAI_N/2 - self.p[11])/f, (v - VAI_N/2 - self.p[12])/f
+        x, y = (u - CX - self.p[11])/f, (v - CY - self.p[12])/f
         a, b = x, y
         for _ in range(5):
             k = 1 + self.p[13]*(a*a + b*b)
             a, b = x/k, y/k
         d = self.rot @ np.array([a, -b, -1.0])
-        return VAI_N/2 + F0*d[0]/-d[2], VAI_N/2 - F0*d[1]/-d[2]
+        return CX + F0*d[0]/-d[2], CY - F0*d[1]/-d[2]
 
 
 def corners(shape, x, y, yaw, z0=0.0):
@@ -152,7 +153,7 @@ def locate(model, views, guess, shape, z0=0.0):
         pts, out = model.corners(shape, *p, z0), []
         for pose, (_, seen) in zip(ps, views):
             d = box_of(model.pixels(pts, pose)) - seen
-            cut = np.array([seen[0] < 4, seen[1] < 4, seen[2] > VAI_N - 4, seen[3] > VAI_N - 4])
+            cut = np.array([seen[0] < 4, seen[1] < 4, seen[2] > VAI_W - 4, seen[3] > VAI_H - 4])
             out.append(np.where(cut, 0.0, d))
         return np.concatenate(out)
     best = None
@@ -226,7 +227,7 @@ def look_poses(arm, model, t, shape, want=24, margin=9):
                         continue
                     for roll in (-75, -45, -15, 15, 45, 75):
                         b = box_of(model.pixels(pts, model.pose([p[j] for j in P.JOINT_ORDER[:4]] + [roll])))
-                        if b.min() > margin and b.max() < VAI_N - margin and b[2] - b[0] > 30:
+                        if b.min() > margin and b[2] < VAI_W - margin and b[3] < VAI_H - margin and b[2] - b[0] > 30*K:
                             good.append(dict(p, wrist_roll=float(roll), gripper=25.0))
     if len(good) < 12 and margin > 9:
         return look_poses(arm, model, t, shape, want, 9)
@@ -273,7 +274,7 @@ def collect(arm, poses, cls, frames=10, wait=0.15, whole=True):
         e = np.array([box_size(b) for b in np.array(got, float)])
         cut = len(e)//5
         box = np.array([np.mean(np.sort(c)[cut:len(c) - cut]) for c in e.T])               # mean without the outermost fifth
-        if not whole or (box.min() > 4 and box.max() < VAI_N - 4):
+        if not whole or (box.min() > 4 and box[2] < VAI_W - 4 and box[3] < VAI_H - 4):
             views.append(((before + after)/2, box))
     arm.up()
     return views
@@ -305,10 +306,11 @@ def attach(arm, p=None):
                 for b in f:
                     x1, y1, x2, y2 = box_size(b)
                     l = 0.0 if x1 < 2 else arm.cal.flat(x1, b[1])[0]
-                    r = VAI_N if x2 > VAI_N - 2 else arm.cal.flat(x2, b[1])[0]
+                    r = VAI_W if x2 > VAI_W - 2 else arm.cal.flat(x2, b[1])[0]
                     u = 0.0 if y1 < 2 else arm.cal.flat(b[0], y1)[1]
-                    d = VAI_N if y2 > VAI_N - 2 else arm.cal.flat(b[0], y2)[1]
-                    l, u, r, d = (float(np.clip(v, 0, VAI_N)) for v in (l, u, r, d))
+                    d = VAI_H if y2 > VAI_H - 2 else arm.cal.flat(b[0], y2)[1]
+                    l, r = (float(np.clip(v, 0, VAI_W)) for v in (l, r))
+                    u, d = (float(np.clip(v, 0, VAI_H)) for v in (u, d))
                     g.append(((l + r)/2, (u + d)/2, r - l, d - u, *b[4:]))
                 out.append(g)
             return out, jpg
@@ -361,7 +363,7 @@ def fit_flat(views, guess, shape, z0, arm=None):
         for v in views:
             seen = v["box"]
             d = box_of(ideal.pixels(pts, v["pose"])) - seen
-            cut = np.array([seen[0] < 4, seen[1] < 4, seen[2] > VAI_N - 4, seen[3] > VAI_N - 4])
+            cut = np.array([seen[0] < 4, seen[1] < 4, seen[2] > VAI_W - 4, seen[3] > VAI_H - 4])
             out.append(np.where(cut, 0.0, d))
         return np.concatenate(out)
     best = None

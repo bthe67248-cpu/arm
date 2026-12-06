@@ -10,7 +10,7 @@ import numpy as np
 
 CAM = np.array([-23.7, 0.0, 13.7])                                    # camera in the tool frame (tool x = down), mm
 CAM_R = np.array([[0.0, 0.2079, -0.9781], [-1.0, 0.0, 0.0], [0.0, 0.9781, 0.2079]])
-F = 120/math.tan(math.radians(19.5))
+from vai import CX, CY, F, K, VAI_H, VAI_W           # the Vision AI picture: 640 x 480
 STEP_XY, STEP_Z, STEP_TURN = 10.0, 10.0, 8.0                          # most it may move per decision (mm, mm, degrees)
 ONE, STACK, ACT, STEPS = 16, 8, 5, 70
 OBS = ONE*STACK
@@ -29,7 +29,7 @@ def observe(box, seen, age, guess, tip, turn, h, roll, last):
     dx, dy = guess[:, 0] - tip[:, 0], guess[:, 1] - tip[:, 1]
     fwd, side = c*dx + s*dy, -s*dx + c*dy
     cx, cy, w, hh = (box[:, 0] + box[:, 2])/2, (box[:, 1] + box[:, 3])/2, box[:, 2] - box[:, 0], box[:, 3] - box[:, 1]
-    return np.stack([cx/120 - 1, cy/120 - 1, w/120, hh/120, seen, np.minimum(age, 10)/10, fwd/40, side/40,
+    return np.stack([cx/CX - 1, cy/CY - 1, w/CX, hh/CY, seen, np.minimum(age, 10)/10, fwd/40, side/40,
                      (tip[:, 2] - Z_GRIP)/50, h/40, roll/90, *(last[:, k] for k in range(5))], 1).astype(np.float32)
 
 
@@ -73,7 +73,7 @@ class Env:
         self.t[i] = self.age[i] = 0
         self.last[i], self.vel[i] = 0, 0
         self.delayed[i] = 0
-        self.box[i], self.seen[i] = [120, 120, 120, 120], 0
+        self.box[i], self.seen[i] = [CX, CY, CX, CY], 0
         self.look(i)
         self.look(i)
         o = self._one(i)
@@ -103,13 +103,13 @@ class Env:
                     t = np.stack([(d*x_ax).sum(1), (d*y_ax).sum(1), (d*z_ax).sum(1)], 1) @ CAM_R
                     x, y, q = t[:, 0] - rz*t[:, 1] + ry*t[:, 2], t[:, 1] + rz*t[:, 0] - rx*t[:, 2], t[:, 2] + rx*t[:, 1] - ry*t[:, 0]
                     dist = np.maximum(-q, 3.0)
-                    us.append(120 + F*x/dist)
-                    vs.append(120 - F*y/dist)
+                    us.append(CX + F*x/dist)
+                    vs.append(CY - F*y/dist)
                     front.append(-q > 3)
         us, vs = np.array(us), np.array(vs)
         b = np.stack([us.min(0), vs.min(0), us.max(0), vs.max(0)], 1) + r.normal(0, 1, (m, 4))*self.jit[i, None]
-        b = np.clip(b, 0, 240)
-        ok = ((b[:, 2] - b[:, 0])*(b[:, 3] - b[:, 1]) > 80) & np.array(front).any(0) & (r.random(m) > self.miss[i])
+        b = np.clip(b, 0, [VAI_W, VAI_H, VAI_W, VAI_H])
+        ok = ((b[:, 2] - b[:, 0])*(b[:, 3] - b[:, 1]) > 80*K**2) & np.array(front).any(0) & (r.random(m) > self.miss[i])
         new = np.concatenate([b, ok[:, None].astype(float)], 1)
         old = self.delayed[i].copy()
         self.delayed[i] = new

@@ -1,0 +1,17 @@
+{
+ "h": 3.0,
+ "fe_freqs_Hz": [
+  55.93,
+  63.81,
+  125.28,
+  447.81
+ ],
+ "m_link_kg": 0.0396,
+ "m_tip_kg": 0.3,
+ "f_bend_z_tip_only_Hz": 65.12,
+ "f_bend_z_with_0.24m_link_Hz": 64.12,
+ "f_bend_y_tip_only_Hz": 58.25,
+ "f_bend_y_with_0.24m_link_Hz": 57.35,
+ "f_axial_x_tip_only_Hz": 523.61,
+ "f_axial_x_with_0.24m_link_Hz": 515.51
+}

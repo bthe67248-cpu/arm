@@ -152,7 +152,7 @@ C:\dev\arm_venv\Scripts\python.exe lesson15_check.py
 
 | | Guide | Your arm |
 |---|---|---|
-| Shoulder height | 100 mm | 90.5 mm |
+| Shoulder height | 100 mm | 87.5 mm |
 | Upper arm, forearm, tool | 150, 150, 100 | 110, 100, 125 |
 | Servo numbers | 1 to 8 | 11, 21, 22, 31, 32, 41, 51, 61 |
 | Joint limits | not checked by `ik` | checked by `my_arm.solve` |

@@ -1,0 +1,110 @@
+{
+ "upper_arm_plate_L|turntable": [
+  0.5,
+  -15,
+  -60,
+  0
+ ],
+ "upper_arm_plate_L|shoulder_cheek_L": [
+  1.7,
+  -15,
+  -60,
+  0
+ ],
+ "upper_arm_plate_L|servo_shoulder_A": [
+  3.0,
+  -15,
+  -60,
+  0
+ ],
+ "upper_arm_plate_L|shoulder_coupler_L": [
+  0.71,
+  35,
+  20,
+  0
+ ],
+ "upper_arm_plate_L|pinion_L": [
+  0.07,
+  -15,
+  -60,
+  0
+ ],
+ "pinion_L|turntable": [
+  2.94,
+  75,
+  20,
+  0
+ ],
+ "pinion_L|shoulder_cheek_L": [
+  0.1,
+  -15,
+  -60,
+  0
+ ],
+ "pinion_L|servo_shoulder_A": [
+  5.68,
+  100,
+  20,
+  0
+ ],
+ "shoulder_coupler_L|turntable": [
+  0.5,
+  -15,
+  -60,
+  0
+ ],
+ "shoulder_coupler_L|servo_shoulder_A": [
+  0.0,
+  -15,
+  -60,
+  0
+ ],
+ "shoulder_oldham_L|turntable": [
+  3.6,
+  -15,
+  -60,
+  0
+ ],
+ "shoulder_oldham_L|upper_arm_plate_L": [
+  0.6,
+  -15,
+  -60,
+  0
+ ],
+ "elbow_cradle|turntable": [
+  51.64,
+  -15,
+  20,
+  0
+ ],
+ "upper_arm_spacer|turntable": [
+  22.15,
+  -15,
+  -60,
+  0
+ ],
+ "forearm_plate_L|turntable": [
+  48.75,
+  -5,
+  -128,
+  105
+ ],
+ "forearm_plate_L|shoulder_cheek_L": [
+  64.53,
+  25,
+  -128,
+  105
+ ],
+ "bearing_sh_arm_L|shoulder_cheek_L": [
+  0.01,
+  65,
+  20,
+  0
+ ],
+ "upper_arm_plate_L|bearing_sh_pin_L": [
+  2.05,
+  -5,
+  -60,
+  0
+ ]
+}

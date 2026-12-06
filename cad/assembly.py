@@ -6,11 +6,12 @@ from params import *
 from lib import servo_dummy, transform
 import parts as P
 
-LINKS = ['base', 'yaw', 'upper', 'fore', 'wrist', 'roll', 'jaw', 'jaw2']
-PARENT = {'yaw': 'base', 'upper': 'yaw', 'fore': 'upper', 'wrist': 'fore', 'roll': 'wrist', 'jaw': 'roll', 'jaw2': 'roll'}
+LINKS = ['base', 'yaw', 'pinion', 'upper', 'fore', 'wrist', 'roll', 'jaw', 'jaw2']
+PARENT = {'yaw': 'base', 'pinion': 'yaw', 'upper': 'yaw', 'fore': 'upper', 'wrist': 'fore', 'roll': 'wrist', 'jaw': 'roll', 'jaw2': 'roll'}
 # joint origin in parent frame, axis in parent frame (after origin)
 JOINTS = {
     'yaw':   ((0, 0, 0), (0, 0, 1)),
+    'pinion': ((SH_PINION_X, 0, H_SHOULDER), (0, -1, 0)),   # driven: q = -SH_RATIO * (q_upper - SH_Q2_TIMING), see fk()
     'upper': ((0, 0, H_SHOULDER), (0, -1, 0)),
     'fore':  ((L2, 0, 0), (0, -1, 0)),
     'wrist': ((L3, 0, 0), (0, -1, 0)),
@@ -33,6 +34,7 @@ def fk(q):
     if not isinstance(q, dict):
         q = dict(zip(JOINT_NAMES, q))
     q = dict(q); q.setdefault('jaw2', q.get('jaw', 0.0))
+    q['pinion'] = -SH_RATIO * (q.get('upper', 0.0) - math.radians(SH_Q2_TIMING))   # the pinion turns against the gear
     T = {'base': np.eye(4)}
     for link in LINKS[1:]:
         o, ax = JOINTS[link]
@@ -46,7 +48,7 @@ def fk(q):
 # Base and yaw parts are in world coordinates (yaw joint at the origin).
 # Upper link parts are modelled with origin on the shoulder axis already (frames FR_SH_U...),
 # but elbow cradle / spacer are in upper frame too. Forearm parts: forearm frame. Etc.
-OFFSETS = {'base': np.zeros(3), 'yaw': np.zeros(3), 'upper': np.zeros(3), 'fore': np.zeros(3),
+OFFSETS = {'base': np.zeros(3), 'yaw': np.zeros(3), 'pinion': np.zeros(3), 'upper': np.zeros(3), 'fore': np.zeros(3),
            'wrist': np.zeros(3), 'roll': np.zeros(3), 'jaw': np.zeros(3), 'jaw2': np.zeros(3)}
 
 # servo frames are given in the HOLDING link's frame; yaw/shoulder frames are in world-like coordinates
@@ -57,6 +59,8 @@ def shape_to_mesh(shape, tol=0.08):
     v, f = shape.tessellate(tol, 0.3)
     v = np.array([(p.x, p.y, p.z) for p in v]); f = np.array(f)
     m = trimesh.Trimesh(v, f, process=True)
+    if not m.is_watertight and tol > 0.02:      # the involute gear solids tessellate with open edges at 0.08: retry finer (mesh booleans need watertight meshes)
+        return shape_to_mesh(shape, 0.02)
     return m
 
 
@@ -81,7 +85,15 @@ def load_meshes(rebuild=False):
     for nm, (z0, z1) in (('bearing_low', TOWER['lower_bearing']), ('bearing_up', TOWER['upper_bearing'])):
         ring = _cyl((0, 0, rel(z0)), (0, 0, 1), 11, z1 - z0).cut(_cyl((0, 0, rel(z0) - 1), (0, 0, 1), 4, 9))
         meshes[nm] = ('base', shape_to_mesh(ring), 'bought')
-    # the shoulder servos and turntable live in world coordinates of the yaw link (fine: yaw axis at 0)
+    # shoulder 608 bearings (full rings as collision stand-ins): two per pinion journal in the cheek (yaw link), one in each arm plate (upper link)
+    import shoulder as _S
+    Yd = SH_Y; Hs = H_SHOULDER
+    for sg in (1, -1):
+        sd = 'L' if sg > 0 else 'R'
+        y0, y1 = sorted((sg * Yd['cheek_in'], sg * (Yd['cheek_in'] + 14.0)))
+        meshes['bearing_sh_pin_' + sd] = ('yaw', shape_to_mesh(_S.bearing_ring(SH_PINION_X, Hs, y0 + 0.05, y1 - 0.05)), 'bought')
+        y0, y1 = sorted((sg * (Yd['pl_floor'] + 0.2), sg * (Yd['pl_floor'] + 7.2)))
+        meshes['bearing_sh_arm_' + sd] = ('upper', shape_to_mesh(_S.bearing_ring(0.0, 0.0, y0, y1)), 'bought')
     # upper-link parts: modelled with origin at the shoulder axis -> nothing to shift
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     pickle.dump(meshes, open(CACHE, 'wb'))

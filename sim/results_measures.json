@@ -1,0 +1,261 @@
+{
+ "slope_mNm_per_g_per_servo": [
+  1.643,
+  1.104,
+  1.226
+ ],
+ "measures": [
+  {
+   "measure": "boards to the forearm near the elbow (forearm x 32, z 16) (net of +2.5 g FFC, -1.4 g power wire)",
+   "d_shoulder_mNm": 10.1,
+   "d_elbow_mNm": 10.7,
+   "d_wrist_mNm": 11.0,
+   "pct_of_7V4_rating": [
+    2.8,
+    3.0,
+    3.0
+   ],
+   "payload_gain_g_straight": [
+    6.2,
+    9.7,
+    9.0
+   ],
+   "cost": "+1 FFC 15-30 cm, tray, service loops; FFC must cross wrist pitch (and roll for the forearm/wrist option)",
+   "note": "FFC reliability risk (see report)"
+  },
+  {
+   "measure": "boards to the forearm mid (forearm x 55, z 16) (net of +2.5 g FFC, -1.4 g power wire)",
+   "d_shoulder_mNm": 8.2,
+   "d_elbow_mNm": 8.8,
+   "d_wrist_mNm": 11.0,
+   "pct_of_7V4_rating": [
+    2.3,
+    2.4,
+    3.0
+   ],
+   "payload_gain_g_straight": [
+    5.0,
+    8.0,
+    9.0
+   ],
+   "cost": "+1 FFC 15-30 cm, tray, service loops; FFC must cross wrist pitch (and roll for the forearm/wrist option)",
+   "note": "FFC reliability risk (see report)"
+  },
+  {
+   "measure": "boards on the wrist bracket (wrist x 23, z 18) (net of +2.5 g FFC, -1.4 g power wire)",
+   "d_shoulder_mNm": 2.4,
+   "d_elbow_mNm": 3.0,
+   "d_wrist_mNm": 7.1,
+   "pct_of_7V4_rating": [
+    0.7,
+    0.8,
+    2.0
+   ],
+   "payload_gain_g_straight": [
+    1.5,
+    2.7,
+    5.8
+   ],
+   "cost": "+1 FFC 15-30 cm, tray, service loops; FFC must cross wrist pitch (and roll for the forearm/wrist option)",
+   "note": "FFC reliability risk (see report)"
+  },
+  {
+   "measure": "moving printed parts: 30 % infill (3 walls, 4 layers) (saves 12.4 g)",
+   "d_shoulder_mNm": 6.6,
+   "d_elbow_mNm": 2.9,
+   "d_wrist_mNm": 1.8,
+   "pct_of_7V4_rating": [
+    1.8,
+    0.8,
+    0.5
+   ],
+   "payload_gain_g_straight": [
+    4.0,
+    2.6,
+    1.5
+   ],
+   "cost": "none (slicer settings), weaker parts",
+   "note": "plates/cradles take the servo loads: check stiffness"
+  },
+  {
+   "measure": "moving printed parts: 2 walls + 3 layers at 20 % infill (saves 49.4 g)",
+   "d_shoulder_mNm": 34.6,
+   "d_elbow_mNm": 16.2,
+   "d_wrist_mNm": 10.1,
+   "pct_of_7V4_rating": [
+    9.5,
+    4.5,
+    2.8
+   ],
+   "payload_gain_g_straight": [
+    21.1,
+    14.7,
+    8.3
+   ],
+   "cost": "none (slicer settings), weaker parts",
+   "note": "plates/cradles take the servo loads: check stiffness"
+  },
+  {
+   "measure": "moving printed parts: 2 walls + 3 layers at 10 % infill (saves 59.5 g)",
+   "d_shoulder_mNm": 41.0,
+   "d_elbow_mNm": 19.1,
+   "d_wrist_mNm": 12.0,
+   "pct_of_7V4_rating": [
+    11.3,
+    5.3,
+    3.3
+   ],
+   "payload_gain_g_straight": [
+    25.0,
+    17.3,
+    9.8
+   ],
+   "cost": "none (slicer settings), weaker parts",
+   "note": "plates/cradles take the servo loads: check stiffness"
+  },
+  {
+   "measure": "gripper frame + cover pocketed -35 % (-11 g total)",
+   "d_shoulder_mNm": 14.8,
+   "d_elbow_mNm": 8.9,
+   "d_wrist_mNm": 7.0,
+   "pct_of_7V4_rating": [
+    4.1,
+    2.5,
+    1.9
+   ],
+   "payload_gain_g_straight": [
+    9.0,
+    8.1,
+    5.7
+   ],
+   "cost": "CAD edit (pockets), print time",
+   "note": "pockets must not weaken the cover posts / horn bosses"
+  },
+  {
+   "measure": "plus wrist bracket pocketed -30 % (-4 g)",
+   "d_shoulder_mNm": 19.2,
+   "d_elbow_mNm": 11.1,
+   "d_wrist_mNm": 7.6,
+   "pct_of_7V4_rating": [
+    5.3,
+    3.1,
+    2.1
+   ],
+   "payload_gain_g_straight": [
+    11.7,
+    10.1,
+    6.2
+   ],
+   "cost": "CAD edit (pockets), print time",
+   "note": "pockets must not weaken the cover posts / horn bosses"
+  },
+  {
+   "measure": "elbow servo pair moved to the turntable, parallelogram links (net of +8 g links)",
+   "d_shoulder_mNm": 16.8,
+   "d_elbow_mNm": -1.1,
+   "d_wrist_mNm": 0.0,
+   "pct_of_7V4_rating": [
+    4.6,
+    -0.3,
+    0.0
+   ],
+   "payload_gain_g_straight": [
+    10.2,
+    -1.0,
+    0.0
+   ],
+   "cost": "big redesign: 2 link bars, 4 pivots, pair geometry changes",
+   "note": "adds play at the elbow"
+  },
+  {
+   "measure": "wrist-pitch servo moved to the forearm root, push-rod to the wrist (net of +3 g rod)",
+   "d_shoulder_mNm": 5.6,
+   "d_elbow_mNm": 7.2,
+   "d_wrist_mNm": 0.0,
+   "pct_of_7V4_rating": [
+    1.5,
+    2.0,
+    0.0
+   ],
+   "payload_gain_g_straight": [
+    3.4,
+    6.5,
+    0.0
+   ],
+   "cost": "redesign of forearm/wrist, a 100 mm push-pull rod, 2 pivots; torque on the single wrist servo rises with rod geometry",
+   "note": "backlash"
+  },
+  {
+   "measure": "counterweight 60 g steel at x = -50 mm on the turntable",
+   "d_shoulder_mNm": 14.7,
+   "d_elbow_mNm": 0.0,
+   "d_wrist_mNm": 0.0,
+   "pct_of_7V4_rating": [
+    4.1,
+    0.0,
+    0.0
+   ],
+   "payload_gain_g_straight": [
+    9.0,
+    0.0,
+    0.0
+   ],
+   "cost": "+60 g, +BOM row, yaw inertia up, mast clearance",
+   "note": "cos-shaped like the spring, no overcompensation at 90 deg"
+  },
+  {
+   "measure": "counterweight 100 g steel at x = -60 mm on the turntable",
+   "d_shoulder_mNm": 29.4,
+   "d_elbow_mNm": 0.0,
+   "d_wrist_mNm": 0.0,
+   "pct_of_7V4_rating": [
+    8.1,
+    0.0,
+    0.0
+   ],
+   "payload_gain_g_straight": [
+    17.9,
+    0.0,
+    0.0
+   ],
+   "cost": "+100 g, +BOM row, yaw inertia up, mast clearance",
+   "note": "cos-shaped like the spring, no overcompensation at 90 deg"
+  },
+  {
+   "measure": "pair trim 2 -> 0 counts (software, tighter calibration / load equalising)",
+   "d_shoulder_mNm": 12.3,
+   "d_elbow_mNm": 12.3,
+   "d_wrist_mNm": 0.0,
+   "pct_of_7V4_rating": [
+    3.4,
+    3.4,
+    0.0
+   ],
+   "payload_gain_g_straight": [
+    7.5,
+    11.1,
+    0.0
+   ],
+   "cost": "software + a calibration routine",
+   "note": "only at the pair joints: raises the loaded servo capacity"
+  },
+  {
+   "measure": "supply 7.2 V -> 7.4 V (rating 0.353 -> 0.363 N m)",
+   "d_shoulder_mNm": 10.0,
+   "d_elbow_mNm": 10.0,
+   "d_wrist_mNm": 10.0,
+   "pct_of_7V4_rating": [
+    2.8,
+    2.8,
+    2.8
+   ],
+   "payload_gain_g_straight": [
+    6.1,
+    9.1,
+    8.2
+   ],
+   "cost": "none if the PSU allows 7.4 V",
+   "note": "servo max is 7.4 V nominal, margin is on the rated limit not the demand"
+  }
+ ]
+}

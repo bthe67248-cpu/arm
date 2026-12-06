@@ -1,0 +1,171 @@
+{
+ "plates": {
+  "1_fit_coupon": {
+   "parts": [
+    "fit_coupon"
+   ],
+   "footprint_mm": [
+    158.0,
+    86.0
+   ],
+   "height_mm": 12.0,
+   "fits": true,
+   "triangles": 9476
+  },
+  "2_small_parts": {
+   "parts": [
+    "horn_coupler",
+    "yaw_cross",
+    "yaw_shaft",
+    "bearing_spacer",
+    "top_washer",
+    "wrist_bracket"
+   ],
+   "footprint_mm": [
+    184.0,
+    27.6
+   ],
+   "height_mm": 39.0,
+   "fits": true,
+   "triangles": 13272
+  },
+  "3_arm": {
+   "parts": [
+    "tower_upper",
+    "turntable",
+    "upper_arm",
+    "forearm"
+   ],
+   "footprint_mm": [
+    113.0,
+    146.0
+   ],
+   "height_mm": 35.0,
+   "fits": true,
+   "triangles": 23922
+  },
+  "4_gripper": {
+   "parts": [
+    "gripper_frame",
+    "gripper_cover",
+    "finger_L",
+    "finger_R"
+   ],
+   "footprint_mm": [
+    184.5,
+    87.6
+   ],
+   "height_mm": 44.0,
+   "fits": true,
+   "triangles": 22068
+  },
+  "5_mast_corner": {
+   "parts": [
+    "mast_corner"
+   ],
+   "footprint_mm": [
+    71.5,
+    70.7
+   ],
+   "height_mm": 65.8,
+   "fits": true,
+   "triangles": 2904
+  },
+  "6_a010_holder": {
+   "parts": [
+    "a010_holder"
+   ],
+   "footprint_mm": [
+    40.0,
+    71.4
+   ],
+   "height_mm": 103.0,
+   "fits": true,
+   "triangles": 1620
+  },
+  "7_base_block": {
+   "parts": [
+    "base_block"
+   ],
+   "footprint_mm": [
+    193.0,
+    200.0
+   ],
+   "height_mm": 46.0,
+   "fits": true,
+   "triangles": 14916
+  }
+ },
+ "parts": {
+  "turntable": {
+   "orientation": "-z down (as modelled)",
+   "problem_spots": 0,
+   "overhang_score": 0,
+   "bridges": 2,
+   "worst": []
+  },
+  "upper_arm": {
+   "orientation": "-z down (as modelled)",
+   "problem_spots": 0,
+   "overhang_score": 0,
+   "bridges": 10,
+   "worst": []
+  },
+  "forearm": {
+   "orientation": "-z down (as modelled)",
+   "problem_spots": 0,
+   "overhang_score": 0,
+   "bridges": 10,
+   "worst": []
+  },
+  "wrist_bracket": {
+   "orientation": "+z down",
+   "problem_spots": 0,
+   "overhang_score": 0,
+   "bridges": 10,
+   "worst": []
+  },
+  "fit_coupon": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "horn_coupler": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "yaw_cross": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "yaw_shaft": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "bearing_spacer": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "top_washer": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "tower_upper": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "gripper_frame": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "gripper_cover": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "finger_L": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "finger_R": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "mast_corner": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "a010_holder": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  },
+  "base_block": {
+   "orientation": "v3 orientation (cad/build.py PRINT_ROT)"
+  }
+ }
+}

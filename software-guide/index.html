@@ -959,12 +959,13 @@ from fake_servos import FakeServoPort
 
 bus = FeetechBus(port=None, ser=FakeServoPort(ids=range(1, 9)))
 print(bus.ping(3))                       # True
-bus.move_many({2: 2389, 3: 1707})
-print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></pre>
+bus.move_many({2: 1764, 3: 2332})
+print(bus.sync_read(56, 2, [2, 3]))      # {2: b'\xe4\x06', 3: b'\x1c\t'}</code></pre>
 
   <h3>Calibration: zero and direction for every joint</h3>
   <p>Your kinematics thinks in joint angles: "shoulder at 30°". The servos think in ticks. Calibration finds, for each servo, the tick reading at joint angle 0 (<b>zero_ticks</b>) and which way is positive (<b>sign</b>). Then:</p>
-  <pre data-lang="text"><code>ticks = zero_ticks + sign × angle_rad × 4096 / (2π)</code></pre>
+  <pre data-lang="text"><code>ticks = zero_ticks + sign × ratio × angle_rad × 4096 / (2π)</code></pre>
+  <p><b>ratio</b> is 1 for a servo that drives its joint directly. The shoulder has a printed 2:1 reduction: the servo turns <b>twice</b> the joint angle, so ratio = 2 and every tick is half a joint step (about 0.044° of joint angle). The price: the shoulder can only move half as fast as the servo, and "trim" counts on that joint mean half the joint angle. The pair's two servos still get opposite signs, and zero_ticks is the reading at joint angle 0, which for a geared joint can be far from 2048 (the shoulder uses 1081 and 3015 for the park-pose reference in this guide). Leave the ratio out and your goals are off by a factor of two.</p>
   <ol class="steps">
     <li>Decide what 0 means for each joint, and write it down. The convention used in this guide's code: with every pitch joint at 0, the whole arm sticks straight out forward, level with the table. Positive pitch lifts a link (counter-clockwise when you stand at the arm's right side), and positive base yaw turns the arm to its left. Section 04 explains why.</li>
     <li>Torque off (register 40 = 0). Move the joint by hand to its zero pose. A 3D-printed jig or a square makes this repeatable.</li>
@@ -991,6 +992,7 @@ print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></p
       <label>Joint angle (°) <input id="tk_ang" type="number" value="30" step="1"></label>
       <label>Servo A zero ticks <input id="tk_zA" type="number" value="2048"></label>
       <label>Servo B zero ticks <input id="tk_zB" type="number" value="2048"></label>
+      <label>Gear ratio (1 = direct, 2 = shoulder) <input id="tk_ratio" type="number" value="1" step="0.5" min="1"></label>
     </div>
     <label><input id="tk_mirror" type="checkbox" checked> Servo B is mirrored (sign −1)</label>
     <pre class="readout" id="tk_out"></pre>
@@ -1002,6 +1004,11 @@ print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></p
 
 A paired joint has two servos facing each other, so one of them turns the
 &quot;wrong&quot; way. Each servo gets its own sign and zero offset, found by calibration.
+
+A GEARED joint (the shoulder, printed 2:1 reduction) has a ratio: the servo turns
+`ratio` times the joint angle, so ticks = zero + sign * ratio * angle / RAD_PER_TICK.
+One joint tick is then worth only 1/ratio of a joint angle step - finer, but the
+joint also turns at most half as fast as the servo.
 &quot;&quot;&quot;
 import math
 from dataclasses import dataclass
@@ -1017,12 +1024,14 @@ class ServoCfg:
     zero_ticks: int    # tick reading when the joint is at 0 rad
     min_ticks: int = 0
     max_ticks: int = 4095
+    ratio: float = 1.0  # servo turns per joint turn (2.0 for the geared shoulder)
 
 
 # Example layout: 8 servos, shoulder and elbow are paired.
 JOINTS = {
     &quot;base_yaw&quot;:    [ServoCfg(1, +1, 2048)],
-    &quot;shoulder&quot;:    [ServoCfg(2, +1, 2048), ServoCfg(3, -1, 2048)],
+    # 2:1 reduction; joint 0 rad is the 42.5 deg park pose offset: 2048 -/+ 2*42.5 deg
+    &quot;shoulder&quot;:    [ServoCfg(2, +1, 1081, ratio=2.0), ServoCfg(3, -1, 3015, ratio=2.0)],
     &quot;elbow&quot;:       [ServoCfg(4, +1, 2048), ServoCfg(5, -1, 2048)],
     &quot;wrist_pitch&quot;: [ServoCfg(6, +1, 2048)],
     &quot;wrist_roll&quot;:  [ServoCfg(7, +1, 2048)],
@@ -1031,12 +1040,12 @@ JOINTS = {
 
 
 def rad_to_ticks(cfg: ServoCfg, q: float) -&gt; int:
-    t = round(cfg.zero_ticks + cfg.sign * q / RAD_PER_TICK)
+    t = round(cfg.zero_ticks + cfg.sign * cfg.ratio * q / RAD_PER_TICK)
     return max(cfg.min_ticks, min(cfg.max_ticks, t))     # never leave the safe range
 
 
 def ticks_to_rad(cfg: ServoCfg, ticks: int) -&gt; float:
-    return cfg.sign * (ticks - cfg.zero_ticks) * RAD_PER_TICK
+    return cfg.sign * (ticks - cfg.zero_ticks) * RAD_PER_TICK / cfg.ratio
 
 
 def joint_range(name: str) -&gt; tuple:
@@ -1069,7 +1078,7 @@ def joint_angle_from_ticks(name: str, ticks_by_id: dict) -&gt; float:
 
 if __name__ == &quot;__main__&quot;:
     t = joints_to_targets({&quot;shoulder&quot;: math.radians(30)})
-    print(t)                                    # {2: 2389, 3: 1707}
+    print(t)                                    # {2: 1764, 3: 2332}
     print(math.degrees(joint_angle_from_ticks(&quot;shoulder&quot;, t)))   # ~30</code></pre>
   </details>
 
@@ -3987,9 +3996,10 @@ window.addEventListener("resize", () => redrawAll());
   function upd(){
     const a = parseFloat($("#tk_ang", root).value)||0, zA = parseInt($("#tk_zA", root).value)||0, zB = parseInt($("#tk_zB", root).value)||0;
     const sB = $("#tk_mirror", root).checked ? -1 : 1;
-    const tA = Math.round(zA + a*4096/360), tB = Math.round(zB + sB*a*4096/360);
+    const r = parseFloat($("#tk_ratio", root).value)||1;
+    const tA = Math.round(zA + r*a*4096/360), tB = Math.round(zB + sB*r*a*4096/360);
     const warn = t => (t < 0 || t > 4095) ? "  <-- outside 0..4095: clamp or recalibrate zero" : "";
-    $("#tk_out", root).textContent = `servo A ticks: ${tA}${warn(tA)}\nservo B ticks: ${tB}${warn(tB)}\n1 tick = ${(360/4096).toFixed(4)}°  (≈ ${(Math.PI*2/4096*150).toFixed(2)} mm at the end of a 15 cm link)`;
+    $("#tk_out", root).textContent = `servo A ticks: ${tA}${warn(tA)}\nservo B ticks: ${tB}${warn(tB)}\n1 tick = ${(360/4096/r).toFixed(4)}° of joint  (≈ ${(Math.PI*2/4096/r*150).toFixed(2)} mm at the end of a 15 cm link)`;
   }
   $$("input", root).forEach(i => i.addEventListener("input", upd)); upd();
 })();

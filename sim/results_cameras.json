@@ -25,23 +25,23 @@
   "mm_per_pixel_on_table": 6.0,
   "coverage_by_arm_pose": {
    "home (upper arm up, forearm forward)": {
-    "in_view_pct": 96.0,
-    "visible_pct": 81.4
+    "in_view_pct": 95.8,
+    "visible_pct": 82.3
    },
    "parked left, folded": {
-    "in_view_pct": 96.0,
-    "visible_pct": 91.6
+    "in_view_pct": 95.8,
+    "visible_pct": 92.4
    },
    "parked right, folded": {
-    "in_view_pct": 96.0,
-    "visible_pct": 91.6
+    "in_view_pct": 95.8,
+    "visible_pct": 92.4
    },
    "parked back, upright": {
-    "in_view_pct": 96.0,
-    "visible_pct": 91.6
+    "in_view_pct": 95.8,
+    "visible_pct": 92.8
    }
   },
-  "best_park_pose": "parked left, folded",
+  "best_park_pose": "parked back, upright",
   "objects_with_arm_parked": {
    "planar": {
     "single_frame": [
@@ -288,10 +288,10 @@
     "object": "block 40 mm tall",
     "true_height_mm": 40,
     "found": true,
-    "blob_pixels": 974,
-    "measured_height_mm": 169.8,
-    "error_mm": 129.8,
-    "xy_error_mm": 112.8
+    "blob_pixels": 1070,
+    "measured_height_mm": 168.6,
+    "error_mm": 128.6,
+    "xy_error_mm": 121.4
    },
    {
     "object": "box 60 mm tall",
@@ -306,10 +306,10 @@
     "object": "flat part 10 mm",
     "true_height_mm": 10,
     "found": true,
-    "blob_pixels": 974,
-    "measured_height_mm": 169.8,
-    "error_mm": 159.8,
-    "xy_error_mm": 18.8
+    "blob_pixels": 1070,
+    "measured_height_mm": 168.6,
+    "error_mm": 158.6,
+    "xy_error_mm": 14.8
    }
   ]
  },

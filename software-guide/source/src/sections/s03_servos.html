@@ -158,12 +158,13 @@ from fake_servos import FakeServoPort
 
 bus = FeetechBus(port=None, ser=FakeServoPort(ids=range(1, 9)))
 print(bus.ping(3))                       # True
-bus.move_many({2: 2389, 3: 1707})
-print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></pre>
+bus.move_many({2: 1764, 3: 2332})
+print(bus.sync_read(56, 2, [2, 3]))      # {2: b'\xe4\x06', 3: b'\x1c\t'}</code></pre>
 
   <h3>Calibration: zero and direction for every joint</h3>
   <p>Your kinematics thinks in joint angles: "shoulder at 30°". The servos think in ticks. Calibration finds, for each servo, the tick reading at joint angle 0 (<b>zero_ticks</b>) and which way is positive (<b>sign</b>). Then:</p>
-  <pre data-lang="text"><code>ticks = zero_ticks + sign × angle_rad × 4096 / (2π)</code></pre>
+  <pre data-lang="text"><code>ticks = zero_ticks + sign × ratio × angle_rad × 4096 / (2π)</code></pre>
+  <p><b>ratio</b> is 1 for a servo that drives its joint directly. The shoulder has a printed 2:1 reduction: the servo turns <b>twice</b> the joint angle, so ratio = 2 and every tick is half a joint step (about 0.044° of joint angle). The price: the shoulder can only move half as fast as the servo, and "trim" counts on that joint mean half the joint angle. The pair's two servos still get opposite signs, and zero_ticks is the reading at joint angle 0, which for a geared joint can be far from 2048 (the shoulder uses 1081 and 3015 for the park-pose reference in this guide). Leave the ratio out and your goals are off by a factor of two.</p>
   <ol class="steps">
     <li>Decide what 0 means for each joint, and write it down. The convention used in this guide's code: with every pitch joint at 0, the whole arm sticks straight out forward, level with the table. Positive pitch lifts a link (counter-clockwise when you stand at the arm's right side), and positive base yaw turns the arm to its left. Section 04 explains why.</li>
     <li>Torque off (register 40 = 0). Move the joint by hand to its zero pose. A 3D-printed jig or a square makes this repeatable.</li>
@@ -190,6 +191,7 @@ print(bus.sync_read(56, 2, [2, 3]))      # {2: b'U\t', 3: b'\xab\x06'}</code></p
       <label>Joint angle (°) <input id="tk_ang" type="number" value="30" step="1"></label>
       <label>Servo A zero ticks <input id="tk_zA" type="number" value="2048"></label>
       <label>Servo B zero ticks <input id="tk_zB" type="number" value="2048"></label>
+      <label>Gear ratio (1 = direct, 2 = shoulder) <input id="tk_ratio" type="number" value="1" step="0.5" min="1"></label>
     </div>
     <label><input id="tk_mirror" type="checkbox" checked> Servo B is mirrored (sign −1)</label>
     <pre class="readout" id="tk_out"></pre>

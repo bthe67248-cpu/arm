@@ -1,36 +1,660 @@
 {
- "footprint_mm": {
-  "x": [
+ "support_polygon_mm_ccw": [
+  [
    -125.0,
-   40.0
+   -100.0
   ],
-  "y": [
-   -100.0,
+  [
+   -62.0,
+   -100.0
+  ],
+  [
+   27.0,
+   -62.4
+  ],
+  [
+   30.3,
+   -60.9
+  ],
+  [
+   33.5,
+   -59.2
+  ],
+  [
+   36.5,
+   -57.4
+  ],
+  [
+   39.5,
+   -55.3
+  ],
+  [
+   42.4,
+   -53.2
+  ],
+  [
+   45.1,
+   -50.9
+  ],
+  [
+   47.8,
+   -48.4
+  ],
+  [
+   50.2,
+   -45.8
+  ],
+  [
+   52.6,
+   -43.1
+  ],
+  [
+   54.8,
+   -40.3
+  ],
+  [
+   56.8,
+   -37.3
+  ],
+  [
+   58.7,
+   -34.3
+  ],
+  [
+   60.5,
+   -31.1
+  ],
+  [
+   62.0,
+   -27.9
+  ],
+  [
+   63.4,
+   -24.6
+  ],
+  [
+   64.6,
+   -21.2
+  ],
+  [
+   65.6,
+   -17.8
+  ],
+  [
+   66.5,
+   -14.3
+  ],
+  [
+   67.1,
+   -10.7
+  ],
+  [
+   67.6,
+   -7.2
+  ],
+  [
+   67.9,
+   -3.6
+  ],
+  [
+   68.0,
+   0.0
+  ],
+  [
+   67.9,
+   3.6
+  ],
+  [
+   67.6,
+   7.2
+  ],
+  [
+   67.1,
+   10.7
+  ],
+  [
+   66.5,
+   14.3
+  ],
+  [
+   65.6,
+   17.8
+  ],
+  [
+   64.6,
+   21.2
+  ],
+  [
+   63.4,
+   24.6
+  ],
+  [
+   62.0,
+   27.9
+  ],
+  [
+   60.5,
+   31.1
+  ],
+  [
+   58.7,
+   34.3
+  ],
+  [
+   56.8,
+   37.3
+  ],
+  [
+   54.8,
+   40.3
+  ],
+  [
+   52.6,
+   43.1
+  ],
+  [
+   50.2,
+   45.8
+  ],
+  [
+   47.8,
+   48.4
+  ],
+  [
+   45.1,
+   50.9
+  ],
+  [
+   42.4,
+   53.2
+  ],
+  [
+   39.5,
+   55.3
+  ],
+  [
+   36.5,
+   57.4
+  ],
+  [
+   33.5,
+   59.2
+  ],
+  [
+   30.3,
+   60.9
+  ],
+  [
+   27.0,
+   62.4
+  ],
+  [
+   -62.0,
+   100.0
+  ],
+  [
+   -125.0,
    100.0
   ]
- },
+ ],
+ "edges": [
+  "right (-y)",
+  "diagonal edge facing -67 deg",
+  "diagonal edge facing -65 deg",
+  "diagonal edge facing -62 deg",
+  "diagonal edge facing -59 deg",
+  "diagonal edge facing -56 deg",
+  "diagonal edge facing -53 deg",
+  "diagonal edge facing -50 deg",
+  "diagonal edge facing -47 deg",
+  "diagonal edge facing -44 deg",
+  "diagonal edge facing -41 deg",
+  "diagonal edge facing -38 deg",
+  "diagonal edge facing -35 deg",
+  "diagonal edge facing -32 deg",
+  "diagonal edge facing -29 deg",
+  "diagonal edge facing -26 deg",
+  "diagonal edge facing -23 deg",
+  "diagonal edge facing -20 deg",
+  "diagonal edge facing -17 deg",
+  "diagonal edge facing -14 deg",
+  "diagonal edge facing -11 deg",
+  "diagonal edge facing -8 deg",
+  "diagonal edge facing -5 deg",
+  "diagonal edge facing -2 deg",
+  "diagonal edge facing +2 deg",
+  "diagonal edge facing +5 deg",
+  "diagonal edge facing +8 deg",
+  "diagonal edge facing +11 deg",
+  "diagonal edge facing +14 deg",
+  "diagonal edge facing +17 deg",
+  "diagonal edge facing +20 deg",
+  "diagonal edge facing +23 deg",
+  "diagonal edge facing +26 deg",
+  "diagonal edge facing +29 deg",
+  "diagonal edge facing +32 deg",
+  "diagonal edge facing +35 deg",
+  "diagonal edge facing +38 deg",
+  "diagonal edge facing +41 deg",
+  "diagonal edge facing +44 deg",
+  "diagonal edge facing +47 deg",
+  "diagonal edge facing +50 deg",
+  "diagonal edge facing +53 deg",
+  "diagonal edge facing +56 deg",
+  "diagonal edge facing +59 deg",
+  "diagonal edge facing +62 deg",
+  "diagonal edge facing +65 deg",
+  "diagonal edge facing +67 deg",
+  "left (+y)",
+  "rear (-x)"
+ ],
  "payload_g": 50,
  "cop_margin_target_mm": 10.0,
- "block_grams_removed_vs_solid": {
-  "100%": 0,
-  "50%": 817,
-  "30%": 1143
- },
+ "note": "plate 5 mm (nose) + 12 mm rear bar, ~ 528 g printed (base_block + tower_upper), whole base body incl. mast about 906 g at 50 % arm infill. Hold-down: tipping moment per edge = -Fz x inward COP distance (N m, + = weights not enough). Free-standing: no tape, no clamp.",
  "infill_50": {
   "static_50g": {
-   "margin_mm": 45.5,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
+   "margin_mm": 18.9,
+   "at": "yaw -65, straight & level",
+   "per_edge": {
+    "right (-y)": {
+     "max_tipping_moment_Nm": -0.5746,
+     "at": "yaw -90, straight & level"
+    },
+    "diagonal edge facing -67 deg": {
+     "max_tipping_moment_Nm": -0.2699,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -65 deg": {
+     "max_tipping_moment_Nm": -0.2837,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -62 deg": {
+     "max_tipping_moment_Nm": -0.3054,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -59 deg": {
+     "max_tipping_moment_Nm": -0.3267,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -56 deg": {
+     "max_tipping_moment_Nm": -0.3481,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -53 deg": {
+     "max_tipping_moment_Nm": -0.37,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -50 deg": {
+     "max_tipping_moment_Nm": -0.3907,
+     "at": "yaw -50, straight & level"
+    },
+    "diagonal edge facing -47 deg": {
+     "max_tipping_moment_Nm": -0.4119,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -44 deg": {
+     "max_tipping_moment_Nm": -0.4327,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -41 deg": {
+     "max_tipping_moment_Nm": -0.4529,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -38 deg": {
+     "max_tipping_moment_Nm": -0.4736,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -35 deg": {
+     "max_tipping_moment_Nm": -0.4927,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -32 deg": {
+     "max_tipping_moment_Nm": -0.512,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -29 deg": {
+     "max_tipping_moment_Nm": -0.5307,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -26 deg": {
+     "max_tipping_moment_Nm": -0.5485,
+     "at": "yaw -25, straight & level"
+    },
+    "diagonal edge facing -23 deg": {
+     "max_tipping_moment_Nm": -0.5665,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -20 deg": {
+     "max_tipping_moment_Nm": -0.5827,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -17 deg": {
+     "max_tipping_moment_Nm": -0.5988,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -14 deg": {
+     "max_tipping_moment_Nm": -0.6141,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -11 deg": {
+     "max_tipping_moment_Nm": -0.6282,
+     "at": "yaw -10, straight & level"
+    },
+    "diagonal edge facing -8 deg": {
+     "max_tipping_moment_Nm": -0.6423,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -5 deg": {
+     "max_tipping_moment_Nm": -0.6545,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -2 deg": {
+     "max_tipping_moment_Nm": -0.6662,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +2 deg": {
+     "max_tipping_moment_Nm": -0.6771,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +5 deg": {
+     "max_tipping_moment_Nm": -0.6865,
+     "at": "yaw 5, straight & level"
+    },
+    "diagonal edge facing +8 deg": {
+     "max_tipping_moment_Nm": -0.6957,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +11 deg": {
+     "max_tipping_moment_Nm": -0.703,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +14 deg": {
+     "max_tipping_moment_Nm": -0.7096,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +17 deg": {
+     "max_tipping_moment_Nm": -0.7153,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +20 deg": {
+     "max_tipping_moment_Nm": -0.7193,
+     "at": "yaw 20, straight & level"
+    },
+    "diagonal edge facing +23 deg": {
+     "max_tipping_moment_Nm": -0.723,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +26 deg": {
+     "max_tipping_moment_Nm": -0.7249,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +29 deg": {
+     "max_tipping_moment_Nm": -0.7259,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +32 deg": {
+     "max_tipping_moment_Nm": -0.7261,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +35 deg": {
+     "max_tipping_moment_Nm": -0.7244,
+     "at": "yaw 35, straight & level"
+    },
+    "diagonal edge facing +38 deg": {
+     "max_tipping_moment_Nm": -0.7224,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +41 deg": {
+     "max_tipping_moment_Nm": -0.7187,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +44 deg": {
+     "max_tipping_moment_Nm": -0.714,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +47 deg": {
+     "max_tipping_moment_Nm": -0.7087,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +50 deg": {
+     "max_tipping_moment_Nm": -0.7014,
+     "at": "yaw 50, straight & level"
+    },
+    "diagonal edge facing +53 deg": {
+     "max_tipping_moment_Nm": -0.6938,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +56 deg": {
+     "max_tipping_moment_Nm": -0.6848,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +59 deg": {
+     "max_tipping_moment_Nm": -0.6747,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +62 deg": {
+     "max_tipping_moment_Nm": -0.6643,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +65 deg": {
+     "max_tipping_moment_Nm": -0.6519,
+     "at": "yaw 65, straight & level"
+    },
+    "diagonal edge facing +67 deg": {
+     "max_tipping_moment_Nm": -0.6442,
+     "at": "yaw 65, straight & level"
+    },
+    "left (+y)": {
+     "max_tipping_moment_Nm": -0.9807,
+     "at": "yaw 90, straight & level"
+    },
+    "rear (-x)": {
+     "max_tipping_moment_Nm": -1.0589,
+     "at": "yaw -125, straight & level"
+    }
+   }
   },
   "static_no_payload": {
-   "margin_mm": 52.2,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
-  },
-  "static_50g_block_30pct": {
-   "margin_mm": 15.7,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
+   "margin_mm": 29.0,
+   "at": "yaw -65, straight & level",
+   "per_edge": {
+    "right (-y)": {
+     "max_tipping_moment_Nm": -0.6899,
+     "at": "yaw -90, straight & level"
+    },
+    "diagonal edge facing -67 deg": {
+     "max_tipping_moment_Nm": -0.4007,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -65 deg": {
+     "max_tipping_moment_Nm": -0.4146,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -62 deg": {
+     "max_tipping_moment_Nm": -0.4363,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -59 deg": {
+     "max_tipping_moment_Nm": -0.4577,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -56 deg": {
+     "max_tipping_moment_Nm": -0.479,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -53 deg": {
+     "max_tipping_moment_Nm": -0.5008,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -50 deg": {
+     "max_tipping_moment_Nm": -0.5216,
+     "at": "yaw -50, straight & level"
+    },
+    "diagonal edge facing -47 deg": {
+     "max_tipping_moment_Nm": -0.5428,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -44 deg": {
+     "max_tipping_moment_Nm": -0.5636,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -41 deg": {
+     "max_tipping_moment_Nm": -0.5839,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -38 deg": {
+     "max_tipping_moment_Nm": -0.6044,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -35 deg": {
+     "max_tipping_moment_Nm": -0.6237,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -32 deg": {
+     "max_tipping_moment_Nm": -0.6429,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -29 deg": {
+     "max_tipping_moment_Nm": -0.6617,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -26 deg": {
+     "max_tipping_moment_Nm": -0.6795,
+     "at": "yaw -25, straight & level"
+    },
+    "diagonal edge facing -23 deg": {
+     "max_tipping_moment_Nm": -0.6973,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -20 deg": {
+     "max_tipping_moment_Nm": -0.7137,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -17 deg": {
+     "max_tipping_moment_Nm": -0.7297,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -14 deg": {
+     "max_tipping_moment_Nm": -0.7451,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -11 deg": {
+     "max_tipping_moment_Nm": -0.7592,
+     "at": "yaw -10, straight & level"
+    },
+    "diagonal edge facing -8 deg": {
+     "max_tipping_moment_Nm": -0.7731,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -5 deg": {
+     "max_tipping_moment_Nm": -0.7854,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -2 deg": {
+     "max_tipping_moment_Nm": -0.7971,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +2 deg": {
+     "max_tipping_moment_Nm": -0.8081,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +5 deg": {
+     "max_tipping_moment_Nm": -0.8175,
+     "at": "yaw 5, straight & level"
+    },
+    "diagonal edge facing +8 deg": {
+     "max_tipping_moment_Nm": -0.8265,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +11 deg": {
+     "max_tipping_moment_Nm": -0.8339,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +14 deg": {
+     "max_tipping_moment_Nm": -0.8405,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +17 deg": {
+     "max_tipping_moment_Nm": -0.8463,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +20 deg": {
+     "max_tipping_moment_Nm": -0.8503,
+     "at": "yaw 20, straight & level"
+    },
+    "diagonal edge facing +23 deg": {
+     "max_tipping_moment_Nm": -0.8538,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +26 deg": {
+     "max_tipping_moment_Nm": -0.8558,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +29 deg": {
+     "max_tipping_moment_Nm": -0.8568,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +32 deg": {
+     "max_tipping_moment_Nm": -0.857,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +35 deg": {
+     "max_tipping_moment_Nm": -0.8554,
+     "at": "yaw 35, straight & level"
+    },
+    "diagonal edge facing +38 deg": {
+     "max_tipping_moment_Nm": -0.8532,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +41 deg": {
+     "max_tipping_moment_Nm": -0.8496,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +44 deg": {
+     "max_tipping_moment_Nm": -0.8449,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +47 deg": {
+     "max_tipping_moment_Nm": -0.8396,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +50 deg": {
+     "max_tipping_moment_Nm": -0.8324,
+     "at": "yaw 50, straight & level"
+    },
+    "diagonal edge facing +53 deg": {
+     "max_tipping_moment_Nm": -0.8247,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +56 deg": {
+     "max_tipping_moment_Nm": -0.8157,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +59 deg": {
+     "max_tipping_moment_Nm": -0.8057,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +62 deg": {
+     "max_tipping_moment_Nm": -0.7952,
+     "at": "yaw 65, straight & level"
+    },
+    "diagonal edge facing +65 deg": {
+     "max_tipping_moment_Nm": -0.7829,
+     "at": "yaw 65, straight & level"
+    },
+    "diagonal edge facing +67 deg": {
+     "max_tipping_moment_Nm": -0.7751,
+     "at": "yaw 70, straight & level"
+    },
+    "left (+y)": {
+     "max_tipping_moment_Nm": -1.0959,
+     "at": "yaw 90, straight & level"
+    },
+    "rear (-x)": {
+     "max_tipping_moment_Nm": -1.0918,
+     "at": "yaw -125, straight & level"
+    }
+   }
   },
   "static_reach_50g": {
    "yaw +0": {
@@ -38,7 +662,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     46.4
+     43.8
     ]
    },
    "yaw +45": {
@@ -46,7 +670,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     54.5
+     49.9
     ]
    },
    "yaw +90": {
@@ -54,7 +678,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     73.5
+     49.7
     ]
    },
    "yaw +115": {
@@ -62,7 +686,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     79.9
+     60.7
     ]
    },
    "yaw -45": {
@@ -70,7 +694,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     54.6
+     23.5
     ]
    },
    "yaw -90": {
@@ -78,7 +702,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     66.4
+     23.9
     ]
    },
    "yaw -115": {
@@ -86,17 +710,17 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     69.1
+     34.9
     ]
    }
   },
-  "static_reach_50g_block_30pct": {
+  "static_reach_no_payload": {
    "yaw +0": {
     "max_reach_mm_stays_down": 320,
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     17.4
+     50.7
     ]
    },
    "yaw +45": {
@@ -104,7 +728,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     31.9
+     59.8
     ]
    },
    "yaw +90": {
@@ -112,7 +736,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     62.3
+     59.6
     ]
    },
    "yaw +115": {
@@ -120,7 +744,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     66.8
+     68.1
     ]
    },
    "yaw -45": {
@@ -128,7 +752,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     32.0
+     32.4
     ]
    },
    "yaw -90": {
@@ -136,7 +760,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     39.3
+     32.8
     ]
    },
    "yaw -115": {
@@ -144,343 +768,444 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     44.1
+     41.3
     ]
    }
+  },
+  "payload_that_tips_at_300mm_worst_direction": {
+   "payload_g": 228,
+   "at_yaw": -65
+  },
+  "payload_that_tips_at_240mm_worst_direction": {
+   "payload_g": 371,
+   "at_yaw": -65
   },
   "dynamic": {
    "pick-and-place 0.8 s": {
     "move_s": 0.8,
-    "min_cop_margin_mm": 50.0,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 26.6
+    "min_cop_margin_mm": 33.3,
+    "peak_yaw_deg": 26.6,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.9445,
+     "diagonal edge facing -67 deg": -0.4792,
+     "diagonal edge facing -65 deg": -0.4823,
+     "diagonal edge facing -62 deg": -0.4884,
+     "diagonal edge facing -59 deg": -0.4959,
+     "diagonal edge facing -56 deg": -0.5048,
+     "diagonal edge facing -53 deg": -0.5149,
+     "diagonal edge facing -50 deg": -0.5263,
+     "diagonal edge facing -47 deg": -0.5389,
+     "diagonal edge facing -44 deg": -0.5526,
+     "diagonal edge facing -41 deg": -0.5674,
+     "diagonal edge facing -38 deg": -0.5832,
+     "diagonal edge facing -35 deg": -0.5998,
+     "diagonal edge facing -32 deg": -0.6171,
+     "diagonal edge facing -29 deg": -0.6347,
+     "diagonal edge facing -26 deg": -0.6526,
+     "diagonal edge facing -23 deg": -0.6704,
+     "diagonal edge facing -20 deg": -0.688,
+     "diagonal edge facing -17 deg": -0.7054,
+     "diagonal edge facing -14 deg": -0.7225,
+     "diagonal edge facing -11 deg": -0.7391,
+     "diagonal edge facing -8 deg": -0.7553,
+     "diagonal edge facing -5 deg": -0.771,
+     "diagonal edge facing -2 deg": -0.7862,
+     "diagonal edge facing +2 deg": -0.8008,
+     "diagonal edge facing +5 deg": -0.8149,
+     "diagonal edge facing +8 deg": -0.8284,
+     "diagonal edge facing +11 deg": -0.8414,
+     "diagonal edge facing +14 deg": -0.8537,
+     "diagonal edge facing +17 deg": -0.8654,
+     "diagonal edge facing +20 deg": -0.8765,
+     "diagonal edge facing +23 deg": -0.887,
+     "diagonal edge facing +26 deg": -0.8968,
+     "diagonal edge facing +29 deg": -0.9059,
+     "diagonal edge facing +32 deg": -0.9142,
+     "diagonal edge facing +35 deg": -0.9217,
+     "diagonal edge facing +38 deg": -0.9282,
+     "diagonal edge facing +41 deg": -0.9338,
+     "diagonal edge facing +44 deg": -0.9365,
+     "diagonal edge facing +47 deg": -0.9387,
+     "diagonal edge facing +50 deg": -0.9409,
+     "diagonal edge facing +53 deg": -0.9428,
+     "diagonal edge facing +56 deg": -0.9413,
+     "diagonal edge facing +59 deg": -0.9399,
+     "diagonal edge facing +62 deg": -0.9385,
+     "diagonal edge facing +65 deg": -0.9371,
+     "diagonal edge facing +67 deg": -0.9365,
+     "left (+y)": -1.385,
+     "rear (-x)": -1.3383
+    }
    },
    "pick-and-place 0.5 s": {
     "move_s": 0.5,
-    "min_cop_margin_mm": 46.4,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 27.6
+    "min_cop_margin_mm": 25.9,
+    "peak_yaw_deg": 27.7,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.8237,
+     "diagonal edge facing -67 deg": -0.3745,
+     "diagonal edge facing -65 deg": -0.38,
+     "diagonal edge facing -62 deg": -0.3899,
+     "diagonal edge facing -59 deg": -0.4012,
+     "diagonal edge facing -56 deg": -0.4139,
+     "diagonal edge facing -53 deg": -0.4278,
+     "diagonal edge facing -50 deg": -0.4427,
+     "diagonal edge facing -47 deg": -0.4586,
+     "diagonal edge facing -44 deg": -0.4752,
+     "diagonal edge facing -41 deg": -0.4923,
+     "diagonal edge facing -38 deg": -0.5098,
+     "diagonal edge facing -35 deg": -0.5275,
+     "diagonal edge facing -32 deg": -0.5453,
+     "diagonal edge facing -29 deg": -0.5631,
+     "diagonal edge facing -26 deg": -0.5808,
+     "diagonal edge facing -23 deg": -0.5983,
+     "diagonal edge facing -20 deg": -0.6157,
+     "diagonal edge facing -17 deg": -0.6327,
+     "diagonal edge facing -14 deg": -0.6494,
+     "diagonal edge facing -11 deg": -0.6656,
+     "diagonal edge facing -8 deg": -0.6814,
+     "diagonal edge facing -5 deg": -0.6967,
+     "diagonal edge facing -2 deg": -0.7114,
+     "diagonal edge facing +2 deg": -0.7256,
+     "diagonal edge facing +5 deg": -0.7391,
+     "diagonal edge facing +8 deg": -0.7519,
+     "diagonal edge facing +11 deg": -0.764,
+     "diagonal edge facing +14 deg": -0.7754,
+     "diagonal edge facing +17 deg": -0.7861,
+     "diagonal edge facing +20 deg": -0.796,
+     "diagonal edge facing +23 deg": -0.8051,
+     "diagonal edge facing +26 deg": -0.8133,
+     "diagonal edge facing +29 deg": -0.8208,
+     "diagonal edge facing +32 deg": -0.8273,
+     "diagonal edge facing +35 deg": -0.833,
+     "diagonal edge facing +38 deg": -0.8378,
+     "diagonal edge facing +41 deg": -0.8417,
+     "diagonal edge facing +44 deg": -0.8448,
+     "diagonal edge facing +47 deg": -0.8469,
+     "diagonal edge facing +50 deg": -0.8482,
+     "diagonal edge facing +53 deg": -0.8486,
+     "diagonal edge facing +56 deg": -0.8483,
+     "diagonal edge facing +59 deg": -0.8473,
+     "diagonal edge facing +62 deg": -0.8456,
+     "diagonal edge facing +65 deg": -0.8435,
+     "diagonal edge facing +67 deg": -0.8421,
+     "left (+y)": -1.2705,
+     "rear (-x)": -1.3383
+    }
    },
    "yaw swing +-90 at 240 mm, 1.0 s": {
     "move_s": 1.0,
-    "min_cop_margin_mm": 43.4,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 90.7
+    "min_cop_margin_mm": 20.6,
+    "peak_yaw_deg": 90.7,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.6482,
+     "diagonal edge facing -67 deg": -0.2943,
+     "diagonal edge facing -65 deg": -0.3045,
+     "diagonal edge facing -62 deg": -0.3204,
+     "diagonal edge facing -59 deg": -0.3366,
+     "diagonal edge facing -56 deg": -0.3529,
+     "diagonal edge facing -53 deg": -0.3693,
+     "diagonal edge facing -50 deg": -0.3859,
+     "diagonal edge facing -47 deg": -0.4025,
+     "diagonal edge facing -44 deg": -0.419,
+     "diagonal edge facing -41 deg": -0.4355,
+     "diagonal edge facing -38 deg": -0.4519,
+     "diagonal edge facing -35 deg": -0.4682,
+     "diagonal edge facing -32 deg": -0.4842,
+     "diagonal edge facing -29 deg": -0.4999,
+     "diagonal edge facing -26 deg": -0.5154,
+     "diagonal edge facing -23 deg": -0.5305,
+     "diagonal edge facing -20 deg": -0.5453,
+     "diagonal edge facing -17 deg": -0.5595,
+     "diagonal edge facing -14 deg": -0.5734,
+     "diagonal edge facing -11 deg": -0.5867,
+     "diagonal edge facing -8 deg": -0.5995,
+     "diagonal edge facing -5 deg": -0.6117,
+     "diagonal edge facing -2 deg": -0.6233,
+     "diagonal edge facing +2 deg": -0.6342,
+     "diagonal edge facing +5 deg": -0.6443,
+     "diagonal edge facing +8 deg": -0.6535,
+     "diagonal edge facing +11 deg": -0.662,
+     "diagonal edge facing +14 deg": -0.6698,
+     "diagonal edge facing +17 deg": -0.6767,
+     "diagonal edge facing +20 deg": -0.6829,
+     "diagonal edge facing +23 deg": -0.6883,
+     "diagonal edge facing +26 deg": -0.6928,
+     "diagonal edge facing +29 deg": -0.6965,
+     "diagonal edge facing +32 deg": -0.6993,
+     "diagonal edge facing +35 deg": -0.7013,
+     "diagonal edge facing +38 deg": -0.7024,
+     "diagonal edge facing +41 deg": -0.7027,
+     "diagonal edge facing +44 deg": -0.7021,
+     "diagonal edge facing +47 deg": -0.7006,
+     "diagonal edge facing +50 deg": -0.6983,
+     "diagonal edge facing +53 deg": -0.6952,
+     "diagonal edge facing +56 deg": -0.6913,
+     "diagonal edge facing +59 deg": -0.6866,
+     "diagonal edge facing +62 deg": -0.6811,
+     "diagonal edge facing +65 deg": -0.6748,
+     "diagonal edge facing +67 deg": -0.6704,
+     "left (+y)": -1.0565,
+     "rear (-x)": -1.2648
+    }
    },
    "yaw swing +-90 at 300 mm, 1.0 s": {
     "move_s": 1.0,
-    "min_cop_margin_mm": 41.7,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 91.1
+    "min_cop_margin_mm": 16.3,
+    "peak_yaw_deg": 91.1,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.5373,
+     "diagonal edge facing -67 deg": -0.2329,
+     "diagonal edge facing -65 deg": -0.2432,
+     "diagonal edge facing -62 deg": -0.2594,
+     "diagonal edge facing -59 deg": -0.2758,
+     "diagonal edge facing -56 deg": -0.2924,
+     "diagonal edge facing -53 deg": -0.3092,
+     "diagonal edge facing -50 deg": -0.3261,
+     "diagonal edge facing -47 deg": -0.3431,
+     "diagonal edge facing -44 deg": -0.3601,
+     "diagonal edge facing -41 deg": -0.377,
+     "diagonal edge facing -38 deg": -0.3939,
+     "diagonal edge facing -35 deg": -0.4106,
+     "diagonal edge facing -32 deg": -0.4271,
+     "diagonal edge facing -29 deg": -0.4433,
+     "diagonal edge facing -26 deg": -0.4593,
+     "diagonal edge facing -23 deg": -0.4749,
+     "diagonal edge facing -20 deg": -0.4901,
+     "diagonal edge facing -17 deg": -0.5049,
+     "diagonal edge facing -14 deg": -0.5192,
+     "diagonal edge facing -11 deg": -0.5329,
+     "diagonal edge facing -8 deg": -0.5461,
+     "diagonal edge facing -5 deg": -0.5588,
+     "diagonal edge facing -2 deg": -0.5708,
+     "diagonal edge facing +2 deg": -0.5816,
+     "diagonal edge facing +5 deg": -0.591,
+     "diagonal edge facing +8 deg": -0.5997,
+     "diagonal edge facing +11 deg": -0.6078,
+     "diagonal edge facing +14 deg": -0.615,
+     "diagonal edge facing +17 deg": -0.6215,
+     "diagonal edge facing +20 deg": -0.6272,
+     "diagonal edge facing +23 deg": -0.6321,
+     "diagonal edge facing +26 deg": -0.6361,
+     "diagonal edge facing +29 deg": -0.6394,
+     "diagonal edge facing +32 deg": -0.6417,
+     "diagonal edge facing +35 deg": -0.6432,
+     "diagonal edge facing +38 deg": -0.6439,
+     "diagonal edge facing +41 deg": -0.6437,
+     "diagonal edge facing +44 deg": -0.6427,
+     "diagonal edge facing +47 deg": -0.6409,
+     "diagonal edge facing +50 deg": -0.6382,
+     "diagonal edge facing +53 deg": -0.6348,
+     "diagonal edge facing +56 deg": -0.6305,
+     "diagonal edge facing +59 deg": -0.6255,
+     "diagonal edge facing +62 deg": -0.6197,
+     "diagonal edge facing +65 deg": -0.6132,
+     "diagonal edge facing +67 deg": -0.6082,
+     "left (+y)": -0.9868,
+     "rear (-x)": -1.2433
+    }
    },
    "yaw swing +-90 at 300 mm, 0.8 s": {
     "move_s": 0.8,
-    "min_cop_margin_mm": 38.8,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 108.1
-   },
-   "yaw swing +-90 at 300 mm, 0.8 s, block 30%": {
-    "move_s": 0.8,
-    "min_cop_margin_mm": 3.8,
-    "extra_mass_needed_g": 124,
-    "peak_yaw_deg": 108.1
+    "min_cop_margin_mm": 4.6,
+    "peak_yaw_deg": 110.4,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.4059,
+     "diagonal edge facing -67 deg": -0.0658,
+     "diagonal edge facing -65 deg": -0.0784,
+     "diagonal edge facing -62 deg": -0.0979,
+     "diagonal edge facing -59 deg": -0.1169,
+     "diagonal edge facing -56 deg": -0.1367,
+     "diagonal edge facing -53 deg": -0.1573,
+     "diagonal edge facing -50 deg": -0.1786,
+     "diagonal edge facing -47 deg": -0.2011,
+     "diagonal edge facing -44 deg": -0.2241,
+     "diagonal edge facing -41 deg": -0.2469,
+     "diagonal edge facing -38 deg": -0.2693,
+     "diagonal edge facing -35 deg": -0.2914,
+     "diagonal edge facing -32 deg": -0.3131,
+     "diagonal edge facing -29 deg": -0.3343,
+     "diagonal edge facing -26 deg": -0.3549,
+     "diagonal edge facing -23 deg": -0.375,
+     "diagonal edge facing -20 deg": -0.3944,
+     "diagonal edge facing -17 deg": -0.4131,
+     "diagonal edge facing -14 deg": -0.4312,
+     "diagonal edge facing -11 deg": -0.4484,
+     "diagonal edge facing -8 deg": -0.4649,
+     "diagonal edge facing -5 deg": -0.4805,
+     "diagonal edge facing -2 deg": -0.4953,
+     "diagonal edge facing +2 deg": -0.5092,
+     "diagonal edge facing +5 deg": -0.5179,
+     "diagonal edge facing +8 deg": -0.5234,
+     "diagonal edge facing +11 deg": -0.528,
+     "diagonal edge facing +14 deg": -0.5315,
+     "diagonal edge facing +17 deg": -0.534,
+     "diagonal edge facing +20 deg": -0.5355,
+     "diagonal edge facing +23 deg": -0.5359,
+     "diagonal edge facing +26 deg": -0.5353,
+     "diagonal edge facing +29 deg": -0.5336,
+     "diagonal edge facing +32 deg": -0.5308,
+     "diagonal edge facing +35 deg": -0.5269,
+     "diagonal edge facing +38 deg": -0.522,
+     "diagonal edge facing +41 deg": -0.516,
+     "diagonal edge facing +44 deg": -0.509,
+     "diagonal edge facing +47 deg": -0.501,
+     "diagonal edge facing +50 deg": -0.4919,
+     "diagonal edge facing +53 deg": -0.4818,
+     "diagonal edge facing +56 deg": -0.4708,
+     "diagonal edge facing +59 deg": -0.4598,
+     "diagonal edge facing +62 deg": -0.449,
+     "diagonal edge facing +65 deg": -0.4381,
+     "diagonal edge facing +67 deg": -0.431,
+     "left (+y)": -0.7908,
+     "rear (-x)": -1.074
+    }
    }
   },
-  "free_standing_no_clamps": {
-   "pick-and-place 0.5 s, block 100%, rubber feet 0.6": {
+  "free_standing_no_tape": {
+   "pick-and-place 0.5 s, bare PLA 0.3": {
     "move_s": 0.5,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.01,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 100%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.1,
-    "max_base_yaw_deg": 0.04,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "pick-and-place 0.5 s, block 100%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "100%",
-    "contact": "pla",
     "friction": 0.3,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.01,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 100%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.08,
-    "max_slide_mm": 11.8,
-    "max_base_yaw_deg": 13.88,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 50%, rubber feet 0.6": {
-    "move_s": 0.5,
-    "block_infill": "50%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1339,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.02,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 50%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "50%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1339,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.9,
-    "max_base_yaw_deg": 0.65,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 50%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1339,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.1,
-    "max_base_yaw_deg": 0.09,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 50%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1339,
-    "max_tilt_deg": 0.07,
-    "max_slide_mm": 20.6,
-    "max_base_yaw_deg": 21.66,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 30%, rubber feet 0.6": {
-    "move_s": 0.5,
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1013,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.1,
-    "max_base_yaw_deg": 0.04,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 30%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1013,
-    "max_tilt_deg": 0.73,
-    "max_slide_mm": 14.7,
-    "max_base_yaw_deg": 12.27,
-    "lifted": true,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 30%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1013,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.3,
-    "max_base_yaw_deg": 0.3,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 30%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1013,
-    "max_tilt_deg": 0.34,
-    "max_slide_mm": 45.2,
-    "max_base_yaw_deg": 20.02,
-    "lifted": true,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.8 s, block 100%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.01,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 240 mm 1.0 s, block 100%, rubber feet 0.6": {
-    "move_s": 1.0,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2156,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.02,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 100%, rubber feet on a slick table 0.4": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.4,
-    "base_mass_g": 2156,
+    "base_mass_g": 901,
     "max_tilt_deg": 0.03,
-    "max_slide_mm": 0.9,
-    "max_base_yaw_deg": 1.07,
+    "max_slide_mm": 1.0,
+    "max_base_yaw_deg": 1.52,
     "lifted": false,
     "tipped": false,
     "ok": false
+   },
+   "pick-and-place 0.8 s, bare PLA 0.3": {
+    "move_s": 0.8,
+    "friction": 0.3,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.01,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 300 mm 0.8 s, bare PLA 0.3": {
+    "move_s": 0.8,
+    "friction": 0.3,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.22,
+    "max_slide_mm": 56.7,
+    "max_base_yaw_deg": 23.09,
+    "lifted": true,
+    "tipped": false,
+    "ok": false
+   },
+   "swing 300 mm 1.5 s, bare PLA 0.3": {
+    "move_s": 1.5,
+    "friction": 0.3,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.1,
+    "max_base_yaw_deg": 0.03,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 240 mm 1.0 s, bare PLA 0.3": {
+    "move_s": 1.0,
+    "friction": 0.3,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.01,
+    "max_slide_mm": 0.2,
+    "max_base_yaw_deg": 0.15,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "pick-and-place 0.5 s, rubber / silicone mat 0.6": {
+    "move_s": 0.5,
+    "friction": 0.6,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.0,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "pick-and-place 0.8 s, rubber / silicone mat 0.6": {
+    "move_s": 0.8,
+    "friction": 0.6,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.0,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 300 mm 0.8 s, rubber / silicone mat 0.6": {
+    "move_s": 0.8,
+    "friction": 0.6,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.11,
+    "max_slide_mm": 6.6,
+    "max_base_yaw_deg": 8.41,
+    "lifted": false,
+    "tipped": false,
+    "ok": false
+   },
+   "swing 300 mm 1.5 s, rubber / silicone mat 0.6": {
+    "move_s": 1.5,
+    "friction": 0.6,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.01,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 240 mm 1.0 s, rubber / silicone mat 0.6": {
+    "move_s": 1.0,
+    "friction": 0.6,
+    "base_mass_g": 901,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.01,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
    }
+  },
+  "shortest_swing_that_stays_put_s": {
+   "240 mm, bare PLA": 1.0,
+   "240 mm, mat": 0.9,
+   "300 mm, bare PLA": 1.2,
+   "300 mm, mat": 0.9
   },
   "breakaway": [
    {
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "twist_to_turn_block_Nm": 1.18,
-    "push_to_slide_block_N": 12.46,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": false,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "100%",
-    "contact": "pla",
     "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.6,
-    "push_to_slide_block_N": 8.54,
+    "twist_to_turn_base_Nm": 0.38,
+    "push_to_slide_base_N": 5.09,
     "yaw_servo_stall_Nm": {
      "BAM fit 6 V": 0.74,
      "supplier 6 V": 1.18,
      "supplier 7.4 V": 1.47
     },
-    "yaw_servo_can_twist_block": {
+    "yaw_servo_can_twist_base": {
      "BAM fit 6 V": true,
      "supplier 6 V": true,
      "supplier 7.4 V": true
     }
    },
    {
-    "block_infill": "50%",
-    "contact": "feet",
     "friction": 0.6,
-    "twist_to_turn_block_Nm": 0.83,
-    "push_to_slide_block_N": 6.64,
+    "twist_to_turn_base_Nm": 0.63,
+    "push_to_slide_base_N": 7.05,
     "yaw_servo_stall_Nm": {
      "BAM fit 6 V": 0.74,
      "supplier 6 V": 1.18,
      "supplier 7.4 V": 1.47
     },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": false,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.47,
-    "push_to_slide_block_N": 6.03,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": true,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "twist_to_turn_block_Nm": 0.66,
-    "push_to_slide_block_N": 4.78,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": true,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.39,
-    "push_to_slide_block_N": 5.87,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
+    "yaw_servo_can_twist_base": {
      "BAM fit 6 V": true,
      "supplier 6 V": true,
      "supplier 7.4 V": true
@@ -490,19 +1215,408 @@
  },
  "infill_30": {
   "static_50g": {
-   "margin_mm": 46.0,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
+   "margin_mm": 18.3,
+   "at": "yaw -65, straight & level",
+   "per_edge": {
+    "right (-y)": {
+     "max_tipping_moment_Nm": -0.5457,
+     "at": "yaw -90, straight & level"
+    },
+    "diagonal edge facing -67 deg": {
+     "max_tipping_moment_Nm": -0.2541,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -65 deg": {
+     "max_tipping_moment_Nm": -0.2677,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -62 deg": {
+     "max_tipping_moment_Nm": -0.2892,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -59 deg": {
+     "max_tipping_moment_Nm": -0.3103,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -56 deg": {
+     "max_tipping_moment_Nm": -0.3314,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -53 deg": {
+     "max_tipping_moment_Nm": -0.353,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -50 deg": {
+     "max_tipping_moment_Nm": -0.3734,
+     "at": "yaw -50, straight & level"
+    },
+    "diagonal edge facing -47 deg": {
+     "max_tipping_moment_Nm": -0.3944,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -44 deg": {
+     "max_tipping_moment_Nm": -0.4148,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -41 deg": {
+     "max_tipping_moment_Nm": -0.4348,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -38 deg": {
+     "max_tipping_moment_Nm": -0.4551,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -35 deg": {
+     "max_tipping_moment_Nm": -0.4738,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -32 deg": {
+     "max_tipping_moment_Nm": -0.4928,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -29 deg": {
+     "max_tipping_moment_Nm": -0.5111,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -26 deg": {
+     "max_tipping_moment_Nm": -0.5286,
+     "at": "yaw -25, straight & level"
+    },
+    "diagonal edge facing -23 deg": {
+     "max_tipping_moment_Nm": -0.5461,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -20 deg": {
+     "max_tipping_moment_Nm": -0.562,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -17 deg": {
+     "max_tipping_moment_Nm": -0.5777,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -14 deg": {
+     "max_tipping_moment_Nm": -0.5926,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -11 deg": {
+     "max_tipping_moment_Nm": -0.6063,
+     "at": "yaw -10, straight & level"
+    },
+    "diagonal edge facing -8 deg": {
+     "max_tipping_moment_Nm": -0.6199,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -5 deg": {
+     "max_tipping_moment_Nm": -0.6317,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -2 deg": {
+     "max_tipping_moment_Nm": -0.6431,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +2 deg": {
+     "max_tipping_moment_Nm": -0.6536,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +5 deg": {
+     "max_tipping_moment_Nm": -0.6626,
+     "at": "yaw 5, straight & level"
+    },
+    "diagonal edge facing +8 deg": {
+     "max_tipping_moment_Nm": -0.6713,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +11 deg": {
+     "max_tipping_moment_Nm": -0.6782,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +14 deg": {
+     "max_tipping_moment_Nm": -0.6844,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +17 deg": {
+     "max_tipping_moment_Nm": -0.6898,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +20 deg": {
+     "max_tipping_moment_Nm": -0.6935,
+     "at": "yaw 20, straight & level"
+    },
+    "diagonal edge facing +23 deg": {
+     "max_tipping_moment_Nm": -0.6968,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +26 deg": {
+     "max_tipping_moment_Nm": -0.6983,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +29 deg": {
+     "max_tipping_moment_Nm": -0.6989,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +32 deg": {
+     "max_tipping_moment_Nm": -0.6989,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +35 deg": {
+     "max_tipping_moment_Nm": -0.6969,
+     "at": "yaw 35, straight & level"
+    },
+    "diagonal edge facing +38 deg": {
+     "max_tipping_moment_Nm": -0.6945,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +41 deg": {
+     "max_tipping_moment_Nm": -0.6905,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +44 deg": {
+     "max_tipping_moment_Nm": -0.6856,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +47 deg": {
+     "max_tipping_moment_Nm": -0.68,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +50 deg": {
+     "max_tipping_moment_Nm": -0.6725,
+     "at": "yaw 50, straight & level"
+    },
+    "diagonal edge facing +53 deg": {
+     "max_tipping_moment_Nm": -0.6647,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +56 deg": {
+     "max_tipping_moment_Nm": -0.6555,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +59 deg": {
+     "max_tipping_moment_Nm": -0.6452,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +62 deg": {
+     "max_tipping_moment_Nm": -0.6346,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +65 deg": {
+     "max_tipping_moment_Nm": -0.6221,
+     "at": "yaw 65, straight & level"
+    },
+    "diagonal edge facing +67 deg": {
+     "max_tipping_moment_Nm": -0.6143,
+     "at": "yaw 65, straight & level"
+    },
+    "left (+y)": {
+     "max_tipping_moment_Nm": -0.9365,
+     "at": "yaw 90, straight & level"
+    },
+    "rear (-x)": {
+     "max_tipping_moment_Nm": -1.0091,
+     "at": "yaw -125, straight & level"
+    }
+   }
   },
   "static_no_payload": {
-   "margin_mm": 52.8,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
-  },
-  "static_50g_block_30pct": {
-   "margin_mm": 16.2,
-   "at": "yaw 0, straight & level",
-   "extra_mass_needed_g": 0
+   "margin_mm": 28.8,
+   "at": "yaw -65, straight & level",
+   "per_edge": {
+    "right (-y)": {
+     "max_tipping_moment_Nm": -0.6609,
+     "at": "yaw -90, straight & level"
+    },
+    "diagonal edge facing -67 deg": {
+     "max_tipping_moment_Nm": -0.3849,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -65 deg": {
+     "max_tipping_moment_Nm": -0.3987,
+     "at": "yaw -65, straight & level"
+    },
+    "diagonal edge facing -62 deg": {
+     "max_tipping_moment_Nm": -0.4201,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -59 deg": {
+     "max_tipping_moment_Nm": -0.4413,
+     "at": "yaw -60, straight & level"
+    },
+    "diagonal edge facing -56 deg": {
+     "max_tipping_moment_Nm": -0.4623,
+     "at": "yaw -55, straight & level"
+    },
+    "diagonal edge facing -53 deg": {
+     "max_tipping_moment_Nm": -0.4839,
+     "at": "yaw -50, straight & level"
+    },
+    "diagonal edge facing -50 deg": {
+     "max_tipping_moment_Nm": -0.5044,
+     "at": "yaw -50, straight & level"
+    },
+    "diagonal edge facing -47 deg": {
+     "max_tipping_moment_Nm": -0.5253,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -44 deg": {
+     "max_tipping_moment_Nm": -0.5458,
+     "at": "yaw -45, straight & level"
+    },
+    "diagonal edge facing -41 deg": {
+     "max_tipping_moment_Nm": -0.5657,
+     "at": "yaw -40, straight & level"
+    },
+    "diagonal edge facing -38 deg": {
+     "max_tipping_moment_Nm": -0.5859,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -35 deg": {
+     "max_tipping_moment_Nm": -0.6048,
+     "at": "yaw -35, straight & level"
+    },
+    "diagonal edge facing -32 deg": {
+     "max_tipping_moment_Nm": -0.6237,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -29 deg": {
+     "max_tipping_moment_Nm": -0.6421,
+     "at": "yaw -30, straight & level"
+    },
+    "diagonal edge facing -26 deg": {
+     "max_tipping_moment_Nm": -0.6595,
+     "at": "yaw -25, straight & level"
+    },
+    "diagonal edge facing -23 deg": {
+     "max_tipping_moment_Nm": -0.6769,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -20 deg": {
+     "max_tipping_moment_Nm": -0.6929,
+     "at": "yaw -20, straight & level"
+    },
+    "diagonal edge facing -17 deg": {
+     "max_tipping_moment_Nm": -0.7086,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -14 deg": {
+     "max_tipping_moment_Nm": -0.7235,
+     "at": "yaw -15, straight & level"
+    },
+    "diagonal edge facing -11 deg": {
+     "max_tipping_moment_Nm": -0.7373,
+     "at": "yaw -10, straight & level"
+    },
+    "diagonal edge facing -8 deg": {
+     "max_tipping_moment_Nm": -0.7507,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -5 deg": {
+     "max_tipping_moment_Nm": -0.7627,
+     "at": "yaw -5, straight & level"
+    },
+    "diagonal edge facing -2 deg": {
+     "max_tipping_moment_Nm": -0.774,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +2 deg": {
+     "max_tipping_moment_Nm": -0.7845,
+     "at": "yaw 0, straight & level"
+    },
+    "diagonal edge facing +5 deg": {
+     "max_tipping_moment_Nm": -0.7935,
+     "at": "yaw 5, straight & level"
+    },
+    "diagonal edge facing +8 deg": {
+     "max_tipping_moment_Nm": -0.8021,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +11 deg": {
+     "max_tipping_moment_Nm": -0.8092,
+     "at": "yaw 10, straight & level"
+    },
+    "diagonal edge facing +14 deg": {
+     "max_tipping_moment_Nm": -0.8154,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +17 deg": {
+     "max_tipping_moment_Nm": -0.8207,
+     "at": "yaw 15, straight & level"
+    },
+    "diagonal edge facing +20 deg": {
+     "max_tipping_moment_Nm": -0.8244,
+     "at": "yaw 20, straight & level"
+    },
+    "diagonal edge facing +23 deg": {
+     "max_tipping_moment_Nm": -0.8276,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +26 deg": {
+     "max_tipping_moment_Nm": -0.8292,
+     "at": "yaw 25, straight & level"
+    },
+    "diagonal edge facing +29 deg": {
+     "max_tipping_moment_Nm": -0.8299,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +32 deg": {
+     "max_tipping_moment_Nm": -0.8297,
+     "at": "yaw 30, straight & level"
+    },
+    "diagonal edge facing +35 deg": {
+     "max_tipping_moment_Nm": -0.8278,
+     "at": "yaw 35, straight & level"
+    },
+    "diagonal edge facing +38 deg": {
+     "max_tipping_moment_Nm": -0.8254,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +41 deg": {
+     "max_tipping_moment_Nm": -0.8215,
+     "at": "yaw 40, straight & level"
+    },
+    "diagonal edge facing +44 deg": {
+     "max_tipping_moment_Nm": -0.8165,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +47 deg": {
+     "max_tipping_moment_Nm": -0.8109,
+     "at": "yaw 45, straight & level"
+    },
+    "diagonal edge facing +50 deg": {
+     "max_tipping_moment_Nm": -0.8035,
+     "at": "yaw 50, straight & level"
+    },
+    "diagonal edge facing +53 deg": {
+     "max_tipping_moment_Nm": -0.7956,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +56 deg": {
+     "max_tipping_moment_Nm": -0.7864,
+     "at": "yaw 55, straight & level"
+    },
+    "diagonal edge facing +59 deg": {
+     "max_tipping_moment_Nm": -0.7762,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +62 deg": {
+     "max_tipping_moment_Nm": -0.7655,
+     "at": "yaw 60, straight & level"
+    },
+    "diagonal edge facing +65 deg": {
+     "max_tipping_moment_Nm": -0.753,
+     "at": "yaw 65, straight & level"
+    },
+    "diagonal edge facing +67 deg": {
+     "max_tipping_moment_Nm": -0.7451,
+     "at": "yaw 70, straight & level"
+    },
+    "left (+y)": {
+     "max_tipping_moment_Nm": -1.0517,
+     "at": "yaw 90, straight & level"
+    },
+    "rear (-x)": {
+     "max_tipping_moment_Nm": -1.042,
+     "at": "yaw -125, straight & level"
+    }
+   }
   },
   "static_reach_50g": {
    "yaw +0": {
@@ -510,7 +1624,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     47.0
+     43.7
     ]
    },
    "yaw +45": {
@@ -518,7 +1632,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     55.0
+     49.3
     ]
    },
    "yaw +90": {
@@ -526,7 +1640,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     73.9
+     49.1
     ]
    },
    "yaw +115": {
@@ -534,7 +1648,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     79.7
+     60.3
     ]
    },
    "yaw -45": {
@@ -542,7 +1656,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     55.1
+     23.0
     ]
    },
    "yaw -90": {
@@ -550,7 +1664,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     66.9
+     23.4
     ]
    },
    "yaw -115": {
@@ -558,17 +1672,17 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     69.5
+     34.6
     ]
    }
   },
-  "static_reach_50g_block_30pct": {
+  "static_reach_no_payload": {
    "yaw +0": {
     "max_reach_mm_stays_down": 320,
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     18.0
+     50.8
     ]
    },
    "yaw +45": {
@@ -576,7 +1690,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     32.3
+     59.4
     ]
    },
    "yaw +90": {
@@ -584,7 +1698,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     62.2
+     59.2
     ]
    },
    "yaw +115": {
@@ -592,7 +1706,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     66.6
+     67.9
     ]
    },
    "yaw -45": {
@@ -600,7 +1714,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     32.5
+     32.2
     ]
    },
    "yaw -90": {
@@ -608,7 +1722,7 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     39.6
+     32.6
     ]
    },
    "yaw -115": {
@@ -616,343 +1730,444 @@
     "max_reach_mm_10mm_margin": 320,
     "margin_mm_at_full_reach": [
      320,
-     44.4
+     41.3
     ]
    }
+  },
+  "payload_that_tips_at_300mm_worst_direction": {
+   "payload_g": 221,
+   "at_yaw": -65
+  },
+  "payload_that_tips_at_240mm_worst_direction": {
+   "payload_g": 361,
+   "at_yaw": -65
   },
   "dynamic": {
    "pick-and-place 0.8 s": {
     "move_s": 0.8,
-    "min_cop_margin_mm": 50.6,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 26.6
+    "min_cop_margin_mm": 33.0,
+    "peak_yaw_deg": 26.6,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.9114,
+     "diagonal edge facing -67 deg": -0.4605,
+     "diagonal edge facing -65 deg": -0.4636,
+     "diagonal edge facing -62 deg": -0.4696,
+     "diagonal edge facing -59 deg": -0.477,
+     "diagonal edge facing -56 deg": -0.4857,
+     "diagonal edge facing -53 deg": -0.4956,
+     "diagonal edge facing -50 deg": -0.5068,
+     "diagonal edge facing -47 deg": -0.5191,
+     "diagonal edge facing -44 deg": -0.5326,
+     "diagonal edge facing -41 deg": -0.5471,
+     "diagonal edge facing -38 deg": -0.5626,
+     "diagonal edge facing -35 deg": -0.5789,
+     "diagonal edge facing -32 deg": -0.5958,
+     "diagonal edge facing -29 deg": -0.6131,
+     "diagonal edge facing -26 deg": -0.6305,
+     "diagonal edge facing -23 deg": -0.6479,
+     "diagonal edge facing -20 deg": -0.6652,
+     "diagonal edge facing -17 deg": -0.6821,
+     "diagonal edge facing -14 deg": -0.6988,
+     "diagonal edge facing -11 deg": -0.715,
+     "diagonal edge facing -8 deg": -0.7307,
+     "diagonal edge facing -5 deg": -0.746,
+     "diagonal edge facing -2 deg": -0.7607,
+     "diagonal edge facing +2 deg": -0.7749,
+     "diagonal edge facing +5 deg": -0.7885,
+     "diagonal edge facing +8 deg": -0.8015,
+     "diagonal edge facing +11 deg": -0.814,
+     "diagonal edge facing +14 deg": -0.8258,
+     "diagonal edge facing +17 deg": -0.837,
+     "diagonal edge facing +20 deg": -0.8477,
+     "diagonal edge facing +23 deg": -0.8576,
+     "diagonal edge facing +26 deg": -0.867,
+     "diagonal edge facing +29 deg": -0.8756,
+     "diagonal edge facing +32 deg": -0.8835,
+     "diagonal edge facing +35 deg": -0.8905,
+     "diagonal edge facing +38 deg": -0.8967,
+     "diagonal edge facing +41 deg": -0.9019,
+     "diagonal edge facing +44 deg": -0.9041,
+     "diagonal edge facing +47 deg": -0.9059,
+     "diagonal edge facing +50 deg": -0.9078,
+     "diagonal edge facing +53 deg": -0.9096,
+     "diagonal edge facing +56 deg": -0.9079,
+     "diagonal edge facing +59 deg": -0.9062,
+     "diagonal edge facing +62 deg": -0.9046,
+     "diagonal edge facing +65 deg": -0.9031,
+     "diagonal edge facing +67 deg": -0.9024,
+     "left (+y)": -1.3361,
+     "rear (-x)": -1.2934
+    }
    },
    "pick-and-place 0.5 s": {
     "move_s": 0.5,
-    "min_cop_margin_mm": 47.0,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 27.6
+    "min_cop_margin_mm": 25.5,
+    "peak_yaw_deg": 27.6,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.7926,
+     "diagonal edge facing -67 deg": -0.3577,
+     "diagonal edge facing -65 deg": -0.3631,
+     "diagonal edge facing -62 deg": -0.3729,
+     "diagonal edge facing -59 deg": -0.384,
+     "diagonal edge facing -56 deg": -0.3965,
+     "diagonal edge facing -53 deg": -0.4101,
+     "diagonal edge facing -50 deg": -0.4249,
+     "diagonal edge facing -47 deg": -0.4405,
+     "diagonal edge facing -44 deg": -0.4568,
+     "diagonal edge facing -41 deg": -0.4736,
+     "diagonal edge facing -38 deg": -0.4907,
+     "diagonal edge facing -35 deg": -0.508,
+     "diagonal edge facing -32 deg": -0.5255,
+     "diagonal edge facing -29 deg": -0.5429,
+     "diagonal edge facing -26 deg": -0.5602,
+     "diagonal edge facing -23 deg": -0.5774,
+     "diagonal edge facing -20 deg": -0.5943,
+     "diagonal edge facing -17 deg": -0.611,
+     "diagonal edge facing -14 deg": -0.6272,
+     "diagonal edge facing -11 deg": -0.6431,
+     "diagonal edge facing -8 deg": -0.6585,
+     "diagonal edge facing -5 deg": -0.6734,
+     "diagonal edge facing -2 deg": -0.6877,
+     "diagonal edge facing +2 deg": -0.7014,
+     "diagonal edge facing +5 deg": -0.7145,
+     "diagonal edge facing +8 deg": -0.727,
+     "diagonal edge facing +11 deg": -0.7387,
+     "diagonal edge facing +14 deg": -0.7497,
+     "diagonal edge facing +17 deg": -0.76,
+     "diagonal edge facing +20 deg": -0.7695,
+     "diagonal edge facing +23 deg": -0.7782,
+     "diagonal edge facing +26 deg": -0.7861,
+     "diagonal edge facing +29 deg": -0.7931,
+     "diagonal edge facing +32 deg": -0.7993,
+     "diagonal edge facing +35 deg": -0.8046,
+     "diagonal edge facing +38 deg": -0.8091,
+     "diagonal edge facing +41 deg": -0.8127,
+     "diagonal edge facing +44 deg": -0.8153,
+     "diagonal edge facing +47 deg": -0.8171,
+     "diagonal edge facing +50 deg": -0.8181,
+     "diagonal edge facing +53 deg": -0.8182,
+     "diagonal edge facing +56 deg": -0.8176,
+     "diagonal edge facing +59 deg": -0.8163,
+     "diagonal edge facing +62 deg": -0.8143,
+     "diagonal edge facing +65 deg": -0.812,
+     "diagonal edge facing +67 deg": -0.8104,
+     "left (+y)": -1.2237,
+     "rear (-x)": -1.2934
+    }
    },
    "yaw swing +-90 at 240 mm, 1.0 s": {
     "move_s": 1.0,
-    "min_cop_margin_mm": 44.1,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 90.7
+    "min_cop_margin_mm": 20.0,
+    "peak_yaw_deg": 90.7,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.6182,
+     "diagonal edge facing -67 deg": -0.2781,
+     "diagonal edge facing -65 deg": -0.2883,
+     "diagonal edge facing -62 deg": -0.3041,
+     "diagonal edge facing -59 deg": -0.3201,
+     "diagonal edge facing -56 deg": -0.3362,
+     "diagonal edge facing -53 deg": -0.3525,
+     "diagonal edge facing -50 deg": -0.3688,
+     "diagonal edge facing -47 deg": -0.3852,
+     "diagonal edge facing -44 deg": -0.4015,
+     "diagonal edge facing -41 deg": -0.4177,
+     "diagonal edge facing -38 deg": -0.4339,
+     "diagonal edge facing -35 deg": -0.4498,
+     "diagonal edge facing -32 deg": -0.4655,
+     "diagonal edge facing -29 deg": -0.4809,
+     "diagonal edge facing -26 deg": -0.496,
+     "diagonal edge facing -23 deg": -0.5107,
+     "diagonal edge facing -20 deg": -0.5251,
+     "diagonal edge facing -17 deg": -0.539,
+     "diagonal edge facing -14 deg": -0.5524,
+     "diagonal edge facing -11 deg": -0.5653,
+     "diagonal edge facing -8 deg": -0.5776,
+     "diagonal edge facing -5 deg": -0.5894,
+     "diagonal edge facing -2 deg": -0.6006,
+     "diagonal edge facing +2 deg": -0.6111,
+     "diagonal edge facing +5 deg": -0.6208,
+     "diagonal edge facing +8 deg": -0.6297,
+     "diagonal edge facing +11 deg": -0.6378,
+     "diagonal edge facing +14 deg": -0.6452,
+     "diagonal edge facing +17 deg": -0.6518,
+     "diagonal edge facing +20 deg": -0.6576,
+     "diagonal edge facing +23 deg": -0.6625,
+     "diagonal edge facing +26 deg": -0.6667,
+     "diagonal edge facing +29 deg": -0.67,
+     "diagonal edge facing +32 deg": -0.6725,
+     "diagonal edge facing +35 deg": -0.6741,
+     "diagonal edge facing +38 deg": -0.6749,
+     "diagonal edge facing +41 deg": -0.6748,
+     "diagonal edge facing +44 deg": -0.6739,
+     "diagonal edge facing +47 deg": -0.6721,
+     "diagonal edge facing +50 deg": -0.6695,
+     "diagonal edge facing +53 deg": -0.6661,
+     "diagonal edge facing +56 deg": -0.6619,
+     "diagonal edge facing +59 deg": -0.6569,
+     "diagonal edge facing +62 deg": -0.6511,
+     "diagonal edge facing +65 deg": -0.6446,
+     "diagonal edge facing +67 deg": -0.6401,
+     "left (+y)": -1.0116,
+     "rear (-x)": -1.2158
+    }
    },
    "yaw swing +-90 at 300 mm, 1.0 s": {
     "move_s": 1.0,
-    "min_cop_margin_mm": 42.3,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 91.1
+    "min_cop_margin_mm": 15.7,
+    "peak_yaw_deg": 91.1,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.5097,
+     "diagonal edge facing -67 deg": -0.2176,
+     "diagonal edge facing -65 deg": -0.2279,
+     "diagonal edge facing -62 deg": -0.2439,
+     "diagonal edge facing -59 deg": -0.2601,
+     "diagonal edge facing -56 deg": -0.2765,
+     "diagonal edge facing -53 deg": -0.293,
+     "diagonal edge facing -50 deg": -0.3097,
+     "diagonal edge facing -47 deg": -0.3264,
+     "diagonal edge facing -44 deg": -0.3431,
+     "diagonal edge facing -41 deg": -0.3597,
+     "diagonal edge facing -38 deg": -0.3762,
+     "diagonal edge facing -35 deg": -0.3926,
+     "diagonal edge facing -32 deg": -0.4087,
+     "diagonal edge facing -29 deg": -0.4246,
+     "diagonal edge facing -26 deg": -0.4401,
+     "diagonal edge facing -23 deg": -0.4554,
+     "diagonal edge facing -20 deg": -0.4702,
+     "diagonal edge facing -17 deg": -0.4845,
+     "diagonal edge facing -14 deg": -0.4984,
+     "diagonal edge facing -11 deg": -0.5117,
+     "diagonal edge facing -8 deg": -0.5245,
+     "diagonal edge facing -5 deg": -0.5367,
+     "diagonal edge facing -2 deg": -0.5483,
+     "diagonal edge facing +2 deg": -0.5587,
+     "diagonal edge facing +5 deg": -0.5677,
+     "diagonal edge facing +8 deg": -0.5761,
+     "diagonal edge facing +11 deg": -0.5838,
+     "diagonal edge facing +14 deg": -0.5907,
+     "diagonal edge facing +17 deg": -0.5968,
+     "diagonal edge facing +20 deg": -0.6022,
+     "diagonal edge facing +23 deg": -0.6067,
+     "diagonal edge facing +26 deg": -0.6104,
+     "diagonal edge facing +29 deg": -0.6133,
+     "diagonal edge facing +32 deg": -0.6153,
+     "diagonal edge facing +35 deg": -0.6165,
+     "diagonal edge facing +38 deg": -0.6169,
+     "diagonal edge facing +41 deg": -0.6164,
+     "diagonal edge facing +44 deg": -0.6151,
+     "diagonal edge facing +47 deg": -0.613,
+     "diagonal edge facing +50 deg": -0.6101,
+     "diagonal edge facing +53 deg": -0.6064,
+     "diagonal edge facing +56 deg": -0.6019,
+     "diagonal edge facing +59 deg": -0.5966,
+     "diagonal edge facing +62 deg": -0.5907,
+     "diagonal edge facing +65 deg": -0.584,
+     "diagonal edge facing +67 deg": -0.5789,
+     "left (+y)": -0.9427,
+     "rear (-x)": -1.1945
+    }
    },
    "yaw swing +-90 at 300 mm, 0.8 s": {
     "move_s": 0.8,
-    "min_cop_margin_mm": 39.4,
-    "extra_mass_needed_g": 0,
-    "peak_yaw_deg": 106.5
-   },
-   "yaw swing +-90 at 300 mm, 0.8 s, block 30%": {
-    "move_s": 0.8,
-    "min_cop_margin_mm": 4.2,
-    "extra_mass_needed_g": 113,
-    "peak_yaw_deg": 106.5
+    "min_cop_margin_mm": 4.3,
+    "peak_yaw_deg": 108.5,
+    "max_tipping_moment_Nm_per_edge": {
+     "right (-y)": -0.39,
+     "diagonal edge facing -67 deg": -0.0593,
+     "diagonal edge facing -65 deg": -0.0714,
+     "diagonal edge facing -62 deg": -0.0904,
+     "diagonal edge facing -59 deg": -0.1095,
+     "diagonal edge facing -56 deg": -0.1284,
+     "diagonal edge facing -53 deg": -0.1479,
+     "diagonal edge facing -50 deg": -0.1681,
+     "diagonal edge facing -47 deg": -0.189,
+     "diagonal edge facing -44 deg": -0.2107,
+     "diagonal edge facing -41 deg": -0.2333,
+     "diagonal edge facing -38 deg": -0.2554,
+     "diagonal edge facing -35 deg": -0.2772,
+     "diagonal edge facing -32 deg": -0.2986,
+     "diagonal edge facing -29 deg": -0.3195,
+     "diagonal edge facing -26 deg": -0.3398,
+     "diagonal edge facing -23 deg": -0.3595,
+     "diagonal edge facing -20 deg": -0.3786,
+     "diagonal edge facing -17 deg": -0.397,
+     "diagonal edge facing -14 deg": -0.4147,
+     "diagonal edge facing -11 deg": -0.4316,
+     "diagonal edge facing -8 deg": -0.4478,
+     "diagonal edge facing -5 deg": -0.4632,
+     "diagonal edge facing -2 deg": -0.4777,
+     "diagonal edge facing +2 deg": -0.4875,
+     "diagonal edge facing +5 deg": -0.4936,
+     "diagonal edge facing +8 deg": -0.4988,
+     "diagonal edge facing +11 deg": -0.503,
+     "diagonal edge facing +14 deg": -0.5062,
+     "diagonal edge facing +17 deg": -0.5084,
+     "diagonal edge facing +20 deg": -0.5095,
+     "diagonal edge facing +23 deg": -0.5096,
+     "diagonal edge facing +26 deg": -0.5086,
+     "diagonal edge facing +29 deg": -0.5066,
+     "diagonal edge facing +32 deg": -0.5036,
+     "diagonal edge facing +35 deg": -0.4995,
+     "diagonal edge facing +38 deg": -0.4943,
+     "diagonal edge facing +41 deg": -0.4881,
+     "diagonal edge facing +44 deg": -0.4808,
+     "diagonal edge facing +47 deg": -0.4726,
+     "diagonal edge facing +50 deg": -0.4633,
+     "diagonal edge facing +53 deg": -0.453,
+     "diagonal edge facing +56 deg": -0.4422,
+     "diagonal edge facing +59 deg": -0.4317,
+     "diagonal edge facing +62 deg": -0.4212,
+     "diagonal edge facing +65 deg": -0.4105,
+     "diagonal edge facing +67 deg": -0.4036,
+     "left (+y)": -0.7506,
+     "rear (-x)": -1.0388
+    }
    }
   },
-  "free_standing_no_clamps": {
-   "pick-and-place 0.5 s, block 100%, rubber feet 0.6": {
+  "free_standing_no_tape": {
+   "pick-and-place 0.5 s, bare PLA 0.3": {
     "move_s": 0.5,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.0,
+    "friction": 0.3,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.05,
+    "max_slide_mm": 1.8,
+    "max_base_yaw_deg": 2.48,
+    "lifted": false,
+    "tipped": false,
+    "ok": false
+   },
+   "pick-and-place 0.8 s, bare PLA 0.3": {
+    "move_s": 0.8,
+    "friction": 0.3,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.01,
     "max_slide_mm": 0.0,
     "max_base_yaw_deg": 0.01,
     "lifted": false,
     "tipped": false,
     "ok": true
    },
-   "swing 300 mm 0.8 s, block 100%, rubber feet 0.6": {
+   "swing 300 mm 0.8 s, bare PLA 0.3": {
     "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2142,
+    "friction": 0.3,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.2,
+    "max_slide_mm": 69.2,
+    "max_base_yaw_deg": 30.1,
+    "lifted": false,
+    "tipped": false,
+    "ok": false
+   },
+   "swing 300 mm 1.5 s, bare PLA 0.3": {
+    "move_s": 1.5,
+    "friction": 0.3,
+    "base_mass_g": 886,
     "max_tilt_deg": 0.0,
     "max_slide_mm": 0.1,
-    "max_base_yaw_deg": 0.04,
+    "max_base_yaw_deg": 0.03,
     "lifted": false,
     "tipped": false,
     "ok": true
    },
-   "pick-and-place 0.5 s, block 100%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "100%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.01,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 100%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.09,
-    "max_slide_mm": 10.0,
-    "max_base_yaw_deg": 12.38,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 50%, rubber feet 0.6": {
-    "move_s": 0.5,
-    "block_infill": "50%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1325,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.02,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 50%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "50%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 1325,
-    "max_tilt_deg": 0.04,
-    "max_slide_mm": 1.4,
-    "max_base_yaw_deg": 1.06,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 50%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1325,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.3,
-    "max_base_yaw_deg": 0.5,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "swing 300 mm 0.8 s, block 50%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 1325,
-    "max_tilt_deg": 0.08,
-    "max_slide_mm": 23.5,
-    "max_base_yaw_deg": 21.86,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 30%, rubber feet 0.6": {
-    "move_s": 0.5,
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 998,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.1,
-    "max_base_yaw_deg": 0.04,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 300 mm 0.8 s, block 30%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 998,
-    "max_tilt_deg": 0.66,
-    "max_slide_mm": 13.6,
-    "max_base_yaw_deg": 11.93,
-    "lifted": true,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.5 s, block 30%, bare PLA 0.3": {
-    "move_s": 0.5,
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 998,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.4,
-    "max_base_yaw_deg": 0.35,
-    "lifted": false,
-    "tipped": false,
-    "ok": false
-   },
-   "swing 300 mm 0.8 s, block 30%, bare PLA 0.3": {
-    "move_s": 0.8,
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "base_mass_g": 998,
-    "max_tilt_deg": 0.21,
-    "max_slide_mm": 46.4,
-    "max_base_yaw_deg": 21.69,
-    "lifted": true,
-    "tipped": false,
-    "ok": false
-   },
-   "pick-and-place 0.8 s, block 100%, rubber feet 0.6": {
-    "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.01,
-    "lifted": false,
-    "tipped": false,
-    "ok": true
-   },
-   "swing 240 mm 1.0 s, block 100%, rubber feet 0.6": {
+   "swing 240 mm 1.0 s, bare PLA 0.3": {
     "move_s": 1.0,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.0,
-    "max_slide_mm": 0.0,
-    "max_base_yaw_deg": 0.02,
+    "friction": 0.3,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.01,
+    "max_slide_mm": 0.1,
+    "max_base_yaw_deg": 0.09,
     "lifted": false,
     "tipped": false,
     "ok": true
    },
-   "swing 300 mm 0.8 s, block 100%, rubber feet on a slick table 0.4": {
+   "pick-and-place 0.5 s, rubber / silicone mat 0.6": {
+    "move_s": 0.5,
+    "friction": 0.6,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.0,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "pick-and-place 0.8 s, rubber / silicone mat 0.6": {
     "move_s": 0.8,
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.4,
-    "base_mass_g": 2142,
-    "max_tilt_deg": 0.01,
-    "max_slide_mm": 0.9,
-    "max_base_yaw_deg": 0.79,
+    "friction": 0.6,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.0,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 300 mm 0.8 s, rubber / silicone mat 0.6": {
+    "move_s": 0.8,
+    "friction": 0.6,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.08,
+    "max_slide_mm": 6.9,
+    "max_base_yaw_deg": 8.12,
     "lifted": false,
     "tipped": false,
     "ok": false
+   },
+   "swing 300 mm 1.5 s, rubber / silicone mat 0.6": {
+    "move_s": 1.5,
+    "friction": 0.6,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.01,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
+   },
+   "swing 240 mm 1.0 s, rubber / silicone mat 0.6": {
+    "move_s": 1.0,
+    "friction": 0.6,
+    "base_mass_g": 886,
+    "max_tilt_deg": 0.0,
+    "max_slide_mm": 0.0,
+    "max_base_yaw_deg": 0.01,
+    "lifted": false,
+    "tipped": false,
+    "ok": true
    }
+  },
+  "shortest_swing_that_stays_put_s": {
+   "240 mm, bare PLA": 1.0,
+   "240 mm, mat": 0.9,
+   "300 mm, bare PLA": 1.2,
+   "300 mm, mat": 0.9
   },
   "breakaway": [
    {
-    "block_infill": "100%",
-    "contact": "feet",
-    "friction": 0.6,
-    "twist_to_turn_block_Nm": 1.2,
-    "push_to_slide_block_N": 12.48,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": false,
-     "supplier 6 V": false,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "100%",
-    "contact": "pla",
     "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.61,
-    "push_to_slide_block_N": 8.52,
+    "twist_to_turn_base_Nm": 0.31,
+    "push_to_slide_base_N": 4.96,
     "yaw_servo_stall_Nm": {
      "BAM fit 6 V": 0.74,
      "supplier 6 V": 1.18,
      "supplier 7.4 V": 1.47
     },
-    "yaw_servo_can_twist_block": {
+    "yaw_servo_can_twist_base": {
      "BAM fit 6 V": true,
      "supplier 6 V": true,
      "supplier 7.4 V": true
     }
    },
    {
-    "block_infill": "50%",
-    "contact": "feet",
     "friction": 0.6,
-    "twist_to_turn_block_Nm": 0.82,
-    "push_to_slide_block_N": 6.69,
+    "twist_to_turn_base_Nm": 0.62,
+    "push_to_slide_base_N": 7.05,
     "yaw_servo_stall_Nm": {
      "BAM fit 6 V": 0.74,
      "supplier 6 V": 1.18,
      "supplier 7.4 V": 1.47
     },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": false,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "50%",
-    "contact": "pla",
-    "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.4,
-    "push_to_slide_block_N": 5.96,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": true,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "30%",
-    "contact": "feet",
-    "friction": 0.6,
-    "twist_to_turn_block_Nm": 0.66,
-    "push_to_slide_block_N": 4.81,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
-     "BAM fit 6 V": true,
-     "supplier 6 V": true,
-     "supplier 7.4 V": true
-    }
-   },
-   {
-    "block_infill": "30%",
-    "contact": "pla",
-    "friction": 0.3,
-    "twist_to_turn_block_Nm": 0.4,
-    "push_to_slide_block_N": 5.89,
-    "yaw_servo_stall_Nm": {
-     "BAM fit 6 V": 0.74,
-     "supplier 6 V": 1.18,
-     "supplier 7.4 V": 1.47
-    },
-    "yaw_servo_can_twist_block": {
+    "yaw_servo_can_twist_base": {
      "BAM fit 6 V": true,
      "supplier 6 V": true,
      "supplier 7.4 V": true

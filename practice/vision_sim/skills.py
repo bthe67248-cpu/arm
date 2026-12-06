@@ -3,7 +3,7 @@ import math
 
 import torch
 
-from rl_env import CAM, CAM_R, F, STEP_TURN, STEP_XY, STEP_Z, Z_GRIP, Z_TOP
+from rl_env import CAM, CAM_R, CX, CY, F, K, VAI_H, VAI_W, STEP_TURN, STEP_XY, STEP_Z, Z_GRIP, Z_TOP
 
 FINGER = 13.0                       # a finger and its arm, outward from the pad face (mm)
 PADW = 10.0                         # half the pad's width
@@ -76,7 +76,7 @@ class Grab2:
         for k, v in dict(b=b, byaw=byaw, w=w, h=h, hest=h + self.nrm(1.5), nb=nb, nyaw=nyaw, nw=nw, nh=nh, non=non, nsee=nb + self.nrm(4, 2, 2),
                          tip=tip, turn=turn, guess=guess, bias=self.nrm(1.6, 3), camoff=self.nrm(1.0, 3), camrot=self.nrm(1.0, 3),
                          kxy=self.u(0.85, 1.12), kturn=self.u(0.9, 1.1), lag=self.u(0, 0.35), miss=self.u(0, 0.25), jit=self.u(0.3, 3.0),
-                         jaw=torch.full_like(yaw, 25.0), box=torch.full_like(self.box, 120.0)).items():
+                         jaw=torch.full_like(yaw, 25.0), box=torch.zeros_like(self.box) + torch.tensor([CX, CY, CX, CY], device=self.dev)).items():
             setattr(self, k, put(getattr(self, k), v))
         for k in ("t", "age", "seen", "delayed", "last", "vel"):
             setattr(self, k, put(getattr(self, k), torch.zeros_like(getattr(self, k))))
@@ -107,9 +107,10 @@ class Grab2:
         y = tool[..., 1] + r[:, 2:3]*tool[..., 0] - r[:, 0:1]*tool[..., 2]
         q = tool[..., 2] + r[:, 0:1]*tool[..., 1] - r[:, 1:2]*tool[..., 0]
         dist = torch.clamp(-q, min=3.0)
-        us, vs = 120 + F*x/dist, 120 - F*y/dist
-        box = (torch.stack([us.amin(1), vs.amin(1), us.amax(1), vs.amax(1)], 1) + self.nrm(1.0, 4)*self.jit[:, None]).clamp(0, 240)
-        ok = ((box[:, 2] - box[:, 0])*(box[:, 3] - box[:, 1]) > 80) & (-q > 3).any(1) & (self.u(0, 1) > self.miss)
+        us, vs = CX + F*x/dist, CY - F*y/dist
+        box = (torch.stack([us.amin(1), vs.amin(1), us.amax(1), vs.amax(1)], 1) + self.nrm(K, 4)*self.jit[:, None]).clamp(min=0)
+        box = torch.minimum(box, torch.tensor([VAI_W, VAI_H, VAI_W, VAI_H], device=self.dev))
+        ok = ((box[:, 2] - box[:, 0])*(box[:, 3] - box[:, 1]) > 80*K**2) & (-q > 3).any(1) & (self.u(0, 1) > self.miss)
         new, old = torch.cat([box, ok[:, None].float()], 1), self.delayed
         got = old[:, 4] > 0.5
         self.seen = torch.where(m, got.float(), self.seen)
@@ -124,7 +125,7 @@ class Grab2:
         e = self.nsee - self.tip[:, None, :2]
         nf = (c[:, None]*e[..., 0] + s[:, None]*e[..., 1])/60*self.non
         ns = (-s[:, None]*e[..., 0] + c[:, None]*e[..., 1])/60*self.non
-        return torch.cat([torch.stack([(b[:, 0] + b[:, 2])/240 - 1, (b[:, 1] + b[:, 3])/240 - 1, (b[:, 2] - b[:, 0])/120, (b[:, 3] - b[:, 1])/120,
+        return torch.cat([torch.stack([(b[:, 0] + b[:, 2])/VAI_W - 1, (b[:, 1] + b[:, 3])/VAI_H - 1, (b[:, 2] - b[:, 0])/CX, (b[:, 3] - b[:, 1])/CY,
                                        self.seen, self.age.clamp(max=10)/10, (c*d[:, 0] + s*d[:, 1])/40, (-s*d[:, 0] + c*d[:, 1])/40,
                                        (self.tip[:, 2] - Z_GRIP)/50, self.hest/40, (yaw - self.turn)/90, (self.jaw - 20)/8,
                                        nf[:, 0].clamp(-1.5, 1.5), ns[:, 0].clamp(-1.5, 1.5), self.non[:, 0],

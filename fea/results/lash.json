@@ -1,0 +1,50 @@
+{
+ "shoulder": {
+  "hub_stage": {
+   "stage": "hub tongue in disc groove",
+   "plus_deg": 0.266,
+   "minus_deg": 0.266,
+   "free_deg": 0.531
+  },
+  "hub_stage_without_floor_fillet": {
+   "stage": "hub tongue in disc groove, no floor fillet",
+   "plus_deg": 0.586,
+   "minus_deg": 0.586,
+   "free_deg": 1.171
+  },
+  "note": "first touch of the real solids; the hub stage touches earlier than 2c/r because the 1.0 mm groove-floor fillet of the disc passes within 0.037 mm of the hub tongue top edge (y 34.4); without the fillet the straight walls give the stage value in hub_stage_without_floor_fillet",
+  "pinion_stage": {
+   "stage": "disc tongue in pinion channel",
+   "plus_deg": 0.737,
+   "minus_deg": 0.737,
+   "free_deg": 1.474
+  },
+  "total_at_pinion_deg": 2.005,
+  "at_joint_deg": 1.002,
+  "at_tool_mm": 5.86,
+  "formula_at_pinion_deg": 2.819,
+  "formula_at_joint_deg": 1.41,
+  "formula_at_tool_mm": 8.24,
+  "mesh_backlash_at_joint_deg": 0.358
+ },
+ "yaw": {
+  "hub_stage": {
+   "stage": "cross stubs in hub tooth pairs",
+   "plus_deg": 0.528,
+   "minus_deg": 0.528,
+   "free_deg": 1.056
+  },
+  "shaft_stage": {
+   "stage": "cross stubs in shaft tooth pairs",
+   "plus_deg": 0.528,
+   "minus_deg": 0.528,
+   "free_deg": 1.056
+  },
+  "total_deg": 2.112,
+  "at_tool_mm": 12.35,
+  "formula_total_deg": 2.412,
+  "formula_at_tool_mm": 14.11,
+  "v2_two_dog_total_deg": 2.0,
+  "v2_two_dog_at_tool_mm": 11.69
+ }
+}

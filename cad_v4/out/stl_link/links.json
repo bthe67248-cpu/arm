@@ -1,0 +1,118 @@
+{
+ "base_block": [
+  "base",
+  "part"
+ ],
+ "tower_upper": [
+  "base",
+  "part"
+ ],
+ "horn_coupler": [
+  "yaw",
+  "part"
+ ],
+ "yaw_cross": [
+  "yaw",
+  "part"
+ ],
+ "yaw_shaft": [
+  "yaw",
+  "part"
+ ],
+ "bearing_spacer": [
+  "yaw",
+  "part"
+ ],
+ "top_washer": [
+  "yaw",
+  "part"
+ ],
+ "turntable": [
+  "yaw",
+  "part"
+ ],
+ "upper_arm": [
+  "upper",
+  "part"
+ ],
+ "forearm": [
+  "fore",
+  "part"
+ ],
+ "wrist_bracket": [
+  "wrist",
+  "part"
+ ],
+ "gripper_frame": [
+  "roll",
+  "part"
+ ],
+ "gripper_cover": [
+  "roll",
+  "part"
+ ],
+ "finger_L": [
+  "jaw",
+  "part"
+ ],
+ "finger_R": [
+  "jaw2",
+  "part"
+ ],
+ "mast_corner": [
+  "base",
+  "part"
+ ],
+ "a010_holder": [
+  "base",
+  "part"
+ ],
+ "servo_yaw": [
+  "base",
+  "servo"
+ ],
+ "servo_shoulder_A": [
+  "yaw",
+  "servo"
+ ],
+ "servo_shoulder_B": [
+  "yaw",
+  "servo"
+ ],
+ "servo_elbow_A": [
+  "upper",
+  "servo"
+ ],
+ "servo_elbow_B": [
+  "upper",
+  "servo"
+ ],
+ "servo_wrist_pitch": [
+  "fore",
+  "servo"
+ ],
+ "servo_wrist_roll": [
+  "wrist",
+  "servo"
+ ],
+ "servo_gripper": [
+  "roll",
+  "servo"
+ ],
+ "tube_mast": [
+  "base",
+  "tube"
+ ],
+ "tube_boom": [
+  "base",
+  "tube"
+ ],
+ "bearing_low": [
+  "base",
+  "bearing"
+ ],
+ "bearing_up": [
+  "base",
+  "bearing"
+ ]
+}

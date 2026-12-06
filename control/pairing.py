@@ -17,21 +17,54 @@ How pairing works
   * Both servos of a pair are calibrated at the same physical pose with 0x0B. Each is told what that pose
     reads in its own direction, then both are read back (must be within 1 count) before anything is saved.
   * They are mounted back to back, so B turns the other way: goal_B = 2*CENTER - goal_A (+ trim_B).
+  * v3 SHOULDER: each shoulder servo turns its own pinion (16T) that meshes a 32T gear sector in its upper-arm plate, so the servo turns
+    SHOULDER_RATIO (2.0, cad/params.py SH_RATIO) times the shoulder angle and in the OPPOSITE sense to the arm:
+        count = CENTER + sgn * SHOULDER_RATIO * (q2 - SHOULDER_REF_DEG) * 4096 / 360 + trim      (CENTER = 2048 = SH_SERVO_MID at q2 = 42.5 = SH_Q2_TIMING)
+    sgn is the v2 mounting direction times -1 (A +1, B -1, see DEFAULT). Consequences, all handled below:
+      - one servo count is half a count of shoulder angle (0.088 deg servo = 0.044 deg at the arm); a shoulder joint speed is half the servo speed, so
+        the shoulder is the joint that limits how fast the arm can move (ramp() stretches a move that is too fast for it);
+      - the pair trim is in SERVO counts: n counts of trim = n/2 counts at the shoulder. The two servos each have their own mesh, rigidly tied through the arm,
+        so a trim also preloads the two meshes against each other and takes up lash (about 1.9 deg at the shoulder = 3.9 deg at the pinion = 44 counts of servo
+        play in all: tooth backlash 0.35 deg + two Oldham interfaces 1.58 deg at 0.10 mm clearance, fea/results/sh_misalign.json). MAX_TRIM 2 closes only a few per cent of it. The preload torque is KP*n/2 per servo (0.006 N m per count on the servo shaft, x2 at the
+        arm), and it only keeps both meshes loaded while the gravity share per servo is below it: at a loaded pose both servos push the same flank and the
+        trim just adds KP*n/2 to the more loaded servo. So the trim helps most near the balanced poses (arm upright), not at full reach.
+      - lash also shows when the pair is read with torque off: the two servos may differ by up to about 40 counts (not 0 +-1) unless the arm was pushed the same
+        way before reading. Zero the shoulder after pressing the arm gently UP against the pose (both meshes then sit on the same flank). The zero is only as good as the lash:
+        +-0.97 deg at the arm (about 3.4 mm at 200 mm) unless the load always comes from the same side (it does: gravity).
   * Both goals go out in the same SYNC WRITE packet, so they start together, and torque goes on for both
     in one packet too.
   * Same gains on both (checked) and no integral term (these servos are P-D), so an offset of n counts
     makes the two servos' torques differ by KP*n (0.012 N m per count) and adds KP*n/2 (0.006 N m per
     count) to the more loaded one. Keep |trim| <= 2: at 2 counts the loaded servo carries 0.012 N m extra.
   * Optional: trim_pair() nudges B's trim until both report similar load (load sign format unverified).
-  * gravity_ff() adds tau_gravity / stiffness to the targets so the arm doesn't sag 1-2 deg (5-18 mm at
-    the tip). It needs to know whether the gripper holds something: a 50 g mismatch costs about 5 mm at 300 mm.
+  * gravity_ff() adds tau_gravity / stiffness to the targets so the arm doesn't sag (v3 has no counterbalance spring: the servos carry the whole arm).
+    The shoulder is 4x stiffer at the arm than a direct-drive pair (KP*R^2 per servo) but now carries the whole arm: without feed-forward it sags 0.4 to 0.6 deg
+    (v2 with the spring 0.6 to 0.9), the whole tip 3 to 9 mm (v2 4 to 10; the elbow is now most of it). It needs to know whether the gripper holds something: a 50 g
+    mismatch costs about 2.7 mm at 300 mm (4.7 mm in v2).
+  * With torque OFF nothing lifts the arm (no spring): it falls from anywhere below about upright, see PARK and park_and_off() below.
+  * Shoulder torque limit: the gear analysis (v3_reports/shoulder.md section 5) wants each shoulder servo limited to about 60 % of stall, 0.7 N m, in firmware.
+    SHOULDER_TORQUE_LIMIT_NM holds the number. TODO: this file writes no torque-limit register yet and the HD1910M's register is not in the reference runtime we copied,
+    so nothing writes the constant: find the address on the bench (read-only with `scan` first), then write it for ids 21 and 22 only.
   * Startup (`home`): read every position, write goal = present, torque on (pairs together), then ramp
     in software at 50 Hz. The servo's own time field is never used (its meaning on this servo is unknown).
 """
-import json, math, os, time
+import json, math, os, sys, time, warnings
 
 CENTER = 2048
 COUNTS_PER_REV = 4096
+HERE = os.path.dirname(os.path.abspath(__file__))
+# shoulder reduction: read from cad/params.py when the repo is there, else the same numbers (test_pairing.py checks they agree)
+SHOULDER_DEFAULTS = dict(ratio=2.0, ref_deg=42.5, servo_mid=2048, eff=0.95)
+try:
+    sys.path.insert(0, os.path.join(HERE, '..', 'cad'))
+    import params as _cad
+    SHOULDER_RATIO, SHOULDER_REF_DEG, SHOULDER_SERVO_MID, SHOULDER_EFF = _cad.SH_RATIO, _cad.SH_Q2_TIMING, _cad.SH_SERVO_MID, _cad.SH_EFF
+except ImportError:
+    SHOULDER_RATIO, SHOULDER_REF_DEG, SHOULDER_SERVO_MID, SHOULDER_EFF = (SHOULDER_DEFAULTS[k] for k in ('ratio', 'ref_deg', 'servo_mid', 'eff'))
+SHOULDER_STALL_NM = 1.18                 # supplier stall torque at 6 V (sim/servo.py STALL_SUPPLIER)
+SHOULDER_TORQUE_LIMIT_NM = 0.7           # about 60 % of stall, per shoulder servo (v3_reports/shoulder.md section 5). TODO: not written to the servo yet (no register known here)
+SERVO_NOLOAD_DPS = 551.0                 # servo shaft no-load speed at 6 V from the bench fit (V / KT = 9.6 rad/s); unverified on your servos
+MAX_SPEED_FRAC = 0.6                     # plan moves so that no joint needs more than this share of its no-load speed (sim: 0.66 still tracked, 3.7 deg lag)
 BAUD = 1_000_000
 ADDR_GOAL, ADDR_PRESENT, PRESENT_LEN = 0x2A, 0x38, 7
 ADDR_TORQUE, ADDR_KP, ADDR_KD, ADDR_UNLOCK, ADDR_ID = 40, 50, 51, 0x37, 0x05
@@ -39,10 +72,9 @@ ADDR_KP_STORED = 0x15                    # stored KP, KD at 0x15, 0x16 (EEPROM)
 ADDR_UNLOAD, ADDR_PROT_CURRENT = 0x13, 0x1C
 READ, WRITE, SYNC_READ, SYNC_WRITE, CALIBRATE = 0x02, 0x03, 0x82, 0x83, 0x0B
 BROADCAST = 0xFE
-MAX_TRIM = 2
+MAX_TRIM = 2                             # SERVO counts (at the geared shoulder that is half as many counts of arm angle)
 RAMP_HZ = 50
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, 'arm_config.json')
 
 # joint -> motors (id, direction). Change the ids to match yours; directions follow the mounting:
@@ -50,13 +82,15 @@ CONFIG = os.path.join(HERE, 'arm_config.json')
 # Limits match cad/params.py JOINT_LIMITS (yaw clears the mast, elbow plates collide at -132,
 # roll stays off the encoder seam; the gripper is symmetric under a half turn; gripper 0..32 = pad roots 14..50 mm apart, pads square at a 30 mm gap (13.7 deg)).
 # Directions come from the CAD: +1 where the servo's horn faces along the joint's positive axis.
+# SHOULDER (v3): the pinion turns against the arm, so the shoulder directions are the v2 ones (A -1, B +1) times -1, and the count scales with 'ratio'
+# about 'ref_deg' (the timing pose, where the servo reads 2048). 'ratio' / 'ref_deg' are in the config so a v2 arm_config.json (no ratio) is refused (check_config).
 # That assumes a servo's position count goes up when the horn turns counter-clockwise seen from the
 # horn side. Feetech doesn't state this for the HD1910M, so before the first `home` run `watch`
 # (torque off, it prints the joint angles while you move the arm by hand) and check that every joint
 # reads + when moved the + way (POSITIVE below). Flip a wrong sign in arm_config.json.
 DEFAULT = {
     'yaw':         {'motors': [[11, 1]],            'limits_deg': [-115, 115]},
-    'shoulder':    {'motors': [[21, -1], [22, 1]],  'limits_deg': [-15, 100]},
+    'shoulder':    {'motors': [[21, 1], [22, -1]],  'limits_deg': [-15, 100], 'ratio': SHOULDER_RATIO, 'ref_deg': SHOULDER_REF_DEG},
     'elbow':       {'motors': [[31, -1], [32, 1]],  'limits_deg': [-128, 20]},
     'wrist_pitch': {'motors': [[41, -1]],           'limits_deg': [-90, 105]},
     'wrist_roll':  {'motors': [[51, 1]],            'limits_deg': [-95, 95]},
@@ -69,8 +103,13 @@ POSITIVE = {'yaw': 'counter-clockwise seen from above', 'shoulder': 'upper arm s
             'wrist_roll': 'clockwise seen from behind the gripper, looking along it',
             'gripper': 'fingers open (0 = fingertips touching)'}
 HOME = {'yaw': 0, 'shoulder': 90, 'elbow': -90, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
-# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 33).
-# The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out.
+# Where to switch the torque off (v3_reports/sim.md, sim/check_poweroff.py): arm upright, leaning back about 10 deg, forearm up. With the torque off the arm
+# stays put there: gravity pushes it back 0.05 N m, the two back-driven shoulder servos hold 0.08 N m at the arm (friction x ratio; 1.6x margin) or it leans against the post
+# at 104 deg. v3 has no spring: from any lower pose (HOME included, 0.25 N m) the arm drops to the -15 deg stop, touching the table after 0.1 to 0.3 s at 55 to 210 deg/s.
+PARK = {'yaw': 0, 'shoulder': 100, 'elbow': -10, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 25}
+# where each joint is zeroed (deg), set by eye against a square or a straight edge (build guide step 46).
+# The shoulder is zeroed upright so the arm's weight is not on your hand; everything else straight out. At the geared shoulder 1 deg of setting error is 2 deg at the servos,
+# and the two meshes' lash (up to 0.97 deg per side) shows as a pair mismatch: press the arm gently up against the pose before 'zero' so both pinions sit on the same flank.
 ZERO_POSE_DEG = {'yaw': 0, 'shoulder': 90, 'elbow': 0, 'wrist_pitch': 0, 'wrist_roll': 0, 'gripper': 0}
 
 
@@ -132,8 +171,34 @@ def sign_mag(lo, hi, bit=15):
     return -mag if raw & (1 << bit) else mag
 
 
-def deg_to_counts(deg, sgn, trim=0):
-    return CENTER + sgn * deg * COUNTS_PER_REV / 360.0 + trim
+def deg_to_counts(deg, sgn, trim=0, ratio=1.0, ref_deg=0.0):
+    """Servo count for a joint angle. ratio = servo turns per joint turn (shoulder 2), ref_deg = joint angle at which the servo reads CENTER. trim is in servo counts."""
+    return CENTER + sgn * ratio * (deg - ref_deg) * COUNTS_PER_REV / 360.0 + trim
+
+
+def counts_to_deg(counts, sgn, trim=0, ratio=1.0, ref_deg=0.0):
+    return (counts - CENTER - trim) * 360.0 / COUNTS_PER_REV * sgn / ratio + ref_deg
+
+
+def joint_speed_limit_dps(cfg, joint):
+    """Fastest joint speed (deg/s) the planner may ask of a joint: MAX_SPEED_FRAC of the servo no-load speed divided by the joint's ratio."""
+    return MAX_SPEED_FRAC * SERVO_NOLOAD_DPS / cfg[joint].get('ratio', 1.0)
+
+
+def min_ramp_seconds(cfg, q_from, q_to):
+    """Shortest duration of a min-jerk move (peak speed 1.875 x distance / time) that keeps every joint inside joint_speed_limit_dps."""
+    return max([1.875 * abs(q_to[j] - q_from[j]) / joint_speed_limit_dps(cfg, j) for j in q_to if j in q_from] + [0.0])
+
+
+def check_config(cfg):
+    """Refuse a config that does not describe the geared v3 shoulder (a v2 arm_config.json would drive the shoulder at half range, wrong way round)."""
+    sh = cfg['shoulder']
+    if abs(sh.get('ratio', 1.0) - SHOULDER_RATIO) > 1e-9 or abs(sh.get('ref_deg', 0.0) - SHOULDER_REF_DEG) > 1e-9:
+        raise ServoError(f"arm_config.json shoulder has ratio {sh.get('ratio', 1.0)} / ref {sh.get('ref_deg', 0.0)} deg but this arm has the {SHOULDER_RATIO}:1 shoulder "
+                         f"(cad/params.py SH_RATIO, SH_Q2_TIMING): delete the old arm_config.json and zero the pair again")
+    if sh['motors'][0][1] * sh['motors'][1][1] != -1:
+        raise ServoError('shoulder motors must have opposite directions (back to back)')
+    return cfg
 
 
 # ---------------------------------------------------------------- bus
@@ -161,7 +226,7 @@ class Bus:
 class Servos:
     def __init__(self, bus, config=None):
         self.bus = bus
-        self.cfg = config or load_config()
+        self.cfg = check_config(config or load_config())
         self._sent = None
 
     def _send(self, data):
@@ -290,7 +355,7 @@ class Servos:
             if len(trims) != len(c['motors']):
                 raise ValueError(f'{j}: {len(c["motors"])} motors but {len(trims)} trim values in the config')
             for (sid, sgn), trim in zip(c['motors'], trims):
-                out.append((sid, int(round(min(max(deg_to_counts(deg, sgn, trim), 0), 4095)))))
+                out.append((sid, int(round(min(max(deg_to_counts(deg, sgn, trim, c.get('ratio', 1.0), c.get('ref_deg', 0.0)), 0), 4095)))))
         return out
 
     def write_goals(self, goals, time_ms=0, speed=0):
@@ -315,11 +380,12 @@ class Servos:
         for j in JOINT_ORDER:
             sid, sgn = self.cfg[j]['motors'][0]
             trim = self.cfg[j].get('trim', [0])[0]
-            q[j] = (pres[sid]['pos'] - CENTER - trim) * 360.0 / COUNTS_PER_REV * sgn
+            q[j] = counts_to_deg(pres[sid]['pos'], sgn, trim, self.cfg[j].get('ratio', 1.0), self.cfg[j].get('ref_deg', 0.0))
         return q
 
     def ramp(self, q_from, q_to, seconds, ff=None, hz=RAMP_HZ):
         """Software min-jerk ramp, one SYNC WRITE per tick. ff(q) -> extra deg per joint (gravity)."""
+        seconds = max(seconds, min_ramp_seconds(self.cfg, q_from, q_to))      # the geared shoulder has half the joint speed: never ask more than it can do
         n = max(1, int(seconds * hz))
         for k in range(1, n + 1):
             s = k / n; s = 10 * s**3 - 15 * s**4 + 6 * s**5
@@ -334,6 +400,7 @@ class Servos:
     def home(self, target=HOME, seconds=3.0, payload_kg=0.0, max_pair_mismatch=8):
         """Safe start: goal = present on every servo, torque on (pairs together), ramp to `target`."""
         ids = [m[0] for j in JOINT_ORDER for m in self.cfg[j]['motors']]
+        warnings.warn(f'TODO: the shoulder servos are not torque-limited in firmware yet (SHOULDER_TORQUE_LIMIT_NM = {SHOULDER_TORQUE_LIMIT_NM}); see the module docstring', stacklevel=2)
         pres = self.present_all(ids)
         for j in ('shoulder', 'elbow'):
             mm = self.pair_mismatch_counts(j, pres)
@@ -347,6 +414,11 @@ class Servos:
         ff = lambda q: gravity_ff(q, payload_kg)[0]
         self.ramp(q0, dict(target), seconds, ff)
 
+    def park_and_off(self, pose=None, seconds=3.0, payload_kg=0.0):
+        """Ramp (gravity feed-forward) to the PARK pose, then torque off on every servo. Use this instead of switching a raised arm off."""
+        self.ramp(self.read_joints(), dict(PARK if pose is None else pose), seconds, lambda q: gravity_ff(q, payload_kg)[0])
+        self.torque([m[0] for j in JOINT_ORDER for m in self.cfg[j]['motors']], False)
+
     # ------------------------------------------------ pairing
     def calibrate_joint_zero(self, joint, settle_s=0.3, at_deg=None):
         """Hold the joint at its zero pose (ZERO_POSE_DEG, or at_deg) with torque off. Each motor is told
@@ -357,7 +429,8 @@ class Servos:
         ids = [m[0] for m in motors]
         self.torque(ids, False)
         time.sleep(settle_s)
-        want = {sid: int(round(deg_to_counts(at_deg, sgn))) for sid, sgn in motors}
+        c = self.cfg[joint]
+        want = {sid: int(round(deg_to_counts(at_deg, sgn, 0, c.get('ratio', 1.0), c.get('ref_deg', 0.0)))) for sid, sgn in motors}
         for sid in ids:
             self.calibrate_here(sid, want[sid])       # raises if not acknowledged
             time.sleep(0.1)                           # the reference waits 100 ms between servos
@@ -370,15 +443,16 @@ class Servos:
         return got
 
     def pair_mismatch_counts(self, joint, pres=None):
-        """Both motors' readings mapped to motor A's direction. Torque off, at any pose, this should be 0 or
-        +-1. Check it at the zero pose AND at a pose moved by hand: a direction error only shows away from zero."""
+        """Both motors' readings mapped to motor A's direction (servo counts; at the geared shoulder 1 count = 0.5 count at the arm). Torque off, at any pose, this
+        should be 0 or +-1 for the elbow pair; for the shoulder the two meshes' lash can add up to about +-4 counts unless the arm was pressed the same way first.
+        Check it at the zero pose AND at a pose moved by hand: a direction error only shows away from zero."""
         (a, sa), (b, sb) = self.cfg[joint]['motors']
         pa = pres[a]['pos'] if pres else self.present(a)['pos']
         pb = pres[b]['pos'] if pres else self.present(b)['pos']
         return (pa - CENTER) * sa - (pb - CENTER) * sb
 
     def trim_pair(self, joint, hold_deg, max_trim=MAX_TRIM, rounds=6, tol=40, samples=8):
-        """Hold a pose and nudge B's trim until the two loads agree within `tol` (0.1 % units).
+        """Hold a pose and nudge B's trim (servo counts; at the shoulder half a count of arm angle, and it preloads the gear lash, see the module docstring) until the two loads agree within `tol` (0.1 % units).
         Needs torque on (run `home` first) and the load sign to be right: check on the bench that pushing
         the arm down raises both loads with the same sign before trusting this. Never moves trim more than
         max_trim counts."""
@@ -406,11 +480,15 @@ L2, L3, H_SH = 0.110, 0.100, 0.0865
 ROLL_X0, FINGER_PIVOT_X, TCP = 0.046, 0.030, 0.079   # wrist-pitch axis -> roll horn face; finger pivots and TCP along the tool axis
 
 
-def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0):
+def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0, ratio=None, eff=None):
     """Extra target (deg) per joint so the P-only servos end up where asked instead of sagging.
     q_deg: dict with shoulder, elbow, wrist_pitch (deg, zero = arm straight out, positive = tip up).
-    Planar statics with link masses/CoMs from sim/link_masses.json (50 % infill). k_servo: N m/rad per
-    servo (bench fit of the HD1910M; measure yours by hanging a known weight)."""
+    Planar statics with link masses/CoMs from sim/link_masses.json (50 % infill); no spring in v3. k_servo: N m/rad per
+    servo shaft (bench fit of the HD1910M; measure yours by hanging a known weight). Shoulder: each servo sees `ratio` x the joint error and delivers
+    ratio x eff x its torque at the arm, so the joint stiffness of the pair is 2 k_servo ratio^2 and holding costs 1/eff more.
+    Returns (targets, (shoulder, elbow, wrist torque at the JOINT, N m, total per joint))."""
+    ratio = SHOULDER_RATIO if ratio is None else ratio
+    eff = SHOULDER_EFF if eff is None else eff
     if masses is None:
         p = os.path.join(HERE, '..', 'sim', 'link_masses.json')
         masses = json.load(open(p))['infill_50']
@@ -439,7 +517,7 @@ def gravity_ff(q_deg, payload_kg=0.0, masses=None, k_servo=8.0):
     def tau(about_x, start):
         return sum(m * g * (x - about_x) for m, x in pts[start:])
     t_sh, t_el, t_wr = tau(0.0, 0), tau(pe[0], 1), tau(pw[0], 2)
-    return {'shoulder': math.degrees(t_sh / (2 * k_servo)), 'elbow': math.degrees(t_el / (2 * k_servo)),
+    return {'shoulder': math.degrees(t_sh / (2 * k_servo * ratio ** 2 * eff)), 'elbow': math.degrees(t_el / (2 * k_servo)),
             'wrist_pitch': math.degrees(t_wr / k_servo)}, (t_sh, t_el, t_wr)
 
 
@@ -457,7 +535,7 @@ def save_config(cfg):
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description='HD1910M arm bus tool')
-    ap.add_argument('port'); ap.add_argument('cmd', choices=['scan', 'watch', 'zero', 'check', 'trim', 'home', 'off'])
+    ap.add_argument('port'); ap.add_argument('cmd', choices=['scan', 'watch', 'zero', 'check', 'trim', 'home', 'park', 'off'])
     ap.add_argument('--joint', default='shoulder')
     ap.add_argument('--echo', action='store_true', help='adapter echoes what it sends')
     a = ap.parse_args()
@@ -488,10 +566,12 @@ if __name__ == '__main__':
             print(f'{a.joint} has one servo, so there is no pair to compare. Run watch: at the zero pose it should read '
                   f'{ZERO_POSE_DEG[a.joint]} deg.')
         else:
-            print('mismatch (counts):', sv.pair_mismatch_counts(a.joint), '(repeat with the joint moved by hand)')
+            print('mismatch (servo counts):', sv.pair_mismatch_counts(a.joint), '(repeat with the joint moved by hand; shoulder: up to +-4 from lash)')
     elif a.cmd == 'trim':
         print('trim:', sv.trim_pair(a.joint, hold_deg=30))
     elif a.cmd == 'home':
         sv.home()
+    elif a.cmd == 'park':
+        sv.park_and_off()
     elif a.cmd == 'off':
         sv.torque([m[0] for j in JOINT_ORDER for m in sv.cfg[j]['motors']], False)

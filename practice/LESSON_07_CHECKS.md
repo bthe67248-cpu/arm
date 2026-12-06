@@ -8,7 +8,7 @@ In each part, **do the hand sum before you run it.**
 
 ## 7a: Lifting
 
-**By hand:** straight out, the arm alone needs 0.559 N·m at the shoulder. A payload adds 9.81 × 0.335 × kg. Two servos share it. Work out 50 g, as a percentage of 0.294.
+**By hand:** straight out, the arm alone needs 0.559 N·m at the shoulder. A payload adds 9.81 × 0.335 × kg. Two servos share it, and the 2:1 shoulder gear (95 % per mesh) divides it by 2 × 0.95 for each servo. There is no spring in v3. Work out 50 g per servo, as a percentage of 0.294.
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe lesson07_torque.py
@@ -16,9 +16,9 @@ C:\dev\arm_venv\Scripts\python.exe lesson07_torque.py
 
 | Reach (gripper as steep as possible) | Most it can lift at 6 V | At 7.4 V |
 |---|---|---|
-| 140 mm | 200 g | 301 g |
-| 220 mm | 50 g | 113 g |
-| 300 mm | 14 g | 61 g |
+| 140 mm | 206 g | 307 g |
+| 220 mm | 55 g | 119 g |
+| 300 mm | 19 g | 66 g |
 
 **Why does reach matter so much?** Two reasons: the payload's lever gets longer, and the arm uses up more of the servos carrying itself.
 
@@ -26,17 +26,17 @@ These use the *rated* torque, which the servo can hold for long. It can push har
 
 ## 7b: Tipping and sliding
 
-**By hand:** the balance point is (weight × position, added up) ÷ total weight. The arm tips when the balance point passes the front edge of the block, at x = 40 mm.
+**By hand:** the balance point is (weight × position, added up) ÷ total weight. The arm tips when the balance point passes the front edge of the base plate, at x = 68 mm.
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe lesson07_tipping.py
 ```
 
-**You should see** the hand sum and MuJoCo agree within 0.1 mm, and 45.5 mm to spare with the solid block and 50 g.
+**You should see** the hand sum and MuJoCo agree within 0.1 mm, and 40.9 mm to spare with 50 g (52.7 mm with nothing in the gripper).
 
-**Then it tries to knock the arm over** with a fast swing. Compare the four blocks. The rows marked `NOT ok` slide over 1 mm, twist over 0.3° or tilt over 0.2°.
+**Then it tries to knock the arm over** with a fast swing. Compare the rubber mat and the bare plastic. The rows marked `NOT ok` slide over 1 mm, twist over 0.3° or tilt over 0.2°. Both fail at 0.8 s, which is why the base is taped down.
 
-**Think about:** holding still, even the 30 % block has 15.8 mm to spare. So why does it twist 12.7° in the swing? (What does the yaw servo push against?)
+**Think about:** holding still, the base has 41 mm to spare. So why does it twist 14° on the mat in the swing? (What does the yaw servo push against?)
 
 ## 7c: The depth camera
 

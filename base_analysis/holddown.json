@@ -1,0 +1,110 @@
+{
+ "assumed_tape": {
+  "t_mm": 1.0,
+  "tension_N_cm2": 5.0,
+  "shear_N_cm2": 10.0,
+  "E_MPa": 0.5,
+  "G_MPa": 0.15,
+  "safety": 3.0
+ },
+ "n_samples": 2946,
+ "envelope": {
+  "vertical_load_N": {
+   "min": -13.89,
+   "max": -12.05
+  },
+  "horizontal_force_N": 4.75,
+  "horizontal_force_with_stall_N": 4.9,
+  "yaw_reaction_torque_Nm_dynamic": 0.715,
+  "yaw_reaction_torque_stall_Nm": 1.47,
+  "total_weight_N": -13.89
+ },
+ "tape_layouts": {
+  "full plate (strips under the whole bottom, 3 mm in from the edge)": {
+   "area_cm2": 198.8,
+   "centroid_mm": [
+    -59.1,
+    0.0
+   ],
+   "max_tension_N_cm2": 0.32,
+   "at_tension": "swing 300 mm 0.8 s",
+   "max_shear_N_cm2": 0.422,
+   "at_shear": "abuse: stall +1 on static yaw -125, straight & level, 50 g",
+   "max_compression_N_cm2": 0.427,
+   "margin_tension_x": 15.6,
+   "margin_shear_x": 23.7,
+   "tape_stiffness_about_yaw_base": {
+    "rock_about_y_Nm_per_rad": 19760.0,
+    "rock_about_x_Nm_per_rad": 20317.0,
+    "twist_Nm_per_rad": 12023.0
+   },
+   "area_needed_for_safety_3_cm2": 38.2
+  },
+  "recommended TAPE_PADS: 4 rear/nose pads + core + mast column": {
+   "area_cm2": 98.4,
+   "centroid_mm": [
+    -38.3,
+    -4.2
+   ],
+   "max_tension_N_cm2": 0.493,
+   "at_tension": "swing 300 mm 0.8 s",
+   "max_shear_N_cm2": 0.686,
+   "at_shear": "abuse: stall +1 on static yaw -125, straight & level, 50 g",
+   "max_compression_N_cm2": 0.533,
+   "margin_tension_x": 10.1,
+   "margin_shear_x": 14.6,
+   "tape_stiffness_about_yaw_base": {
+    "rock_about_y_Nm_per_rad": 15337.0,
+    "rock_about_x_Nm_per_rad": 12161.0,
+    "twist_Nm_per_rad": 8249.0
+   },
+   "area_needed_for_safety_3_cm2": 29.2
+  },
+  "minimum: five 25 x 25 mm pads (rear corners, nose corners, core)": {
+   "area_cm2": 31.2,
+   "centroid_mm": [
+    -37.7,
+    0.0
+   ],
+   "max_tension_N_cm2": 0.996,
+   "at_tension": "swing 300 mm 0.8 s",
+   "max_shear_N_cm2": 1.818,
+   "at_shear": "abuse: stall +1 on static yaw -125, straight & level, 50 g",
+   "max_compression_N_cm2": 1.381,
+   "margin_tension_x": 5.0,
+   "margin_shear_x": 5.5,
+   "tape_stiffness_about_yaw_base": {
+    "rock_about_y_Nm_per_rad": 5692.0,
+    "rock_about_x_Nm_per_rad": 5204.0,
+    "twist_Nm_per_rad": 3269.0
+   },
+   "area_needed_for_safety_3_cm2": 18.7
+  }
+ },
+ "clamps": {
+  "2 clamps at the rear corners": {
+   "tension_each_to_stop_lift_N": 0.4,
+   "at": "swing 300 mm 0.8 s / diagonal edge facing -67 deg",
+   "clamp_force_each_for_safety_3_lift_N": 1.2,
+   "total_clamp_force_to_resist_slide_SF3_mu0p3_N": 62.9,
+   "total_clamp_force_to_resist_yaw_stall_twist_SF3_mu0p3_N": 96.9,
+   "per_clamp_for_twist_N": 48.4
+  },
+  "4 clamps: rear corners + nose corners": {
+   "tension_each_to_stop_lift_N": 0.26,
+   "at": "swing 300 mm 0.8 s / diagonal edge facing -67 deg",
+   "clamp_force_each_for_safety_3_lift_N": 0.8,
+   "total_clamp_force_to_resist_slide_SF3_mu0p3_N": 62.9,
+   "total_clamp_force_to_resist_yaw_stall_twist_SF3_mu0p3_N": 148.0,
+   "per_clamp_for_twist_N": 37.0
+  },
+  "4 screws in the holes (rear 4)": {
+   "tension_each_to_stop_lift_N": 0.22,
+   "at": "swing 300 mm 0.8 s / diagonal edge facing -67 deg",
+   "clamp_force_each_for_safety_3_lift_N": 0.7,
+   "total_clamp_force_to_resist_slide_SF3_mu0p3_N": 62.9,
+   "total_clamp_force_to_resist_yaw_stall_twist_SF3_mu0p3_N": 105.9,
+   "per_clamp_for_twist_N": 26.5
+  }
+ }
+}

@@ -52,7 +52,7 @@ C:\dev\arm_venv\Scripts\python.exe bench.py COM5 11 limit 0.6
 C:\dev\arm_venv\Scripts\python.exe bench.py COM5 11 play
 ```
 
-## After assembly (build guide to step 33)
+## After assembly (build guide to step 46, zero each joint)
 
 ```powershell
 cd "C:\path\to\arm\practice\lessons"
@@ -74,7 +74,7 @@ C:\dev\arm_venv\Scripts\python.exe safer_tool.py COM5 watch
 
 Move each joint by hand. Its number must go **up** the way the screen says. If one goes the wrong way, stop: its sign has to be changed in `arm_practice\arm_config.json` before anything moves. Ask before you edit it.
 
-**3. Zero each joint** against a square. Six times: `yaw`, `shoulder`, `elbow`, `wrist_pitch`, `wrist_roll`, `gripper`. (1° off is fine: the calibration finds it. Yaw is the one it can't find, so do that one carefully.)
+**3. Zero each joint** against a square. Six times: `yaw`, `shoulder`, `elbow`, `wrist_pitch`, `wrist_roll`, `gripper`. (The shoulder has the 2:1 gear, so 1° off at the arm is 2° at the servos and the two meshes' lash shows up as a pair mismatch: press the upright arm gently against its pose before zeroing, so both pinions sit on the same side of their teeth. 1° off is fine for the others: the calibration finds it. Yaw is the one it can't find, so do that one carefully.)
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe safer_tool.py COM5 zero --joint elbow
@@ -98,7 +98,7 @@ cd "C:\path\to\arm\practice\pc_arm"
 C:\dev\arm_venv\Scripts\python.exe run_pc.py COM5 home
 ```
 
-**What you should see:** it prints the limits (0.8 A shoulder, 0.75 A elbow, 0.6 A the rest) and the stiffness it works with, about 8. Then a slow move, no jump, and it holds. A jump, a sag, or a stiffness far from 8: park it and ask.
+**What you should see:** it prints the limits (1.12 A shoulder, from the 0.7 N·m shoulder torque limit, 0.75 A elbow, 0.6 A the rest) and the stiffness it works with, about 8. Then a slow move, no jump, and it holds. A jump, a sag, or a stiffness far from 8: park it and ask.
 
 **6. Let it weigh itself.** Two small moves up and down, and the arm's own weight tells the stiffness and the friction:
 

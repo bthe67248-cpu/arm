@@ -95,9 +95,9 @@ def main():
         r = attempt(lambda: sv.home(seconds=3.0))
         print(f"   {name}: {r}; took {bus.t:.1f} s, ends {bus.deg('shoulder') - 90:+.2f} deg from home")
 
-    print("\n6. Switching off: pulling the power, or park_and_off to 30 mm above the table")
-    park = dict(zip(P.JOINT_ORDER, np.degrees(S.ik_planar(0.15, 0, 0.026, 80)[0])))
-    park.update(wrist_roll=0, gripper=25)
+    print("\n6. Switching off: pulling the power, or park_and_off to the upright park pose (shoulder 100, elbow -10)")
+    print("   (v3 has no spring: a switched-off arm drops from any low pose, so only the upright park pose stays put)")
+    park = dict(yaw=0, shoulder=100, elbow=-10, wrist_pitch=0, wrist_roll=0, gripper=25)
     for name in ("pull the power", "park_and_off"):
         bus, sv = arm(Safer, dict(P.HOME))
         sv.home(seconds=1.0)
@@ -109,9 +109,8 @@ def main():
             t0 = bus.t
         bus.run(1.5)
         f = np.array([r for r in bus.trace if r[0] >= t0])
-        low = np.argmax(f[:, 6] < 15)
-        v = abs(np.gradient(f[:, 6], f[:, 0]))[:low + 1].max()
-        print(f"   {name:15} falls from {f[0, 6]:.0f} mm, reaching 15 mm at {v/1000:.2f} m/s")
+        v = abs(np.gradient(f[:, 6], f[:, 0])).max()
+        print(f"   {name:15} gripper starts at {f[0, 6]:.0f} mm, ends at {f[-1, 6]:.0f} mm after 1.5 s (fastest {v/1000:.2f} m/s)")
 
     print("\n7. Zeroing fails (the second servo does not answer), on Duet's fake servos")
     import time

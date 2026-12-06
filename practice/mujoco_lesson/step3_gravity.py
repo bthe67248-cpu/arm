@@ -2,18 +2,18 @@
 from common import *
 import pairing as P
 
-parts = [("upper arm", 100.2, 79.0), ("forearm", 73.4, 175.4), ("wrist", 38.8, 233.8),
-         ("gripper", 83.1, 277.4), ("left finger", 6.9, 310.6), ("right finger", 6.1, 313.0)]
-hand = sum(g/1000*9.81*mm/1000 for _, g, mm in parts)
+parts = [("upper arm", 107.7, 80.5), ("forearm", 70.3, 175.9), ("wrist", 38.8, 233.8),
+         ("gripper", 81.0, 277.3), ("left finger", 6.9, 310.5), ("right finger", 6.3, 311.8)]
+hand = sum(g/1000*9.81*mm/1000 for _, g, mm in parts)      # v3 has no counterbalance spring: the servos carry all of it
 
 m = S.load(payload=0.0)
 d = mujoco.MjData(m)
 mj = S.gravity_torques(m, d, [0]*6)
 _, (t_sh, t_el, t_wr) = P.gravity_ff(dict(shoulder=0, elbow=0, wrist_pitch=0))
-print(f"shoulder, arm level:  hand {hand:.4f}   controller {t_sh:.4f}   MuJoCo {mj[1]:.4f} N m")
+print(f"shoulder, arm level (joint torque):  hand {hand:.4f}   controller {t_sh:.4f}   MuJoCo {mj[1]:.4f} N m")
 print(f"elbow                              controller {t_el:.4f}   MuJoCo {mj[2]:.4f} N m")
 print(f"wrist                              controller {t_wr:.4f}   MuJoCo {mj[3]:.4f} N m")
-print(f"per shoulder servo: {mj[1]/2:.3f} N m = {100*mj[1]/2/0.294:.0f} % of the 0.294 rating at 6 V")
+print(f"per shoulder servo (2:1 gear, 2 servos, 95 % per mesh): {mj[1]/(2*2*0.95):.3f} N m = {100*mj[1]/(2*2*0.95)/0.294:.0f} % of the 0.294 rating at 6 V")
 
 worst, n = 0, 0
 for sh in range(-15, 101, 5):

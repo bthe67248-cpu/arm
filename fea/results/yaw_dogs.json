@@ -1,0 +1,18 @@
+{
+ "stroke_mm": 0.6,
+ "d_abs_p99": 0.4041942533162792,
+ "d_axis_p999": 0.45581592432326395,
+ "d_axis_p9999": 0.5241123091009182,
+ "frac_axis_offset_over_stroke": 5e-06,
+ "frac_axis_offset_over_0p4": 0.005004,
+ "lever_mm": 9.5,
+ "lash_interface_deg": 1.2062269371175225,
+ "lash_total_deg": 2.412453874235045,
+ "lash_tcp_mm_at_335": 14.105263157894736,
+ "v2_two_dog": {
+  "g_mm": 0.1413716694115407,
+  "frac_one_dog": 0.7949175,
+  "lash_deg": 2.0,
+  "note": "previous coupler, from the same offset sampling (400 000 builds)"
+ }
+}

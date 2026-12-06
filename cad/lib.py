@@ -152,6 +152,31 @@ def horn_pattern(fr, side, plate_t, cb=0.0, center=True, angles=(0, 90, 180, 270
     return cuts
 
 
+
+def horn_pattern_csk(fr, side, plate_t, recess=0.0, center=True, angles=(0, 90, 180, 270), center_d=None):
+    """Same as horn_pattern, but the four horn screws are M2x6 countersunk (the one M2 screw of the arm).
+    The plate is plate_t thick and lies on the horn; the countersink sits `recess` mm under the plate's outer face (a
+    plain 4.2 mm pocket above it), so the plate under the head is plate_t - recess thick. The screw tip then ends
+    6.2 - (plate_t - recess) mm below the plate's inner face: 2.2 mm into the 3 mm horn for 4 mm of plate."""
+    face_z = side * HORN_FACE
+    n = fr.d(0, 0, side)
+    cuts = []
+    for a in angles:
+        x = SERVO['horn_r'] * math.cos(math.radians(a)); y = SERVO['horn_r'] * math.sin(math.radians(a))
+        p_out = fr.p(x, y, face_z) + n * (plate_t - recess)
+        cuts += m2_csk(p_out, n, plate_t - recess)
+    if center:
+        cuts.append(cyl(fr.p(0, 0, face_z) - n * 1.0, n, (center_d or SERVO['horn_center_d']) / 2, plate_t + 2.0))
+    return cuts
+
+
+def bore_chamfer(p_bed, n_up, r, ch=0.4):
+    """Entry chamfer (ch x 45 deg) for a round bore that opens on the print bed (cancels the elephant foot).
+    p_bed = centre of the bore on the bed face, n_up = direction pointing away from the bed, r = bore radius."""
+    p = np.array(p_bed, float); n = np.array(n_up, float); n /= np.linalg.norm(n)
+    return cone(p - n * 0.01, n, r + ch + 0.01, r, ch + 0.01)
+
+
 def case_screws(fr, side, wall_t, which=(0, 1, 2, 3), gap=0.0):
     """Countersunk M2 holes through a wall lying on a servo case face (side +1 horn face, -1 idler face)."""
     n = fr.d(0, 0, side)
@@ -191,13 +216,15 @@ def build(adds, cuts=()):
 
 
 # ---------------- spur gear outline ----------------
-def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
+def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8, shift=0.0, ra=None):
     """Closed (x, y) outline of an involute spur gear centred on the origin, one tooth centred on phase_deg.
-    Each gear's teeth are thinned by backlash/2 at the pitch circle."""
-    r = m * z / 2; rb = r * math.cos(math.radians(pa_deg)); ra = r + m; rf = r - 1.25 * m
+    Each gear's teeth are thinned by backlash/2 at the pitch circle.
+    shift = profile shift coefficient x (tooth thickness at the pitch circle m (pi/2 + 2 x tan a), root r - (1.25 - x) m);
+    ra = tip radius (default r + (1 + x) m)."""
+    r = m * z / 2; rb = r * math.cos(math.radians(pa_deg)); ra = (r + (1 + shift) * m) if ra is None else ra; rf = r - (1.25 - shift) * m
     inv = lambda a: math.tan(a) - a
     a_p = math.radians(pa_deg)
-    half_p = math.pi / (2 * z) - (backlash / 2) / (2 * r)          # half tooth angle at the pitch circle
+    half_p = (math.pi / 2 + 2 * shift * math.tan(a_p)) / z - (backlash / 2) / (2 * r)   # half tooth angle at the pitch circle
     def half(R):                                                    # half tooth angle at radius R (involute)
         aR = math.acos(min(1.0, rb / R))
         return half_p + inv(a_p) - inv(aR)
@@ -208,8 +235,6 @@ def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
     for k in range(z):
         c = math.radians(phase_deg) + k * pitch
         h0 = half(r0)
-        # root arc from the previous tooth to this one (at rf), then up the flank
-        g0 = c - pitch + h0 if False else None
         flank_l = [(R, c - half(R)) for R in radii]
         flank_r = [(R, c + half(R)) for R in reversed(radii)]
         if rf < r0:
@@ -224,3 +249,24 @@ def gear_pts(m, z, backlash=0.15, phase_deg=0.0, pa_deg=20.0, n_inv=8):
             a = a0 + (a1 - a0) * i / 4
             pts.append((rf * math.cos(a), rf * math.sin(a)))
     return pts
+
+
+def m3_nut_slot(p_nut, n_screw, d_open, open_len, t=None, af=None):
+    """Captive M3 hex-nut slot (replaces a heat-set insert).
+    p_nut   : nut centre, on the screw axis, mid-thickness of the slot
+    n_screw : screw axis direction, pointing from the screw head toward the nut
+    d_open  : unit direction from the nut centre to the face the nut slides in from (perpendicular to n_screw)
+    open_len: distance from the nut centre to that face (1 mm overshoot is added)
+    The hexagon has two flats parallel to d_open, so the nut slides in on its flats, stops on its far corner
+    and sits centred on the screw axis without being held. The screw's clearance hole is NOT cut here."""
+    t = M3_NUT_SLOT_T if t is None else t
+    af = M3_NUT_SLOT_AF if af is None else af
+    p = np.array(p_nut, float); n = np.array(n_screw, float); n /= np.linalg.norm(n)
+    d = np.array(d_open, float); d = d - n * float(d @ n); d /= np.linalg.norm(d)
+    e = np.cross(n, d)
+    R = np.column_stack([d, e, n])
+    rc = af / math.sqrt(3)                                   # corner radius (corners point along +-d)
+    pts = [(rc * math.cos(math.radians(60 * i)), rc * math.sin(math.radians(60 * i))) for i in range(6)]
+    hexp = prism_xy(pts, -t / 2, t / 2)
+    chan = box((0.0, -af / 2, -t / 2), (open_len + 1.0, af / 2, t / 2))
+    return [transform(hexp, R, p), transform(chan, R, p)]

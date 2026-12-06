@@ -1,6 +1,8 @@
 # The guide: from printed parts to a working arm
 
-*Updated 1 December 2026. It replaces the list "after the plates are printed, these steps are left" in the main chat. Nothing here has been tried on real hardware yet.*
+*Updated 1 December 2026, and for v3 on 3 December 2026. It replaces the list "after the plates are printed, these steps are left" in the main chat. Nothing here has been tried on real hardware yet.*
+
+**v3:** the shoulder spring is gone. Each shoulder servo now drives a printed 2:1 gear through an Oldham coupling (`v3_reports/shoulder.md`), and the build guide has 48 steps, starting with testing every servo on a printed test stand ([SERVO_TEST_STAND.md](SERVO_TEST_STAND.md)).
 
 Two tracks, and you can mix them:
 - **Learning:** the lessons in [START_HERE.md](START_HERE.md), 1 to 21. They need no hardware, except lesson 1 (calipers and one servo).
@@ -11,7 +13,7 @@ Two tracks, and you can mix them:
 | Old list | Now | Why |
 |---|---|---|
 | 12 V adapter, fuse, E-stop, 7.2 V buck | **DPS-150 at 6.0 V, 5.0 A**, over-voltage 6.5 V | your plan of 28 November |
-| 0.6 A per servo | **0.8 A** shoulder, **0.75 A** elbow, **0.6 A** the rest | with 0.6 A it can't lift itself back up holding a trophy |
+| 0.6 A per servo | **1.12 A** shoulder (v3: the 0.7 N·m limit through the 2:1 gear; it was 0.8 A with the spring), **0.75 A** elbow, **0.6 A** the rest | with 0.6 A it can't lift itself back up holding a trophy |
 | hang a weight to measure the stiffness | not needed | the program reads `P` and the voltage, and the arm weighs itself |
 | `pairing.py` / `safer_tool.py home` | `run_pc.py home` | sets `P` and the limits, watches current, heat and lag |
 | keep a hand on the E-stop | the DPS-150's output button, and it **drops** the arm | there is no E-stop in your wiring |
@@ -20,9 +22,10 @@ Two tracks, and you can mix them:
 
 ## 1. Print
 
-1. `fit_coupon` first. Check it against lesson 1 before you print anything big.
+1. `fit_coupon` and the servo test stand (`stand_gauge`, `stand_base`, `stand_lever`) first. Check the coupon against lesson 1 and test every servo on the stand ([SERVO_TEST_STAND.md](SERVO_TEST_STAND.md)) before you print anything big.
 2. Then the plates in `Desktop\arm\print_ready`. You choose the print settings.
 3. The podium and trophies: `podium_parts`.
+4. The two `timing_rest` clips: they hold the upper arm at the gear timing pose while you fit the shoulder (guide steps 20 to 27), then come off.
 
 ## 2. Buy
 
@@ -55,9 +58,11 @@ cd "C:\path\to\arm\practice\pc_arm"
 C:\dev\arm_venv\Scripts\python.exe bench.py COM5 11 limit 0.6
 ```
 
+Then, on the printed test stand, the rest of the bench jobs for every servo: `dims`, `zero`, `speed`, `stall`, `hold`, `backlash` and `report`. `report` tells you for each joint whether that servo is good enough. The steps are in [SERVO_TEST_STAND.md](SERVO_TEST_STAND.md).
+
 ## 5. Assemble
 
-Build guide steps 1 to 31, wiring in step 32 (with **your** wiring from section 3, not the repo's). Then open http://localhost:8000:
+Build guide steps 1 to 43, wiring in step 44 (with **your** wiring from section 3, not the repo's). Step 1 is the servo test from section 4. Then open http://localhost:8000:
 
 ```powershell
 python -m http.server 8000 --directory "C:\path\to\arm\build-guide"

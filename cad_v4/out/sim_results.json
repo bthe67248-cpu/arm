@@ -1,0 +1,271 @@
+{
+ "voltage": 7.2,
+ "rated_7V2_Nm": 0.353,
+ "stall_7V2_Nm": 0.915,
+ "link_mass_g": {
+  "base": {
+   "mass_g": 901.1
+  },
+  "yaw": {
+   "mass_g": 88.0
+  },
+  "upper": {
+   "mass_g": 83.1
+  },
+  "fore": {
+   "mass_g": 61.8
+  },
+  "wrist": {
+   "mass_g": 37.0
+  },
+  "roll": {
+   "mass_g": 81.0
+  },
+  "jaw": {
+   "mass_g": 6.9
+  },
+  "jaw2": {
+   "mass_g": 6.3
+  }
+ },
+ "moving_arm_g": 364.1,
+ "holding": {
+  "shoulder": {
+   "worst_per_servo_Nm": 0.298,
+   "at_pose_sh_el_wr": [
+    0,
+    5,
+    -5
+   ],
+   "straight_out_Nm": 0.298,
+   "pct_of_rated_7V2": 84,
+   "pct_of_stall_7V2": 33,
+   "motor_current_A": 0.48,
+   "supply_current_A": 0.19,
+   "sag_without_ff_deg": 2.13
+  },
+  "elbow": {
+   "worst_per_servo_Nm": 0.165,
+   "at_pose_sh_el_wr": [
+    0,
+    5,
+    -5
+   ],
+   "straight_out_Nm": 0.165,
+   "pct_of_rated_7V2": 47,
+   "pct_of_stall_7V2": 18,
+   "motor_current_A": 0.26,
+   "supply_current_A": 0.08,
+   "sag_without_ff_deg": 1.18
+  },
+  "wrist": {
+   "worst_per_servo_Nm": 0.136,
+   "at_pose_sh_el_wr": [
+    65,
+    -90,
+    25
+   ],
+   "straight_out_Nm": 0.136,
+   "pct_of_rated_7V2": 39,
+   "pct_of_stall_7V2": 15,
+   "motor_current_A": 0.22,
+   "supply_current_A": 0.06,
+   "sag_without_ff_deg": 0.98
+  },
+  "poses": 10800
+ },
+ "motion": [
+  {
+   "move_s": 1.2,
+   "max_track_err_deg": [
+    2.7,
+    1.8,
+    2.9,
+    4.2
+   ],
+   "max_tcp_err_mm": 7.6,
+   "final_err_deg": [
+    0.09,
+    0.08,
+    0.06,
+    0.05
+   ],
+   "peak_torque_Nm": {
+    "yaw": 0.117,
+    "shoulder": 0.212,
+    "elbow": 0.223,
+    "wrist": 0.216
+   },
+   "time_at_limit_pct": {
+    "shoulder": 0.0,
+    "elbow": 0.0
+   },
+   "peak_bus_A": 0.69,
+   "mean_bus_A": 0.38,
+   "lowest_part_mm": 6.9
+  },
+  {
+   "move_s": 0.8,
+   "max_track_err_deg": [
+    4.0,
+    2.6,
+    4.2,
+    6.3
+   ],
+   "max_tcp_err_mm": 11.3,
+   "final_err_deg": [
+    0.04,
+    0.06,
+    0.05,
+    0.03
+   ],
+   "peak_torque_Nm": {
+    "yaw": 0.188,
+    "shoulder": 0.24,
+    "elbow": 0.275,
+    "wrist": 0.287
+   },
+   "time_at_limit_pct": {
+    "shoulder": 0.0,
+    "elbow": 0.0
+   },
+   "peak_bus_A": 1.03,
+   "mean_bus_A": 0.4,
+   "lowest_part_mm": 6.8
+  },
+  {
+   "move_s": 0.5,
+   "max_track_err_deg": [
+    6.6,
+    4.1,
+    6.7,
+    10.1
+   ],
+   "max_tcp_err_mm": 18.4,
+   "final_err_deg": [
+    0.11,
+    0.03,
+    0.03,
+    0.04
+   ],
+   "peak_torque_Nm": {
+    "yaw": 0.409,
+    "shoulder": 0.306,
+    "elbow": 0.375,
+    "wrist": 0.419
+   },
+   "time_at_limit_pct": {
+    "shoulder": 0.0,
+    "elbow": 0.0
+   },
+   "peak_bus_A": 1.98,
+   "mean_bus_A": 0.44,
+   "lowest_part_mm": 6.8
+  }
+ ],
+ "motion_no_feedforward_0.8s": {
+  "move_s": 0.8,
+  "max_track_err_deg": [
+   4.0,
+   3.1,
+   4.9,
+   6.4
+  ],
+  "max_tcp_err_mm": 16.1,
+  "final_err_deg": [
+   0.04,
+   0.88,
+   0.75,
+   0.57
+  ],
+  "peak_torque_Nm": {
+   "yaw": 0.188,
+   "shoulder": 0.241,
+   "elbow": 0.274,
+   "wrist": 0.284
+  },
+  "time_at_limit_pct": {
+   "shoulder": 0.0,
+   "elbow": 0.0
+  },
+  "peak_bus_A": 1.03,
+  "mean_bus_A": 0.4,
+  "lowest_part_mm": 2.3
+ },
+ "poweroff": {
+  "home (90, -90)": {
+   "friction_1x": {
+    "touches_table_after_s": 0.215,
+    "speed_m_s": 1.3
+   },
+   "friction_3x": {
+    "touches_table_after_s": 0.285,
+    "speed_m_s": 1.0
+   }
+  },
+  "straight out": {
+   "friction_1x": {
+    "touches_table_after_s": 0.115,
+    "speed_m_s": 0.9
+   },
+   "friction_3x": {
+    "touches_table_after_s": 0.13,
+    "speed_m_s": 0.8
+   }
+  },
+  "raised (45, -45)": {
+   "friction_1x": {
+    "touches_table_after_s": 0.175,
+    "speed_m_s": 1.54
+   },
+   "friction_3x": {
+    "touches_table_after_s": 0.21,
+    "speed_m_s": 1.37
+   }
+  },
+  "pick 120 mm, z 30, straight down": {
+   "friction_1x": {
+    "touches_table_after_s": 0.095,
+    "speed_m_s": 0.33
+   },
+   "friction_3x": {
+    "touches_table_after_s": 0.135,
+    "speed_m_s": 0.24
+   }
+  }
+ },
+ "tipping": [
+  {
+   "mu": 0.3,
+   "swing_s": 1.0,
+   "payload_g": 50,
+   "max_tilt_deg": 0.01,
+   "edge_lift_mm": 0.02,
+   "slide_mm": 0.0,
+   "base_turned_deg": -0.01
+  },
+  {
+   "mu": 0.3,
+   "swing_s": 0.8,
+   "payload_g": 50,
+   "max_tilt_deg": 0.16,
+   "edge_lift_mm": 0.47,
+   "slide_mm": 5.2,
+   "base_turned_deg": -4.37
+  },
+  {
+   "mu": 0.3,
+   "swing_s": 0.5,
+   "payload_g": 50,
+   "max_tilt_deg": 1.67,
+   "edge_lift_mm": 4.87,
+   "slide_mm": 38.8,
+   "base_turned_deg": -42.59
+  }
+ ],
+ "pair_fight": {
+  "2_counts": 0.0123,
+  "8_counts": 0.0491
+ },
+ "runtime_s": 13
+}

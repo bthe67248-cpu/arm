@@ -10,6 +10,7 @@ import multiprocessing as mp
 import sys
 
 from rl_env import ACT, observe, ONE, STACK, STEP_TURN, STEP_XY, STEP_Z, STEPS, Z_GRIP, Z_TOP
+from vai import CX, CY
 from run_one import *
 
 
@@ -28,8 +29,11 @@ class Net:
 
 class Skill:
     """Runs the policy on an Arm: look, decide, move a little, 8 times a second."""
-    def __init__(self, arm, net, log=None):
-        self.arm, self.net, self.log = arm, net, log
+    turn_cap = 0.25                                       # once turned to the block's outline: at most 0.25 x 8 = 2 degrees a step
+
+    def __init__(self, arm, net, log=None, lined=None):
+        """lined: a policy trained to start already turned to the block (rl_gpu.py aligned=1). Without it, net finds the turn itself."""
+        self.arm, self.net, self.log, self.lined = arm, net, log, lined
 
     def joints(self, tip, turn):
         arm = self.arm
@@ -58,7 +62,19 @@ class Skill:
         if not start:
             raise Trouble("the skill cannot start there")
         arm.over(dict(start, gripper=25))
-        box, seen, age, last, frames = np.array([120., 120, 120, 120]), 0.0, 0.0, np.zeros(ACT), None
+        net, cap = self.net, 1.0
+        if self.lined:                                                         # one picture first: the outline gives the turn, so the
+            looks, jpg = arm.wrist.look(1, image=True)                         # policy need not try one way, then the other, to find it
+            bs = [k for k in looks[0] if k[5] == cls]
+            t = arm.wrist.turn_of(jpg, max(bs, key=lambda k: k[2]*k[3]), (b["x"], b["y"], b["h"]), arm.wrist.pose(arm.angles())) if bs else None
+            if t is not None:
+                tip, turn = self.where()
+                t += 90*round((turn - t)/90)                                   # the same block turned the nearest way
+                p = self.joints(tip, t)
+                if p:
+                    arm.move_joints(p)
+                    net, cap = self.lined, self.turn_cap
+        box, seen, age, last, frames = np.array([CX, CY, CX, CY]), 0.0, 0.0, np.zeros(ACT), None
         guess = np.array([[b["x"], b["y"]]])
         goal_tip, goal_turn = self.where()
         for n in range(STEPS):
@@ -68,8 +84,9 @@ class Skill:
             o = observe(box[None], np.array([seen]), np.array([age]), guess, tip[None], np.array([turn]), np.array([b["h"]]),
                         np.array([math.degrees(math.atan2(tip[1], tip[0])) - turn]), last[None])[0]
             frames = np.repeat(o[None], STACK, 0) if frames is None else np.concatenate([frames[1:], o[None]])
-            act = np.clip(self.net(frames.ravel()), -1, 1)
-            if bs:                                                             # this picture is used at the next decision, as in training
+            act = np.clip(net(frames.ravel()), -1, 1)
+            act[3] = np.clip(act[3], -cap, cap)                                # already turned right: only small corrections
+            if bs:                                                           # this picture is used at the next decision, as in training
                 k = max(bs, key=lambda k: k[2]*k[3])
                 box, seen, age = np.array([k[0] - k[2]/2, k[1] - k[3]/2, k[0] + k[2]/2, k[1] + k[3]/2]), 1.0, 0.0
             else:
@@ -110,7 +127,7 @@ class Skill:
 
 
 def near_block(rng):
-    r, a = rng.uniform(120, 158), math.radians(rng.uniform(-70, 70))
+    r, a = rng.uniform(110, 150), math.radians(rng.uniform(-70, 70))     # v4 reach
     return dict(x=r*math.cos(a), y=r*math.sin(a), yaw=float(rng.uniform(-45, 45)), w=float(rng.uniform(22, 33)), h=float(rng.uniform(23, 37)), color=str(rng.choice(CLASSES)))
 
 

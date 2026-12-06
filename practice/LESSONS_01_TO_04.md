@@ -135,7 +135,7 @@ def weigh(mesh, infill):
     return ...                                         # and this
 ```
 
-3. Check it against all 24 parts:
+3. Check it against all 23 parts:
 
 ```powershell
 C:\dev\arm_venv\Scripts\python.exe lesson04_weights.py
@@ -143,4 +143,4 @@ C:\dev\arm_venv\Scripts\python.exe lesson04_weights.py
 
 **You should see** `using YOUR weigh()`, a biggest difference of about 0.06 g, the box at 6.65 g, and then the weight of each moving section. (Still has `...` in it? You'll get a `TypeError` with `ellipsis`.)
 
-**Think about:** the block weighs 1769 g and everything that moves weighs 384 g. Why is that a good thing? (Lesson 7 shows it.)
+**Think about:** the base (with the mast and the yaw servo) weighs about 900 g and everything that moves weighs about 400 g. Why is that a good thing? (Lesson 7 shows it.)

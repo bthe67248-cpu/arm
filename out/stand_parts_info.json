@@ -1,0 +1,44 @@
+{
+ "stand_base": {
+  "link": "stand",
+  "qty": 1,
+  "print": "floor down, as modelled, no supports (the shelves have 45 degree gussets, the scale arc is steeper than 30 degrees from vertical); 0.2 mm layers",
+  "bbox_mm": [
+   118.0,
+   64.0,
+   52.7
+  ],
+  "solid_cc": 21.2,
+  "est_mass_g_30pct": 26.3,
+  "est_mass_g_50pct": 26.3,
+  "solid_fraction": 1.0
+ },
+ "stand_lever": {
+  "link": "stand",
+  "qty": 1,
+  "print": "flat on its horn face (the 1.2 mm tail pointer is the first six layers), no supports",
+  "bbox_mm": [
+   154.0,
+   24.0,
+   4.0
+  ],
+  "solid_cc": 7.81,
+  "est_mass_g_30pct": 7.5,
+  "est_mass_g_50pct": 8.1,
+  "solid_fraction": 0.68
+ },
+ "stand_gauge": {
+  "link": "stand",
+  "qty": 1,
+  "print": "upside down: the plate's outer face on the bed, hook and lips standing up, no supports",
+  "bbox_mm": [
+   24.3,
+   26.0,
+   5.5
+  ],
+  "solid_cc": 1.36,
+  "est_mass_g_30pct": 1.7,
+  "est_mass_g_50pct": 1.7,
+  "solid_fraction": 1.0
+ }
+}

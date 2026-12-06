@@ -39,10 +39,11 @@ print('driver + fake OK')
 
 # --- joint map
 t = jm.joints_to_targets({'shoulder': math.radians(30)})
-assert t == {2: 2389, 3: 1707}, t
+assert t == {2: 1764, 3: 2332}, t
 assert abs(math.degrees(jm.joint_angle_from_ticks('shoulder', t)) - 30) < 0.1
 # clamp
 c = jm.ServoCfg(1, +1, 2048, 1000, 3000); assert jm.rad_to_ticks(c, 10) == 3000
+g = jm.ServoCfg(1, +1, 2048, ratio=2.0); assert jm.rad_to_ticks(g, math.radians(10)) - 2048 == round(2*10*4096/360)
 print('joint map OK')
 
 # --- kinematics: IK -> FK round trip

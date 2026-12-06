@@ -10,9 +10,10 @@ import math
 
 from scipy.optimize import least_squares
 
-from brain import CLASSES, P, S, VAI_N, Trouble, math, np, set_pose
+from brain import CLASSES, CX, CY, P, S, VAI_H, VAI_W, Trouble, math, np, set_pose
 from eyes import LIFT_M
 from world import small_rotation
+from vai import K
 import mujoco
 
 ZERO = ("shoulder", "elbow", "wrist_pitch", "wrist_roll")
@@ -54,7 +55,7 @@ class Camera:
         pts = [(x + co*i*w/2 - si*j*w/2, y + si*i*w/2 + co*j*w/2, z) for w, z0, z1 in shape for i in (-1, 1) for j in (-1, 1) for z in (z0, z1)]
         p = (np.array(pts) - c) @ R
         z = np.maximum(-p[:, 2], 1.0)
-        u, v = VAI_N/2 + self.w.F*p[:, 0]/z, VAI_N/2 - self.w.F*p[:, 1]/z
+        u, v = CX + self.w.F*p[:, 0]/z, CY - self.w.F*p[:, 1]/z
         return np.array([u.min(), v.min(), u.max(), v.max()])
 
 
@@ -73,7 +74,7 @@ def poses(arm, t, h, want=32):
                     for roll in (-60, -25, 0, 25, 60):
                         q = [p[j] for j in P.JOINT_ORDER[:4]] + [roll, 25.0]
                         b = cam.see(q, [(30.0, 0.0, h)], t[0], t[1], 0.0)
-                        if b[0] > 10 and b[1] > 10 and b[2] < VAI_N - 10 and b[3] < VAI_N - 10 and b[2] - b[0] > 34:
+                        if b[0] > 10 and b[1] > 10 and b[2] < VAI_W - 10 and b[3] < VAI_H - 10 and b[2] - b[0] > 34*K:
                             good.append(dict(p, wrist_roll=roll, gripper=25.0))
     if len(good) < 12:
         raise Trouble("it cannot be seen from enough different poses there")
@@ -104,7 +105,7 @@ def calibrate(arm, t, cls, shape, log=print):
             continue
         b = np.median(np.array(got, float), axis=0)
         box = np.array([b[0] - b[2]/2, b[1] - b[3]/2, b[0] + b[2]/2, b[1] + b[3]/2])
-        if box.min() > 4 and box.max() < VAI_N - 4:
+        if box.min() > 4 and box[2] < VAI_W - 4 and box[3] < VAI_H - 4:
             views.append((arm.angles(), box))
     arm.up()
     if len(views) < 12:
@@ -151,7 +152,7 @@ def fit_shape(wrist, views, guess, shape, z0=0.0):
         k = pts["k"]
         q = (np.stack([x + co*k[:, 0] - si*k[:, 1], y + si*k[:, 0] + co*k[:, 1], k[:, 2]], 1) - c) @ R
         d = np.maximum(-q[:, 2], 1.0)
-        u, w_ = VAI_N/2 + wrist.F*q[:, 0]/d, VAI_N/2 - wrist.F*q[:, 1]/d
+        u, w_ = CX + wrist.F*q[:, 0]/d, CY - wrist.F*q[:, 1]/d
         return np.array([u.min(), w_.min(), u.max(), w_.max()])
 
     def residual(p):
@@ -159,7 +160,7 @@ def fit_shape(wrist, views, guess, shape, z0=0.0):
         for v in views:
             seen = v["box"]
             d = box(v, *p) - seen
-            cut = np.array([seen[0] < 3, seen[1] < 3, seen[2] > VAI_N - 3, seen[3] > VAI_N - 3])
+            cut = np.array([seen[0] < 3, seen[1] < 3, seen[2] > VAI_W - 3, seen[3] > VAI_H - 3])
             out.append(np.where(cut, 0.0, d))
         return np.concatenate(out)
     best = None

@@ -63,13 +63,13 @@ if __name__ == "__main__":
     skill, minutes, kw = sys.argv[1], float(sys.argv[2]), dict(name=sys.argv[1] + "_a", seed=1, lr=0.0005)
     for a in sys.argv[3:]:
         k, v = a.split("=")
-        kw[k] = v if k in ("name", "resume") else int(v) if k in ("seed", "n", "horizon") else float(v)
+        kw[k] = v if k in ("name", "resume", "start") else int(v) if k in ("seed", "n", "horizon") else float(v)
     if kw["name"] in ("grab2", "place", "g12", "grab3_a", "grab4_a"):
         sys.exit("Choose another name: that one is in use.")
     if not torch.cuda.is_available():
         sys.exit("This Python cannot see the GPU. Use the Unsloth Studio one at the top of this file.")
     env = {**skills2.ALL, **skills3.ALL}[skill]
-    start = kw.pop("resume", "") or widen(START[skill], env)
+    start = kw.pop("resume", "") or widen(kw.pop("start", START[skill]), env)     # start=grab2_640 to begin from another policy
     pi = ppo.Policy(env.OBS, env.ACT).to("cuda")
     z = np.load(os.path.join(ppo.OUT, start + ".npz"))
     pi.load_state_dict({k: torch.tensor(z[k.replace(".", "_")]) for k in pi.state_dict()})

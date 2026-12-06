@@ -1,0 +1,321 @@
+{
+ "sweep": {
+  "sh0_el0": {
+   "down": [
+    -115,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      17.4
+     ]
+    ]
+   ],
+   "up": [
+    95,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      3.5
+     ]
+    ]
+   ]
+  },
+  "sh60_el-60": {
+   "down": [
+    -115,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      17.4
+     ]
+    ]
+   ],
+   "up": [
+    95,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      3.5
+     ]
+    ]
+   ]
+  },
+  "sh80_el-40": {
+   "down": [
+    -115,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      17.4
+     ]
+    ]
+   ],
+   "up": [
+    95,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      3.5
+     ]
+    ]
+   ]
+  },
+  "sh90_el-110": {
+   "down": [
+    -100,
+    [
+     [
+      "base_block",
+      "finger_L",
+      1425.2
+     ],
+     [
+      "base_block",
+      "finger_R",
+      1425.2
+     ]
+    ]
+   ],
+   "up": [
+    95,
+    [
+     [
+      "forearm",
+      "wrist_bracket",
+      3.5
+     ]
+    ]
+   ]
+  }
+ },
+ "grabs": [
+  {
+   "r": 75,
+   "z": 21,
+   "sh": 95,
+   "el": -118,
+   "wr": -67,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 90,
+   "z": 21,
+   "sh": 86,
+   "el": -108,
+   "wr": -67,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 105,
+   "z": 21,
+   "sh": 76,
+   "el": -98,
+   "wr": -69,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 120,
+   "z": 21,
+   "sh": 67,
+   "el": -86,
+   "wr": -72,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 135,
+   "z": 21,
+   "sh": 58,
+   "el": -72,
+   "wr": -76,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 150,
+   "z": 21,
+   "sh": 48,
+   "el": -55,
+   "wr": -83,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 165,
+   "z": 21,
+   "sh": 33,
+   "el": -30,
+   "wr": -94,
+   "hits": [],
+   "lowest_arm_mm": 6.6
+  },
+  {
+   "r": 75,
+   "z": 45,
+   "sh": 99,
+   "el": -106,
+   "wr": -84,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 90,
+   "z": 45,
+   "sh": 90,
+   "el": -97,
+   "wr": -83,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 105,
+   "z": 45,
+   "sh": 80,
+   "el": -86,
+   "wr": -84,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 120,
+   "z": 45,
+   "sh": 70,
+   "el": -74,
+   "wr": -86,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 135,
+   "z": 45,
+   "sh": 60,
+   "el": -59,
+   "wr": -91,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 150,
+   "z": 45,
+   "sh": 47,
+   "el": -39,
+   "wr": -98,
+   "hits": [],
+   "lowest_arm_mm": 30.6
+  },
+  {
+   "r": 75,
+   "z": 72,
+   "sh": 99,
+   "el": -88,
+   "wr": -101,
+   "hits": [],
+   "lowest_arm_mm": 57.6
+  },
+  {
+   "r": 90,
+   "z": 72,
+   "sh": 89,
+   "el": -79,
+   "wr": -100,
+   "hits": [],
+   "lowest_arm_mm": 57.6
+  },
+  {
+   "r": 105,
+   "z": 72,
+   "sh": 79,
+   "el": -68,
+   "wr": -101,
+   "hits": [],
+   "lowest_arm_mm": 57.6
+  },
+  {
+   "r": 120,
+   "z": 72,
+   "sh": 69,
+   "el": -54,
+   "wr": -104,
+   "hits": [],
+   "lowest_arm_mm": 57.6
+  },
+  {
+   "r": 135,
+   "z": 72,
+   "sh": 56,
+   "el": -35,
+   "wr": -111,
+   "hits": [],
+   "lowest_arm_mm": 57.6
+  },
+  {
+   "r": 75,
+   "z": 90,
+   "sh": 95,
+   "el": -73,
+   "wr": -112,
+   "hits": [
+    [
+     "forearm",
+     "wrist_bracket",
+     5.2
+    ]
+   ],
+   "lowest_arm_mm": 75.6
+  },
+  {
+   "r": 90,
+   "z": 90,
+   "sh": 86,
+   "el": -63,
+   "wr": -112,
+   "hits": [
+    [
+     "forearm",
+     "wrist_bracket",
+     4.9
+    ]
+   ],
+   "lowest_arm_mm": 75.6
+  },
+  {
+   "r": 105,
+   "z": 90,
+   "sh": 75,
+   "el": -51,
+   "wr": -114,
+   "hits": [
+    [
+     "forearm",
+     "wrist_bracket",
+     13.1
+    ]
+   ],
+   "lowest_arm_mm": 75.6
+  },
+  {
+   "r": 120,
+   "z": 90,
+   "sh": 62,
+   "el": -33,
+   "wr": -119,
+   "hits": [
+    [
+     "forearm",
+     "wrist_bracket",
+     52.1
+    ]
+   ],
+   "lowest_arm_mm": 75.6
+  }
+ ]
+}

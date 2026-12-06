@@ -23,6 +23,7 @@
 | 20 | Teach it with Space, the still tip, more training | [LESSON_20_TEACH_AND_STILL.md](LESSON_20_TEACH_AND_STILL.md) | your own moves |
 | 21 | Real servo numbers, current limits, an arm that calibrates itself | [LESSON_21_REAL_SERVOS.md](LESSON_21_REAL_SERVOS.md) | let it weigh itself |
 | real arm | First power-up | [FIRST_POWER_UP.md](FIRST_POWER_UP.md) | |
+| real arm | Test one servo on a printed stand (torque, speed, hold, free play, sizes) | [SERVO_TEST_STAND.md](SERVO_TEST_STAND.md) | `bench.py` jobs |
 
 `ANSWERS_spoilers.md` has the answers. Try first.
 
@@ -31,7 +32,7 @@
 - `lessons`: programs for lessons 1, 3, 4 and 7 to 15
 - `mujoco_lesson`: programs for lesson 6
 - `vision_sim`: programs for lessons 16 to 18 and 21
-- `pc_arm`: programs for lessons 19 to 21, and `bench.py` for the first servo
+- `pc_arm`: programs for lessons 19 to 21, and `bench.py` for the first servo (and `test_bench.py`)
 - `podium_parts`: the podium and trophies to print
 - `originals` (inside each): untouched copies, in case an edit goes wrong
 - `C:\dev\arm_venv`: Python with everything installed

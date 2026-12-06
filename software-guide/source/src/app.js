@@ -419,9 +419,10 @@ window.addEventListener("resize", () => redrawAll());
   function upd(){
     const a = parseFloat($("#tk_ang", root).value)||0, zA = parseInt($("#tk_zA", root).value)||0, zB = parseInt($("#tk_zB", root).value)||0;
     const sB = $("#tk_mirror", root).checked ? -1 : 1;
-    const tA = Math.round(zA + a*4096/360), tB = Math.round(zB + sB*a*4096/360);
+    const r = parseFloat($("#tk_ratio", root).value)||1;
+    const tA = Math.round(zA + r*a*4096/360), tB = Math.round(zB + sB*r*a*4096/360);
     const warn = t => (t < 0 || t > 4095) ? "  <-- outside 0..4095: clamp or recalibrate zero" : "";
-    $("#tk_out", root).textContent = `servo A ticks: ${tA}${warn(tA)}\nservo B ticks: ${tB}${warn(tB)}\n1 tick = ${(360/4096).toFixed(4)}°  (≈ ${(Math.PI*2/4096*150).toFixed(2)} mm at the end of a 15 cm link)`;
+    $("#tk_out", root).textContent = `servo A ticks: ${tA}${warn(tA)}\nservo B ticks: ${tB}${warn(tB)}\n1 tick = ${(360/4096/r).toFixed(4)}° of joint  (≈ ${(Math.PI*2/4096/r*150).toFixed(2)} mm at the end of a 15 cm link)`;
   }
   $$("input", root).forEach(i => i.addEventListener("input", upd)); upd();
 })();

@@ -22,7 +22,7 @@ LIFT_M = LIFT/1000
 COLORS = {"red": (0.80, 0.08, 0.08), "green": (0.10, 0.60, 0.15), "blue": (0.10, 0.25, 0.85)}
 CLASSES = list(COLORS)
 A010_N, A010_FOV = 100, (70.0, 60.0)                  # pixels, degrees (long side along the table's y)
-VAI_N, VAI_FOVY = 240, 39.0                           # Vision AI picture, pixels and vertical view (assumed)
+from vai import CX, CY, K as VAI_K, VAI_FOVY, VAI_H, VAI_W   # the Vision AI picture: 640 x 480
 
 
 class Errors:
@@ -34,11 +34,11 @@ class Errors:
         self.kp = float(np.clip(8.0*math.exp(n(0.15)), 5.5, 12))       # servo stiffness (controller thinks 8)
         self.zero_deg = [n(0.25) for _ in range(5)] + [0.0]            # joints zeroed by eye
         self.friction = float(np.clip(0.35 + n(0.06), 0.2, 0.5))
-        self.depth_noise, self.miss, self.jitter = 0.01*level, 0.05*level, 1.0*level
+        self.depth_noise, self.miss, self.jitter = 0.01*level, 0.05*level, 1.0*VAI_K*level
 
 
 def model_xml(blocks, err):
-    xml = open(os.path.join(ARM, "sim", "arm.xml")).read()
+    xml = open(SIM_XML).read()
 
     def swap(a, b):
         nonlocal xml
@@ -46,7 +46,7 @@ def model_xml(blocks, err):
         xml = xml.replace(a, b, 1)
     swap('<body name="base" pos="0 0 0.0000">', f'<body name="base" pos="0 0 {LIFT_M:.4f}">')
     swap('integrator="implicitfast"/>', 'integrator="implicitfast" cone="elliptic" impratio="10"/>')
-    swap('meshdir="meshes"', 'meshdir="' + os.path.join(ARM, "sim", "meshes").replace("\\", "/") + '"')
+    swap('meshdir="meshes"', 'meshdir="' + SIM_MESHES.replace("\\", "/") + '"')
     swap('pos="0.12 0.0 0.425"', f'pos="0.12 0.0 {0.425 + LIFT_M}"')
     swap("<worldbody>", '<visual><global offwidth="1280" offheight="960"/><quality shadowsize="2048"/>'
          '<headlight ambient="0.35 0.35 0.35" diffuse="0.35 0.35 0.35" specular="0 0 0"/></visual>\n  <worldbody>')
@@ -87,6 +87,7 @@ class World:
             q = np.zeros(4)
             mujoco.mju_mulQuat(q, m.cam_quat[c].copy(), small_rotation(deg))
             m.cam_quat[c] = q
+        m.cam_fovy[m.camera("wrist_cam").id] = VAI_FOVY            # the 640 x 480 view (the model file may still say 39)
         self.cfg = json.loads(json.dumps(P.DEFAULT))
         self.servos = {sid: dict(j=k, sgn=sgn, goal=2048, torque=0, err=0)
                        for k, j in enumerate(P.JOINT_ORDER) for sid, sgn in self.cfg[j]["motors"]}
@@ -112,10 +113,14 @@ class World:
             for s in self.servos.values():
                 if s["torque"]:
                     q, qd = d.qpos[self.qa[s["j"]]], d.qvel[self.da[s["j"]]]
-                    goal = s["sgn"]*(s["goal"] - 2048)*2*math.pi/4096 + self.zero(s["j"])
-                    t = self.err.kp*(goal - q) - S.KV*qd
-                    hi, lo = S.KT/S.RW*(self.V - S.KT*qd), S.KT/S.RW*(-self.V - S.KT*qd)
-                    tau[s["j"]] += min(max(t, lo, -lim), hi, lim)
+                    c = self.cfg[P.JOINT_ORDER[s["j"]]]
+                    goal = math.radians(P.counts_to_deg(s["goal"], s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0))) + self.zero(s["j"])
+                    r = c.get("ratio", 1.0)                       # shoulder: the servo sees 2x the error and 2x the speed, and its torque is 2 x 0.95 at the arm
+                    e, w = r*(goal - q), r*qd
+                    t = self.err.kp*e - S.KV*w
+                    hi, lo = S.KT/S.RW*(self.V - S.KT*w), S.KT/S.RW*(-self.V - S.KT*w)
+                    cap = min(lim, S.TORQUE_LIMIT_SHOULDER_NM) if r > 1 else lim
+                    tau[s["j"]] += min(max(t, lo, -cap), hi, cap)*r*(S.SH_EFF if r > 1 else 1.0)
             for k in range(6):
                 d.qfrc_applied[self.da[k]] = tau[k]
             mujoco.mj_step(m, d)
@@ -131,7 +136,8 @@ class World:
     # ---------------------------------------------------------------- servo bus (what pairing.py talks to)
     def _pos(self, s):
         q = self.d.qpos[self.qa[s["j"]]] - self.zero(s["j"])
-        return int(round(2048 + s["sgn"]*q*4096/(2*math.pi))) % 4096
+        c = self.cfg[P.JOINT_ORDER[s["j"]]]
+        return int(round(P.deg_to_counts(math.degrees(q), s["sgn"], 0, c.get("ratio", 1.0), c.get("ref_deg", 0.0)))) % 4096
 
     def _reply(self, sid, params):
         body = bytes([sid, len(params) + 2, self.servos[sid]["err"]]) + params
@@ -297,10 +303,11 @@ class VisionAIPort:
             n, _, st, _ = cv2.connectedComponentsWithStats(mask)
             for k in range(1, n):
                 x, y, bw, bh, area = st[k]
-                if area < 60 or w.rng.random() < w.err.miss:
+                if area < 60*VAI_K**2 or w.rng.random() < w.err.miss:
                     continue
                 x1, y1, x2, y2 = np.array([x, y, x + bw, y + bh]) + w.rng.normal(0, w.err.jitter, 4)
-                x1, y1, x2, y2 = [float(np.clip(v, 0, VAI_N)) for v in (x1, y1, x2, y2)]
+                x1, x2 = [float(np.clip(v, 0, VAI_W)) for v in (x1, x2)]
+                y1, y2 = [float(np.clip(v, 0, VAI_H)) for v in (y1, y2)]
                 out.append([round((x1 + x2)/2), round((y1 + y2)/2), round(x2 - x1), round(y2 - y1),
                             int(np.clip(88 + w.rng.normal(0, 4), 50, 99)), c])
         return out
@@ -309,7 +316,7 @@ class VisionAIPort:
         if not self.on:
             return b""
         self.w.run(0.12)                                              # about 8 pictures a second
-        rgb = self.w.picture("wrist_cam", VAI_N, VAI_N)
+        rgb = self.w.picture("wrist_cam", VAI_W, VAI_H)
         data = dict(count=1, perf=[7, 45, 2], boxes=self.detect(rgb))
         if self.image:
             data["image"] = base64.b64encode(cv2.imencode(".jpg", rgb[..., ::-1])[1].tobytes()).decode()

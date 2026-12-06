@@ -1,44 +1,22 @@
-"""Records every screw hole and heat-set insert hole the CAD cuts, per part, in the part's own (link) frame.
-Writes holes.json: {part: [{kind, p, n, depth, cb}]}. n is the outward normal for screw holes (m2_csk, m2_pan,
-m3_cb) and the direction into the part for inserts (m3_insert), as in cad/lib.py."""
+"""Records every screw hole and captive-nut slot the CAD cuts, per part, in the part's own (link) frame, and writes build-guide/holes.json.
+
+The recorder itself lives in cad/holes_v3.py (it patches cad/parts.py and cad/shoulder.py, which cut the v3 shoulder's holes); this is
+a thin wrapper that runs it and writes the file the guide reads. holes.json: {part: [{kind, p, n, depth, cb, ...}]}, kinds as in
+cad/holes_v3.py (m2_csk, m3_cb, m3_nut_slot, m3_clear). Needs the cached meshes in out/mesh_cache.pkl (it never rebuilds them):
+run  python -c "import assembly as A; A.load_meshes(rebuild=True)"  in cad/ after any CAD change.
+
+Run:  python holes.py        (exit status 1 if a nut slot has no screw on its axis)
+"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'cad'))
-import numpy as np
-import lib
-import parts as P
-
-REC = []
-
-
-def recorder(kind, default_depth=None, default_cb=0.0):
-    def f(p, n, depth=default_depth, cb=default_cb, **kw):
-        n = np.array(n, float); n = n / np.linalg.norm(n)
-        REC.append(dict(kind=kind, p=[round(float(v), 3) for v in p], n=[round(float(v), 4) for v in n],
-                        depth=None if depth is None else round(float(depth), 3), cb=round(float(cb), 3)))
-        return []
-    return f
-
-
-PATCH = {'m2_csk': recorder('m2_csk'), 'm2_pan': recorder('m2_pan', default_cb=0.0),
-         'm3_cb': recorder('m3_cb', default_cb=3.0), 'm3_insert': recorder('m3_insert', default_depth=6.0)}
-
-
-def record_all():
-    for k, f in PATCH.items():
-        setattr(lib, k, f); setattr(P, k, f)
-    out = {}
-    for name, (fn, link, qty) in P.PARTS.items():
-        REC.clear()
-        fn()
-        out[name] = list(REC)
-    return out
-
+import holes_v3 as H
 
 if __name__ == '__main__':
-    h = record_all()
+    h, unmatched = H.record_all()
     json.dump(h, open(os.path.join(HERE, 'holes.json'), 'w'), indent=0)
-    for k, v in h.items():
-        print(k, len(v))
-        for r in v:
-            print('   ', r['kind'], r['p'], r['n'], r['depth'], r['cb'])
+    n = sum(len(v) for v in h.values())
+    print(f'{n} records in {len(h)} parts written to holes.json')
+    for u in unmatched:
+        print('NO SCREW FOUND for the nut slot in', u[0], 'at', u[1], ':', u[2])
+    sys.exit(1 if unmatched else 0)

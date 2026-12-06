@@ -50,7 +50,7 @@ C:\dev\arm_venv\Scripts\python.exe step1_tiny_model.py
 - `d` (the **data**): the state right now, such as angles and speeds.
 - `mj_forward(m, d)` means "I changed the angles, work everything out again". `mj_step(m, d)` means "move time forward a little".
 
-**You should see:** a difference around `1.9e-13` mm (a 2 with twelve zeros in front, which is only rounding), and straight out = `[335. 0. 90.5]`.
+**You should see:** a difference around `1.9e-13` mm (a 2 with twelve zeros in front, which is only rounding), and straight out = `[335. 0. 87.5]`.
 
 **Try:** `0.110` appears twice. Change the one in `<body name="fore" pos="0.110 0 0">` to `0.111`, guess the error, and run it (you should get 1.0 mm and 336). Change it back, then do the same to the one in `fromto`. The tip doesn't move at all. Why? (One number says where the next piece *starts*, the other only shapes and weighs this piece.) Change it back.
 
@@ -72,9 +72,9 @@ C:\dev\arm_venv\Scripts\python.exe step2_real_model.py
 
 **What it does:** loads the model Duet generated from the CAD, sets your IK's angles, and asks where the grip point landed. This is a real test, because the model comes from the CAD and not from your formulas.
 
-**You should see:** `[120. 90. 20.]` for the first target, the limit problem at (200, 0, 20, 90), no reach at (300, 0, 20, 90), then 2,649 usable targets with only rounding errors.
+**You should see:** `[120. 90. 20.]` for the first target, the limit problem at (200, 0, 20, 90), no reach at (300, 0, 20, 90), then 2,589 usable targets with only rounding errors.
 
-**Notice `LIFT = 4.0` in `common.py`:** Duet's model measures height from under the base, and you measure from the table, 4 mm lower because of the feet.
+**Notice `LIFT = 1.0` in `common.py`:** Duet's model measures height from under the base, and you measure from the table, 1 mm lower because of the foam tape under the base.
 
 ## Step 3: Gravity, three ways
 
@@ -120,12 +120,12 @@ torque = KP x (goal - angle) - KV x speed        KP = 8, KV = 0.13
 
 | Move time | Hardest shoulder servo | Peak current at 6 V |
 |---|---|---|
-| 1.2 s | 0.287 N·m | 0.81 A |
-| 0.8 s | 0.334 N·m | 1.03 A |
-| 0.5 s | 0.449 N·m | 1.62 A |
-| 0.3 s | 0.763 N·m (the motor's limit) | 4.11 A |
+| 1.2 s | 0.219 N·m | 0.77 A |
+| 0.8 s | 0.287 N·m | 1.15 A |
+| 0.5 s | 0.445 N·m | 2.25 A |
+| 0.3 s | 0.700 N·m (the shoulder torque limit) | 4.32 A |
 
-The rating is 0.294 N·m at 6 V, so even 0.8 s goes over it briefly.
+The rating is 0.294 N·m at 6 V, so 0.8 s just reaches it and 0.5 s goes well over it. (Per servo, with the 2:1 shoulder gear and no spring.)
 
 **Watch it.** A window opens for about 8 seconds. Drag with the left mouse button to turn the view, and scroll to zoom:
 
@@ -211,26 +211,25 @@ C:\dev\arm_venv\Scripts\python.exe step6_startup_tests.py
 |---|---|
 | Pairing tests | All 6 pass. Gravity is within 0.1 % of MuJoCo (the limit is 10 %) |
 | Link masses, motion, cameras, joint ranges, part info, screw holes, grasp animation | Every number identical |
-| Print files (24 STL) | Same size and volume. The bytes differ, so the triangles are arranged differently |
+| Print files (23 STL) | Same size and volume. The bytes differ, so the triangles are arranged differently |
 | Torque | All torques identical. 8 entries differ in *which* pose ties for the worst |
 | Cube grab | 4 numbers differ in the last digit, only in the test that's meant to fail (friction 0.04) |
 | Tipping and sliding | 54 of 649 values differ. **One verdict changed**, below |
 | Build guide data | `guide.json` identical. The part meshes have the same points, with some triangles arranged differently |
 | Guide page math (Node) | 3,072 samples, no mismatches, worst difference 0.00008 |
-| Guide checker | "No problems found", both without pictures and in the full run that draws all 35 |
+| Guide checker | "No problems found", both without pictures and in the full run that draws every step |
 
 Of 186 yes/no verdicts, 185 match. The one that changed: the base block **printed at 30 % and standing on bare plastic**, 0.5 s moves. Duet's run said it stays put. Here it slid 0.3 mm and twisted 0.36°. Sliding contacts are very sensitive to tiny differences, so treat that case as too close to call.
 
-**What matters for your print:** for the 300 mm swing in 0.8 s, with the arm parts at 50 %:
+**What matters for your print (v2 base, checked again after the redesign):** the base is a flat 5 mm plate with a 12 mm rear bar, about 530 g printed, 900 g with the arm's base side. For the 300 mm swing in 0.8 s, with the arm parts at 50 %:
 
-| Base block | Slides | Twists |
+| Base on the desk | Slides | Twists |
 |---|---|---|
-| Solid, rubber feet | 0.1 mm | 0.04° |
-| 50 %, rubber feet | 1.3 mm | 0.9° |
-| 30 %, rubber feet | 14 mm | 13° |
-| Solid, no feet | 12 mm | 12° |
+| Foam tape pads or screws (fixed base) | 0 | 0 |
+| Rubber mat (friction 0.6) | 32 mm | 14° |
+| Bare PLA (friction 0.3) | 105 mm | 60° |
 
-So use the feet, and print the block solid if you can. None of these tipped over.
+So tape it down. Free-standing it only stays put if the swing takes 1.2 s or more on bare PLA (1.0 s on a mat). It does not tip over at 1.0 s or slower, with 50 g in the gripper.
 
 ### Still not tested
 
