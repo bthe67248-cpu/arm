@@ -14,7 +14,7 @@ import time
 from run_one import *
 
 COLORS3 = ("red", "green", "blue")
-STACK = (135.0, 0.0)
+STACK = (105.0, 0.0)                                       # close enough that all three go on with the gripper straight down
 ROWS = {"across": [(128.0, 46.0), (128.0, 0.0), (128.0, -46.0)], "away": [(80.0, 0.0), (118.0, 0.0), (156.0, 0.0)]}   # v4: in reach from the carrying height (v3: 84, 127, 168)
 STAGE = [(115.0, 62.0), (115.0, -62.0), (122.0, 88.0), (122.0, -88.0)]
 TASKS = ("stack2", "stack3", "across2", "across3", "away2", "away3")
@@ -86,7 +86,10 @@ class Builder(Arm):
                 raise Trouble("the learned skill closed on nothing")
             tip, turn = self.skill.where()                 # how does the block sit in the hand? (along the pads: the jaws center it the other way)
             c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-            self.in_hand = float(np.clip(c*(b["x"] - tip[0]) + s*(b["y"] - tip[1]), -9, 9))
+            if "yaw" in b:                                 # a close look measured it well enough to tell
+                self.in_hand = float(np.clip(c*(b["x"] - tip[0]) + s*(b["y"] - tip[1]), -9, 9))
+            else:                                          # only the A010's rough guess (off by up to 9 mm): the policy centers it, mostly to 1-2 mm
+                self.in_hand = 0.0
             return 90
         self.in_hand = 0.0
         open_to = min(32.0, jaw_for(b["w"] + self.room))
@@ -168,8 +171,76 @@ class Builder(Arm):
                     return found
         return found
 
+    def survey(self):
+        """One A010 look, then name every block's color from as few wide wrist pictures as possible. {color: block}"""
+        seen, _ = self.find()
+        named = {}
+        for side in ([b for b in seen if b["y"] >= 0], [b for b in seen if b["y"] < 0]):
+            todo = list(side)
+            while todo:
+                pose, group = self.view_of(todo)
+                if not pose:
+                    break
+                todo = [b for b in todo if b not in group]
+                self.travel(dict(pose, gripper=25))
+                cam = self.wrist.pose(self.angles())
+                frames, _ = self.wrist.look(4)
+                for b in group:
+                    want = self.wrist.project([(b["x"], b["y"], b["h"]/2)], cam)[0]
+                    votes = []
+                    for bs in frames:
+                        near = [k for k in bs if math.hypot(k[0] - want[0], k[1] - want[1]) < 0.5*max(k[2], k[3]) + 20]
+                        if near:
+                            votes.append(int(min(near, key=lambda k: math.hypot(k[0] - want[0], k[1] - want[1]))[5]))
+                    if len(votes) >= 2:
+                        c = CLASSES[max(set(votes), key=votes.count)]
+                        if c not in named:
+                            named[c] = dict(b, color=c)
+                            self.log(f"   {c} is at ({b['x']:.0f}, {b['y']:.0f}), {b['h']:.0f} mm tall")
+        self.named = named
+        return named
+
+    def view_of(self, blocks):
+        """A wrist camera pose that sees all of these blocks whole (else as many as it can, nearest first). (pose, [blocks])"""
+        for group in [blocks] + [blocks[:k] for k in range(len(blocks) - 1, 0, -1)]:
+            cx, cy = np.mean([b["x"] for b in group]), np.mean([b["y"] for b in group])
+            r, a, tall = math.hypot(cx, cy), math.atan2(cy, cx), max(b["h"] for b in group)
+            best = None
+            for up in (150, 125, 100, 80):
+                for pitch in (90, 75, 60, 45):
+                    for back in range(-20, 91, 10):
+                        p = self.pose_for((r - back)*math.cos(a), (r - back)*math.sin(a), tall + up, pitch)
+                        if not p:
+                            continue
+                        cam = self.wrist.pose([p[j] for j in P.JOINT_ORDER])
+                        boxes = [self.wrist.box_of(b["x"], b["y"], 45, b["w"], b["h"], cam) for b in group]
+                        if any(k[0] < 8 or k[1] < 8 or k[2] > VAI_W - 8 or k[3] > VAI_H - 8 for k in boxes):
+                            continue
+                        u, v = self.wrist.project([(cx, cy, tall/2)], cam)[0]
+                        cost = math.hypot(u - CX, v - CY) + 0.5*up + 0.5*(90 - pitch)
+                        if best is None or cost < best[0]:
+                            best = (cost, p)
+            if best:
+                return best[1], group
+        return None, []
+
+    named = {}
+
     def fetch(self, color, skip=()):
-        """Find this color again (things move) and take a fresh close look."""
+        """Where the survey saw this color, matched to the A010's latest look. The learned grab needs nothing more:
+        it finds the block with the wrist camera on the way down. The scripted grab needs a close look for the turn."""
+        k = self.named.get(color)
+        if k:
+            near = [b for b in getattr(self, "seen_blocks", []) if math.hypot(b["x"] - k["x"], b["y"] - k["y"]) < 15
+                    and all(math.hypot(b["x"] - s[0], b["y"] - s[1]) > 22 for s in skip)]
+            if near:
+                b = dict(near[0], color=color)
+                if self.skill:
+                    return b
+                try:
+                    return dict(self.closer_look(b, CLASSES.index(color)), color=color)
+                except Trouble as e:
+                    self.log(f"   {color}: {e}")
         got = self.sort_by_color([color], skip)
         if color not in got:
             raise Trouble(f"cannot find the {color} block")
@@ -266,34 +337,34 @@ class Builder(Arm):
             self.up()
         return spot, az
 
+    def straight_onto(self, where, base):
+        """Can a block be put down at `where` on something `base` mm tall with the gripper straight down?"""
+        g = self.grasp_height(90) + base + 1.5
+        az = math.degrees(math.atan2(where[1], where[0]))
+        return bool(self.square_pose(*where, g, 90, az + 90) and any(self.square_pose(*where, g + up, 90, az + 90) for up in (26, 20, 14)))
+
     def stack(self, colors):
-        """colors from the bottom up."""
+        """colors from the bottom up. Names every color once, then grabs and stacks; the A010 checks each block."""
         where, top, az = STACK, 0.0, math.degrees(math.atan2(STACK[1], STACK[0]))
+        self.survey()
         for n, color in enumerate(colors):
             for attempt in range(3):
                 try:
                     b = self.fetch(color, skip=[where] if n else [])
-                    others = [(o["x"], o["y"]) for o in self.depth.blocks()[0] if math.hypot(o["x"] - b["x"], o["y"] - b["y"]) > 25]
-                    if n < 2:
+                    if self.straight_onto(where, top + 6):  # (6 mm to spare: the stack may stand a little taller than thought)
                         self.grab(b, pitches=(90,))
                         pitch = 90
                     else:
+                        others = [(o["x"], o["y"]) for o in self.depth.blocks()[0] if math.hypot(o["x"] - b["x"], o["y"] - b["y"]) > 25]
                         spot, _ = self.stage(b, color, [where] + others)
                         b2 = self.look_at(color, spot, b["h"], b["w"])
                         pitch = self.grab(dict(b2, h=b["h"], w=b["w"]), pitches=(75, 70, 65), level=True)
                     self.put(*where, pitch, az + 90 if pitch == 90 else None, base=top, h=b["h"])
-                    self.up()
                     t = self.height_at(*where)
                     if t is None or t["h"] < top + 0.6*b["h"]:
                         raise Trouble("the A010 does not see it on the stack")
                     seen_top = t["h"]
                     self.log(f"   {color} is on: the stack is {seen_top:.0f} mm tall")
-                    try:                                   # where is it really? the next one goes there
-                        got = self.look_at(color, where, seen_top, b["w"], z0=top)
-                        if math.hypot(got["x"] - where[0], got["y"] - where[1]) < 15:
-                            where = (got["x"], got["y"])
-                    except Trouble:
-                        pass
                     top += b["h"]
                     top = 0.5*top + 0.5*seen_top
                     break
@@ -366,7 +437,8 @@ def run_task(task, seed, level=1.0, log=print, on_world=None, policy=None):
     arm = Builder(w, log)
     if policy:
         from rl_test import Net, Skill
-        arm.skill = Skill(arm, Net(policy))
+        lined = os.path.join(HERE, "policies", policy + "_lined.npz")      # the same grab for a hand already turned to the block, if there is one
+        arm.skill = Skill(arm, Net(policy), lined=Net(policy + "_lined") if os.path.exists(lined) else None)
     arm.start()
     arm.learn_table()
     bring(w)

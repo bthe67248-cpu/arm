@@ -72,6 +72,8 @@ W.VisionAIPort.detect, W.model_xml = detect, xml
 class Master(Builder):
     """Adds the podium: known steps, gripping on a step, and placing by feel."""
     script_first, take_script = False, True
+    glide = False                                                          # the A010 learned the bare table WITH the podium on it: it cannot
+                                                                           # see the steps, so moves keep the old way (fold up, turn, come down)
     feel = near = shape = None                                             # shape: set it when all the things have this one
     looks = 4                                                              # pictures from each side (10 when calibrated)
     FLAT = 2.2                                                             # a fallen trophy is 27 mm tall instead of 30 (lesson 21; it was 4.5)

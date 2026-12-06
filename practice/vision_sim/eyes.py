@@ -106,6 +106,9 @@ class DepthEye:
         h = self.heights(n)
         smooth = cv2.GaussianBlur(h.astype(np.float32), (3, 3), 0)
         mask = (smooth > floor).astype(np.uint8)
+        t = LENS[2] - h[mask > 0]                         # everything standing up, big or small (the arm keeps clear of it when it moves)
+        self.tall = np.c_[LENS[:2] + self.ray[..., :2][mask > 0]*t[:, None], h[mask > 0]]
+        self.looks = getattr(self, "looks", 0) + 1
         count, lab, st, _ = cv2.connectedComponentsWithStats(mask)
         out = []
         blobs = []
@@ -164,6 +167,29 @@ class WristEye:
         p = (np.atleast_2d(pts) - c) @ R
         z = np.maximum(-p[:, 2], 1.0)
         return np.stack([CX + self.F*p[:, 0]/z, CY - self.F*p[:, 1]/z], 1)
+
+    def turn_of(self, jpg, box, at, pose):
+        """The block's turn on the table (degrees, -45..45) from its outline in one picture, or None.
+        A box alone cannot tell a block turned +20 from one turned -20 (both give the same box); the outline can.
+        jpg: the frame (look(image=True)); box: (cx, cy, w, h, ...) of the block; at: (x, y, top) of the block, mm."""
+        img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR) if jpg else None
+        cx, cy, w, h = box[:4]
+        if img is None or cx - w/2 < 2 or cy - h/2 < 2 or cx + w/2 > VAI_W - 2 or cy + h/2 > VAI_H - 2:
+            return None                                   # cut off by the edge of the picture: the outline is not all there
+        x0, y0 = max(int(cx - w/2 - 6), 0), max(int(cy - h/2 - 6), 0)
+        hsv = cv2.cvtColor(img[y0:int(cy + h/2 + 6), x0:int(cx + w/2 + 6)], cv2.COLOR_BGR2HSV)
+        m = ((hsv[..., 1] > 110) & (hsv[..., 2] > 40)).astype(np.uint8)    # the blocks are strongly coloured, the table is not
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        if n < 2 or st[1:, 4].max() < 30:
+            return None
+        ys, xs = np.nonzero(lab == 1 + np.argmax(st[1:, 4]))
+        ang = cv2.minAreaRect(np.c_[xs + x0, ys + y0].astype(np.float32))[2]
+        ts = np.arange(-45, 45, 0.5)                      # which turn on the table shows its edges at that angle in the picture?
+        c = np.asarray(at, float)
+        uv0 = self.project(c[None], pose)[0]
+        uv = self.project(c + 10*np.c_[np.cos(np.radians(ts)), np.sin(np.radians(ts)), np.zeros_like(ts)], pose)
+        a = np.degrees(np.arctan2(uv[:, 1] - uv0[1], uv[:, 0] - uv0[0]))
+        return float(ts[np.argmin(np.abs((a - ang + 45) % 90 - 45))])
 
     def box_of(self, x, y, yaw, w, h, pose):
         """The box a block at (x, y) should show: the corners of the block, projected."""

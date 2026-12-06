@@ -9,7 +9,7 @@ from eyes import *
 from world import A010Port, Clock, HERE, P, VisionAIPort, World, math, np, S
 sys.path.insert(0, os.path.join(HERE, "..", "lessons"))
 from safer_pairing import make_safer
-from arm_math import ik, in_limits
+from arm_math import fk, ik, in_limits
 from params import PAD, PIVOT_L
 
 PARK = dict(yaw=0, shoulder=100, elbow=-10, wrist_pitch=0, wrist_roll=0, gripper=25)
@@ -58,8 +58,10 @@ class Arm:
         self.goal = dict(target)
         self.w.run(0.15)
 
-    def seconds(self, target, speed=70.0):
-        return max(0.5, 1.9*max(abs(target[j] - self.goal[j]) for j in ("yaw", "shoulder", "elbow", "wrist_pitch", "wrist_roll"))/speed)
+    speed, shortest = 110.0, 0.4                          # deg/s (the slowest joint sets the pace), and the shortest move (was 70, 0.5)
+
+    def seconds(self, target, speed=None):
+        return max(self.shortest, 1.9*max(abs(target[j] - self.goal[j]) for j in ("yaw", "shoulder", "elbow", "wrist_pitch", "wrist_roll"))/(speed or self.speed))
 
     def move_joints(self, target):
         self.go(target, self.seconds(target))
@@ -94,16 +96,96 @@ class Arm:
         self.move_joints(dict(self.goal, shoulder=90, elbow=-90, wrist_pitch=0, wrist_roll=0))
 
     def over(self, target):
-        """Go to a pose over the table by way of home: turn first, then come down."""
+        """Go to a pose over the table: straight there if nothing is in the way, else up, across and down."""
+        self.travel(target)
+
+    def fold_over(self, target):
+        """The slow safe way: fold up to home height, turn, then come down."""
         self.up()
         self.move_joints(dict(self.goal, yaw=target["yaw"]))
         self.move_joints(target)
 
     def park(self):
+        if self.glide:
+            return self.travel(dict(PARK, gripper=self.goal["gripper"]))
         self.up()
         self.move_joints(dict(PARK, gripper=self.goal["gripper"]))
 
+    # ------------------------------------------------ moving without hitting what stands on the table
+    CLEAR, REACH = 10.0, 55.0                             # mm above anything on the table; the open fingers reach this far to the side
+
+    glide = True                                          # False: always the old fold-up way (when the A010 cannot see everything)
+
+    def tip(self, q):
+        return np.array(fk(q["yaw"], q["shoulder"], q["elbow"], q["wrist_pitch"]))
+
+    def below(self):
+        """How far the hand reaches below the tool point: a held block hangs about 21 mm lower."""
+        return 21.0 if self.payload else 0.0
+
+    def obstacles(self, start=None):
+        """(x, y, height) of everything standing up at the A010's last look (the podium too), plus what was put down since.
+        A block just picked up at `start` is in the hand, not on the table."""
+        ob = getattr(self.depth, "tall", None)
+        ob = np.zeros((0, 3)) if ob is None else ob
+        new = [p[:3] for p in getattr(self, "placed", []) if p[3] == getattr(self.depth, "looks", 0)]
+        if new:
+            ob = np.vstack([ob, np.array(new)])
+        if self.payload and start is not None:
+            ob = ob[np.hypot(ob[:, 0] - start[0], ob[:, 1] - start[1]) > 22]
+        return ob
+
+    def path_clear(self, q0, q1, ends):
+        """Does a straight move in joint angles keep the hand above everything on the table?
+        Right over the start and the goal (ends) a smaller margin is enough for the thing right underneath (12 mm around):
+        those poses were planned for it. Its neighbors get the full margin."""
+        ob = self.obstacles(ends[0])
+        under = np.zeros(len(ob), bool)
+        for e in ends:
+            under |= np.hypot(ob[:, 0] - e[0], ob[:, 1] - e[1]) < 12
+        need = ob[:, 2] + self.below() + np.where(under, 3.0, self.CLEAR)
+        for s in np.linspace(0, 1, 17):
+            t = self.tip({j: q0[j] + s*(q1[j] - q0[j]) for j in ("yaw", "shoulder", "elbow", "wrist_pitch")})
+            if t[2] < 12 + self.below():
+                return False
+            near = np.hypot(ob[:, 0] - t[0], ob[:, 1] - t[1]) < self.REACH
+            if near.any() and t[2] < need[near].max():
+                return False
+        return True
+
+    def travel(self, target):
+        """Straight there if the way is clear; else lift, cross high enough, come down; the old fold-up only as a last resort."""
+        q0 = dict(self.goal)
+        down = lambda q: abs(q["shoulder"] + q["elbow"] + q["wrist_pitch"] + 90) < 3
+        if not self.glide or (self.payload and not (down(q0) and down(target))):
+            return self.fold_over(target)                 # held at a tilt: how far it hangs below the tool point is not known
+        a, b = self.tip(q0), self.tip(target)
+        skip = [a[:2], b[:2]]
+        if self.path_clear(q0, target, skip):
+            return self.move_joints(target)
+        ob = self.obstacles(a[:2])                        # the tallest thing near the straight line across
+        d, u = b[:2] - a[:2], ob[:, :2] - a[:2]
+        k = np.clip(u @ d/max(d @ d, 1e-9), 0, 1)
+        near = np.hypot(*(u - k[:, None]*d).T) < self.REACH
+        tall = ob[near, 2].max() if near.any() else 0.0
+        z = max(a[2], b[2], tall + self.below() + self.CLEAR + 4)
+        for pitch in ((90,) if self.payload else (90, 75, 60, 45)):
+            up, across = self.pose_for(a[0], a[1], z, pitch), self.pose_for(b[0], b[1], z, pitch)
+            if not (up and across):
+                continue
+            up = dict(up, wrist_roll=q0["wrist_roll"], gripper=q0["gripper"])
+            across = dict(across, wrist_roll=target["wrist_roll"], gripper=target["gripper"])
+            legs = [(q0, up), (up, across), (across, target)]
+            if all(self.path_clear(x, y, skip) for x, y in legs):
+                for _, y in legs:
+                    self.move_joints(y)
+                return
+        self.fold_over(target)
+
     def jaw(self, deg, seconds=0.5):
+        if self.payload and self.goal and deg > self.goal["gripper"]:     # letting go: it stands there now (until the A010 looks again)
+            t = self.tip(self.goal)
+            self.placed = getattr(self, "placed", []) + [(t[0], t[1], t[2] + 10.0, getattr(self.depth, "looks", 0))]
         self.go(dict(self.goal, gripper=deg), seconds)
 
     # ------------------------------------------------ seeing

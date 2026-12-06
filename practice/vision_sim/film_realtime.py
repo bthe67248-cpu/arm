@@ -33,7 +33,7 @@ def main():
         put("wrist camera (Vision AI V2, 640 x 480)", 28, 0.5)
         put(f"t = {w.t:6.2f} s   (real time)", 390)
         put(f"job: {task}, table {seed}", 430, 0.6)
-        put("v4 arm: 90 / 90 mm links, folding wrist", 470, 0.55)
+        put("arm: 90 / 90 mm links, folding wrist", 470, 0.55)
         put("learned grab: " + opts.get("policy", opts.get("grab", "script")), 505, 0.55)
         put("simulated in MuJoCo, servo model at 7.2 V", 540, 0.55)
         video.write(np.concatenate([side, panel], 1))
