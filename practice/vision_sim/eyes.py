@@ -191,6 +191,56 @@ class WristEye:
         a = np.degrees(np.arctan2(uv[:, 1] - uv0[1], uv[:, 0] - uv0[0]))
         return float(ts[np.argmin(np.abs((a - ang + 45) % 90 - 45))])
 
+    def blob(self, jpg, box):
+        """Pixels (x, y) of the strongly coloured patch inside the box, or None (same test as turn_of)."""
+        img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR) if jpg else None
+        cx, cy, w, h = box[:4]
+        if img is None or cx - w/2 < 2 or cy - h/2 < 2 or cx + w/2 > VAI_W - 2 or cy + h/2 > VAI_H - 2:
+            return None
+        x0, y0 = max(int(cx - w/2 - 6), 0), max(int(cy - h/2 - 6), 0)
+        hsv = cv2.cvtColor(img[y0:int(cy + h/2 + 6), x0:int(cx + w/2 + 6)], cv2.COLOR_BGR2HSV)
+        m = ((hsv[..., 1] > 110) & (hsv[..., 2] > 40)).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        if n < 2 or st[1:, 4].max() < 30:
+            return None
+        ys, xs = np.nonzero(lab == 1 + np.argmax(st[1:, 4]))
+        return np.c_[xs + x0, ys + y0]
+
+    def center_of(self, jpg, box, at, yaw, pose):
+        """Where the block stands (x, y, mm) and how wide it is, from its outline in one picture: the block (a square of
+        side w turned yaw, from the floor z0 up to at[2]) is moved until its projected silhouette covers the coloured patch best.
+        The box's centre is not the block's centre: the camera looks at it from one side, and sees one side face more."""
+        pts = self.blob(jpg, box)
+        if pts is None:
+            return None
+        lo = pts.min(0) - 8
+        size = tuple(int(v) for v in pts.max(0) - lo + 9)
+        seen = np.zeros(size[::-1], np.uint8)
+        seen[pts[:, 1] - lo[1], pts[:, 0] - lo[0]] = 1
+        a = math.radians(yaw)
+        c, s = math.cos(a), math.sin(a)
+
+        def miss(p):
+            x, y, w = p
+            corners = [(x + c*i*w/2 - s*j*w/2, y + s*i*w/2 + c*j*w/2, z) for i in (-1, 1) for j in (-1, 1) for z in (self.z0, at[2])]
+            uv = self.project(corners, pose) - lo
+            hull = cv2.convexHull(np.round(uv*4).astype(np.int32))
+            pred = np.zeros_like(seen)
+            cv2.fillConvexPoly(pred, hull, 1, lineType=cv2.LINE_8, shift=2)
+            both = (pred & seen).sum()
+            return 1.0 - both/max((pred | seen).sum(), 1)
+
+        from scipy.optimize import minimize
+        best = None
+        for w0 in (24.0, 30.0):
+            r = minimize(miss, [at[0], at[1], w0], method="Nelder-Mead", options=dict(xatol=0.1, fatol=1e-4, initial_simplex=[
+                [at[0] - 3, at[1] - 3, w0 - 3], [at[0] + 3, at[1] - 3, w0], [at[0], at[1] + 3, w0], [at[0], at[1], w0 + 3]]))
+            if best is None or r.fun < best.fun:
+                best = r
+        if best.fun > 0.25:
+            return None                                   # the outline does not look like one block
+        return dict(x=float(best.x[0]), y=float(best.x[1]), w=float(best.x[2]), fit=float(1 - best.fun))
+
     def box_of(self, x, y, yaw, w, h, pose):
         """The box a block at (x, y) should show: the corners of the block, projected."""
         a = math.radians(yaw)

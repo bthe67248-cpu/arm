@@ -30,7 +30,11 @@ if __name__ == "__main__":
             rs = pool.map(job, [(task, s, policy) for s in range(n)], 1)
             g = [r for r in rs if r["good"]]
             off = np.array([r["off"] for r in g]) if g else np.array([np.nan])
-            print(f"{task}: {len(g)} of {n}; off center/crooked middle {np.median(off):.1f} mm, worst {off.max():.1f}; time {np.mean([r['t'] for r in rs]):.0f} s; "
+            tidy = np.array([r.get("tidy", 0.0) for r in rs])
+            extra = (f"uneven gaps middle {np.median([r['uneven'] for r in g]):.1f} mm, worst {max(r['uneven'] for r in g):.1f}" if g and g[0].get("uneven") is not None else
+                     "one gap only" if g and "uneven" in g[0] else
+                     f"twist middle {np.median([r['twist'] for r in g]):.1f} deg, overhang worst {max(r['hang'] for r in g):.1f} mm" if g and "twist" in g[0] else "")
+            print(f"{task}: {len(g)} of {n}; tidy {np.median(tidy):.0f}/100 (worst {tidy.min():.0f}); {extra}; off center/crooked middle {np.median(off):.1f} mm, worst {off.max():.1f}; time {np.mean([r['t'] for r in rs]):.0f} s; "
                   f"lowest pads {min(r['low'] for r in rs):.1f} mm; said done but wasn't {sum(r['claim'] and not r['good'] for r in rs)}; "
                   f"done but didn't know {sum(r['good'] and not r['claim'] for r in rs)}", flush=True)
             for r in rs:
