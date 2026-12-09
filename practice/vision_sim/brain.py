@@ -182,6 +182,16 @@ class Arm:
                 return
         self.fold_over(target)
 
+    SQUEEZE = 5.0                                         # degrees past where the jaws stopped on a block: holds it, without a stall (3 dropped one)
+
+    def ease_grip(self):
+        """The jaws are told to close further than the block lets them. Once they have stopped on it, ask for only a little past
+        that, so the gripper servo does not push at stall current for the whole carry (it heats up, and a finger on a misplaced block
+        keeps shoving it)."""
+        at = self.sv.read_joints()["gripper"]
+        if at - self.goal["gripper"] > self.SQUEEZE:
+            self.go(dict(self.goal, gripper=at - self.SQUEEZE), 0.1)
+
     def jaw(self, deg, seconds=0.5):
         if self.payload and self.goal and deg > self.goal["gripper"]:     # letting go: it stands there now (until the A010 looks again)
             t = self.tip(self.goal)
@@ -261,11 +271,12 @@ class Arm:
         close_to = max(0.0, jaw_for(b["w"]) - 4.0)
         self.jaw(close_to, 0.6)
         self.w.run(0.2)
+        self.ease_grip()
         self.payload = (b["w"]/10)**2*(b["h"]/10)*1.24/1000
-        self.move_joints(dict(above, gripper=close_to))
+        self.move_joints(dict(above, gripper=self.goal["gripper"]))
         stopped = self.sv.read_joints()["gripper"]
-        held = stopped - close_to > 1.2                   # a held block stops the jaws before their goal
-        self.log(f"   gripper told {close_to:.1f} deg, stopped at {stopped:.1f}: {'holding something' if held else 'EMPTY'}")
+        held = stopped - self.goal["gripper"] > 1.2       # a held block stops the jaws before their goal
+        self.log(f"   gripper told {self.goal['gripper']:.1f} deg, stopped at {stopped:.1f}: {'holding something' if held else 'EMPTY'}")
         if not held:
             self.payload = 0.0
             raise Trouble("the gripper closed on nothing")

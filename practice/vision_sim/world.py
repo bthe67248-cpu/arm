@@ -19,8 +19,9 @@ import cv2
 import pairing as P
 
 LIFT_M = LIFT/1000
-COLORS = {"red": (0.80, 0.08, 0.08), "green": (0.10, 0.60, 0.15), "blue": (0.10, 0.25, 0.85)}
-CLASSES = list(COLORS)
+COLORS = {"red": (0.80, 0.08, 0.08), "green": (0.10, 0.60, 0.15), "blue": (0.10, 0.25, 0.85),
+          "grey": (0.42, 0.42, 0.44)}                   # grey: a pillar to carry over (xfer.py); the Vision AI ignores it
+CLASSES = ["red", "green", "blue"]                       # what the Vision AI model knows (not the grey pillar)
 A010_N, A010_FOV = 100, (70.0, 60.0)                  # pixels, degrees (long side along the table's y)
 from vai import CX, CY, K as VAI_K, VAI_FOVY, VAI_H, VAI_W   # the Vision AI picture: 640 x 480
 
@@ -95,6 +96,7 @@ class World:
         set_pose_keep(self, [start[j] for j in P.JOINT_ORDER])
         self.t, self.out, self.reads = 0.0, b"", 0
         self.lowest_pad_mm, self.on_frame, self.on_step = 1e9, None, None
+        self.tickers = []                                     # called every 20 ms: what a background thread on the PC would do
         self.pads = [m.geom(n).id for n in ("pad_jaw", "pad_jaw2")]
         self._r = {}
         self.look_option = mujoco.MjvOption()
@@ -132,6 +134,9 @@ class World:
                     self.lowest_pad_mm = min(self.lowest_pad_mm, 1000*(c[2] - np.abs(R[2] * sz).sum()))
             if self.on_step and self.n % 80 == 0:
                 self.on_step(self)
+            if self.tickers and self.n % 40 == 0:
+                for f in list(self.tickers):
+                    f()
 
     # ---------------------------------------------------------------- servo bus (what pairing.py talks to)
     def _pos(self, s):
@@ -320,4 +325,5 @@ class VisionAIPort:
         data = dict(count=1, perf=[7, 45, 2], boxes=self.detect(rgb))
         if self.image:
             data["image"] = base64.b64encode(cv2.imencode(".jpg", rgb[..., ::-1])[1].tobytes()).decode()
+            self.w.run(len(data["image"])/92_000)                      # the picture itself crosses the 921600 baud link: about 92 kB a second
         return b"\r" + json.dumps(dict(type=1, name="INVOKE", code=0, data=data)).encode() + b"\n"

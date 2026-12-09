@@ -92,6 +92,8 @@ class Builder(Arm):
                 self.in_hand = 0.0
             return 90
         self.in_hand = 0.0
+        if "yaw" not in b:                                 # only the A010's guess (the learned grab needs no more): the scripted grab
+            b = dict(b, **self.closer_look(b, CLASSES.index(b["color"]) if "color" in b else b.get("cls")))   # needs the turn
         open_to = min(32.0, jaw_for(b["w"] + self.room))
         top = b["h"] + 22
         ways = self.choose_close(b["yaw"])
@@ -116,8 +118,9 @@ class Builder(Arm):
         keep = max(0.0, jaw_for(b["w"]) - 4.0)
         self.jaw(keep, 0.6)
         self.w.run(0.2)
+        self.ease_grip()
         self.payload = (b["w"]/10)**2*(b["h"]/10)*1.24/1000
-        self.move_joints(dict(above, gripper=keep))
+        self.move_joints(dict(above, gripper=self.goal["gripper"]))
         if not self.holding():
             self.payload = 0.0
             raise Trouble("the gripper closed on nothing")
@@ -254,6 +257,8 @@ class Builder(Arm):
     # ------------------------------------------------ the jobs
     def row(self, colors, spots, along):
         """Build the row, then look it all over. Anything disturbed is done again (twice at most)."""
+        spots = [tuple(p) for p in spots]                 # the row is spaced by the widths the gripper measures (see even_spot)
+        self.even = dict(base=list(spots), width={}, fixed=set())
         for again in range(3):
             if not self._row(colors, spots, along):
                 return False
@@ -280,7 +285,8 @@ class Builder(Arm):
     def _row(self, colors, spots, along):
         """Put each color on its spot, jaws closing across the row so the neighbors are not touched."""
         done = []
-        for color, spot in zip(colors, spots):
+        for k, color in enumerate(colors):
+            spot = spots[k]
             for attempt in range(3):
                 try:
                     b = self.fetch(color, skip=done)
@@ -298,6 +304,8 @@ class Builder(Arm):
                             break
                     if not ok:
                         raise Trouble("cannot grab it straight from above")
+                    if self.even_rows:
+                        spot = spots[k] = self.even_spot(k, len(colors), spots)
                     self.put(*spot, 90, along + 90, h=b["h"])
                     self.up()
                     there = self.height_at(*spot)
@@ -324,6 +332,30 @@ class Builder(Arm):
             else:
                 return False
         return True
+
+    GAP_W = 28.0                                          # the row spots are right for blocks this wide
+    even_rows = True                                      # False: every block on its fixed spot, whatever its width
+
+    def even_spot(self, k, n, spots):
+        """Where block k of the row goes so that the space between neighbours is the same, edge to edge, whatever their widths.
+        Its width comes from the gripper holding it; the block before it is where it was put. The first block is placed so
+        that the row stays centred on its spots, guessing the blocks not yet held to be GAP_W wide."""
+        ev = self.even
+        if k in ev["fixed"]:
+            return spots[k]
+        base = [np.array(p) for p in ev["base"][:n]]
+        u = (base[1] - base[0])/np.linalg.norm(base[1] - base[0])
+        g = float(np.linalg.norm(base[1] - base[0])) - self.GAP_W     # edge-to-edge space the spots give GAP_W blocks
+        w = ev["width"][k] = gap(self.sv.read_joints()["gripper"])
+        if k == 0 or (k - 1) not in ev["fixed"]:
+            ws = [ev["width"].get(i, self.GAP_W) for i in range(n)]
+            first = sum(base)/n - u*(sum(ws) + (n - 1)*g)/2 + u*ws[0]/2
+            p = first + u*sum(ws[i]/2 + g + ws[i + 1]/2 for i in range(k))
+        else:
+            p = np.array(spots[k - 1]) + u*(ev["width"][k - 1]/2 + g + w/2)
+        ev["fixed"].add(k)
+        self.log(f"   held {w:.1f} mm wide: its spot moves {float(np.linalg.norm(p - base[k])):.1f} mm so the gaps stay equal")
+        return (float(p[0]), float(p[1]))
 
     def stage(self, b, color, taken):
         """Set a block down squared to the arm, so it can be gripped again at any tilt with the wrist straight."""
@@ -355,6 +387,8 @@ class Builder(Arm):
                         self.grab(b, pitches=(90,))
                         pitch = 90
                     else:
+                        if "yaw" not in b:                         # staging squares it to the arm: that needs its turn
+                            b = dict(self.closer_look(b, CLASSES.index(color)), color=color)
                         others = [(o["x"], o["y"]) for o in self.depth.blocks()[0] if math.hypot(o["x"] - b["x"], o["y"] - b["y"]) > 25]
                         spot, _ = self.stage(b, color, [where] + others)
                         b2 = self.look_at(color, spot, b["h"], b["w"])
@@ -406,14 +440,17 @@ def judge(task, w, colors):
     t = {b["color"]: b for b in w.truth()}
     bs = [t[c] for c in colors[:n]]
     if task.startswith("stack"):
-        base, off = 0.0, 0.0
+        base, off, twist, hang = 0.0, 0.0, 0.0, 0.0
         for k, b in enumerate(bs):
             if abs(b["z"] - (base + b["h"]/2)) > 2.5 or not b["upright"]:
-                return False, dict(what=f"block {k + 1} is not on the stack")
+                return False, dict(what=f"block {k + 1} is not on the stack", tidy=0.0)
             if k:
-                off = max(off, math.hypot(b["x"] - bs[k-1]["x"], b["y"] - bs[k-1]["y"]))
+                d = math.hypot(b["x"] - bs[k-1]["x"], b["y"] - bs[k-1]["y"])
+                off = max(off, d)
+                twist = max(twist, abs((b["yaw"] - bs[k-1]["yaw"] + 45) % 90 - 45))
+                hang = max(hang, d + (b["w"] - bs[k-1]["w"])/2)        # how far its edge sticks out past the block under it
             base += b["h"]
-        return True, dict(off=off, tall=base)
+        return True, dict(off=off, tall=base, twist=twist, hang=hang, tidy=max(0.0, 100 - 5*off - 1*twist))
     across = task.startswith("across")
     for b in bs:
         if not b["upright"] or abs(b["z"] - b["h"]/2) > 2:
@@ -424,7 +461,13 @@ def judge(task, w, colors):
     crooked = max(side) - min(side)
     gap_err = max(abs(a - s) for a, s in zip(along, spots))
     turn = max(abs(b["yaw"]) for b in bs)
-    return crooked < 8 and gap_err < 8 and turn < 12, dict(off=crooked, gap=gap_err, turn=turn)
+    o = sorted(range(n), key=lambda k: along[k])                       # the space between neighbours, edge to edge
+    half = [b["w"]/2*(abs(math.cos(math.radians(b["yaw"]))) + abs(math.sin(math.radians(b["yaw"])))) for b in bs]   # a turned block reaches further
+    gaps = [along[o[k+1]] - along[o[k]] - half[o[k]] - half[o[k+1]] for k in range(n - 1)]
+    uneven = max(gaps) - min(gaps) if n > 2 else None                  # (two blocks have one gap: nothing to compare)
+    good = crooked < 8 and gap_err < 8 and turn < 12
+    tidy = max(0.0, 100 - 3*(uneven or 0.0) - 3*crooked - 1*turn) if good else 0.0
+    return good, dict(off=crooked, gap=gap_err, turn=turn, uneven=uneven, tidy=tidy)
 
 
 def run_task(task, seed, level=1.0, log=print, on_world=None, policy=None):
