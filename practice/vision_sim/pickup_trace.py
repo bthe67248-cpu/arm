@@ -43,7 +43,7 @@ def close_view(w, at, size=(480, 480)):
 
 
 def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts=None, close_at=None, gs_opts=None, frames=True,
-           descent=None):
+           descent=None, tool_opts=None, skill_opts=None):
     """descent: rl_test.set_descent name (orig, carry, tool). gs_opts: GoalStream class settings (older switch)."""
     saved_gs = {k: getattr(rl_test.GoalStream, k) for k in set(gs_opts or {}) | {"first_carries"}}
     saved_space = rl_test.Skill.stream_space
@@ -51,6 +51,12 @@ def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts
         rl_test.set_descent(descent)
     for k, v in (gs_opts or {}).items():
         setattr(rl_test.GoalStream, k, v)
+    saved_skill = {k: getattr(rl_test.Skill, k) for k in (skill_opts or {})}
+    for k, v in (skill_opts or {}).items():                 # e.g. {"second_look": False}: the grab before the second look
+        setattr(rl_test.Skill, k, v)
+    saved_tool = {k: getattr(rl_test.ToolStream, k) for k in (tool_opts or {})}
+    for k, v in (tool_opts or {}).items():                  # e.g. {"cap": 60}: a stress test of the slowed/held path
+        setattr(rl_test.ToolStream, k, v)
     name = name or f"{kind}{seed}_{variant}"
     if frames:
         os.makedirs(os.path.join(OUT, name + "_frames"), exist_ok=True)
@@ -133,7 +139,11 @@ def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts
     real_grab = rl_test.Skill.grab
     def grab(self, b, *a, **k):
         st["at"] = np.array([b["x"], b["y"], b.get("h", 26.0) + 20.0])/1000
-        return real_grab(self, b, *a, **k)
+        rl_test.Skill.trace_steps = ev.setdefault("steps", [])
+        try:
+            return real_grab(self, b, *a, **k)
+        finally:
+            ev.setdefault("align", []).append(dict(getattr(self, "align", {}) or {}, t_grab=float(self.arm.w.t)))
     rl_test.Skill.grab = grab
     real_close = rl_test.Skill.close
     def in_hand(arm, when):
@@ -198,6 +208,12 @@ def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts
             ev["tool_events"] += [list(e) for e in self.events]
         return real_tstop(self)
     rl_test.GoalStream.stop, rl_test.ToolStream.finish, rl_test.ToolStream.stop = gstop, finish, tstop
+    real_arrive = rl_test.ToolStream.arrive
+    def arrive(self, planned):
+        r = real_arrive(self, planned)
+        ev.setdefault("handoff", []).append(dict(self.handoff, t0=self.t_finish))
+        return r
+    rl_test.ToolStream.arrive = arrive
     real_tset = rl_test.ToolStream.set_tool
     def tset(self, tip, turn):
         ev.setdefault("tool_set", []).append((self.now(), float(tip[0]), float(tip[1]), float(tip[2]), float(turn)))
@@ -226,13 +242,19 @@ def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts
         mujoco.mj_step = real_step
         rl_test.GoalStream.set = real_set
         rl_test.Skill.grab = real_grab
+        rl_test.Skill.trace_steps = None
         rl_test.Skill.close, rl_test.Skill.slide_to = real_close, real_slide
         Arm.jaw = real_jaw
         rl_test.GoalStream.stop, rl_test.ToolStream.finish, rl_test.ToolStream.stop = real_gstop, real_finish, real_tstop
         rl_test.ToolStream.set_tool = real_tset
+        rl_test.ToolStream.arrive = real_arrive
         for k, v in saved_gs.items():
             setattr(rl_test.GoalStream, k, v)
         rl_test.Skill.stream_space = saved_space
+        for k, v in saved_tool.items():
+            setattr(rl_test.ToolStream, k, v)
+        for k, v in saved_skill.items():
+            setattr(rl_test.Skill, k, v)
         xfer.DirectBuilder.stream = real_stream
     R = np.array(rows)
     path = os.path.join(OUT, name + ".npz")
@@ -248,6 +270,9 @@ def record(kind="ref", seed=0, variant="B", name=None, close=False, builder_opts
                         cmd=np.array(ev["cmd"], float).reshape(-1, 6),               # per bus write: t, commanded x, y, z, turn, register error
                         close_req=np.array(ev["close_req"], float), tool_events=json.dumps(ev["tool_events"], default=float),
                         tool_set=np.array(ev.get("tool_set", []), float).reshape(-1, 5),   # tool mode decisions: t, x, y, z, turn
+                        handoff=json.dumps(ev.get("handoff", []), default=float),   # per close: asked, last sent, measured, ticks
+                        steps=json.dumps(ev.get("steps", []), default=float),   # t, raw tip, raw turn, fallback (0 full, 4/5/6 sideways x0.5/0.25/0 at the asked z, 1 keep z, 2 keep xyz, 3 keep all, -1 none), accepted tip, turn, tip then, turn then, act
+                        align=json.dumps(ev.get("align", []), default=float),
                         descent=str(descent or ""))
     print(f"{name}: good {r['good']}, {w.t:.1f} s; loaded {np.round(loaded, 2).tolist()} empty {np.round(empty, 2).tolist()}; "
           f"video clock starts at t = {tr.samples[0]['t']:.2f}; saved {path}")
@@ -259,7 +284,8 @@ def main():
     bo = json.loads(opts["set"]) if "set" in opts else None
     gs = {"first_carries": opts["first_carries"] == "1"} if "first_carries" in opts else None
     record(opts.get("kind", "ref"), int(opts.get("seed", 0)), opts.get("variant", "B"), opts.get("name"), opts.get("close") == "1", bo,
-           gs_opts=gs, descent=opts.get("descent"))
+           gs_opts=gs, descent=opts.get("descent"), tool_opts=json.loads(opts["tool"]) if "tool" in opts else None,
+           skill_opts=json.loads(opts["skill"]) if "skill" in opts else None)
 
 
 if __name__ == "__main__":

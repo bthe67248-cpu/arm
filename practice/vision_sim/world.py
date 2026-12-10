@@ -97,6 +97,7 @@ class World:
         self.t, self.out, self.reads = 0.0, b"", 0
         self.lowest_pad_mm, self.on_frame, self.on_step = 1e9, None, None
         self.tickers = []                                     # called every 20 ms: what a background thread on the PC would do
+        self.tick_steps = 40                                  # steps between ticker calls (40 x 0.5 ms = 20 ms; ToolStream may ask for 10 ms)
         self.pads = [m.geom(n).id for n in ("pad_jaw", "pad_jaw2")]
         self._r = {}
         self.look_option = mujoco.MjvOption()
@@ -134,7 +135,7 @@ class World:
                     self.lowest_pad_mm = min(self.lowest_pad_mm, 1000*(c[2] - np.abs(R[2] * sz).sum()))
             if self.on_step and self.n % 80 == 0:
                 self.on_step(self)
-            if self.tickers and self.n % 40 == 0:
+            if self.tickers and self.n % self.tick_steps == 0:
                 for f in list(self.tickers):
                     f()
 

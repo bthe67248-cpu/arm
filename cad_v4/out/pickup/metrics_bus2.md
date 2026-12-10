@@ -1,0 +1,2 @@
+
+**tool_bus2**: 363 pickups, 363 grasped; near-stops 430; z stalls 118; close surge median 0.0 mm/s (p90 1.0); pickups with a stutter frame 71 (92 frames); first-boundary median 0.88; close->jaws median 0.710 s; jaw-close speed max 5.94 mm/s; median grab->grasp 6.16 s; stacks good 121/121, median stack 47.56 s; register error max 0.044 deg; tool events {'slowed': 351, 'held': 328, 'expired': 0}, finish 0.12 s median (max 0.16)

@@ -81,6 +81,8 @@ def run_one(job):
         rl_test.set_descent(extra["descent"])
     for k, v in (extra.get("gs") or {}).items():               # GoalStream switches (pickup_compare: gs=first_carries:0 = before)
         setattr(rl_test.GoalStream, k, v)
+    for k, v in (extra.get("skill") or {}).items():            # Skill switches, e.g. skill=second_look:0
+        setattr(rl_test.Skill, k, v)
     from brain import Arm
     og, oc, oj, oo = rl_test.Skill.grab, rl_test.Skill.close, Arm.jaw, None
     wref = {}
@@ -267,6 +269,8 @@ def main():
         extra["descent"] = opts["descent"]
     if opts.get("gs"):                                        # GoalStream switches, e.g. gs=first_carries:0 (the ramp before 12-09)
         extra["gs"] = {k: bool(int(v)) for k, v in (kv.split(":") for kv in opts["gs"].split(","))}
+    if opts.get("skill"):                                     # Skill switches, e.g. skill=second_look:0 (the grab before the second look)
+        extra["skill"] = {k: bool(int(v)) for k, v in (kv.split(":") for kv in opts["skill"].split(","))}
     if opts.get("policy"):                                    # C's policy file (default: run_c/best.npz)
         extra["policy"] = os.path.abspath(opts["policy"])
     jobs = [(v, k, s, h, dict(extra)) for k in kinds for s in seeds for h in heights for v in variants]

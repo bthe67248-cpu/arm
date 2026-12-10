@@ -174,14 +174,17 @@ class WristEye:
         jpg: the frame (look(image=True)); box: (cx, cy, w, h, ...) of the block; at: (x, y, top) of the block, mm."""
         img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR) if jpg else None
         cx, cy, w, h = box[:4]
+        self.why = "edge"                                 # why the last turn_of gave None (Skill.grab logs it)
         if img is None or cx - w/2 < 2 or cy - h/2 < 2 or cx + w/2 > VAI_W - 2 or cy + h/2 > VAI_H - 2:
             return None                                   # cut off by the edge of the picture: the outline is not all there
         x0, y0 = max(int(cx - w/2 - 6), 0), max(int(cy - h/2 - 6), 0)
         hsv = cv2.cvtColor(img[y0:int(cy + h/2 + 6), x0:int(cx + w/2 + 6)], cv2.COLOR_BGR2HSV)
         m = ((hsv[..., 1] > 110) & (hsv[..., 2] > 40)).astype(np.uint8)    # the blocks are strongly coloured, the table is not
         n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        self.why = "no outline"
         if n < 2 or st[1:, 4].max() < 30:
             return None
+        self.why = None
         ys, xs = np.nonzero(lab == 1 + np.argmax(st[1:, 4]))
         ang = cv2.minAreaRect(np.c_[xs + x0, ys + y0].astype(np.float32))[2]
         ts = np.arange(-45, 45, 0.5)                      # which turn on the table shows its edges at that angle in the picture?

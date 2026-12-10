@@ -224,6 +224,152 @@ bash ../../cad_v4/out/pickup/eval3.sh                                           
 ```
 Patch: `tool_descent.patch` (rl_test.py, xfer_eval.py, xfer.py, pickup_trace.py, pickup_compare.py; includes the earlier uncommitted changes to those files).
 
+## Close handoff waits for the terminal sample (12-09, after review)
+
+**Problem:** `ToolStream.tick()` advances its trajectory clock by 1/2, 1/4, 1/10 or 0 of a tick when a sample is infeasible. But the close waited a fixed `finish() + 0.02` s. After shortened ticks the last target could still be ahead. `settle()` only checks that the joints are slow, so a hand that had stopped short could slide and close there.
+
+**Fix (`rl_test.py`):**
+- `ToolStream.done` becomes True only on the tick that sends the terminal sample (exactly the accepted pose).
+- `ToolStream.arrive(planned)` runs the world one 20 ms bus tick at a time:
+  - at least the old `planned + 0.02` s, so an unhindered close is unchanged;
+  - then until `done`, at most `planned + late` s (`late = 0.3`).
+- It fills `handoff`: requested target, last sent target, measured pose (fk of the servo readings), their errors, slowed and held ticks during the finish (and in the whole descent), and whether the old fixed wait would already have arrived.
+- **On timeout:** a `short` event is logged with the remaining mm and degrees. `_steps` returns False without closing, which is the existing failed-grasp path (`tasks` raises "closed on nothing", folds up and retries).
+
+**Normal case unchanged:**
+- ref 0 and open 506 / 537 / 540 are identical sample for sample to the benchmarked tool runs.
+- None of the 363 benchmark closes had a slowed or held tick during the finish, so the benchmark results stand.
+
+**Handoff on ref 0, green and blue** (pose = tip x, y, z mm and turn; errors are from the requested target). The stress rows lower `ToolStream.cap` to force slowed ticks: `pickup_trace.py ... tool='{"cap": 50}'`.
+
+| block | run | close (video s) | requested | last sent | measured | sent / measured error (mm) | slowed / held ticks | planned / waited (s) | old wait: still to go (mm) | arrived |
+|---|---|---|---|---|---|---|---|---|---|---|
+| green | default (cap 250) | 23.72 | (62.8, 142.7, 24.0) 56.8 | (62.8, 142.7, 24.0) 56.8 | (62.1, 141.4, 21.7) 57.0 | 0.00 / 2.74 | 0 / 0 | 0.12 / 0.14 | 0.00 | yes |
+| blue | default (cap 250) | 34.34 | (78.2, -101.2, 21.3) -20.7 | (78.2, -101.2, 21.3) -20.7 | (77.4, -100.7, 19.8) -20.8 | 0.00 / 1.76 | 0 / 0 | 0.14 / 0.16 | 0.00 | yes |
+| green | stress: cap 50 | 24.10 | (61.9, 144.0, 17.0) 58.4 | (61.9, 144.0, 17.0) 58.4 | (60.7, 143.5, 15.8) 58.4 | 0.00 / 1.72 | 6 / 0 | 0.12 / 0.18 | **1.11** | yes |
+| blue | stress: cap 50 | 37.48 | (82.5, -94.5, 17.0) 5.5 | same | (81.9, -94.7, 16.7) 5.4 | 0.00 / 0.66 | 0 / 0 | 0.12 / 0.14 | 0.00 | yes |
+| green | stress: cap 50, late 0.04 | 24.10 | (61.9, 144.0, 17.0) 58.4 | (61.9, 144.2, 17.3) 58.4 | (60.8, 143.7, 16.5) 58.3 | 0.31 / 1.23 | 6 / 0 | 0.12 / 0.16 | 1.11 | no: failed-grasp path, re-grabbed at 26.52 s, stack 3/3 (53.4 s) |
+
+**Reading the table:**
+- **Stress, green:** the old fixed wait would have handed over with the command still 1.11 mm short. The new wait sends the last sample 0.06 s later.
+- **The measured pose sits 0.7-2.7 mm from the command at the handoff in every row, mostly lower.** It is not a stopped command: green's z plot (`ref0_B_diag_p2_z.png`) shows the gap staying after the hand has stopped. It is the servos' steady droop under gravity, which the gravity help does not fully cancel. `settle()` then waits for the joints to stop, and the slide measures from where the hand really is (`where()` reads the servos).
+
+## Descent wobble: where it comes from, and a second look (12-09)
+
+**Logging added:**
+- `Skill.align`: each alignment look and why it failed (`no box`, `edge` = outline cut off by the picture's edge, `no outline`, `unreachable` = aligned pose out of limits).
+- `Skill.trace_steps`: each decision's raw policy target, which IK fallback was used (0 full, 1 z frozen, 2 xyz kept, 3 all kept) and the accepted target.
+- Both are recorded by `pickup_trace.py`. `descent_diag.py` plots the raw, accepted, commanded and actual z with the fallbacks and the slowed/held ticks.
+
+**ref 0** (`ref0_B_diag_p2_z.png`, `ref0_B_diag_p3_z.png`):
+- **Green:** all 6 decisions accepted the full target. No fallback, no slowed or held tick. The slowdown near the block is requested by the policy: its z steps shrink from 10 to 4 mm per decision.
+- **Blue:** alignment failed with `edge`. The box was 387 x 361 px and touched the top of the 480 px picture, so the outline was incomplete. The unaligned policy then dipped, climbed back to the top and held while it turned 137 deg in total. Raw z itself paused and reversed, so the policy requested it.
+
+**Patch (`rl_test.py`, `Skill.second_look = True`):**
+- When the first look fails, one more look from 12 mm higher (else 20 or 6 mm), the first reachable. If it works, the aligned policy runs; otherwise the arm goes back and the old fallback runs.
+- When the aligned pose is out of limits at the start point, it also tries the start pulled 8 or 15 mm toward the base.
+- **Tried and dropped:** second looks from 10-20 mm nearer the base. Only 7 of 46 found the outline, and the extra moves added 1.5 s to the median stack.
+- With `second_look = False` the run is identical to the benchmarked tool run, sample for sample.
+
+**All 363 pickups and 121 stacks, tool descent** (`metrics_look0/1/3.json`, `eval_look/`, `eval_look3/`):
+
+| | one look (before) | + second look, higher | + pulled-in aligned start (final) |
+|---|---|---|---|
+| aligned pickups | 301 / 363 | 310 | **320** |
+| pickups with a stutter frame | 87 | 79 | **72** |
+| near-stops (active descent) | 729 | 649 | **550** |
+| pickups with a z stall | 121 | 115 | 111 |
+| grasps | 363 / 363 | 363 | 363 |
+| stable placements | 360 / 363 | 360 | 360 (same three misses) |
+| placement offset median / p90 (mm) | 0.83 / 2.57 | 0.83 / 2.46 | 0.81 / 2.48 |
+| grab -> grasp median (mean), s | 6.18 (6.27) | 6.16 (6.29) | 6.16 (6.25) |
+| full stack, paired against one look | | median 0.00 s | median 0.00 s, mean -0.11 s; faster in 18, slower in 7 |
+
+**Aligned against unaligned (final):**
+- aligned (320): 0.55 near-stops per pickup, 42 with a stutter frame, grab -> grasp median 6.06 s;
+- unaligned (43): 8.72 near-stops per pickup, 30 with a stutter frame, 7.66 s.
+
+**Still unaligned (43):**
+- 19 `no box` and 17 `edge` where no higher pose was reachable. All are at the edge of reach (143-151 mm out, start already lowered to 63-71 mm).
+- 7 where the second look also failed.
+
+**What the 97 remaining stutter frames line up with** (within 0.25 s):
+
+| cause | aligned | unaligned |
+|---|---|---|
+| IK fallback 2 (xyz kept, only the turn moves: a full stall) | 1 | **33** |
+| IK fallback 1 (z frozen) | 0 | 5 |
+| slowed / held tick | 0 | 2 |
+| policy raw z pauses or rises | 0 | 10 |
+| policy raw z still descending (xy/turn reversal or servo dynamics) | **42** | 4 |
+
+- Over all 2991 decisions, fallback 0 was used 2850 times, fallback 2 117 times, fallback 1 15 times and fallback 3 9 times.
+- **The trajectory generator is not the cause:** slowed and held ticks line up with only 2 stutter frames.
+- **The largest attributable source:** unaligned pickups at the edge of reach whose targets are unreachable, so the IK fallback keeps the whole position (fallback 2).
+- **The fix for that** is the one proposed: try smaller xy and turn steps that keep the requested descent before freezing. It is not done yet.
+
+## Stalls at the edge of reach, and the micro peaks (12-09)
+
+**Descent-keeping fallback** (`Skill.keep_descent = True`, `rl_test.py`):
+- When the policy's full target is unreachable and it asks to go down, `_steps` tries 1/2, 1/4, then 0 of the sideways step at the requested height before the old fallbacks (z frozen, xyz kept).
+- This applies only while the tip stays at least `KEEP_CLEAR` = 6 mm above the block's top. Lower than that it never picks a new spot.
+- Logged as fallbacks 4/5/6.
+
+**Micro peaks** (the ripple circled on the clip's speed strip):
+- 88 % of the ripple faster than one bus tick sits at 50 Hz, the rate of the 20 ms goal writes. Each write is a position step, and the servo answers each step with a short speed pulse. The commanded curve has no such ripple.
+- **Fix:** `ToolStream.bus_dt = 0.01`. While the descent streams alone on the bus, the world's ticker period is set to 10 ms, then put back. A 5-servo sync write is about 22 bytes, about 0.2 ms at 1 Mbaud.
+- **Not checked on the real arm:** whether the PC loop holds 10 ms there, and how the real servo answers steps.
+- `ref0_blue_ripple.png` shows blue's vy and vz both ways: ripple 1.41 -> 0.54 mm/s rms (vy) and 1.49 -> 0.50 (vz).
+
+**All 363 pickups and 121 stacks, tool descent with the second look:**
+
+| | before (second look) | + descent-keeping fallback | + 10 ms writes (final) |
+|---|---|---|---|
+| pickups ending in a full stall (fallback 2) | 117 decisions | 87 | 88 |
+| stutter frames on those stalls | 33 | 17 | 16 |
+| near-stops (active descent) | 550 | 515 | **440** |
+| fast ripple in vz, median per descent (mm/s rms) | 1.97 | 1.97 | **0.75** |
+| pickups with a stutter frame (frames) | 72 (97) | 75 (91) | 78 (105) |
+| pickups with a z stall | 111 | 117 | 113 |
+| grasps | 363/363 | 363 | 363 |
+| stable placements | 360/363 | | **361/363** (misses: pillar 556 red, as always; pillar 535 red 9.7 mm, new) |
+| placement offset median / p90 (mm) | 0.81 / 2.48 | | 0.79 / 2.61 |
+| grab -> grasp median (mean), s | 6.16 (6.25) | 6.16 (6.26) | 6.16 (6.26) |
+| full stack, paired against before | | | median 0.00 s, mean +0.11 s (faster in 13, slower in 22) |
+
+**Reading the table:**
+- **The stutter-frame count did not improve** (97 -> 105 frames). Against the before run, 25 pickups gained a stutter frame and 19 lost one, so at this level the count churns from run to run.
+- **What the 105 line up with:**
+  - 56 on aligned pickups, where the policy's target is still descending and no fallback is in use. Its z steps vary from decision to decision (for example 10, 4, 8 mm), so the hand's speed dips between them.
+  - 16 on full stalls and 15 on the new fallback, both on unaligned pickups at the edge of reach.
+  - 8 where the policy's own z pauses, 4 on z frozen, 4 on slowed/held ticks.
+- **The generator and the bus are not behind them:** slowed and held ticks line up with only 4 frames.
+- **What did improve:** near-stops (-20 %), the fast ripple (-62 %) and full stalls at the edge of reach (-27 % of decisions), with grasps unchanged and one more block placed.
+- **Write rate tried down to 1 ms** (ref 0; ripple in vz, mm/s rms, for red, green, blue):
+  - 20 ms: 1.73, 1.50, 1.64
+  - 10 ms: 0.61, 0.73, 0.64
+  - 5 ms: 0.52, 0.69, 0.58
+  - 2 ms: 0.51, 0.66, 0.57
+  - 1 ms: 0.50, 0.66, 0.57
+  - Grasps, near-stops and stack time are the same at every rate.
+  - From 2 ms down, each write moves the goal about one servo count (0.088 deg), so faster writes add nothing. What is left is slower motion the policy asks for.
+- **2 ms chosen as the default (`ToolStream.bus_dt = 0.002`, 12-09).** The full benchmark was then re-run at 2 ms (`metrics_bus2.json`, `eval_bus2/`):
+
+| | 10 ms | 2 ms (default) |
+|---|---|---|
+| fast ripple in vz, median (p90) per descent, mm/s rms | 0.75 (0.90) | **0.62 (0.81)** |
+| near-stops | 440 | 430 |
+| pickups with a stutter frame (frames) | 78 (105) | 71 (92) |
+| pickups with a z stall | 113 | 117 |
+| grasps | 363/363 | 363/363 |
+| stable placements | 361/363 | 361/363 (same two scenes: pillar 535 red 9.0 mm, pillar 556 red 9.6 mm) |
+| placement offset median / p90 (mm) | 0.79 / 2.61 | 0.76 / 2.53 |
+| full stack | median 47.56 s | median 47.56 s; paired mean +0.03 s |
+| slowed / held time, all 363 pickups | 0.51 / 0.34 s | 0.70 / 0.66 s (17 scenes, at the edge of reach) |
+
+  The real bus and PC loop must keep a 2 ms rate; not checked on the arm.
+- **Defaults:** `second_look`, `keep_descent` and `bus_dt = 0.002` are all on. Each can be switched off for paired replay (`skill=`, `tool=` in `pickup_trace.py` and `pickup_compare.py batch`, `skill=` in `xfer_eval.py`).
+
 ## What is still not smooth (not changed)
 
 - **End of the descent, about 0.1 s before the close** (green 23.60 s, red 14.68 s):
@@ -249,3 +395,120 @@ Patch: `tool_descent.patch` (rl_test.py, xfer_eval.py, xfer.py, pickup_trace.py,
   - `metrics.md`, `metrics.json`;
   - `eval\`, `eval2\`, `control\`, `eval_527\` (`results.jsonl`, `summary.md`); `eval.sh`, `eval2.sh`, `control.sh`;
   - `..\transfer\video\ref_ABC_after.mp4`: the three-way demo with the fix (B 44.6 s, C 43.2 s, A 56.2 s on the video clock; before: 45.2, 43.9, 56.2).
+
+## Retraining the unaligned grab for less search wobble (12-09)
+
+**The question.** When the wrist misses its first alignment, the unaligned grab (g12_640) can ask for a large turn and then turn back. The smooth ramp still carries out both turns. Can fine-tuning it with an action-change penalty fix that, without losing grasp accuracy?
+
+**Training** (`rl_gpu.py`, GPU, each 30 min from g12_640; `smooth_train.sh`, `smooth_train.log`). The aligned policy and ToolStream stay fixed.
+- **Hand response matched to the demo.** Fitted from the 2 ms run's 1919 decision pairs: the hand moves 0.77 of a new step plus 0.27 of the last move per decision. Servo lag is drawn from 0.15 to 0.35, against 0 to 0.35 before.
+- **Wrong first estimates.** A quarter of starts are turned 15 to 40 deg off the block, so the policy must correct (`wrong=0.25`).
+- **Grasp accuracy weighted up.** More reward is lost per mm off centre (`center=0.1`) and per degree of twist (`skewk=0.04`) at a good grab.
+- **Action-change penalty.** `smooth` × sum((a_now − a_prev)²) over normalized x, y, z and turn. The close command and the first decision are left out. Weights tried: 0, 0.05 and 0.2 (`g12s_w0`, `g12s_lo`, `g12s_mid`).
+
+**In the training world** (`rl_smooth_eval.py`; 20,000 scenes, half with a wrong first estimate; `smooth_gpu_eval.json`):
+
+| | unaligned: won | turn per pickup | turn reversals | wrong start: won | turn | reversals | grasp off-centre / twist |
+|---|---|---|---|---|---|---|---|
+| g12_640 | 95.4 % | 107 deg | 1.01 | 77.8 % | 102 deg | 1.10 | 1.71 mm / 2.8 deg |
+| weight 0 | 97.8 % | 78 | 0.59 | 96.4 % | 64 | 0.75 | 1.61 / 2.3 |
+| weight 0.05 | 99.7 % | 71 | 0.65 | 98.8 % | 58 | 0.73 | 1.23 / 1.7 |
+| weight 0.2 | 96.2 % | 68 | 0.25 | 96.2 % | 54 | 0.27 | 1.34 / 2.0 |
+
+**In the MuJoCo stack demo** (41 scenes: ref 0, open 500-519, pillar 500-519; tool descent, 2 ms writes; `smooth_mj.sh`, `metrics_un_*.json`, `metrics_off_*.json`).
+- Every pickup is done by the unaligned grab (`skill={"use_lined": false}`).
+- A second set starts each pickup 25 deg off the block's turn (+, −, + by pickup; `start_off=25`).
+- Turn reversals = direction changes in the requested turn during the descent. "Strict" = placed under 8 mm and 12 deg. Grab time is paired against g12_640.
+
+| all unaligned | grasped | failed grabs | strict placed | stacks | wrist turn mean (p90) | reversals mean; pickups with 2+ | stutter pickups (frames) | grab time | twist at close median (p90) |
+|---|---|---|---|---|---|---|---|---|---|
+| g12_640 | 124/124 | 0 | 115 | 41/41 | 147 (162) | 2.88; 123 | 91 (148) | 6.98 s | 3.8 (15) |
+| weight 0 | 114/131 | 17 | 76 | 27/41 | 114 (130) | 4.09; 131 | 65 (105) | −0.74 s | 15.4 (37) |
+| weight 0.05 | 121/127 | 6 | 111 | 40/41 | 92 (104) | 2.46; 108 | 49 (67) | −1.16 s | 3.8 (28) |
+| weight 0.2 | 131/137 | 6 | 127 | 36/41 | 90 (105) | **1.05; 17** | **27 (35)** | −0.35 s | 5.0 (23) |
+
+| started 25 deg off | grasped | failed grabs | strict placed | stacks | wrist turn mean (p90) | reversals mean; pickups with 2+ | stutter pickups (frames) | grab time | twist at close median (p90) |
+|---|---|---|---|---|---|---|---|---|---|
+| g12_640 | 124/124 | 0 | 119 | 40/41 | 130 (168) | 2.55; 114 | 93 (158) | 7.88 s | 5.5 (14) |
+| weight 0 | 115/134 | 19 | 87 | 30/41 | 93 (127) | 3.37; 105 | 65 (94) | −0.90 s | 13.1 (36) |
+| weight 0.05 | 111/129 | 18 | 83 | 35/41 | 91 (116) | 2.02; 87 | 49 (69) | −0.93 s | 6.2 (37) |
+| weight 0.2 | 126/131 | 5 | 107 | 40/41 | 86 (106) | **1.37; 43** | **30 (35)** | −0.41 s | 10.8 (30) |
+
+**What it shows.**
+- **The penalty does what was asked of it.** At weight 0.2:
+  - repeated undoing nearly disappears (unaligned pickups with two or more turn reversals: 123 → 17);
+  - the wrist turns 40 % less;
+  - stutter pickups fall by 70 %.
+  - Weight 0 also turns less, but reverses *more* (4.1 a pickup), so the penalty term is what removes the back-and-forth.
+- **None can replace g12_640 yet: grasp accuracy regressed in MuJoCo, though not in the training world.**
+  - The failed grabs all close at about 30 deg of twist. The fine-tunes stop turning early and close while still crooked.
+  - In the training world the same policies close at 2 deg.
+  - g12_640 never fails in MuJoCo; its long sweep (147 deg) is what makes it robust.
+  - So the fine-tunes learned a turn cue that holds in the GPU world's box model but not with MuJoCo's camera and detector. Each training run saw more decisions than g12_640's whole training, which allows that over-fit.
+- **Blue on ref 0** (`ref0_pickup3_smooth_policies.mp4`):
+  - g12_640: 143 deg turned, 2 reversals, 6.3 s;
+  - weight 0.2: 98 deg turned, 1 reversal, 4.9 s;
+  - all four grasp it, but weight 0 closes at +34 deg.
+- **Green-style hitch, checked first on the current ref 0 replay.** The raw policy Z steps are 9.9, 9.8, 5.2, 3.9 and 4.6 mm; accepted equals raw at every decision, with no fallback. The policy (there the aligned one) slows Z itself, so this is not a controller patch.
+
+**Not done.** The default demo with these fine-tunes as the fallback grab after a failed alignment has not been run. No policy default is changed: g12_640 stays.
+
+**Next, if pursued.**
+1. Measure how MuJoCo's detector box changes with twist, and fit or widen the GPU world's box model to it.
+2. Gate the reward so a crooked close costs as it does in MuJoCo.
+3. Fine-tune for less time (5 to 10 min) at weight 0.2, then re-check on these same 41 scenes.
+
+### Round 2: what MuJoCo did differently, and the fix (12-09)
+
+**Looking for the gap** (`box_fit.py`; 80 runs on new scenes open/pillar 600-609, 2,356 decisions logged with the truth):
+- **Box model: matches.** For the same geometry, the GPU world's box agrees with MuJoCo's detector to a few pixels in width, height and aspect at every height and twist.
+  - Along MuJoCo's own pickups, swapping in the GPU world's boxes leaves the policy's turn and close commands unchanged (close > 0 at twist over 16 deg, z 30-50 mm: 85 % with MuJoCo boxes, 88 % with GPU boxes).
+  - The centre does differ by 10-14 px rms (up to 25-30 px in single frames), and the policy reacts to that.
+- **The first decision was blind: a real mismatch.** The skill made its first decision with no box yet: 8 frames of "nothing seen". The GPU world always starts with a box from a picture already taken.
+  - Replayed in the GPU world from the logged starts, a blind first decision takes g12_640 from 16 to 23 decisions; MuJoCo took 25.
+  - So the long search, including the first wrong-way turn, comes from acting on no picture.
+- **Fix:** `Skill.first_look` takes one picture before the first decision (0.12 s), so MuJoCo starts as training does. It is a test switch for now, off by default.
+- **New fine-tune** (`g12s_mid10`): weight 0.2, 10 min, twice the twist cost (`skewk=0.08`), camera-mount and tool-point errors × 2 (`widen=2`), 30 % blind starts (`blind=0.3`).
+
+**The same 41 scenes with the first look** (`metrics_*_fl_*.json`). Pickup counts include retries after a failed grab.
+
+| all unaligned | failed grabs | strict placed | stacks | wrist turn mean | reversals; 2+ | stutter pickups | near-stops | grab time | twist at close median (p90) |
+|---|---|---|---|---|---|---|---|---|---|
+| g12_640, blind first decision (round 1) | 0 | 115/124 | 41 | 147 | 2.88; 123 | 91 | 797 | 6.98 s | 3.8 (15) |
+| g12_640 + first look | 3 | 115/124 | 40 | 103 | 1.27; 19 | 16 | 377 | 6.29 s | 3.2 (14) |
+| weight 0.05 + first look | 3 | **120/124** | 40 | 65 | 0.92; 18 | 6 | 203 | **5.46 s** | **1.1 (3.2)** |
+| weight 0.2 + first look | 4 | 119/126 | 38 | **63** | **0.65; 7** | 7 | **120** | 5.75 s | 2.0 (6.4) |
+| weight 0.2, 10 min, wider + first look | **0** | 116/124 | 40 | 98 | 1.06; 5 | 15 | 314 | 6.23 s | 2.3 (6.6) |
+
+| started 25 deg off | failed grabs | strict placed | stacks | wrist turn mean | reversals; 2+ | stutter pickups | near-stops | grab time | twist at close median (p90) |
+|---|---|---|---|---|---|---|---|---|---|
+| g12_640, blind (round 1) | 0 | 119/124 | 40 | 130 | 2.55; 114 | 93 | 715 | 7.88 s | 5.5 (14) |
+| g12_640 + first look | 6 | 96/125 | 39 | 83 | 1.28; 24 | 15 | 315 | 7.35 s | 4.9 (24) |
+| weight 0.05 + first look | 1 | **123/124** | **41** | 53 | 0.90; 19 | 5 | 172 | 6.49 s | 1.8 (8.3) |
+| weight 0.2 + first look | 1 | **123/124** | **41** | **50** | **0.52; 2** | **3** | **88** | 6.46 s | 2.7 (6.5) |
+| weight 0.2, 10 min, wider + first look | **0** | 118/123 | **41** | 76 | 0.85; 9 | 11 | 238 | 6.88 s | 2.4 (6.7) |
+
+- **Which failures are common to every policy.** Pillar 504's knocked-off block (64 mm) happens for every policy, and pillar 519 fails for every fine-tune when all pickups are unaligned. Most of g12_640's "not strict" placements are 8-10 mm, just over the limit.
+- **With the first look, the round 1 fine-tunes are the best:** fewer reversals, less stutter and straighter closes than g12_640.
+  - The crooked closes that failed round 1 were caused by the blind start, not by the box model.
+  - The wider 10-min fine-tune never fails a grab, but it is less smooth: it stays closer to g12_640.
+
+**The normal stack demo, all 121 stacks** (second look, aligned policy, unaligned grab only after a failed alignment; `metrics_fl.json`, `metrics_fl_lo.json`):
+
+| | failed grabs | strict placed | stacks | stutter pickups (frames) | near-stops | unaligned pickups: wrist turn, reversals, stutter | median stack |
+|---|---|---|---|---|---|---|---|
+| now (2 ms defaults) | 0 | 355/363 | 121/121 | 71 (92) | 430 | 43: 150 deg, 2.58, 31 | 47.56 s |
+| + first look | 0 | 358/366 | 121/121 | 16 (17) | 129 | 40: 103 deg, 1.12, 14 | 47.25 s (paired −0.13) |
+| + first look + weight 0.05 as the unaligned grab | 0 | 358/366 | 121/121 | **3 (3)** | **69** | 40: **56 deg**, 1.20, **0** | **46.60 s (paired −0.32)** |
+
+- **The first look also helps the aligned policy.** It too was making its first decision blind; that explains most of the stutter that the green-style hitch analysis found in aligned pickups.
+- **Now the defaults (12-09).**
+  - `Skill.first_look = True`.
+  - `rl_test.UNALIGNED = {"g12_640": "g12s_lo"}`: the demo (`tasks.py`, `xfer.py`) keeps g12_640's aligned policy and uses g12s_lo as the unaligned grab. `Skill.unaligned_policy` still overrides it for tests.
+  - Ref 0 at the defaults reproduces the tested run sample for sample.
+  - Clip: `ref0_pickup3_first_look.mp4`.
+- **121-stack benchmark at the new defaults** (`xfer_eval.py`, `eval_newdef/`), against the 2 ms run:
+  - all 121 stacks good;
+  - **362/363 placed** (before 361; the one miss is pillar 530 red);
+  - placement offset median 0.71 mm, p90 1.98 (before 0.76 / 2.53);
+  - median stack 46.60 s (before 47.56; paired mean −0.32 s).

@@ -59,6 +59,7 @@ class Rec:
         self.close_req = (z["close_req"] - self.t0) if "close_req" in z else np.zeros(0)
         self.grasp = z["grasp"].copy() if "grasp" in z else np.zeros((0, 8))
         self.grasp[:, 0] -= self.t0
+        self.steps = json.loads(str(z["steps"])) if "steps" in z else []
         self.tool_events = [(e[0] - self.t0,) + tuple(e[1:]) for e in json.loads(str(z["tool_events"]))] if "tool_events" in z else []
 
     def descents(self):
@@ -132,11 +133,18 @@ def metrics(rec):
         rel = g[(g[:, 1] == 2) & (g[:, 0] > hi)]
         reld = g[(g[:, 1] == 3) & (g[:, 0] > hi)]
         tev = [e for e in rec.tool_events if lo - 0.2 <= e[0] <= hi + 0.6]
+        tq = rec.q[:, 0] - rec.q[:, 4]                         # the wrist's turn: how much it turned during the active descent
+        turn_act = float(np.abs(np.diff(tq[m])).sum()) if m.sum() > 1 else 0.0
+        st = [x for x in rec.steps if lo - 0.15 <= x[0] - rec.t0 <= hi] if rec.steps else []
+        dt_ = np.diff([x[5] for x in st]) if len(st) > 1 else np.zeros(0)
+        dt_ = dt_[np.abs(dt_) > 0.5]
+        turn_req, flips = float(np.abs(dt_).sum()), int((dt_[1:]*dt_[:-1] < 0).sum())
         grasp = next((e for t, e in rec.events if t > b and e in ("grasped", "grab failed")), None)
         gs = [t for t, e in rec.events if e == "grab starts" and t < a]
         gt = next((t for t, e in rec.events if t > b and e in ("grasped", "grab failed")), None)
         rows.append(dict(
             pickup=k + 1, start=round(float(lo), 3), close_req=round(float(hi), 3), near_stops=near, z_stalls=zst,
+            turn_act=round(turn_act, 1), turn_req=round(turn_req, 1), turn_flips=flips,
             close_surge=round(surge, 1), first_boundary=round(first, 2), median_mm_s=round(med, 1), stutter_frames=len(stut),
             stutter_at=stut, descent_s=round(float(hi - lo), 2),
             close_to_jaws_s=round(float(jaw[0, 0] - hi), 3) if len(jaw) else None,
@@ -258,15 +266,18 @@ def clip(recs, lo, hi, path, title, P=400):
 
 # ------------------------------------------------------------------ running
 def rec_job(a):
-    kind, seed, mode, frames = a
+    kind, seed, mode, frames = a[:4]
+    tag, skill = (a[4], a[5]) if len(a) > 4 else ("", None)
+    tool = a[6] if len(a) > 6 else None
     import pickup_trace
-    pickup_trace.record(kind, seed, "B", f"{kind}{seed}_B_{mode}", close=frames, frames=frames, descent=mode)
-    return f"{kind}{seed}_B_{mode}"
+    pickup_trace.record(kind, seed, "B", f"{kind}{seed}_B_{mode}{tag}", close=frames, frames=frames, descent=mode, skill_opts=skill,
+                        tool_opts=tool)
+    return f"{kind}{seed}_B_{mode}{tag}"
 
 
 def summary_lines(table, scenes):
     lines = []
-    for key in MODES:
+    for key in dict.fromkeys(r["mode"] for r in table):
         rs = [r for r in table if r["mode"] == key]
         if not rs:
             continue
@@ -292,18 +303,27 @@ def main():
     opts = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
     if args and args[0] == "batch":
         scenes = MISSES if opts.get("scenes") == "misses" else HELD
-        jobs = [(k, s, m, False) for k, s in scenes for m in MODES]
-        jobs = [j for j in jobs if opts.get("fresh") == "1" or not os.path.exists(os.path.join(OUT, f"{j[0]}{j[1]}_B_{j[2]}.npz"))]
+        if "only" in opts:                                     # only=open:500,pillar:506
+            scenes = [(k, int(s)) for k, s in (x.split(":") for x in opts["only"].split(","))]
+        modes = opts["modes"].split(",") if "modes" in opts else MODES
+        tag = opts.get("tag", "")                              # e.g. tag=_look skill={"second_look": true}: a labelled variant
+        skill = json.loads(opts["skill"]) if "skill" in opts else None
+        tool = json.loads(opts["tool"]) if "tool" in opts else None       # e.g. tool={"bus_dt": 0.02}
+        jobs = [(k, s, m, False, tag, skill, tool) for k, s in scenes for m in modes]
+        jobs = [j for j in jobs if opts.get("fresh") == "1" or not os.path.exists(os.path.join(OUT, f"{j[0]}{j[1]}_B_{j[2]}{tag}.npz"))]
         with mp.Pool(int(opts.get("cores", 11))) as pool:
             for n in pool.imap_unordered(rec_job, jobs):
                 print("recorded", n, flush=True)
         table = []
         for k, s in scenes:
-            for key in MODES:
-                r = Rec(f"{k}{s}_B_{key}")
-                for m in metrics(r):
-                    table.append(dict(scene=f"{k} {s}", mode=key, good=r.result["good"], stack_s=round(r.result["t"], 2), **m))
-        tag = "_misses" if opts.get("scenes") == "misses" else ""
+            for key in modes:
+                r = Rec(f"{k}{s}_B_{key}{tag}")
+                al = json.loads(str(r.z["align"])) if "align" in r.z else []
+                for i, m in enumerate(metrics(r)):
+                    a = al[i] if i < len(al) else {}
+                    table.append(dict(scene=f"{k} {s}", mode=key + tag, good=r.result["good"], stack_s=round(r.result["t"], 2),
+                                      aligned=a.get("aligned"), align_tries=[x["why"] for x in a.get("tries", [])], **m))
+        tag = ("_misses" if opts.get("scenes") == "misses" else "") + tag
         json.dump(table, open(os.path.join(OUT, f"metrics{tag}.json"), "w"), indent=1, default=str)
         txt = "\n".join(summary_lines(table, scenes))
         open(os.path.join(OUT, f"metrics{tag}.md"), "w").write(txt + "\n")

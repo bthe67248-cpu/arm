@@ -479,9 +479,9 @@ def run_task(task, seed, level=1.0, log=print, on_world=None, policy=None):
         on_world(w)
     arm = Builder(w, log)
     if policy:
-        from rl_test import Net, Skill
+        from rl_test import Net, Skill, UNALIGNED
         lined = os.path.join(HERE, "policies", policy + "_lined.npz")      # the same grab for a hand already turned to the block, if there is one
-        arm.skill = Skill(arm, Net(policy), lined=Net(policy + "_lined") if os.path.exists(lined) else None)
+        arm.skill = Skill(arm, Net(UNALIGNED.get(policy, policy)), lined=Net(policy + "_lined") if os.path.exists(lined) else None)
     arm.start()
     arm.learn_table()
     bring(w)
