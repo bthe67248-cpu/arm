@@ -25,12 +25,17 @@ OPEN, SKEW = 23.0, 16.0
 
 
 class EnvT:
-    def __init__(self, n, dev, seed=0, easy=0.0, fail=6.0, smooth=0.0, along=9.0, aligned=0.0, turn_cap=1.0, center=0.0, lag_hi=0.35):
+    def __init__(self, n, dev, seed=0, easy=0.0, fail=6.0, smooth=0.0, along=9.0, aligned=0.0, turn_cap=1.0, center=0.0, lag_hi=0.35,
+                 lag_lo=0.0, wrong=0.0, skewk=0.0, widen=1.0, blind=0.0):
+        self.widen, self.blind = widen, blind             # camera mount and tool-point errors x this; share of starts with no box yet
         self.n, self.dev, self.easy, self.fail, self.smooth = n, dev, easy, fail, smooth   # smooth: cost of changing the action from one step to the next
         self.along = along                                # how far off center along the pads still counts as a good grab (mm)
         self.center, self.lag_hi = center, lag_hi         # extra reward lost per mm off the block's centre at a good grab; slowest servo response
         self.aligned, self.turn_cap = aligned, turn_cap   # share of starts already turned to the block (from its outline, about 2 deg off),
                                                           # and the most each step may then turn (1 = STEP_TURN)
+        self.lag_lo, self.wrong, self.skewk = lag_lo, wrong, skewk   # slowest... fastest servo response; share of starts turned
+        # 15-40 deg off the block (a wrong first estimate: it must correct); extra reward lost per degree of twist at a good grab
+        # (the demo's tool-point ramp moves the hand 0.77 of a new step + 0.27 of the last move per decision: lag about 0.25)
         self.g = torch.Generator(device=dev)
         self.g.manual_seed(seed)
         z = lambda *s: torch.zeros(n, *s, device=dev)
@@ -64,18 +69,28 @@ class EnvT:
         turn = torch.where(easy, yaw + (byaw - yaw + 45) % 90 - 45 + self.nrm(6), yaw)
         lined = torch.rand(self.n, device=self.dev, generator=self.g) < self.aligned
         turn = torch.where(lined & ~easy, yaw + (byaw - yaw + 45) % 90 - 45 + self.nrm(2.0), turn)
+        bad = (torch.rand(self.n, device=self.dev, generator=self.g) < self.wrong) & ~easy & ~lined
+        off = self.u(15, 40)*torch.where(torch.rand(self.n, device=self.dev, generator=self.g) < 0.5, -1.0, 1.0)
+        turn = torch.where(bad, yaw + (byaw - yaw + 45) % 90 - 45 + off, turn)
+        self.kind = torch.where(m, torch.where(bad, 2, torch.where(lined & ~easy, 1, 0)), getattr(self, "kind", torch.zeros(self.n, dtype=torch.long, device=self.dev)))
         put = lambda old, new: torch.where(M if old.dim() == 2 else m, new, old)
         self.b, self.byaw, self.w, self.h = put(self.b, b), put(self.byaw, byaw), put(self.w, self.u(21, 34)), put(self.h, h)
         self.hest, self.guess, self.tip, self.turn = put(self.hest, h + self.nrm(1.5)), put(self.guess, guess), put(self.tip, tip), put(self.turn, turn)
-        self.bias, self.camoff, self.camrot = put(self.bias, self.nrm(1.8, 3)), put(self.camoff, self.nrm(1.0, 3)), put(self.camrot, self.nrm(1.0, 3))
-        self.kxy, self.kturn, self.lag = put(self.kxy, self.u(0.85, 1.12)), put(self.kturn, self.u(0.9, 1.1)), put(self.lag, self.u(0, self.lag_hi))
-        self.miss, self.jit = put(self.miss, self.u(0, 0.15)), put(self.jit, self.u(0.3, 2.0))
+        self.bias, self.camoff = put(self.bias, self.nrm(1.8*self.widen, 3)), put(self.camoff, self.nrm(1.0*self.widen, 3))
+        self.camrot = put(self.camrot, self.nrm(1.0*self.widen, 3))
+        self.kxy, self.kturn, self.lag = put(self.kxy, self.u(0.85, 1.12)), put(self.kturn, self.u(0.9, 1.1)), put(self.lag, self.u(self.lag_lo, self.lag_hi))
+        self.miss, self.jit = put(self.miss, self.u(0, 0.15)), put(self.jit, self.u(0.3, 2.0*self.widen))
         zero = torch.zeros_like
         self.t, self.age, self.seen = put(self.t, zero(self.t)), put(self.age, zero(self.age)), put(self.seen, zero(self.seen))
         self.box, self.delayed = put(self.box, zero(self.box) + self.mid), put(self.delayed, zero(self.delayed))
         self.last, self.vel = put(self.last, zero(self.last)), put(self.vel, zero(self.vel))
         self.look(m)
         self.look(m)
+        if self.blind:                                    # the physics world's skill used to make its first decision with no box
+            nb = m & (torch.rand(self.n, device=self.dev, generator=self.g) < self.blind)
+            self.seen = torch.where(nb, torch.zeros_like(self.seen), self.seen)
+            self.age = torch.where(nb, torch.ones_like(self.age), self.age)
+            self.box = torch.where(nb[:, None], torch.zeros_like(self.box) + self.mid, self.box)
         o = self.one()
         self.frames = torch.where(m[:, None, None], o[:, None, :].expand(-1, STACK, -1), self.frames)
         self.phi = put(self.phi, self.potential())
@@ -149,7 +164,9 @@ class EnvT:
         self.tip = torch.stack([x, y, (self.tip[:, 2] + self.vel[:, 2]).clamp(max=Z_TOP)], 1)
         yaw = torch.rad2deg(torch.atan2(y, x))
         self.turn = yaw - (yaw - (self.turn + self.kturn*self.vel[:, 3])).clamp(-90, 90)
-        self.change = ((a[:, :4] - self.last[:, :4])**2).sum(1)          # a jerky hand: back and forth from one step to the next
+        self.change = ((a[:, :4] - self.last[:, :4])**2).sum(1)*(self.t > 0)   # a jerky hand: back and forth from one step to the next
+        self.turned = a[:, 3].clamp(-self.turn_cap, self.turn_cap).abs()*STEP_TURN       # (not the first step: it starts from nothing)
+        self.flip = (a[:, 3]*self.last[:, 3] < -0.04).float()*(self.t > 0)              # the turn command changed direction
         self.last, self.t = a, self.t + 1
         fwd, side, skew, z = self.offsets()
         sk = torch.deg2rad(skew.abs())
@@ -163,7 +180,7 @@ class EnvT:
         done = won | hit | floor | late | close
         phi, off = self.potential(), torch.hypot(fwd, side)
         r = phi - self.phi - 0.015 - 0.003*(a[:, :4]**2).sum(1) - self.smooth*self.change
-        r = r + won.float()*(8.0 - (0.25 + self.center)*off - 0.06*skew.abs()) - (done & ~won).float()*self.fail
+        r = r + won.float()*(8.0 - (0.25 + self.center)*off - (0.06 + self.skewk)*skew.abs()) - (done & ~won).float()*self.fail
         self.phi = phi
         everyone = torch.ones_like(done)
         self.look(everyone)
@@ -192,8 +209,12 @@ class Policy(nn.Module):
 
 
 @torch.no_grad()
-def score(pi, dev, n=4000, seed=99, along=9.0, aligned=0.0, turn_cap=1.0, lag_hi=0.35):
-    env = EnvT(n, dev, seed, along=along, aligned=aligned, turn_cap=turn_cap, lag_hi=lag_hi)
+def score(pi, dev, n=4000, seed=99, along=9.0, aligned=0.0, turn_cap=1.0, lag_hi=0.35, lag_lo=0.0, wrong=0.0, detail=False):
+    """detail: also, per kind of start (unaligned, aligned, wrong first estimate), the share won, the wrist's turning (deg per
+    pickup), turn-direction changes and steps."""
+    env = EnvT(n, dev, seed, along=along, aligned=aligned, turn_cap=turn_cap, lag_hi=lag_hi, lag_lo=lag_lo, wrong=wrong)
+    kind = env.kind.clone()
+    rot, flips, nsteps, won_k = (torch.zeros(n, device=dev) for _ in range(4))
     alive = torch.ones(n, dtype=torch.bool, device=dev)
     res, off, skew, jerk, used = torch.zeros(3, device=dev), [], [], torch.zeros((), device=dev), torch.zeros((), device=dev)
     for _ in range(STEPS + 2):
@@ -202,11 +223,20 @@ def score(pi, dev, n=4000, seed=99, along=9.0, aligned=0.0, turn_cap=1.0, lag_hi
         off.append(o[won & alive])
         skew.append(k[won & alive])
         jerk, used = jerk + (env.change*alive).sum(), used + alive.sum()
+        rot, flips, nsteps = rot + env.turned*alive, flips + env.flip*alive, nsteps + alive.float()
+        won_k = won_k + (won & alive & d).float()
         alive &= ~d
     off, skew = torch.cat(off), torch.cat(skew)
     w, h, l = (res/n).tolist()
-    return dict(won=w, hit=h, late=l, off=off.mean().item() if len(off) else 99.0, skew=skew.mean().item() if len(skew) else 99.0,
-                jerk=(jerk/used.clamp(min=1)).item(), steps=(used/n).item())
+    out = dict(won=w, hit=h, late=l, off=off.mean().item() if len(off) else 99.0, skew=skew.mean().item() if len(skew) else 99.0,
+               jerk=(jerk/used.clamp(min=1)).item(), steps=(used/n).item())
+    if detail:
+        for k, nm in enumerate(("unaligned", "aligned", "wrong")):
+            m = kind == k
+            if m.any():
+                out[nm] = dict(n=int(m.sum()), won=won_k[m].mean().item(), turn_deg=rot[m].mean().item(), turn_p90=rot[m].quantile(0.9).item(),
+                               flips=flips[m].mean().item(), steps=nsteps[m].mean().item())
+    return out
 
 
 def save(pi, name, s, steps):
@@ -218,14 +248,16 @@ def save(pi, name, s, steps):
 
 
 def train(dev, minutes, n, seed=0, name="p", horizon=32, lr=6e-4, fail=6.0, width=192, ent=0.003, epochs=4, parts=4, log=print,
-          smooth=0.0, resume="", noise=0.55, warm=0.0, prefer=0.0, along=9.0, aligned=0.0, turn_cap=1.0, center=0.0, lag_hi=0.35):
+          smooth=0.0, resume="", noise=0.55, warm=0.0, prefer=0.0, along=9.0, aligned=0.0, turn_cap=1.0, center=0.0, lag_hi=0.35,
+          lag_lo=0.0, wrong=0.0, skewk=0.0, widen=1.0, blind=0.0):
     """resume: start from this saved policy (noise: how much it tries things at first; warm: minutes in which only the judge learns,
     because it starts from nothing). smooth: cost of a jerky hand. prefer: the kept policy is the best by won - prefer x jerk."""
     torch.manual_seed(seed)
     if dev == "cpu":
         torch.set_num_threads(4)
     easy0 = 0.1 if resume else 0.6
-    env, pi = EnvT(n, dev, seed, easy=easy0, fail=fail, smooth=smooth, along=along, aligned=aligned, turn_cap=turn_cap, center=center, lag_hi=lag_hi), Policy(width).to(dev)
+    env, pi = EnvT(n, dev, seed, easy=easy0, fail=fail, smooth=smooth, along=along, aligned=aligned, turn_cap=turn_cap, center=center, lag_hi=lag_hi,
+                   lag_lo=lag_lo, wrong=wrong, skewk=skewk, widen=widen, blind=blind), Policy(width).to(dev)
     if resume:
         z = np.load(os.path.join(OUT, resume + ".npz"))
         pi.load_state_dict({k: torch.tensor(z[k.replace(".", "_")]) for k in pi.state_dict()})
@@ -276,7 +308,7 @@ def train(dev, minutes, n, seed=0, name="p", horizon=32, lr=6e-4, fail=6.0, widt
         it, steps = it + 1, steps + n*horizon
         if time.time() - last_log > 45:
             last_log = time.time()
-            s = score(pi, dev, along=along, aligned=aligned, turn_cap=turn_cap, lag_hi=lag_hi)
+            s = score(pi, dev, along=along, aligned=aligned, turn_cap=turn_cap, lag_hi=lag_hi, lag_lo=lag_lo, wrong=wrong)
             if not judge_only and s["won"] - prefer*s["jerk"] > best:
                 best = s["won"] - prefer*s["jerk"]
                 save(pi, name, s, steps)

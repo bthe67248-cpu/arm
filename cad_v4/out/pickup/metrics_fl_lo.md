@@ -1,0 +1,2 @@
+
+**tool_fl_lo**: 366 pickups, 366 grasped; near-stops 69; z stalls 5; close surge median 0.0 mm/s (p90 0.0); pickups with a stutter frame 3 (3 frames); first-boundary median 0.91; close->jaws median 0.710 s; jaw-close speed max 6.69 mm/s; median grab->grasp 6.09 s; stacks good 121/121, median stack 46.60 s; register error max 0.044 deg; tool events {'slowed': 52, 'held': 0, 'expired': 0}, finish 0.12 s median (max 0.20)

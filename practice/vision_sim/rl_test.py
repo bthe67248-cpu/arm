@@ -14,6 +14,10 @@ from vai import CX, CY
 from run_one import *
 
 
+UNALIGNED = {"g12_640": "g12s_lo"}   # the unaligned grab used beside each aligned policy: g12s_lo = g12_640 fine-tuned with a small
+                                     # action-change cost (fewer turn reversals, square closes; cad_v4/out/pickup/REPORT.md, 12-09)
+
+
 class Net:
     """The whole policy in plain numpy: this is all the UNO Q would have to run."""
     def __init__(self, name):
@@ -146,10 +150,19 @@ class ToolStream:
         together); if none works the last sample is held (a stop). Both are counted in `events`.
       - when the policy says close, finish() brings the commanded pose from where it is and how fast it moves to the
         last accepted target and to rest, taking as long as a bounded deceleration needs; the last sample sent is exactly
-        that pose, and stop() sends nothing more (no snap). arm.goal becomes that command, so the slide starts from it."""
+        that pose, and stop() sends nothing more (no snap). arm.goal becomes that command, so the slide starts from it.
+      - `done` turns True only on the tick that actually sends that terminal sample. Slowed or held ticks push it later
+        than finish()'s planned time, so arrive() runs the world one bus tick at a time until done (or a timeout) instead
+        of a fixed wait; `handoff` records what was asked, what was last sent and where the hand is."""
     cap = 250.0                                   # deg/s per joint, commanded (the servo model's no-load speed is about 660 deg/s)
     a_stop = 1500.0                               # mm/s^2 (and deg/s^2 for turn): the most deceleration finish() uses
     AX = ("x", "y", "z", "turn")
+    bus_dt = 0.002                                # s between goal writes while it streams (the world's ticker period is set to it,
+                                                  # then put back): each write is a step the servo answers with a pulse, so 20 ms
+                                                  # writes left a 50 Hz ripple in the hand's speed (1.6 mm/s rms on ref 0); 10 ms:
+                                                  # 0.66, 2 ms: 0.58 (each write then moves about one count, 0.088 deg). The real
+                                                  # bus and PC loop must keep this rate: not checked on the arm
+    late = 0.3                                    # s: how much longer than planned arrive() waits for the terminal sample
     trace = None                                  # set to a list to keep every sample (pickup_trace.py)
 
     def __init__(self, skill, seconds=0.12):
@@ -157,7 +170,7 @@ class ToolStream:
         self.T = 1.15*seconds if GoalStream.first_carries else seconds
         self.a = self.b = self.v0 = self.v1 = self.step = self.last = None
         self.tau, self.cmd, self.cmd_v, self.q_last = 0.0, None, None, None
-        self.events, self.finishing = [], False
+        self.events, self.finishing, self.done, self.handoff = [], False, False, None
 
     def start(self, q_goal):
         """At rest at the joint goal the servos already have."""
@@ -174,7 +187,7 @@ class ToolStream:
     def state(self, tau):
         """Pose and speed (per second of trajectory clock) of the current segment."""
         T = self.T
-        if tau >= T:
+        if tau >= T - 1e-9:
             return dict(self.b), {k: 0.0 for k in self.AX}
         u = max(tau, 0.0)/T
         h = (2*u**3 - 3*u**2 + 1, u**3 - 2*u**2 + u, -2*u**3 + 3*u**2, u**3 - u**2)
@@ -200,10 +213,18 @@ class ToolStream:
         self.a, self.b, self.v0, self.v1, self.tau, self.last = a, tgt, v, v1, 0.0, t
         if self.trace is not None:
             self.trace.append(("set", t, dict(tgt), dict(v1), T))
-        if self.tick not in self.arm.w.tickers:
-            self.arm.w.tickers.append(self.tick)
+        self._on()
 
-    def tick(self, dt=0.02):
+    def _on(self):
+        w = self.arm.w
+        if self.tick not in w.tickers:
+            if not w.tickers:                                                  # alone on the bus: its own write period
+                self._steps_was = getattr(w, "tick_steps", 40)
+                w.tick_steps = max(1, int(round(self.bus_dt/w.dt)))
+            w.tickers.append(self.tick)
+
+    def tick(self, dt=None):
+        dt = dt or getattr(self.arm.w, "tick_steps", 40)*self.arm.w.dt
         q0 = self.q_last
         for k in (1.0, 0.5, 0.25, 0.1):
             tau = self.tau + k*dt
@@ -228,6 +249,8 @@ class ToolStream:
             self.events.append((self.now(), "expired", 0.0, "no new target before the segment ended moving"))
         self.tau, self.cmd, self.cmd_v, self.q_last = tau, pos, {a: vel[a]*k for a in self.AX}, q
         self.send(q)
+        if self.finishing and tau >= self.T - 1e-9:                           # this tick sent the terminal sample (exactly b)
+            self.done = True
 
     def send(self, q):
         ff = P.gravity_ff(q, 0.0)[0]
@@ -245,17 +268,47 @@ class ToolStream:
             if peak <= self.a_stop:
                 break
         self.T, self.a, self.v0, self.v1, self.tau, self.finishing = float(T), a, v, {k: 0.0 for k in self.AX}, 0.0, True
+        self.done, self.t_finish, self.n_events = False, self.now(), len(self.events)
         self.events.append((self.now(), "finish", float(T), f"peak {peak:.0f}"))
         if self.trace is not None:
             self.trace.append(("finish", self.now(), dict(self.b), float(T), float(peak)))
-        if self.tick not in self.arm.w.tickers:
-            self.arm.w.tickers.append(self.tick)
+        self._on()
         return float(T)
+
+    def arrive(self, planned):
+        """After finish(): run the world one bus tick at a time until the terminal sample has been sent, at most `planned` +
+        `late` s. Waits at least `planned` + 0.02 s (as long as the old fixed wait, so an unhindered finish is unchanged).
+        Fills `handoff` and returns whether it arrived."""
+        w, t0 = self.arm.w, self.now()
+        n_min, n_max = int(round(planned/0.02)) + 1, int(round((planned + self.late)/0.02))
+        from arm_math import fk
+        n, at_old = 0, None
+        while n < n_min or (not self.done and n < n_max):
+            w.run(0.02)
+            n += 1
+            if n == n_min:                                                     # where the old fixed wait handed over
+                at_old = (self.done, float(math.dist([self.b[k] for k in "xyz"], [self.cmd[k] for k in "xyz"])),
+                          float((self.b["turn"] - self.cmd["turn"] + 180) % 360 - 180))
+        q = self.arm.angles()
+        meas = dict(zip(("x", "y", "z"), fk(q[0], q[1], q[2], q[3])), turn=q[0] - q[4])
+        ev = self.events[self.n_events:]
+        err = lambda p: (float(math.dist([self.b[k] for k in "xyz"], [p[k] for k in "xyz"])),
+                         float((self.b["turn"] - p["turn"] + 180) % 360 - 180))
+        self.handoff = dict(t=self.now(), waited=self.now() - t0, planned=planned, arrived=self.done,
+                            requested=dict(self.b), sent=dict(self.cmd), measured=meas,
+                            sent_err=err(self.cmd), measured_err=err(meas),
+                            slowed=sum(e[1] == "slowed" for e in ev), held=sum(e[1] == "held" for e in ev), at_old_wait=at_old,
+                            slowed_total=sum(e[1] == "slowed" for e in self.events), held_total=sum(e[1] == "held" for e in self.events))
+        if not self.done:
+            self.events.append((self.now(), "short", 0.0, f"{self.handoff['sent_err'][0]:.1f} mm, {self.handoff['sent_err'][1]:.1f} deg left"))
+        return self.done
 
     def stop(self):
         """No snap: the last sample sent stays the command; arm.goal becomes it (without the gravity help)."""
         if self.tick in self.arm.w.tickers:                                      # once: grab() calls stop() again at the
             self.arm.w.tickers.remove(self.tick)                                  # end, when arm.goal is the lifted grip
+            if hasattr(self, "_steps_was"):
+                self.arm.w.tick_steps = self._steps_was
             if self.q_last is not None:
                 self.arm.goal = dict(self.q_last)
 
@@ -275,6 +328,10 @@ class Skill:
     stream, recenter = True, True                         # goals ramped between decisions; slide to the outline's centre before closing
     stream_s = 0.12                                       # how long each ramp takes (one decision)
     stream_mode = "carry"                                 # GoalStream ramp: carry the speed between decisions (approach_compare.py)
+    trace_steps = None                                    # set to a list: every decision's raw and accepted target (pickup_trace.py)
+    trace_obs = None                                      # tests: a list, to log each decision's input and the truth (box_fit.py)
+    first_look = True                                     # one picture before the first decision, as in training (without it the first
+                                                          # decision was blind: 71 -> 16 stutter pickups on 121 stacks; REPORT, 12-09)
     stream_space = "tool"                                 # ToolStream: the ramp in tool-point coordinates; "joint" = GoalStream (set_descent("carry"/"orig"))
     box_filter = False                                    # Kalman filter on the camera box: no difference in the simulation, even with twice
                                                           # its jitter (2 px on a box of 100+); worth trying if the real detector jitters more
@@ -282,6 +339,10 @@ class Skill:
     def __init__(self, arm, net, log=None, lined=None):
         """lined: a policy trained to start already turned to the block (rl_gpu.py aligned=1). Without it, net finds the turn itself."""
         self.arm, self.net, self.log, self.lined = arm, net, log, lined
+        if self.unaligned_policy:                                              # a different unaligned grab for a test (smooth fine-tunes)
+            self.net = Net(self.unaligned_policy)
+        if not self.use_lined:                                                 # every pickup by the unaligned grab (a test)
+            self.lined = None
 
     def joints(self, tip, turn):
         arm = self.arm
@@ -292,6 +353,31 @@ class Skill:
         if not in_limits(a) or abs(roll) > 95:
             return None
         return dict(yaw=a[0], shoulder=a[1], elbow=a[2], wrist_pitch=a[3], wrist_roll=roll, gripper=arm.goal["gripper"])
+
+    unaligned_policy = None                               # tests: name of the policy that replaces the unaligned grab
+    use_lined = True                                      # tests: False = never align first (every pickup searches)
+    start_off = 0.0                                       # tests: deg; turn to the outline's turn +/- this first (a wrong first estimate),
+                                                          # then search with the unaligned grab (sign alternates per pickup)
+    keep_descent = True                                   # target unreachable: try 1/2, 1/4, 0 of the sideways step at the asked height
+    KEEP_CLEAR = 6.0                                      # mm above the block's top: lower than that, only the old fallbacks (no new spot)
+    second_look = True                                    # alignment failed: one more look from LOOK_FROM before the unaligned search
+    LOOK_FROM = ((0, 12), (0, 20), (0, 6))               # (mm nearer the base, mm higher): the first reachable. Looks from nearer the
+                                                          # base (-10..-20 mm) were tried: 7 of 46 found the outline, +1.5 s a stack
+
+    def look_turn(self, b, cls, second=None):
+        """One wrist picture: the block's turn and centre from its outline, or (None, None, why). Logged in self.align."""
+        arm = self.arm
+        looks, jpg = arm.wrist.look(1, image=True)
+        bs = [k for k in looks[0] if k[5] == cls]
+        t = ctr = None
+        if bs:
+            k = max(bs, key=lambda k: k[2]*k[3])                               # (each servo read takes bus time: read as before)
+            t = arm.wrist.turn_of(jpg, k, (b["x"], b["y"], b["h"]), arm.wrist.pose(arm.angles()))
+            if t is not None:
+                ctr = arm.wrist.center_of(jpg, k, (b["x"], b["y"], b["h"]), t, arm.wrist.pose(arm.angles()))
+        why = "no box" if not bs else (getattr(arm.wrist, "why", None) or "no outline") if t is None else "ok"
+        self.align["tries"].append(dict(t=arm.w.t, why=why, turn=t, up=second, box=[float(v) for v in k[:4]] if bs else None))
+        return t, ctr, why
 
     def where(self):
         q = self.arm.angles()
@@ -311,22 +397,62 @@ class Skill:
             raise Trouble("the skill cannot start there")
         arm.over(dict(start, gripper=25))
         net, cap, self.ctr = self.net, 1.0, None
-        if self.lined:                                                         # one picture first: the outline gives the turn, so the
-            looks, jpg = arm.wrist.look(1, image=True)                         # policy need not try one way, then the other, to find it
-            bs = [k for k in looks[0] if k[5] == cls]
-            t = arm.wrist.turn_of(jpg, max(bs, key=lambda k: k[2]*k[3]), (b["x"], b["y"], b["h"]), arm.wrist.pose(arm.angles())) if bs else None
+        self.align = dict(tries=[], aligned=False)                             # what the alignment found (logged; pickup_trace.py)
+        if self.start_off and not self.lined:                                  # a wrong first estimate: start off the block's turn
+            self.align = dict(tries=[], aligned=False)
+            t, ctr, why = self.look_turn(b, cls)
+            tip0, turn0 = self.where()
             if t is not None:
-                self.ctr = arm.wrist.center_of(jpg, max(bs, key=lambda k: k[2]*k[3]), (b["x"], b["y"], b["h"]), t, arm.wrist.pose(arm.angles()))
-                tip, turn = self.where()
-                t += 90*round((turn - t)/90)                                   # the same block turned the nearest way
-                p = self.joints(tip, t)
-                if p:
-                    arm.move_joints(p)
-                    net, cap = self.lined, self.turn_cap
+                self._n_off = getattr(self, "_n_off", 0) + 1                   # +, -, + by pickup within a run (same for every policy)
+                tt = t + 90*round((turn0 - t)/90) + self.start_off*(1 if self._n_off % 2 else -1)
+                for x in (tt, tt - 90*np.sign(tt - turn0)):
+                    p = self.joints(tip0, x)
+                    if p:
+                        arm.move_joints(p)
+                        self.align["tries"][-1]["why"] = f"started {x - (t + 90*round((turn0 - t)/90)):+.0f} deg off"
+                        break
+        if self.lined:                                                         # one picture first: the outline gives the turn, so the
+            t, ctr, why = self.look_turn(b, cls)                               # policy need not try one way, then the other, to find it
+            tip0, turn0 = self.where()
+            r0 = math.hypot(tip0[0], tip0[1])
+            pulled = lambda dr, dz: (tip0[0]*(r0 + dr)/r0, tip0[1]*(r0 + dr)/r0, tip0[2] + dz)
+            if t is None and self.second_look:                                 # a second look from a little higher or nearer the base (a
+                for dr, dz in self.LOOK_FROM:                                  # wider or shifted view: the block cut off by the picture's
+                    q2 = self.joints(pulled(dr, dz), turn0)                    # edge, or not seen); at full reach only nearer works
+                    if q2:
+                        arm.move_joints(q2)
+                        t, ctr, why = self.look_turn(b, cls, second=(dr, dz))
+                        break
+            p = None
+            if t is not None:
+                self.ctr = ctr
+                for dr in ((0.0, -8.0, -15.0) if self.second_look else (0.0,)):   # aligned where it started, else a little nearer
+                    for tt in sorted((t + 90*n for n in range(-2, 3)), key=lambda x: abs(x - turn0))[:2]:   # the same block turned
+                        p = self.joints(pulled(dr, 0.0) if dr else tip0, tt)   # the nearest way, else the next nearest
+                        if p:
+                            break
+                    if p:
+                        break
+                why = ("ok" if tt == t + 90*round((turn0 - t)/90) else "ok, next turn") + (f", {dr:+.0f} mm" if dr else "") if p else "unreachable"
+                self.align["tries"][-1]["why"] = why
+            if p:
+                arm.move_joints(p)
+                net, cap = self.lined, self.turn_cap
+                self.align["aligned"] = True
+            elif len(self.align["tries"]) > 1:                                 # back where the unaligned policy starts
+                arm.move_joints(start)
         box, seen, age, last, frames = np.array([CX, CY, CX, CY]), 0.0, 0.0, np.zeros(ACT), None
         guess = np.array([[b["x"], b["y"]]])
-        goal_tip, goal_turn = self.where()
         kf = BoxFilter() if self.box_filter else None
+        if self.first_look:                                                    # training starts with a box from a picture already taken;
+            looks, _ = arm.wrist.look(1)                                       # without this the first decision is made blind
+            bs = [k for k in looks[0] if k[5] == cls]
+            if bs:
+                k = max(bs, key=lambda k: k[2]*k[3])
+                box, seen = np.array([k[0] - k[2]/2, k[1] - k[3]/2, k[0] + k[2]/2, k[1] + k[3]/2], float), 1.0
+                if kf:
+                    box = kf.update(box)
+        goal_tip, goal_turn = self.where()
         if self.stream and self.stream_space == "tool":
             gs = ToolStream(self, self.stream_s)
             gs.start(arm.goal)
@@ -353,6 +479,15 @@ class Skill:
             frames = np.repeat(o[None], STACK, 0) if frames is None else np.concatenate([frames[1:], o[None]])
             act = np.clip(net(frames.ravel()), -1, 1)
             act[3] = np.clip(act[3], -cap, cap)                                # already turned right: only small corrections
+            if Skill.trace_obs is not None:                                    # tests: what it saw against the truth (box_fit.py)
+                w = arm.w
+                tcp = w.d.site_xpos[w.m.site("tcp").id]*1000
+                tb = min(w.truth(), key=lambda k: math.hypot(k["x"] - tcp[0], k["y"] - tcp[1]) + (0 if k["color"] == b.get("color") else 1e3))
+                Skill.trace_obs.append(dict(t=w.t, n=n, o=[float(v) for v in o], box=[float(v) for v in box], seen=seen,
+                                            raw=[[float(v) for v in k[:4]] for k in bs], tip=[float(v) for v in tip], turn=float(turn),
+                                            tcp=[float(v) for v in tcp], q=[float(v) for v in arm.angles()],
+                                            block=dict(x=tb["x"], y=tb["y"], z=tb["z"], yaw=tb["yaw"], **{k: tb[k] for k in tb if k in ("size", "w", "h", "color")}),
+                                            act=[float(v) for v in act]))
             if bs:                                                           # this picture is used at the next decision, as in training
                 k = max(bs, key=lambda k: k[2]*k[3])
                 box, seen, age = np.array([k[0] - k[2]/2, k[1] - k[3]/2, k[0] + k[2]/2, k[1] + k[3]/2], float), 1.0, 0.0
@@ -366,8 +501,14 @@ class Skill:
                 self.log(f"{n:2}  tip ({tip[0]:6.1f}, {tip[1]:6.1f}, {tip[2]:5.1f}) turn {turn:6.1f}  sees {'yes' if seen else 'no '}  acts {np.round(act, 2)}")
             if act[4] > 0 and tip[2] < Z_GRIP + 5:
                 if isinstance(gs, ToolStream):                                 # finish at the accepted pose, then let the hand arrive
-                    arm.w.run(gs.finish() + 0.02)
+                    arrived = gs.arrive(gs.finish())
                     gs.stop()
+                    if not arrived:                                            # stopped short: do not close there
+                        h = gs.handoff
+                        if self.log:
+                            self.log(f"stopped short of the close pose: {h['sent_err'][0]:.1f} mm, {h['sent_err'][1]:.1f} deg left "
+                                     f"after {h['waited']:.2f} s ({h['slowed']} slowed, {h['held']} held ticks)")
+                        return False
                     self.settle()
                 elif gs:
                     gs.stop()
@@ -380,9 +521,17 @@ class Skill:
                             np.clip(goal_tip[2] + act[2]*STEP_Z, 17.0, Z_TOP)])
             new[:2] = tip[:2] + np.clip(new[:2] - tip[:2], -14, 14)            # never ask for a spot far from where it is
             t2 = goal_turn + act[3]*STEP_TURN
-            for tip2, tu in ((new, t2), ((*new[:2], goal_tip[2]), t2), (goal_tip, t2), (goal_tip, goal_turn)):
+            tries = [(0, new, t2)]
+            if self.keep_descent and new[2] < goal_tip[2] - 0.2 and new[2] >= b["h"] + self.KEEP_CLEAR:
+                for i_k, k in ((4, 0.5), (5, 0.25), (6, 0.0)):                # unreachable: a smaller sideways step that still goes
+                    tries.append((i_k, (goal_tip[0] + k*(new[0] - goal_tip[0]), goal_tip[1] + k*(new[1] - goal_tip[1]), new[2]), t2))
+            tries += [(1, (*new[:2], goal_tip[2]), t2), (2, goal_tip, t2), (3, goal_tip, goal_turn)]   # down, before stopping it
+            for i_fb, tip2, tu in tries:
                 p = self.joints(tip2, tu)
                 if p:
+                    if self.trace_steps is not None:
+                        self.trace_steps.append((arm.w.t, [float(v) for v in new], float(t2), i_fb, [float(v) for v in tip2], float(tu),
+                                                 [float(v) for v in tip], float(turn), [float(v) for v in act]))
                     goal_tip, goal_turn, last = np.array(tip2, float), tu, act.copy()
                     ff = P.gravity_ff(p, 0.0)[0]
                     cmd = {j: v + ff.get(j, 0.0) for j, v in p.items()}
@@ -392,6 +541,10 @@ class Skill:
                         gs.set(cmd) if gs else arm.sv.move(cmd)
                     arm.goal = p
                     break
+            else:
+                if self.trace_steps is not None:                               # nothing reachable: the goal stays
+                    self.trace_steps.append((arm.w.t, [float(v) for v in new], float(t2), -1, [float(v) for v in goal_tip], float(goal_turn),
+                                             [float(v) for v in tip], float(turn), [float(v) for v in act]))
         raise Trouble("the skill ran out of time")
 
     def settle(self, limit=0.3):
